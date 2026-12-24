@@ -195,7 +195,10 @@ try {
     return names[0] === path.basename(sounds[0]) && names[1] === path.basename(sounds.at(-1));
   });
   await window.click("All sounds");
-  await waitFor("all sounds", () => window.shows(allSounds));
+  // The line about tagging can hold the same words before the list has loaded.
+  await waitFor("all sounds", () =>
+    window.evaluate(`document.querySelector("[role=status]").innerText === "${allSounds}"`),
+  );
   await window.press("ArrowDown");
   console.log("ok: finished drags are remembered as recently used");
 
