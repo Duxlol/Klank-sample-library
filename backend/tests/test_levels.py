@@ -76,3 +76,9 @@ def test_damaged_file_is_reported(tmp_path: Path, content: bytes) -> None:
     path.write_bytes(content)
     with pytest.raises(UnreadableAudioError):
         load_audio(path)
+
+
+def test_short_sounds_of_any_length_can_be_measured() -> None:
+    # For some of these lengths, seconds times rate comes out just above the number of values.
+    for length in range(4800, 4900):
+        assert measure_levels(tone(length / RATE)).loudness is not None
