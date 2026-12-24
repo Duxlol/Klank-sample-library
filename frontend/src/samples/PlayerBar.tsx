@@ -80,7 +80,7 @@ export function PlayerBar({
         </div>
         {player.failed && <p className="text-red-400">This sound could not be played.</p>}
       </div>
-      <div className="relative h-14 min-w-0 flex-1">
+      <div className="relative h-14 min-w-0 flex-1 max-[900px]:hidden">
         <Waveform sampleId={sample.id} color={color} />
         <Playhead progress={player.progress} />
       </div>
