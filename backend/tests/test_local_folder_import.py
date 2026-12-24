@@ -74,6 +74,25 @@ def test_damaged_files_are_listed_and_the_rest_is_imported(
     assert all(column(database, "SELECT error FROM import_failures"))
 
 
+def test_a_path_that_windows_cannot_open_is_explained(
+    database: sqlite3.Connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    folder = tmp_path / "pack"
+    folder.mkdir()
+    long_path = folder / ("x" * 150) / f"{'y' * 150}.wav"
+
+    def fail(path: Path) -> AudioFile:
+        raise FileNotFoundError(2, "No such file or directory", str(path))
+
+    monkeypatch.setattr(local_folder, "find_audio_files", lambda _: ([long_path], []))
+    monkeypatch.setattr(local_folder, "read_audio_file", fail)
+
+    import_folder(database, folder)
+
+    [error] = column(database, "SELECT error FROM import_failures")
+    assert str(error).startswith("The path is longer than 259 characters.")
+
+
 def test_a_repaired_file_leaves_the_failure_list(
     database: sqlite3.Connection, tmp_path: Path
 ) -> None:

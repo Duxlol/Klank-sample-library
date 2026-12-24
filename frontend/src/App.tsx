@@ -1,16 +1,20 @@
-import { useMemo, useState } from "react";
+import { isTauri } from "@tauri-apps/api/core";
+import { useState } from "react";
 import { type Import, startImport } from "./api/client";
 import { AnalysisBar } from "./analysis/AnalysisBar";
 import { useAnalysis } from "./analysis/useAnalysis";
 import { CollectionBar } from "./collections/CollectionBar";
 import { useCollections } from "./collections/useCollections";
+import { HotkeySetting } from "./HotkeySetting";
 import { ImportPanel, startChosen } from "./imports/ImportPanel";
 import { ImportProgress } from "./imports/ImportProgress";
 import { useFolderDrop } from "./imports/useFolderDrop";
 import { useImports } from "./imports/useImports";
 import { MissingNotice } from "./missing/MissingNotice";
 import { useMissingCount } from "./missing/useMissingCount";
-import { type Filters, filtersInUse, NO_FILTERS, toQuery } from "./samples/filters";
+import { ProjectSentence } from "./project/ProjectSentence";
+import { projectBpm } from "./project/useProject";
+import { filtersInUse, NO_FILTERS, toQuery } from "./samples/filters";
 import { FilterSentence } from "./samples/FilterSentence";
 import { KindList } from "./samples/KindList";
 import { NoMatches } from "./samples/NoMatches";
@@ -18,10 +22,8 @@ import { PlacePicker } from "./samples/PlacePicker";
 import { SampleList } from "./samples/SampleList";
 import { SearchBox } from "./samples/SearchBox";
 import { useCounts } from "./samples/useCounts";
+import { useFilters } from "./samples/useFilters";
 import { EmptyLibrary, NotOpened, Opening } from "./Screens";
-import { useDebounced } from "./useDebounced";
-
-const TYPING_PAUSE_MS = 150;
 
 export function App() {
   const folders = useImports();
@@ -61,18 +63,8 @@ interface LibraryProps extends Omit<ReturnType<typeof useImports>, "refresh"> {
 }
 
 function Library({ imports, running, error, problem, run, started }: LibraryProps) {
-  const [filters, setFilters] = useState(NO_FILTERS);
-  const search = useDebounced(filters.search, TYPING_PAUSE_MS);
-  const bpmMin = useDebounced(filters.bpmMin, TYPING_PAUSE_MS);
-  const bpmMax = useDebounced(filters.bpmMax, TYPING_PAUSE_MS);
-  const settled = useMemo(
-    () => ({ ...filters, search, bpmMin, bpmMax }),
-    [filters, search, bpmMin, bpmMax],
-  );
+  const { filters, settled, change, setFilters, changeProject } = useFilters();
   const query = toQuery(settled);
-  const change = (changes: Partial<Filters>) => {
-    setFilters((current) => ({ ...current, ...changes }));
-  };
 
   const tagging = useAnalysis(running);
   const [removed, setRemoved] = useState(0);
@@ -87,7 +79,7 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
       kind: null,
       description: null,
       similar: null,
-      search: settled.description ? "" : search,
+      search: settled.description ? "" : settled.search,
     }),
     `${libraryVersion}/${String(analyzed)}/${String(changes)}`,
   );
@@ -115,7 +107,8 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
             change({ kind });
           }}
         />
-        <div className="mt-3">
+        <div className="mt-3 flex min-h-0 flex-col gap-2">
+          {isTauri() && <HotkeySetting />}
           <ImportPanel imports={imports} running={running} problem={problem} onRun={run} />
         </div>
       </aside>
@@ -152,6 +145,14 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
               </button>
             )}
           </div>
+          <ProjectSentence
+            project={filters.project}
+            onChange={changeProject}
+            fits={filters.fitsProject}
+            onFits={(fitsProject) => {
+              change({ fitsProject });
+            }}
+          />
           {filters.similar && (
             <p className="flex items-center gap-2 text-soft">
               <span className="min-w-0 truncate">
@@ -201,21 +202,24 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
           <SampleList
             key={`${libraryVersion}/${query}`}
             filters={query}
+            projectBpm={projectBpm(filters.project)}
             analyzed={analyzed}
-            tags={tags}
-            collections={collected.collections ?? []}
-            onCollect={async () => {
-              await collected.refresh();
-              setChanges((count) => count + 1);
-            }}
             onChanged={() => {
               setChanges((count) => count + 1);
             }}
-            onRemoved={() => {
-              setRemoved((count) => count + 1);
-            }}
-            onFindSimilar={({ id, filename }) => {
-              change({ similar: { id, filename }, search: "", description: null });
+            editing={{
+              tags,
+              collections: collected.collections ?? [],
+              onCollect: async () => {
+                await collected.refresh();
+                setChanges((count) => count + 1);
+              },
+              onRemoved: () => {
+                setRemoved((count) => count + 1);
+              },
+              onFindSimilar: ({ id, filename }) => {
+                change({ similar: { id, filename }, search: "", description: null });
+              },
             }}
           >
             <NoMatches filters={settled} onChange={setFilters} />

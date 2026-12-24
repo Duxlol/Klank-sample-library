@@ -22,8 +22,22 @@ function evenVolume(loudness: number | null): number {
   return Math.min(1, 10 ** (-tooLoud / 20));
 }
 
-export function usePlayer(): Player {
+/** The speed at which a loop goes with the project. A loop at half or double its BPM goes too. */
+function matchingSpeed({ sample_type, bpm }: Sample, projectBpm: number | null): number {
+  if (sample_type !== "loop" || !bpm || projectBpm === null) return 1;
+  const speed = projectBpm / bpm;
+  return speed / 2 ** Math.round(Math.log2(speed));
+}
+
+function setSpeed(audio: HTMLAudioElement, speed: number) {
+  // Loading a sound goes back to the default speed. The pitch stays the same at any speed.
+  audio.defaultPlaybackRate = speed;
+  audio.playbackRate = speed;
+}
+
+export function usePlayer(projectBpm: number | null): Player {
   const element = useRef<HTMLAudioElement>(null);
+  const current = useRef<Sample>(null);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -31,36 +45,49 @@ export function usePlayer(): Player {
     element.current?.pause();
   }, []);
 
-  const play = useCallback(({ id, loudness }: Sample) => {
-    const audio = (element.current ??= new Audio());
-    audio.onplay = () => {
-      setPlaying(true);
-    };
-    // Also fires when the sound ends.
-    audio.onpause = () => {
-      setPlaying(false);
-    };
-    const url = audioUrl(id);
-    setFailed(false);
-    audio.volume = evenVolume(loudness);
-    if (audio.getAttribute("src") === url && !audio.error) {
-      audio.currentTime = 0;
-    } else {
-      audio.src = url;
-    }
-    audio.play().catch((reason: unknown) => {
-      // Moving to the next sound interrupts this one, which is not a failure.
-      const interrupted = reason instanceof DOMException && reason.name === "AbortError";
-      if (interrupted) return;
-      setPlaying(false);
-      setFailed(true);
-    });
-  }, []);
+  const play = useCallback(
+    (sample: Sample) => {
+      const { id, loudness } = sample;
+      current.current = sample;
+      const audio = (element.current ??= new Audio());
+      audio.onplay = () => {
+        setPlaying(true);
+      };
+      // Also fires when the sound ends.
+      audio.onpause = () => {
+        setPlaying(false);
+      };
+      const url = audioUrl(id);
+      setFailed(false);
+      audio.volume = evenVolume(loudness);
+      if (audio.getAttribute("src") === url && !audio.error) {
+        audio.currentTime = 0;
+      } else {
+        audio.src = url;
+      }
+      setSpeed(audio, matchingSpeed(sample, projectBpm));
+      audio.play().catch((reason: unknown) => {
+        // Moving to the next sound interrupts this one, which is not a failure.
+        const interrupted = reason instanceof DOMException && reason.name === "AbortError";
+        if (interrupted) return;
+        setPlaying(false);
+        setFailed(true);
+      });
+    },
+    [projectBpm],
+  );
 
   const progress = useCallback(() => {
     const audio = element.current;
     return audio && audio.duration > 0 ? audio.currentTime / audio.duration : 0;
   }, []);
+
+  // A loop that is playing follows the BPM as it is typed or tapped.
+  useEffect(() => {
+    if (element.current && current.current) {
+      setSpeed(element.current, matchingSpeed(current.current, projectBpm));
+    }
+  }, [projectBpm]);
 
   useEffect(() => stop, [stop]);
 

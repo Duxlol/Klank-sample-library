@@ -8,9 +8,28 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { connect } from "./window.mjs";
 
 const [appFolder, soundFolder, screenshotFolder] = process.argv.slice(2);
-const sounds = readdirSync(soundFolder).sort();
+const LONGEST_PATH = 259;
+addLongPaths();
+const sounds = readdirSync(soundFolder, { recursive: true })
+  .map((name) => path.join(soundFolder, name))
+  .filter((file) => path.extname(file) && file.length <= LONGEST_PATH)
+  .sort((a, b) => (path.basename(a) < path.basename(b) ? -1 : 1));
 const allSounds = `${sounds.length} sounds`;
 mkdirSync(screenshotFolder, { recursive: true });
+
+/** Adds one sound with the longest path most Windows programs can open, and one beyond that. */
+function addLongPaths() {
+  const start = path.join(soundFolder, "Long Path ");
+  const longest = `${start}${"x".repeat(LONGEST_PATH - start.length - 4)}.wav`;
+  const tooLong = path.join(soundFolder, "y".repeat(150), `Too Long ${"y".repeat(100)}.wav`);
+  mkdirSync(path.dirname(tooLong));
+  // The app shows identical files once, so each copy ends in a different byte.
+  const sound = readFileSync(path.join(soundFolder, "HiHat Closed.wav"));
+  for (const [index, file] of [longest, tooLong].entries()) {
+    sound[sound.length - 1] = index + 1;
+    writeFileSync(file, sound);
+  }
+}
 
 function startApp() {
   const started = spawn(path.join(appFolder, "Sample Library.exe"), {
@@ -88,6 +107,40 @@ function userFolders() {
   return folders.flatMap((folder) => readdirSync(folder).map((name) => path.join(folder, name)));
 }
 
+/** Opens the panel or list behind a button, once the button is there. */
+async function clickWhenShown(text) {
+  await waitFor(`the button "${text}"`, () => window.shows(text));
+  await window.click(text);
+}
+
+/** Copies the selected sound to the FL Studio folder, through a new collection. */
+async function copyThroughCollection() {
+  await window.click("Collect");
+  await waitFor("the collections", () =>
+    window.evaluate(`document.querySelector("[aria-label='New collection']")?.focus();
+      document.activeElement.ariaLabel === "New collection"`),
+  );
+  await window.type("Night drive");
+  await window.click("Create");
+  await waitFor("the sound to be collected", () =>
+    window.evaluate(`document.querySelector("[aria-label='Add to collection'] :checked") !== null`),
+  );
+  await clickWhenShown("Collections");
+  await clickWhenShown("Copy to FL Studio folder");
+  await waitFor("the folder in Documents", () => window.shows("Copies the sounds to"));
+  await window.click("Copy");
+  await waitFor("the copy to end", () => window.shows("1 sound copied."));
+  await window.screenshot(path.join(screenshotFolder, "4-fl-studio-folder.png"));
+  await window.click("Open folder");
+  return window.evaluate(`document.querySelector("[aria-label='Copy to FL Studio folder'] strong").innerText`);
+}
+
+function selectedInExplorer() {
+  const script = `(New-Object -ComObject Shell.Application).Windows() |
+    ForEach-Object { $_.Document.SelectedItems() } | ForEach-Object Path`;
+  return execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" }).trim();
+}
+
 const before = new Set(userFolders());
 
 let app = startApp();
@@ -112,6 +165,10 @@ try {
   await waitFor("the import to end", () => window.shows("Update"));
   await sleep(1000);
   console.log("ok: imported the folder chosen in the Windows folder window");
+  await window.evaluate('document.querySelector("details").open = true');
+  await waitFor("the reason a sound was skipped", () => window.shows("longer than 259 characters"));
+  await window.evaluate('document.querySelector("details").open = false');
+  console.log("ok: a path that is too long is listed with the reason");
 
   for (const position of sounds.keys()) {
     await window.press("ArrowDown");
@@ -125,30 +182,107 @@ try {
   console.log("ok: played every sound with the keyboard");
   await window.screenshot(path.join(screenshotFolder, "2-playing.png"));
 
+  // The line about tagging goes away when the tagging ends, which would move the rows during a drag.
+  await waitFor("the tagging to pause or end", () =>
+    window.evaluate(`(() => {
+      const line = document.querySelector("[aria-label=Tagging]");
+      const button = line?.querySelector("button");
+      if (button?.innerText === "Pause") button.click();
+      return !line || /^Tagging (paused|stopped)/.test(line.innerText);
+    })()`),
+  );
   // Before any row is measured, because the filters wrap in a narrower window and push the rows down.
   execFileSync("powershell", [...dragScript, "-AppId", app.pid, "-Place"], { stdio: "inherit" });
   await sleep(1000);
-  for (const [index, name] of sounds.entries()) {
+  for (const [index, file] of sounds.entries()) {
     const landed = await dragRow(index);
-    if (landed !== path.join(soundFolder, name)) throw new Error(`Dragging ${name} gave ${landed}`);
+    if (landed !== file) throw new Error(`Dragging ${file} gave ${landed}`);
   }
   console.log("ok: dragged every original file into another window:", sounds);
   if ((await dragRow(0, "-Cancel")) !== null) throw new Error("Esc did not cancel the drag");
   if ((await dragRow(0)) === null) throw new Error("Dragging after Esc did not work");
   console.log("ok: Esc cancels a drag, and the next one works");
+  await waitFor("every finished drag, but not the cancelled one, to be remembered", () =>
+    window.evaluate(`performance.getEntriesByType("resource")
+      .filter(({ name, responseStatus }) => name.endsWith("/drags") && responseStatus === 204)
+      .length === ${sounds.length + 1}`),
+  );
+  // The first sound was dragged again last, so it comes before the others.
+  await window.click("Recently used");
+  await waitFor("the recently used sounds, the latest first", async () => {
+    const names = await window.evaluate(
+      `[...document.querySelectorAll("[role=option] [title]")].map((name) => name.innerText)`,
+    );
+    return names[0] === path.basename(sounds[0]) && names[1] === path.basename(sounds.at(-1));
+  });
+  await window.click("All sounds");
+  // The line about tagging can hold the same words before the list has loaded.
+  await waitFor("all sounds", () =>
+    window.evaluate(`document.querySelector("[role=status]").innerText === "${allSounds}"`),
+  );
+  await window.press("ArrowDown");
+  console.log("ok: finished drags are remembered as recently used");
 
   const otherProgram = spawn("notepad.exe");
   await waitFor("another program to come in front", () => !appIsInFront());
   sendKeys("^+ ");
-  await waitFor("the hotkey to bring the app in front", appIsInFront);
+  await waitFor("the hotkey to bring the small window in front", appIsInFront);
+  const fullWindow = window;
+  window = await connect({ small: true });
+  await waitFor("the sounds in the small window", () => window.shows(allSounds));
+  await waitFor("the cursor in the search box", () =>
+    window.evaluate(`document.activeElement.ariaLabel === "Search"`),
+  );
+  sendKeys("snare");
+  await waitFor("the typed search", () => window.shows("1 sound\n"));
+  sendKeys("^a{BACKSPACE}");
+  await waitFor("all sounds in the small window again", () => window.shows(allSounds));
+  await window.press("ArrowDown");
+  await waitFor("the first sound in the small window", () => window.shows("Plays at its own speed"));
+  await window.screenshot(path.join(screenshotFolder, "3-small.png"));
+  const landed = await dragRow(0);
+  if (landed !== sounds[0]) throw new Error(`Dragging from the small window gave ${landed}`);
+  window = fullWindow;
+  console.log("ok: the small window finds, plays and drags sounds");
+  if (!appIsInFront()) sendKeys("^+ ");
+  await waitFor("the small window to be in front after the drag", appIsInFront);
   sendKeys("^+ ");
-  await waitFor("the hotkey to hide the app", () => !appIsInFront());
+  await waitFor("the hotkey to hide the small window", () => !appIsInFront());
+  if (!/^-?\d+ -?\d+ \d+ \d+$/.test(readFileSync(path.join(appFolder, "data", "small-window.txt"), "utf8"))) {
+    throw new Error("The place of the small window was not saved");
+  }
   sendKeys("^+ ");
-  await waitFor("the hotkey to show the hidden app", appIsInFront);
-  otherProgram.kill();
-  console.log("ok: Ctrl+Shift+Space shows and hides the app");
+  await waitFor("the hotkey to show the small window again", appIsInFront);
+  console.log("ok: Ctrl+Shift+Space shows and hides the small window");
 
-  execFileSync("taskkill", ["/PID", String(app.pid)]);
+  await window.click("Hotkey: Ctrl+Shift+Space");
+  await window.evaluate(`[...document.querySelectorAll("button")]
+    .find((button) => button.innerText.startsWith("Press new keys")).focus()`);
+  await window.press("KeyL", { ctrlAlt: true });
+  await waitFor("the new hotkey", () => window.shows("Hotkey: Ctrl+Alt+L"));
+  sendKeys("^%l");
+  await waitFor("the new hotkey to hide the small window", () => !appIsInFront());
+  sendKeys("^+ ");
+  await sleep(1000);
+  if (appIsInFront()) throw new Error("The old hotkey still works");
+  sendKeys("^%l");
+  await waitFor("the new hotkey to show the small window", appIsInFront);
+  otherProgram.kill();
+  console.log("ok: the hotkey can be changed");
+
+  const flFolder = await copyThroughCollection();
+  const copies = readdirSync(path.join(flFolder, "Night drive"));
+  if (copies.length !== 1) throw new Error(`The FL Studio folder holds ${copies}`);
+  await waitFor("File Explorer to show the folder", () => selectedInExplorer() === flFolder);
+  console.log("ok: copied a collection to the FL Studio folder:", path.join(flFolder, "Night drive", copies[0]));
+
+  // Only the full window closes the app, so the small one is put away first.
+  if (!appIsInFront()) sendKeys("^%l");
+  await waitFor("the small window to be in front", appIsInFront);
+  sendKeys("^%l");
+  await waitFor("the small window to be hidden", () => !appIsInFront());
+  const close = `if (-not (Get-Process -Id ${app.pid}).CloseMainWindow()) { exit 1 }`;
+  execFileSync("powershell", ["-NoProfile", "-Command", close]);
   await waitFor("the app to close", () => app.exitCode !== null);
   await waitFor("the backend to close", () => !backendIsRunning(), 15);
   console.log("ok: closing the window closes the backend");
@@ -156,6 +290,7 @@ try {
   app = startApp();
   window = await connect();
   await waitFor("the saved library", () => window.shows(allSounds));
+  await waitFor("the saved hotkey", () => window.shows("Hotkey: Ctrl+Alt+L"));
   console.log("ok: the library is still there after a restart");
 
   app.kill();
@@ -164,7 +299,7 @@ try {
 } catch (error) {
   // Shows the reason on the job's page, not just in its log.
   console.log(`::error::${error.message.replaceAll("\n", "%0A")}`);
-  writeFileSync(path.join(screenshotFolder, "page.txt"), await window.evaluate("document.body.innerText"));
+  console.log("The window showed:", await window.evaluate("location.href + document.body.innerText"));
   await window.screenshot(path.join(screenshotFolder, "failed.png"));
   throw error;
 }

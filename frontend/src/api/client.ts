@@ -6,6 +6,7 @@ export type Correction = Partial<components["schemas"]["Correction"]>;
 export type SamplePage = components["schemas"]["SamplePage"] &
   Partial<components["schemas"]["RankedPage"]>;
 export type Collection = components["schemas"]["Collection"];
+export type CopyReport = components["schemas"]["CopyReport"];
 export type Credit = components["schemas"]["Credit"];
 export type Import = components["schemas"]["Import"];
 export type ImportFailure = components["schemas"]["ImportFailure"];
@@ -60,6 +61,11 @@ export async function setFavorite(sampleId: number, favorite: boolean) {
   await request(`/api/samples/${String(sampleId)}/favorite`, {
     method: favorite ? "PUT" : "DELETE",
   });
+}
+
+/** Remembers that the sound was dragged out of the app just now. */
+export async function recordDrag(sampleId: number) {
+  await request(`/api/samples/${String(sampleId)}/drags`, { method: "POST" });
 }
 
 export function fetchCollections() {
@@ -139,6 +145,20 @@ export function pauseAnalysis() {
 
 export function resumeAnalysis() {
   return fetchJson<AnalysisStatus>("/api/analysis/resume", { method: "POST" });
+}
+
+/** The folder that collections were copied to last. */
+export async function fetchFlStudioFolder(): Promise<string | null> {
+  const { folder } = await fetchJson<{ folder: string | null }>("/api/fl-studio/folder");
+  return folder;
+}
+
+export function copyToFlStudioFolder(collectionId: number, folder: string) {
+  return fetchJson<CopyReport>("/api/fl-studio/copies", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ collection_id: collectionId, folder }),
+  });
 }
 
 export function errorMessage(error: unknown): string {

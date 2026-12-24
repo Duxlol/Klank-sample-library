@@ -6,6 +6,7 @@ import {
   errorMessage,
   fetchSamples,
   type OptionCount,
+  recordDrag,
   type Sample,
   setFavorite,
 } from "../api/client";
@@ -15,43 +16,43 @@ import { dragFile } from "./dragFile";
 import { ListHeader } from "./ListHeader";
 import { PlayerBar } from "./PlayerBar";
 import { SampleRow } from "./SampleRow";
+import { SmallPlayerBar } from "./SmallPlayerBar";
+import { SmallRow } from "./SmallRow";
 import { TagEditor } from "./TagEditor";
 import { usePlayer } from "./usePlayer";
 import { useSamplePages } from "./useSamplePages";
 
 const ROW_HEIGHT = 42;
+const SMALL_ROW_HEIGHT = 48;
 // Enough rows that holding an arrow key does not outrun the loading.
 const LOAD_AHEAD = 50;
 
 interface Props {
   filters: string;
+  /** Loops are played at this BPM. */
+  projectBpm: number | null;
   /** How many sounds have tags. The list loads its sounds again when this changes. */
   analyzed: number;
   /** Shown when no sound passes the filters. */
   children: ReactNode;
+  /** A sound may now count for other filters. */
+  onChanged?: () => void;
+  /** Without this, the list is drawn for the small window, which can only play and drag. */
+  editing?: Editing;
+}
+
+interface Editing {
   /** The most common tags, for the tag editor. */
   tags: OptionCount[];
   collections: Collection[];
   /** Loads the collections again. */
   onCollect: () => Promise<void>;
-  /** A sound may now count for other filters. */
-  onChanged: () => void;
   onFindSimilar: (sample: Sample) => void;
   /** A missing sound was removed from the library. */
   onRemoved: () => void;
 }
 
-export function SampleList({
-  filters,
-  analyzed,
-  children,
-  tags,
-  collections,
-  onCollect,
-  onChanged,
-  onFindSimilar,
-  onRemoved,
-}: Props) {
+export function SampleList({ filters, projectBpm, analyzed, children, onChanged, editing }: Props) {
   const { total, notCompared, error, sampleAt, loadRange, replace } = useSamplePages(
     filters,
     analyzed,
@@ -59,13 +60,13 @@ export function SampleList({
   const [selected, setSelected] = useState<number | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [panel, setPanel] = useState<"tags" | "collect" | null>(null);
-  const player = usePlayer();
+  const player = usePlayer(projectBpm);
   const scroller = useRef<HTMLDivElement>(null);
   // eslint-disable-next-line react-hooks/incompatible-library -- the app does not use React Compiler
   const virtualizer = useVirtualizer({
     count: total ?? 0,
     getScrollElement: () => scroller.current,
-    estimateSize: () => ROW_HEIGHT,
+    estimateSize: () => (editing ? ROW_HEIGHT : SMALL_ROW_HEIGHT),
     overscan: 10,
   });
   const rows = virtualizer.getVirtualItems();
@@ -98,14 +99,19 @@ export function SampleList({
     const sample = sampleAt(index);
     if (!sample) return;
     setProblem(null);
-    dragFile(sample).catch((reason: unknown) => {
+    const remember = () => {
+      recordDrag(sample.id).catch((reason: unknown) => {
+        setProblem(`The sound could not be added to recently used: ${errorMessage(reason)}`);
+      });
+    };
+    dragFile(sample, remember).catch((reason: unknown) => {
       setProblem(`The sound could not be dragged: ${errorMessage(reason)}`);
     });
   };
 
   const showCorrected = (sample: Sample) => {
     replace(sample);
-    onChanged();
+    onChanged?.();
   };
 
   const confirmKind = ({ id, category, sub_category }: Sample) => {
@@ -124,14 +130,14 @@ export function SampleList({
       .then(() => {
         // It stays in the list of favorites for now, so a wrong click is easy to undo.
         replace(changed);
-        onChanged();
+        onChanged?.();
       })
       .catch((reason: unknown) => {
         setProblem(`The favorite could not be saved: ${errorMessage(reason)}`);
       });
   };
 
-  const findSimilar = (sample: Sample) => {
+  const findSimilar = (sample: Sample, onFindSimilar: Editing["onFindSimilar"]) => {
     setProblem(null);
     // Asked first, so that the list stays when this sound cannot be compared yet.
     fetchSamples(`similar=${String(sample.id)}`, 1, 0, new AbortController().signal)
@@ -177,13 +183,14 @@ export function SampleList({
     };
   }, []);
 
+  const Row = editing ? SampleRow : SmallRow;
   const selectedSample = selected === null ? undefined : sampleAt(selected);
   return (
     <>
       <p role="status" className="px-5 py-3 text-sm text-soft">
         {error ?? problem ?? summary(total, notCompared, filters)}
       </p>
-      {total !== 0 && <ListHeader />}
+      {total !== 0 && editing && <ListHeader />}
       <div
         ref={scroller}
         role="listbox"
@@ -199,7 +206,7 @@ export function SampleList({
               className="absolute inset-x-0"
               style={{ height: row.size, transform: `translateY(${String(row.start)}px)` }}
             >
-              <SampleRow
+              <Row
                 sample={sampleAt(row.index)}
                 selected={row.index === selected}
                 progress={player.progress}
@@ -218,11 +225,21 @@ export function SampleList({
           ))}
         </div>
       </div>
-      {selectedSample && panel === "tags" && (
+      {selectedSample && !editing && (
+        <SmallPlayerBar
+          sample={selectedSample}
+          projectBpm={projectBpm}
+          player={player}
+          onDrag={() => {
+            if (selected !== null) drag(selected);
+          }}
+        />
+      )}
+      {selectedSample && editing && panel === "tags" && (
         <TagEditor
           key={`editor ${String(selectedSample.id)}`}
           sampleId={selectedSample.id}
-          tags={tags}
+          tags={editing.tags}
           onSaved={showCorrected}
           onClose={() => {
             setPanel(null);
@@ -230,28 +247,33 @@ export function SampleList({
           }}
         />
       )}
-      {selectedSample?.is_missing && (
-        <MissingSound key={selectedSample.id} sample={selectedSample} onRemoved={onRemoved} />
+      {selectedSample?.is_missing && editing && (
+        <MissingSound
+          key={selectedSample.id}
+          sample={selectedSample}
+          onRemoved={editing.onRemoved}
+        />
       )}
-      {selectedSample && !selectedSample.is_missing && (
+      {selectedSample && !selectedSample.is_missing && editing && (
         <div className="relative shrink-0">
           {panel === "collect" && (
             <CollectMenu
               key={`collect ${String(selectedSample.id)}`}
               sampleId={selectedSample.id}
-              collections={collections}
-              onChange={onCollect}
+              collections={editing.collections}
+              onChange={editing.onCollect}
             />
           )}
           <PlayerBar
             key={selectedSample.id}
             sample={selectedSample}
+            projectBpm={projectBpm}
             player={player}
             onDrag={() => {
               if (selected !== null) drag(selected);
             }}
             onFindSimilar={() => {
-              findSimilar(selectedSample);
+              findSimilar(selectedSample, editing.onFindSimilar);
             }}
             onEdit={() => {
               setPanel(panel === "tags" ? null : "tags");

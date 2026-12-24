@@ -1,3 +1,4 @@
+import { type Project, projectBpm } from "../project/useProject";
 import { kindFilters, type PickedKind } from "./kinds";
 
 /** Which sounds to look through. The filters then narrow these down. */
@@ -5,6 +6,8 @@ export type Place =
   | { view: "all" }
   | { view: "favorites" }
   | { view: "missing" }
+  /** Sounds that were dragged out of the app, the latest first. */
+  | { view: "recent" }
   // Without a collection to show, the id is null.
   | { view: "collections"; id: number | null };
 
@@ -23,6 +26,9 @@ export interface Filters {
   /** As typed, so these may not be numbers. */
   bpmMin: string;
   bpmMax: string;
+  /** Leaves out sounds that do not go with the project. */
+  fitsProject: boolean;
+  project: Project;
 }
 
 export const NO_FILTERS: Filters = {
@@ -36,6 +42,8 @@ export const NO_FILTERS: Filters = {
   tag: "",
   bpmMin: "",
   bpmMax: "",
+  fitsProject: false,
+  project: { bpm: "", key: "" },
 };
 
 /** The filters as the API reads them. The same filters always give the same text. */
@@ -43,6 +51,7 @@ export function toQuery(filters: Filters): string {
   const { place, search, description, similar, kind, type, key, tag, bpmMin, bpmMax } = filters;
   const query = new URLSearchParams(kind ? kindFilters(kind) : []);
   if (place.view === "favorites") query.set("favorite", "true");
+  if (place.view === "recent") query.set("recently_used", "true");
   if (place.view === "missing") query.set("missing", "true");
   if (place.view === "collections" && place.id !== null) {
     query.set("collection", String(place.id));
@@ -55,6 +64,11 @@ export function toQuery(filters: Filters): string {
   if (tag) query.set("tags", tag);
   if (Number(bpmMin) > 0) query.set("bpm_min", bpmMin.trim());
   if (Number(bpmMax) > 0) query.set("bpm_max", bpmMax.trim());
+  if (filters.fitsProject) {
+    const { project } = filters;
+    if (projectBpm(project) !== null) query.set("project_bpm", project.bpm.trim());
+    if (project.key) query.set("project_key", project.key);
+  }
   return query.toString();
 }
 
@@ -69,6 +83,7 @@ export function filtersInUse(filters: Filters): { label: string; rest: Filters }
     [`Key: ${key}`, { key: "" }],
     [`Tag: ${tag}`, { tag: "" }],
     [`BPM: ${bpmMin || "any"} to ${bpmMax || "any"}`, { bpmMin: "", bpmMax: "" }],
+    ["Fits my project", { fitsProject: false }],
   ];
   const now = toQuery(filters);
   return all

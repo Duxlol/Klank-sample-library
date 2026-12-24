@@ -48,6 +48,9 @@ jobs:
           $key = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
           New-Item -Force $key | Out-Null
           Set-ItemProperty $key -Name 'Sample Library.exe' -Value '--remote-debugging-port=9222'
+      - name: Limit the length of paths, as Windows does by default
+        shell: pwsh
+        run: Set-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem LongPathsEnabled 0
       - name: Use a copy of the app
         shell: pwsh
         env:
