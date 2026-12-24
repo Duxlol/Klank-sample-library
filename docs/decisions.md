@@ -32,10 +32,10 @@ The test code is in commit 36d6bd8, in pull request 1.
 
 The plan's `samples` table held one path and one source, but it also says a duplicate must keep both files' attribution. `sample_locations` and `sample_sources` hold them instead. "Missing" is recorded per location, not as a sample status, so losing one copy does not hide the other or forget that the sound was analyzed.
 
-## 2026-12-24: Plain SQL migrations
-
-Numbered SQL files and a short function that applies them replace a migration library. The app has one SQLite database, so a dependency adds little.
-
 ## 2026-12-24: Tasks go into `dev`, tested versions into `main`
 
 Task pull requests go into `dev`. At the end of each phase, one pull request takes `dev` into `main`, after the owner has tried the app. `main` then always holds a version that works, at the cost of one extra merge per phase.
+
+## 2026-12-24: Plain SQL migrations
+
+Numbered SQL files and a short function that applies them replace a migration library. The app has one SQLite database, so a dependency adds little.
