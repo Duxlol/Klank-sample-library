@@ -17,3 +17,11 @@ It is short, permissive, and compatible with the planned dependencies. Sounds ke
 ## 2026-12-24: Phase 1 starts before Phase 0 finishes
 
 Drag-and-drop (0.1) and tagging quality (0.2) are still being tested. Phase 1 leaves out the Tauri shell and the tagging model, so neither result should force a redesign of it.
+
+## 2026-12-24: One sound can have several locations and sources
+
+The plan's `samples` table held one path and one source, but it also says a duplicate must keep both files' attribution. `sample_locations` and `sample_sources` hold them instead. "Missing" is recorded per location, not as a sample status, so losing one copy does not hide the other or forget that the sound was analyzed.
+
+## 2026-12-24: Plain SQL migrations
+
+Numbered SQL files and a short function that applies them replace a migration library. The app has one SQLite database, so a dependency adds little.
