@@ -57,6 +57,16 @@ function appIsInFront() {
   return Number(front) === app.pid;
 }
 
+function titleInFront() {
+  const script = `Add-Type -Namespace Native -Name Title -MemberDefinition '
+      [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+      [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr window, System.Text.StringBuilder text, int length);'
+    $text = New-Object System.Text.StringBuilder 200
+    [void][Native.Title]::GetWindowText([Native.Title]::GetForegroundWindow(), $text, 200)
+    $text.ToString()`;
+  return execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" }).trim();
+}
+
 function backendIsRunning() {
   const script = "(Get-Process python -ErrorAction SilentlyContinue).Path";
   const paths = execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" });
@@ -139,7 +149,9 @@ try {
   await waitFor("the empty library", () => window.shows("Add your first folder of sounds"));
 
   await window.click("Choose a folder");
-  await sleep(3000);
+  // A slow machine takes a while to open it, and keys typed before that are lost.
+  await waitFor("the folder window", () => titleInFront() === "Choose a folder of sounds");
+  await sleep(2000);
   await window.screenshot(path.join(screenshotFolder, "1-empty.png"));
   sendKeys(soundFolder);
   await waitFor("the imported sounds", async () => {
