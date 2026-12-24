@@ -173,10 +173,9 @@ def _guitar_sounds(paths: dict[str, Path]) -> Iterator[Sound]:
                 if not entry.endswith(".wav"):
                     continue
                 effect, pickup, note = PurePosixPath(entry).with_suffix("").parts[-3:]
-                # Files are named string-fret, with at least one exception in the published set.
-                string, dash, fret = note.partition("-")
-                position = f"string {string} fret {fret}" if dash else note
-                title = f"Electric Guitar {effect} {pickup} {position}"
+                # Files are named string-fret, or string.fret in one Flanger folder.
+                string, fret = note.replace(".", "-").split("-")
+                title = f"Electric Guitar {effect} {pickup} string {string} fret {fret}"
                 yield Sound(
                     key=f"egfxset:{entry}",
                     folder=f"Electric Guitar/{effect}",

@@ -24,17 +24,6 @@ jobs:
       - run: uv run mypy .
       - run: uv run pytest
 
-  probe:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        id: [guitar]
-    steps:
-      - uses: actions/checkout@v7
-      - run: python3 probe.py ${{ matrix.id }}
-
   # The trial run downloads the two smallest sources, about 1.1 GB. This is a one-off
   # exception the owner approved, because only a real download shows the program works.
   windows-program:

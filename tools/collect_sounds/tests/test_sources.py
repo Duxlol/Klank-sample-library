@@ -72,10 +72,11 @@ def test_versilian_folders_survive_without_the_github_wrapper(tmp_path: Path) ->
     assert (gong.folder, gong.title, gong.file_type) == ("VCSL/Idiophones/Gong 2", "hit", ".wav")
 
 
-def test_guitar_file_without_a_fret_number_is_still_kept(tmp_path: Path) -> None:
-    path = make_zip(tmp_path / "c.zip", {"Chorus/Neck/6-16.wav": "x", "Chorus/Neck/extra.wav": "x"})
-    titles = [sound.title for sound in sounds("guitar", {"Chorus.zip": path})]
-    assert titles == [
-        "Electric Guitar Chorus Neck string 6 fret 16",
-        "Electric Guitar Chorus Neck extra",
+def test_guitar_titles_handle_both_file_name_styles(tmp_path: Path) -> None:
+    path = make_zip(
+        tmp_path / "f.zip", {"Flanger/Neck/6-16.wav": "x", "Flanger/Neck/3.19.wav": "x"}
+    )
+    assert [sound.title for sound in sounds("guitar", {"Flanger.zip": path})] == [
+        "Electric Guitar Flanger Neck string 6 fret 16",
+        "Electric Guitar Flanger Neck string 3 fret 19",
     ]
