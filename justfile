@@ -22,6 +22,15 @@ format: format-frontend
     uv run ruff check --fix
     uv run ruff format
 
+# Update the frontend's API types after changing the backend's API
+types: export-openapi
+    cd frontend && npm run types
+
+[private]
+[working-directory: 'backend']
+export-openapi:
+    uv run python -m tools.export_openapi
+
 [working-directory: 'backend']
 setup-backend:
     uv sync --locked
@@ -51,6 +60,7 @@ check-backend:
 check-frontend:
     npm run lint
     npm run format:check
+    npm run types:check
     npm run typecheck
     npm test
     npm run build

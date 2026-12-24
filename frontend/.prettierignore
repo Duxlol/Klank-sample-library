@@ -1,3 +1,5 @@
 dist
 package-lock.json
 src-tauri
+openapi.json
+src/api/schema.d.ts
