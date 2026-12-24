@@ -1,5 +1,7 @@
 import hashlib
+import io
 import threading
+import zipfile
 from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -7,6 +9,7 @@ from pathlib import Path
 import pytest
 
 import download
+from archives import open_zip
 from download import DownloadError, RemoteFile, fetch
 
 CONTENT = bytes(range(256)) * 2000
@@ -15,16 +18,18 @@ CONTENT = bytes(range(256)) * 2000
 class Site(BaseHTTPRequestHandler):
     ranges: list[str | None] = []
     cut_first_reply = False
+    content = CONTENT
 
     def do_GET(self) -> None:
         requested = self.headers.get("Range")
         Site.ranges.append(requested)
-        start = int(requested.removeprefix("bytes=").rstrip("-")) if requested else 0
+        first, _, last = (requested or "bytes=0-").removeprefix("bytes=").partition("-")
+        start, stop = int(first), int(last) + 1 if last else len(Site.content)
         self.send_response(206 if requested else 200)
-        self.send_header("Content-Length", str(len(CONTENT) - start))
+        self.send_header("Content-Length", str(stop - start))
         self.end_headers()
-        end = 100_000 if Site.cut_first_reply and len(Site.ranges) == 1 else len(CONTENT)
-        self.wfile.write(CONTENT[start:end])
+        end = 100_000 if Site.cut_first_reply and len(Site.ranges) == 1 else stop
+        self.wfile.write(Site.content[start:end])
 
     def log_message(self, format: str, *args: object) -> None:
         pass
@@ -33,7 +38,7 @@ class Site(BaseHTTPRequestHandler):
 @pytest.fixture
 def url(monkeypatch: pytest.MonkeyPatch) -> Iterator[str]:
     monkeypatch.setattr(download, "RETRY_WAITS", (0, 0))
-    Site.ranges, Site.cut_first_reply = [], False
+    Site.ranges, Site.cut_first_reply, Site.content = [], False, CONTENT
     server = HTTPServer(("127.0.0.1", 0), Site)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{server.server_port}/file"
@@ -64,3 +69,19 @@ def test_damaged_download_is_removed(url: str, tmp_path: Path) -> None:
     with pytest.raises(DownloadError):
         fetch(remote(url, md5="0" * 32), tmp_path, ignore)
     assert list(tmp_path.iterdir()) == []
+
+
+def test_reads_single_sounds_from_an_archive_on_the_web(
+    url: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("archives.WEB_READ_SIZE", 4096)
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        for number in range(50):
+            archive.writestr(f"{number}.wav", bytes([number]) * 20_000)
+    Site.content = buffer.getvalue()
+    Site.cut_first_reply = False
+    with open_zip([RemoteFile("a.zip", url, len(Site.content))]) as archive:
+        assert archive.read("30.wav") == bytes([30]) * 20_000
+    assert None not in Site.ranges
+    assert len(Site.ranges) < 12

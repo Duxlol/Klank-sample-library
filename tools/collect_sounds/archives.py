@@ -4,9 +4,14 @@ import io
 import tarfile
 import zipfile
 from bisect import bisect_right
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import BinaryIO
+
+from download import RemoteFile, RemoteReader
+
+WEB_READ_SIZE = 4 << 20
+BLOCK_SIZE = 50_000_000
 
 
 class JoinedFiles(io.RawIOBase):
@@ -56,16 +61,13 @@ class JoinedFiles(io.RawIOBase):
         super().close()
 
 
-def open_zip(parts: list[Path]) -> zipfile.ZipFile:
-    """Open a zip. For a split one, pass every part in order, ending with the .zip."""
-    if len(parts) == 1:
-        return zipfile.ZipFile(parts[0])
-    return open_split_zip(
-        [path.open("rb") for path in parts], [path.stat().st_size for path in parts]
-    )
+def open_zip(parts: Sequence[Path | RemoteFile]) -> zipfile.ZipFile:
+    """Open a zip from disk or the web. Pass a split one in order, ending with the .zip."""
+    files = [_open_part(part) for part in parts]
+    if len(files) == 1:
+        return zipfile.ZipFile(files[0])
+    sizes = [p.size if isinstance(p, RemoteFile) else p.stat().st_size for p in parts]
 
-
-def open_split_zip(files: list[BinaryIO], sizes: list[int]) -> zipfile.ZipFile:
     # Python refuses archives split into parts, so present this one as a single plain zip:
     # drop the zip64 end records, which only repeat values that also fit the plain one.
     files[-1].seek(sizes[-1] - 98)
@@ -85,6 +87,33 @@ def open_split_zip(files: list[BinaryIO], sizes: list[int]) -> zipfile.ZipFile:
         entry.header_offset += joined.starts[entry.volume] - shift
         entry._end_offset = None  # type: ignore[attr-defined]
     return archive
+
+
+def _open_part(part: Path | RemoteFile) -> BinaryIO:
+    if isinstance(part, RemoteFile):
+        return io.BufferedReader(RemoteReader(part), WEB_READ_SIZE)
+    return part.open("rb")
+
+
+def audio_entries(archive: zipfile.ZipFile, limit: int | None) -> list[str]:
+    """List the .wav files, or about `limit` bytes of them picked from all over the archive.
+
+    Neighbors are read together in blocks, which takes far fewer requests over the web.
+    """
+    entries = [entry for entry in archive.infolist() if entry.filename.endswith(".wav")]
+    if limit is None:
+        return [entry.filename for entry in entries]
+    entries.sort(key=lambda entry: entry.header_offset)
+    blocks = max(limit // BLOCK_SIZE, 1)
+    picked: dict[str, None] = {}
+    for block in range(blocks):
+        size = 0
+        for entry in entries[block * len(entries) // blocks :]:
+            size += entry.file_size
+            if size > limit // blocks:
+                break
+            picked[entry.filename] = None
+    return list(picked)
 
 
 def read_tar_gz(path: Path) -> Iterator[tuple[str, bytes]]:

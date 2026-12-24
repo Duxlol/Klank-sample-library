@@ -8,7 +8,8 @@ import pytest
 import collect
 from catalog import Catalog, safe_name
 from licenses import CC0, CC_BY_4
-from sources import SOURCES, Sound, Source
+from readers import Files, Sound
+from sources import SMALL_SOURCES, SOURCES, Source
 
 
 def sound(key: str, data: bytes, stem: str = "Kick", license_url: str | None = CC0.url) -> Sound:
@@ -28,7 +29,7 @@ def sound(key: str, data: bytes, stem: str = "Kick", license_url: str | None = C
 
 
 def source(sounds: list[Sound], id: str = "test") -> Source:
-    def yield_sounds(paths: dict[str, Path]) -> Iterator[Sound]:
+    def yield_sounds(paths: Files) -> Iterator[Sound]:
         yield from sounds
 
     return Source(id, id, [], 0, yield_sounds)
@@ -110,7 +111,8 @@ def test_too_little_space_stops_before_downloading(
 
 
 def test_all_sources_fit_in_the_promised_space(tmp_path: Path) -> None:
-    assert collect.bytes_needed(SOURCES, tmp_path) <= 80 * collect.GB
+    assert collect.bytes_needed(SOURCES, tmp_path, Catalog(tmp_path)) <= 80 * collect.GB
+    assert collect.bytes_needed(SMALL_SOURCES, tmp_path, Catalog(tmp_path)) <= 12 * collect.GB
 
 
 @pytest.mark.parametrize(
@@ -131,3 +133,16 @@ def test_records_are_plain_json_lines(tmp_path: Path) -> None:
     collect.run(tmp_path, [source([sound("a", b"1", "Caisse\u2028claire é")])])
     lines = (tmp_path / "sounds.jsonl").read_bytes().split(b"\n")
     assert json.loads(lines[0])["title"] == "Caisse\u2028claire é"
+
+
+def test_full_set_continues_from_the_small_one(tmp_path: Path) -> None:
+    first, second = sound("a", b"1"), sound("b", b"2", "Hat")
+    assert collect.run(tmp_path, [source([first], "test-small")])
+    assert collect.run(tmp_path, [source([first, second], "test")])
+    assert [record.key for record in Catalog(tmp_path).records] == ["a", "b"]
+
+
+def test_partial_sources_do_not_mark_the_full_ones_finished() -> None:
+    full = {source.id: source for source in SOURCES}
+    for small in SMALL_SOURCES:
+        assert small.id not in full or full[small.id] is small

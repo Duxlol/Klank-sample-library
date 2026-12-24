@@ -1,46 +1,37 @@
-"""The approved sources, and how to read each one's sounds, authors and licenses.
+"""The approved sources and the exact files each one is made of.
 
 docs/sources.md explains why each source is allowed. Order matters: where the Freesound
 collections overlap, the first one wins, so the lower-quality percussion set comes last.
 """
 
-import csv
-import io
-import json
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
-from pathlib import Path, PurePosixPath
-from typing import Any
+from functools import partial
 
-from archives import open_zip, read_tar_gz
 from download import RemoteFile
-from licenses import CC0, CC_BY_4
-
-AUDIO_TYPES = {".wav", ".aif", ".aiff", ".flac", ".mp3", ".ogg"}
-
-
-@dataclass(frozen=True)
-class Sound:
-    key: str
-    folder: str
-    title: str
-    file_stem: str
-    file_type: str
-    author: str
-    license_url: str | None
-    license_evidence: str
-    source_url: str
-    tags: list[str]
-    read: Callable[[], bytes]
+from readers import (
+    FSD50K_PARTS,
+    Files,
+    Sound,
+    fsd50k_sounds,
+    guitar_sounds,
+    loop_sounds,
+    percussion_sounds,
+    tinysol_sounds,
+    versilian_sounds,
+)
 
 
 @dataclass(frozen=True)
 class Source:
+    """`name` is also the folder its sounds go in."""
+
     id: str
     name: str
     files: list[RemoteFile]
     unpacked_bytes: int
-    sounds: Callable[[dict[str, Path]], Iterator[Sound]]
+    sounds: Callable[[Files], Iterator[Sound]]
+    read_from_web: tuple[RemoteFile, ...] = ()
 
     @property
     def download_bytes(self) -> int:
@@ -52,101 +43,13 @@ def _zenodo(record: int, name: str, size: int, md5: str) -> RemoteFile:
     return RemoteFile(name, url, size, md5)
 
 
-def _freesound(
-    sound_id: str,
-    info: dict[str, Any],
-    folder: str,
-    tags: list[str],
-    evidence: str,
-    read: Callable[[], bytes],
-) -> Sound:
-    title = _without_audio_type(info.get("title") or info.get("name") or f"Sound {sound_id}")
-    return Sound(
-        key=f"freesound:{sound_id}",
-        folder=folder,
-        title=title,
-        file_stem=f"{title} [{sound_id}]",
-        file_type=".wav",
-        author=info.get("uploader") or info.get("username") or "",
-        license_url=info.get("license"),
-        license_evidence=evidence,
-        source_url=f"https://freesound.org/s/{sound_id}/",
-        tags=tags,
-        read=read,
-    )
-
-
-def _without_audio_type(name: str) -> str:
-    path = PurePosixPath(name)
-    return name[: -len(path.suffix)] if path.suffix.lower() in AUDIO_TYPES else name
-
-
-FSD50K_PARTS = {
-    "dev": [f"FSD50K.dev_audio.z0{n}" for n in range(1, 6)] + ["FSD50K.dev_audio.zip"],
-    "eval": ["FSD50K.eval_audio.z01", "FSD50K.eval_audio.zip"],
-}
-
-
-def _fsd50k_sounds(paths: dict[str, Path]) -> Iterator[Sound]:
-    with (
-        open_zip([paths["FSD50K.metadata.zip"]]) as metadata,
-        open_zip([paths["FSD50K.ground_truth.zip"]]) as truth,
-    ):
-        for part, names in FSD50K_PARTS.items():
-            clips = json.loads(metadata.read(f"FSD50K.metadata/{part}_clips_info_FSD50K.json"))
-            table = truth.read(f"FSD50K.ground_truth/{part}.csv").decode("utf-8")
-            labels = {row["fname"]: row["labels"] for row in csv.DictReader(io.StringIO(table))}
-            with open_zip([paths[name] for name in names]) as audio:
-                for entry in audio.namelist():
-                    if not entry.endswith(".wav"):
-                        continue
-                    sound_id = PurePosixPath(entry).stem
-                    kinds = [k.replace("_", " ") for k in labels.get(sound_id, "").split(",") if k]
-                    info = clips.get(sound_id, {})
-                    yield _freesound(
-                        sound_id,
-                        info,
-                        f"FSD50K/{kinds[0] if kinds else 'Other'}",
-                        kinds + info.get("tags", []),
-                        f"{part}_clips_info_FSD50K.json, https://zenodo.org/records/4060432",
-                        lambda entry=entry, audio=audio: audio.read(entry),  # type: ignore[misc]
-                    )
-
-
-def _loop_sounds(paths: dict[str, Path]) -> Iterator[Sound]:
-    with open_zip([paths["FSL10K.zip"]]) as archive:
-        loops = json.loads(archive.read("metadata.json"))
-        for entry in archive.namelist():
-            if not (entry.startswith("audio/") and entry.endswith(".wav")):
-                continue
-            sound_id = PurePosixPath(entry).name.split("_")[0].removesuffix(".wav")
-            info = loops.get(sound_id, {})
-            bpm = (info.get("annotations") or {}).get("bpm")
-            yield _freesound(
-                sound_id,
-                info,
-                "Freesound Loops",
-                info.get("tags", []) + ([f"{bpm} bpm"] if bpm else []),
-                "metadata.json in FSL10K.zip, https://zenodo.org/records/3967852",
-                lambda entry=entry: archive.read(entry),  # type: ignore[misc]
-            )
-
-
-def _percussion_sounds(paths: dict[str, Path]) -> Iterator[Sound]:
-    credits = json.loads(paths["licenses.txt"].read_text(encoding="utf-8"))
-    with open_zip([paths["one_shot_percussive_sounds.zip"]]) as archive:
-        for entry in archive.namelist():
-            if not entry.endswith(".wav"):
-                continue
-            sound_id = PurePosixPath(entry).stem
-            yield _freesound(
-                sound_id,
-                credits.get(sound_id, {}),
-                "Percussion One-Shots",
-                ["percussion", "one-shot"],
-                "licenses.txt, https://zenodo.org/records/3665275",
-                lambda entry=entry: archive.read(entry),  # type: ignore[misc]
-            )
+def _versilian(
+    id: str, name: str, repository: str, commit: str, size: int, unpacked: int
+) -> Source:
+    page = f"https://github.com/sgossner/{repository}"
+    archive = RemoteFile(f"{repository}.zip", f"{page}/archive/{commit}.zip", size)
+    sounds = partial(versilian_sounds, name=name, page=page, commit=commit)
+    return Source(id, name, [archive], unpacked, sounds)
 
 
 GUITAR_ZIPS = {
@@ -164,85 +67,6 @@ GUITAR_ZIPS = {
     "TapeEcho.zip": (437933126, "77adf4a6a8ed4eb566b2b8e77735c7dc"),
     "TubeScreamer.zip": (471923566, "b9c46ed65037d0bd17bdf82dc3125beb"),
 }
-
-
-def _guitar_sounds(paths: dict[str, Path]) -> Iterator[Sound]:
-    for path in paths.values():
-        with open_zip([path]) as archive:
-            for entry in archive.namelist():
-                if not entry.endswith(".wav"):
-                    continue
-                effect, pickup, note = PurePosixPath(entry).with_suffix("").parts[-3:]
-                # Files are named string-fret, or string.fret in one Flanger folder.
-                string, fret = note.replace(".", "-").split("-")
-                title = f"Electric Guitar {effect} {pickup} string {string} fret {fret}"
-                yield Sound(
-                    key=f"egfxset:{entry}",
-                    folder=f"Electric Guitar/{effect}",
-                    title=title,
-                    file_stem=title,
-                    file_type=".wav",
-                    author="Hegel Pedroza, Gerardo Meza, Iran R. Roman (EGFxSet)",
-                    license_url=CC_BY_4.url,
-                    license_evidence="Record license, https://zenodo.org/records/7044411",
-                    source_url="https://zenodo.org/records/7044411",
-                    tags=["electric guitar", "one-shot", effect],
-                    read=lambda entry=entry, archive=archive: archive.read(entry),  # type: ignore[misc]
-                )
-
-
-def _tinysol_sounds(paths: dict[str, Path]) -> Iterator[Sound]:
-    table = paths["TinySOL_metadata.csv"].read_text(encoding="utf-8")
-    notes = {row["Path"]: row for row in csv.DictReader(io.StringIO(table))}
-    for name, data in read_tar_gz(paths["TinySOL.tar.gz"]):
-        # The archive may wrap everything in a top folder that the table leaves out.
-        path = "/".join(PurePosixPath(name).parts[-4:])
-        note = notes.get(path)
-        if note is None:
-            continue
-        stem = PurePosixPath(name).stem
-        yield Sound(
-            key=f"tinysol:{path}",
-            folder=f"TinySOL/{note['Instrument (in full)']}",
-            title=f"{note['Instrument (in full)']} {note['Pitch']} {note['Dynamics']}",
-            file_stem=stem,
-            file_type=".wav",
-            author="Cella, Ghisi, Lostanlen, Lévy, Fineberg, Maresz (TinySOL)",
-            license_url=CC_BY_4.url,
-            license_evidence="Record license, https://zenodo.org/records/3685367",
-            source_url="https://zenodo.org/records/3685367",
-            tags=[note["Family"], note["Instrument (in full)"], note["Pitch"], "one-shot"],
-            read=lambda data=data: data,  # type: ignore[misc]
-        )
-
-
-def _versilian(
-    id: str, name: str, repository: str, commit: str, size: int, unpacked: int
-) -> Source:
-    page = f"https://github.com/sgossner/{repository}"
-
-    def sounds(paths: dict[str, Path]) -> Iterator[Sound]:
-        with open_zip(list(paths.values())) as archive:
-            for entry in archive.namelist():
-                path = PurePosixPath(*PurePosixPath(entry).parts[1:])
-                if entry.endswith("/") or path.suffix.lower() not in AUDIO_TYPES:
-                    continue
-                yield Sound(
-                    key=f"{id}:{path}",
-                    folder=f"{name}/{path.parent}",
-                    title=path.stem,
-                    file_stem=path.stem,
-                    file_type=path.suffix.lower(),
-                    author="Versilian Studios LLC",
-                    license_url=CC0.url,
-                    license_evidence=f"{page}/blob/{commit}/LICENSE",
-                    source_url=page,
-                    tags=list(path.parent.parts),
-                    read=lambda entry=entry: archive.read(entry),  # type: ignore[misc]
-                )
-
-    archive = RemoteFile(f"{repository}.zip", f"{page}/archive/{commit}.zip", size)
-    return Source(id, name, [archive], unpacked, sounds)
 
 
 SOURCES = [
@@ -265,14 +89,14 @@ SOURCES = [
             ]
         ],
         30_000_000_000,
-        _fsd50k_sounds,
+        fsd50k_sounds,
     ),
     Source(
         "loops",
         "Freesound Loops",
         [_zenodo(3967852, "FSL10K.zip", 8841802341, "c260a1203a82c1dda80ec1de75e5e23f")],
         10_000_000_000,
-        _loop_sounds,
+        loop_sounds,
     ),
     Source(
         "percussion",
@@ -287,14 +111,14 @@ SOURCES = [
             ),
         ],
         140_000_000,
-        _percussion_sounds,
+        percussion_sounds,
     ),
     Source(
         "guitar",
         "Electric Guitar",
         [_zenodo(7044411, name, size, md5) for name, (size, md5) in GUITAR_ZIPS.items()],
         6_500_000_000,
-        _guitar_sounds,
+        guitar_sounds,
     ),
     Source(
         "tinysol",
@@ -304,7 +128,7 @@ SOURCES = [
             _zenodo(3685367, "TinySOL.tar.gz", 1026917185, "36030a7fe389da86c3419e5ee48e3b7f"),
         ],
         1_500_000_000,
-        _tinysol_sounds,
+        tinysol_sounds,
     ),
     _versilian(
         "vcsl",
@@ -322,4 +146,46 @@ SOURCES = [
         3_000_000_000,
         4_000_000_000,
     ),
+]
+
+_BY_ID = {source.id: source for source in SOURCES}
+_FILES = {file.name: file for source in SOURCES for file in source.files}
+
+# About 5 GB for trying out the app. It shares its folder with the full set, which later skips
+# what is already there. An id is only shared where the small set takes the whole source, because
+# a finished id is never collected again.
+SMALL_SOURCES = [
+    Source(
+        "fsd50k-small",
+        "FSD50K",
+        [_FILES["FSD50K.metadata.zip"], _FILES["FSD50K.ground_truth.zip"]],
+        1_600_000_000,
+        partial(fsd50k_sounds, limit=1_600_000_000),
+        tuple(_FILES[name] for name in FSD50K_PARTS["dev"]),
+    ),
+    Source(
+        "loops-small",
+        "Freesound Loops",
+        [],
+        1_600_000_000,
+        partial(loop_sounds, limit=1_600_000_000),
+        (_FILES["FSL10K.zip"],),
+    ),
+    Source(
+        "percussion-small",
+        "Percussion One-Shots",
+        [*_BY_ID["percussion"].files, _FILES["FSD50K.metadata.zip"]],
+        140_000_000,
+        percussion_sounds,
+        (_FILES["FSL10K.zip"],),
+    ),
+    Source(
+        "guitar-small",
+        "Electric Guitar",
+        [],
+        400_000_000,
+        partial(guitar_sounds, limit=30_000_000),
+        tuple(_FILES[name] for name in GUITAR_ZIPS),
+    ),
+    _BY_ID["tinysol"],
 ]

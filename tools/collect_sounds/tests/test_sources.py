@@ -5,12 +5,13 @@ import tarfile
 import zipfile
 from pathlib import Path
 
-from sources import SOURCES, Sound
+from readers import Files, Sound
+from sources import SOURCES
 
 BY = "http://creativecommons.org/licenses/by/3.0/"
 
 
-def sounds(source_id: str, paths: dict[str, Path]) -> list[Sound]:
+def sounds(source_id: str, paths: Files) -> list[Sound]:
     source = next(source for source in SOURCES if source.id == source_id)
     return list(source.sounds(paths))
 
@@ -46,6 +47,24 @@ def test_percussion_reads_its_license_file(tmp_path: Path) -> None:
         "percussion", {"licenses.txt": licenses, "one_shot_percussive_sounds.zip": path}
     )
     assert (clap.key, clap.author, clap.license_url) == ("freesound:7", "Bo", BY)
+
+
+def test_small_percussion_leaves_out_sounds_with_a_better_copy(tmp_path: Path) -> None:
+    by_nc = "http://creativecommons.org/licenses/by-nc/3.0/"
+    licenses = tmp_path / "licenses.txt"
+    licenses.write_text(json.dumps({id: {"username": "Bo", "license": BY} for id in "789"}))
+    folder = "one_shot_percussive_sounds/1"
+    files = {
+        "licenses.txt": licenses,
+        "one_shot_percussive_sounds.zip": make_zip(
+            tmp_path / "p.zip", {f"{folder}/{id}.wav": "x" for id in "789"}
+        ),
+        "FSL10K.zip": make_zip(
+            tmp_path / "l.zip",
+            {"metadata.json": json.dumps({"7": {"license": BY}, "8": {"license": by_nc}})},
+        ),
+    }
+    assert [sound.key for sound in sounds("percussion", files)] == ["freesound:8", "freesound:9"]
 
 
 def test_tinysol_notes_get_their_instrument(tmp_path: Path) -> None:

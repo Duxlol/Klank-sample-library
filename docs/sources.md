@@ -24,6 +24,8 @@ Terms checked on 2026-12-24. The owner approved these sources for the one-time c
   Where a sound is also in FSD50K or the loop set, that copy is kept instead.
 - **Changes over time:** Zenodo files are checked against their published checksums, and the GitHub
   sources are fixed to one commit, so every run gets the same sounds.
+- **Small set:** about 5 GB for trying out the app, taken from the Zenodo sources only. It reads parts
+  of the larger archives over the web instead of downloading them whole.
 
 ## Left out
 

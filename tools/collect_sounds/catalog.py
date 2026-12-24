@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 
 from licenses import License
-from sources import Sound
+from readers import Sound
 
 _FORBIDDEN = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 _RESERVED = re.compile(r"(con|prn|aux|nul|com\d|lpt\d)(\..*)?", re.IGNORECASE)
@@ -43,6 +43,11 @@ class Catalog:
 
     def __contains__(self, key: str) -> bool:
         return key in self._keys
+
+    def bytes_in(self, folder: str) -> int:
+        """Return the size of the sounds saved under one top folder."""
+        sizes = {r.filepath: r.file_size for r in self.records}
+        return sum(size for path, size in sizes.items() if path.startswith(f"{folder}/"))
 
     def add(self, sound: Sound, license: License) -> bool:
         """Save a sound. Return False when an identical file was already here."""

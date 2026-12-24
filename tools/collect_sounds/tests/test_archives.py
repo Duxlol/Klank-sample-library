@@ -2,11 +2,12 @@ import os
 import shutil
 import struct
 import subprocess
+import zipfile
 from pathlib import Path
 
 import pytest
 
-from archives import open_zip
+from archives import audio_entries, open_zip
 
 
 def add_zip64_end_records(last_part: Path) -> None:
@@ -35,3 +36,19 @@ def test_split_zip_gives_back_every_file(tmp_path: Path, zip64: bool) -> None:
 
     with open_zip(parts) as archive:
         assert {name: archive.read(name) for name in archive.namelist()} == contents
+
+
+def test_a_limited_pick_is_spread_over_the_archive(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("archives.BLOCK_SIZE", 200)
+    with zipfile.ZipFile(tmp_path / "a.zip", "w") as archive:
+        archive.writestr("info.json", "{}")
+        for number in range(100):
+            archive.writestr(f"{number:02}.wav", bytes(100))
+    with open_zip([tmp_path / "a.zip"]) as archive:
+        assert audio_entries(archive, 800) == [
+            f"{number:02}.wav" for number in (0, 1, 25, 26, 50, 51, 75, 76)
+        ]
+        assert len(audio_entries(archive, 10**9)) == 100
+        assert len(audio_entries(archive, None)) == 100

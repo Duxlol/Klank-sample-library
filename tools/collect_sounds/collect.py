@@ -18,22 +18,25 @@ from pathlib import Path
 import certifi
 
 from catalog import Catalog
-from download import DownloadError, fetch
+from download import DownloadError, RemoteFile, fetch
 from licenses import allowed_license
-from sources import SOURCES, Source
+from sources import SMALL_SOURCES, SOURCES, Source
 from spreadsheet import write_credits
 
 GB = 1_000_000_000
 SPARE_BYTES = 5 * GB
+SETS = {"small": SMALL_SOURCES, "full": SOURCES}
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--folder", type=Path, default=_program_folder() / "Collected Sounds")
-    parser.add_argument("--only", nargs="+", choices=[source.id for source in SOURCES])
+    parser.add_argument("--set", choices=SETS, help="which collection to get, without asking")
+    parser.add_argument("--only", nargs="+", metavar="SOURCE", help="ids from sources.py")
     parser.add_argument("--no-pause", action="store_true", help="close without waiting for Enter")
     options = parser.parse_args()
-    chosen = [source for source in SOURCES if not options.only or source.id in options.only]
+    sources = SETS[options.set or _ask_which_set()]
+    chosen = [source for source in sources if not options.only or source.id in options.only]
 
     _trust_known_certificates()
     _keep_windows_awake()
@@ -48,6 +51,17 @@ def main() -> int:
     return 0 if succeeded else 1
 
 
+def _ask_which_set() -> str:
+    print("Which collection do you want?\n")
+    print("  1  Small: about 5 GB, to try out the app")
+    print("  2  Full:  about 57 GB, needs 80 GB free and takes several hours\n")
+    print("You can get the small one now and the full one later. It keeps what you have.")
+    while True:
+        answer = input("Type 1 or 2 and press Enter: ").strip()
+        if answer in ("1", "2"):
+            return "small" if answer == "1" else "full"
+
+
 def run(root: Path, sources: list[Source]) -> bool:
     downloads = root / "_downloads"
     downloads.mkdir(parents=True, exist_ok=True)
@@ -57,9 +71,8 @@ def run(root: Path, sources: list[Source]) -> bool:
     finished = root / "finished.txt"
     done = finished.read_text(encoding="utf-8").split() if finished.exists() else []
     pending = [source for source in sources if source.id not in done]
-    missing = bytes_needed(pending, downloads) - shutil.disk_usage(root).free
-    # A resumed source already holds some of its sounds, which this first check can't see.
-    if missing > 0 and not catalog.records:
+    missing = bytes_needed(pending, downloads, catalog) - shutil.disk_usage(root).free
+    if missing > 0:
         print(f"\nThis drive needs about {missing / GB:.0f} GB more free space.")
         print("Free some up, or move this program to a drive with more room and start it there.")
         return False
@@ -86,22 +99,25 @@ def run(root: Path, sources: list[Source]) -> bool:
     return saved_credits and not failed
 
 
-def bytes_needed(sources: list[Source], downloads: Path) -> int:
+def bytes_needed(sources: list[Source], downloads: Path, catalog: Catalog) -> int:
     """Return the most extra space needed at once, as archives are deleted after unpacking."""
     kept = peak = 0
     for source in sources:
         folder = downloads / source.id
         present = sum(f.stat().st_size for f in folder.glob("*")) if folder.exists() else 0
         archives = max(source.download_bytes - present, 0)
-        peak = max(peak, kept + archives + source.unpacked_bytes)
-        kept += source.unpacked_bytes
+        new_sounds = max(source.unpacked_bytes - catalog.bytes_in(source.name), 0)
+        peak = max(peak, kept + archives + new_sounds)
+        kept += new_sounds
     return peak + SPARE_BYTES if sources else 0
 
 
 def _collect(source: Source, catalog: Catalog, folder: Path) -> None:
-    print(f"\n{source.name}: downloading {source.download_bytes / GB:.1f} GB")
+    size = source.unpacked_bytes if source.read_from_web else source.download_bytes
+    print(f"\n{source.name}: downloading about {size / GB:.1f} GB")
     progress = _Progress()
-    paths = {file.name: fetch(file, folder, progress.download) for file in source.files}
+    paths: dict[str, Path | RemoteFile] = {file.name: file for file in source.read_from_web}
+    paths |= {file.name: fetch(file, folder, progress.download) for file in source.files}
     progress.end()
 
     added = duplicates = rejected = damaged = 0
