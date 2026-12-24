@@ -17,12 +17,13 @@ jobs:
           path: dist
           run-id: 51603969065
           github-token: ${{ github.token }}
-      - shell: bash
+      - shell: powershell
         run: |
-          find dist -maxdepth 3 | head -20
-          node tools/check_windows_app/check.mjs "dist\\Sample Library" "$RUNNER_TEMP\\Test Sounds" "$RUNNER_TEMP\\screenshots" || true
-          find dist -path '*data*' | grep -v _internal | head -40
-          cat dist/*/data/backend.log
-      - if: always()
-        shell: powershell
-        run: Get-WinEvent -LogName Application -MaxEvents 30 | Where-Object { $_.LevelDisplayName -eq 'Error' } | Format-List TimeCreated, ProviderName, Message
+          $key = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+          New-Item -Force $key | Out-Null
+          Set-ItemProperty $key -Name 'Sample Library.exe' -Value '--remote-debugging-port=9222'
+          $app = Start-Process "dist\Sample Library\Sample Library.exe" -PassThru
+          Start-Sleep 12
+          Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Select-Object -First 1 | Format-List CommandLine
+          curl.exe -s http://127.0.0.1:9222/json
+          Stop-Process $app
