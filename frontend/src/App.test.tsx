@@ -3,6 +3,9 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { Import, Sample } from "./api/client";
 import { App } from "./App";
 
+const openFolderWindow = vi.hoisted(() => vi.fn<() => Promise<string | null>>());
+vi.mock("@tauri-apps/plugin-dialog", () => ({ open: openFolderWindow }));
+
 const played: string[] = [];
 let samples: Sample[];
 let imports: Import[];
@@ -187,6 +190,25 @@ test("importing a pasted path shows its new sounds and its problems", async () =
   const problems = panel.getByText("1 problem").closest("details");
   if (problems) problems.open = true;
   expect(await panel.findByText("D:\\Pack\\broken.wav: Not audio")).toBeTruthy();
+});
+
+test("the desktop app imports the folder chosen in the Windows folder window", async () => {
+  vi.stubGlobal("isTauri", true);
+  render(<App />);
+  await screen.findByText("kick a.wav");
+  const button = screen.getByRole("button", { name: "Import a folder…" });
+
+  openFolderWindow.mockResolvedValueOnce(null);
+  fireEvent.click(button);
+  await waitFor(() => {
+    expect(openFolderWindow).toHaveBeenCalled();
+  });
+  expect(screen.queryByText("new kick.wav")).toBeNull();
+
+  openFolderWindow.mockResolvedValueOnce("D:\\Drums");
+  fireEvent.click(button);
+  expect(await screen.findByText("new kick.wav")).toBeTruthy();
+  expect(screen.getByText("D:\\Drums")).toBeTruthy();
 });
 
 test("a folder that does not exist shows why it was refused", async () => {

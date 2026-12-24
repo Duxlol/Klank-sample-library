@@ -31,6 +31,11 @@ types: export-openapi
 export-openapi:
     uv run python -m tools.export_openapi
 
+# Build the Windows app in dist/Sample Library. Needs Windows, Rust and PowerShell 7.
+[windows]
+package:
+    pwsh -File tools/package_windows.ps1
+
 [working-directory: 'backend']
 setup-backend:
     uv sync --locked

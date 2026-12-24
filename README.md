@@ -13,6 +13,15 @@ A free, open-source desktop sample library for Windows and FL Studio, in the spi
 
 The [master plan](open_source_sample_library_master_plan.md) has the full design and the order of work. Decisions made along the way are in [docs/decisions.md](docs/decisions.md).
 
+## Try the Windows app
+
+You don't need any developer tools.
+
+1. Open the latest successful run of [Windows app](../../actions/workflows/windows-app.yml) while signed in to GitHub, and download `sample-library-windows`.
+2. Unzip it and open `Sample Library.exe`. The app itself is not signed yet, so Windows may show a warning for an unknown publisher.
+
+The app keeps its database and temporary files in a `data` folder next to the program. It also has a `Test Sounds` folder to try. Delete the unzipped folder to remove everything. Your sounds stay where they are.
+
 ## Run it from source
 
 Install the tools once. On Windows, in PowerShell:
@@ -32,6 +41,8 @@ just dev
 
 Open http://127.0.0.1:5173. Paste the path of a folder to import it, then browse with Up and Down, and press Space to replay. `just setup` also downloads Python if you don't have the right version.
 
+`just package` builds the Windows app. It also needs [Rust](https://www.rust-lang.org/tools/install).
+
 Run `just check` before opening a pull request. `just` on its own lists every command.
 
 ## Layout
@@ -39,7 +50,8 @@ Run `just check` before opening a pull request. `just` on its own lists every co
 | Folder | Contents |
 |---|---|
 | `backend/` | Python API, database and audio analysis |
-| `frontend/` | React interface, and later the Tauri desktop shell |
+| `frontend/` | React interface, with the Tauri desktop app in `src-tauri/` |
+| `tools/` | The check that uses the built Windows app |
 | `docs/` | Decisions and sound source terms |
 
 ## License

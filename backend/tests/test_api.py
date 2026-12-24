@@ -192,3 +192,12 @@ def test_unknown_ids_are_not_found(client: TestClient, path: str) -> None:
     method = "POST" if path.endswith("stop") else "GET"
 
     assert client.request(method, f"/api/{path}").status_code == 404
+
+
+def test_only_the_apps_own_window_may_read_answers(client: TestClient) -> None:
+    def allowed_origin(origin: str) -> str | None:
+        response = client.get("/api/samples", headers={"Origin": origin})
+        return response.headers.get("access-control-allow-origin")
+
+    assert allowed_origin("http://tauri.localhost") == "http://tauri.localhost"
+    assert allowed_origin("https://evil.example") is None
