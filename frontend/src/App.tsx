@@ -1,4 +1,6 @@
 import { useDeferredValue, useState } from "react";
+import { AnalysisBar } from "./analysis/AnalysisBar";
+import { useAnalysis } from "./analysis/useAnalysis";
 import { ImportPanel } from "./imports/ImportPanel";
 import { useImports } from "./imports/useImports";
 import { SampleList } from "./samples/SampleList";
@@ -7,6 +9,7 @@ export function App() {
   const [search, setSearch] = useState("");
   const query = useDeferredValue(search.trim());
   const { imports, running, error, refresh } = useImports();
+  const tagging = useAnalysis(running);
   const [importsStarted, setImportsStarted] = useState(0);
   const hasNewSounds = imports.some((item) => item.status === "running" && item.files_added > 0);
   // A new key starts a fresh list: for each search, when an import starts, when it has found its
@@ -41,7 +44,8 @@ export function App() {
           setImportsStarted((count) => count + 1);
         }}
       />
-      <SampleList key={listKey} query={query} />
+      <AnalysisBar analysis={tagging.analysis} error={tagging.error} onChange={tagging.update} />
+      <SampleList key={listKey} query={query} analyzed={tagging.analysis?.analyzed ?? 0} />
     </main>
   );
 }
