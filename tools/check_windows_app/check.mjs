@@ -27,6 +27,17 @@ function sendKeys(keys) {
   execFileSync("powershell", ["-NoProfile", "-Command", script]);
 }
 
+function appIsInFront() {
+  const script = `Add-Type -Namespace Native -Name Window -MemberDefinition '
+      [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+      [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);'
+    $process = 0
+    [void][Native.Window]::GetWindowThreadProcessId([Native.Window]::GetForegroundWindow(), [ref]$process)
+    $process`;
+  const front = execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" });
+  return Number(front) === app.pid;
+}
+
 function backendIsRunning() {
   const script = "(Get-Process python -ErrorAction SilentlyContinue).Path";
   const paths = execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" });
@@ -108,6 +119,17 @@ try {
   if ((await dragRow(0, "-Cancel")) !== null) throw new Error("Esc did not cancel the drag");
   if ((await dragRow(0)) === null) throw new Error("Dragging after Esc did not work");
   console.log("ok: Esc cancels a drag, and the next one works");
+
+  const otherProgram = spawn("notepad.exe");
+  await waitFor("another program to come in front", () => !appIsInFront());
+  sendKeys("^+ ");
+  await waitFor("the hotkey to bring the app in front", appIsInFront);
+  sendKeys("^+ ");
+  await waitFor("the hotkey to hide the app", () => !appIsInFront());
+  sendKeys("^+ ");
+  await waitFor("the hotkey to show the hidden app", appIsInFront);
+  otherProgram.kill();
+  console.log("ok: Ctrl+Shift+Space shows and hides the app");
 
   execFileSync("taskkill", ["/PID", String(app.pid)]);
   await waitFor("the app to close", () => app.exitCode !== null);
