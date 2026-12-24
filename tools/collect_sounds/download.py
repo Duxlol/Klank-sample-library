@@ -13,7 +13,7 @@ from http.client import HTTPException
 from pathlib import Path
 from typing import Any
 
-# Zenodo sends about 1 MB/s per connection. Four at once measured about 3.5 MB/s, and eight
+# Zenodo sends about 1 MB/s per connection. Four at once is faster, and eight
 # were slower again.
 CONNECTIONS = 4
 PART_SIZE = 4 << 20

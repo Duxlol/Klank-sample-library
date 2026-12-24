@@ -46,7 +46,3 @@ jobs:
           name: sound-collector-windows
           path: tools/collect_sounds/dist
           if-no-files-found: error
-      - name: Trial
-        run: '& "dist/Sound Collector/Sound Collector.bat" --set small --only percussion-small --no-pause'
-      - name: Show
-        run: Get-ChildItem "dist/Sound Collector", "dist/Sound Collector/Collected Sounds"

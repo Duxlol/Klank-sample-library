@@ -30,7 +30,9 @@ SETS = {"small": SMALL_SOURCES, "full": SOURCES}
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--folder", type=Path, default=Path(__file__).resolve().parent / "Collected Sounds")
+    parser.add_argument(
+        "--folder", type=Path, default=Path(__file__).resolve().parent / "Collected Sounds"
+    )
     parser.add_argument("--set", choices=SETS, help="which collection to get, without asking")
     parser.add_argument("--only", nargs="+", metavar="SOURCE", help="ids from sources.py")
     parser.add_argument("--no-pause", action="store_true", help="close without waiting for Enter")
