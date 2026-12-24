@@ -153,9 +153,11 @@ try {
   await waitFor("the folder window", () => titleInFront() === "Choose a folder of sounds");
   await sleep(2000);
   await window.screenshot(path.join(screenshotFolder, "1-empty.png"));
-  sendKeys(soundFolder);
+  let attempt = 0;
   await waitFor("the imported sounds", async () => {
     if (await window.shows(allSounds)) return true;
+    // Keys can still get lost, so the path is typed again when nothing has come of it.
+    if (attempt++ % 4 === 0) sendKeys(`^a${soundFolder}`);
     // The first Enter opens the folder, and a later one chooses it.
     sendKeys("{ENTER}");
     await sleep(2000);
@@ -301,6 +303,7 @@ try {
   console.log(`::error::${error.message.replaceAll("\n", "%0A")}`);
   console.log("The backend's log:", readFileSync(path.join(appFolder, "data/backend.log"), "utf8"));
   console.log("The window showed:", await window.evaluate("location.href + document.body.innerText"));
+  console.log("The window in front:", titleInFront());
   await window.screenshot(path.join(screenshotFolder, "failed.png"));
   throw error;
 }
