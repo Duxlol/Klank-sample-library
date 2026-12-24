@@ -37,7 +37,7 @@ export async function connect() {
 
   return {
     evaluate,
-    shows: (text) => evaluate(`document.body.innerText.includes(${JSON.stringify(text)})`),
+    shows: (text) => evaluate(`document.body?.innerText.includes(${JSON.stringify(text)}) ?? false`),
     click: (text) =>
       evaluate(`[...document.querySelectorAll("button")]
         .find((button) => button.innerText === ${JSON.stringify(text)}).click()`),
