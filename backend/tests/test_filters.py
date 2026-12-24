@@ -1,11 +1,12 @@
 import sqlite3
-from typing import Any
+from typing import Any, get_args
+from urllib.parse import quote
 
 import pytest
 from fastapi.testclient import TestClient
 
 from app.db.samples import search_samples
-from app.search.filters import Filters
+from app.search.filters import Filters, KeyMode, KeyRoot
 from tests.library import add_sound
 
 
@@ -148,3 +149,51 @@ def test_the_unfiltered_list_is_not_sorted_each_time(library: sqlite3.Connection
 
     plan = [row["detail"] for row in library.execute(f"EXPLAIN QUERY PLAN {statements[0]}")]
     assert not any("TEMP B-TREE" in step for step in plan)
+
+
+def test_loops_fit_a_project_with_little_stretching(
+    client: TestClient, library: sqlite3.Connection
+) -> None:
+    for bpm in (82, 83, 101, 102, 46, 184, 130):
+        add_sound(library, f"loop {bpm}.wav", sample_type="loop", bpm=bpm)
+    add_sound(library, "loop without bpm.wav", sample_type="loop")
+    add_sound(library, "kick.wav", sample_type="one_shot")
+    add_sound(library, "hit 130.wav", sample_type="one_shot", bpm=130)
+    add_sound(library, "not analyzed.wav")
+    add_sound(library, "corrected.wav", sample_type="loop", bpm=130, corrections={"bpm": "92"})
+
+    assert set(found(client, "project_bpm=92")) == {
+        "loop 83.wav",
+        "loop 101.wav",
+        "loop 46.wav",
+        "loop 184.wav",
+        "kick.wav",
+        "hit 130.wav",
+        "not analyzed.wav",
+        "corrected.wav",
+    }
+
+
+@pytest.mark.parametrize(
+    ("project_key", "fitting"),
+    [
+        ("A minor", {"A minor", "C major", "E minor", "G major", "D minor", "F major"}),
+        ("B major", {"B major", "G# minor", "F# major", "D# minor", "E major", "C# minor"}),
+    ],
+)
+def test_sounds_in_related_keys_fit_a_project(
+    client: TestClient, library: sqlite3.Connection, project_key: str, fitting: set[str]
+) -> None:
+    for root in get_args(KeyRoot):
+        for mode in get_args(KeyMode):
+            add_sound(library, f"{root} {mode}", key_root=root, key_mode=mode)
+    add_sound(library, "no key")
+
+    fits = found(client, f"project_key={quote(project_key)}&limit=50")
+
+    assert set(fits) == fitting | {"no key"}
+
+
+def test_a_project_needs_a_real_tempo_and_key(client: TestClient) -> None:
+    assert client.get("/api/samples?project_bpm=0").status_code == 422
+    assert client.get("/api/samples?project_key=H%20minor").status_code == 422

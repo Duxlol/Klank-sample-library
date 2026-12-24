@@ -12,6 +12,9 @@ SampleType = Literal["one_shot", "loop", "unknown"]
 
 KEY_PATTERN = f"^({'|'.join(get_args(KeyRoot))}) ({'|'.join(get_args(KeyMode))})$"
 
+# How far a loop can be slowed down or sped up before it clearly sounds different.
+MOST_STRETCH = 0.1
+
 Condition = tuple[str, list[str | float]]
 
 
@@ -78,6 +81,17 @@ class Filters(BaseModel):
     recently_used: bool = Field(
         default=False, description="Only show sounds that were dragged out of the app."
     )
+    project_bpm: float | None = Field(
+        default=None,
+        gt=0,
+        description="Leave out loops that need much stretching to play at this BPM, or at half or"
+        " double speed, and loops without a BPM.",
+    )
+    project_key: str | None = Field(
+        default=None,
+        pattern=KEY_PATTERN,
+        description="Leave out sounds in a key that is not closely related to this one.",
+    )
 
 
 def matching(filters: Filters) -> Condition:
@@ -140,6 +154,11 @@ def matching(filters: Filters) -> Condition:
         )
     if filters.recently_used:
         conditions.append(("samples.id IN (SELECT sample_id FROM drags)", []))
+    if filters.project_bpm is not None:
+        conditions.append(_fits_tempo(filters.project_bpm))
+    if filters.project_key is not None:
+        fits, values = _one_of(KEY, _related_keys(filters.project_key))
+        conditions.append((f"({KEY}) IS NULL OR {fits}", values))
     return (
         " AND ".join(f"({sql})" for sql, _ in conditions),
         [value for _, values in conditions for value in values],
@@ -154,11 +173,35 @@ def needs_analysis(filters: Filters) -> bool:
         or filters.key
         or filters.bpm_min is not None
         or filters.bpm_max is not None
+        or filters.project_bpm is not None
+        or filters.project_key is not None
     )
 
 
 def _one_of(expression: str, values: list[str] | list[SampleType]) -> Condition:
     return f"{expression} IN ({', '.join('?' * len(values))})", list(values)
+
+
+def _fits_tempo(project_bpm: float) -> Condition:
+    tempos = (project_bpm, project_bpm / 2, project_bpm * 2)
+    in_range = " OR ".join([f"{BPM} BETWEEN ? AND ?"] * len(tempos))
+    limits = [bpm * (1 + change) for bpm in tempos for change in (-MOST_STRETCH, MOST_STRETCH)]
+    # The tempo of a one-shot does not matter. A sound that is not analyzed yet may still fit.
+    condition = f"{SAMPLE_TYPE} = 'one_shot' OR ({SAMPLE_TYPE} = 'unknown' AND {BPM} IS NULL)"
+    return f"{condition} OR {in_range}", list(limits)
+
+
+def _related_keys(key: str) -> list[str]:
+    """Return the keys that share at least six of their seven notes with this one."""
+    pitches = get_args(KeyRoot)
+    root, mode = key.split(" ")
+    # A minor key has the notes of the major key three semitones up.
+    major = pitches.index(root) + (3 if mode == "minor" else 0)
+    # Moving seven semitones either way changes a single note.
+    majors = (major, major + 7, major - 7)
+    return [f"{pitches[pitch % 12]} major" for pitch in majors] + [
+        f"{pitches[(pitch - 3) % 12]} minor" for pitch in majors
+    ]
 
 
 def _licensed(licenses: list[str]) -> Condition:

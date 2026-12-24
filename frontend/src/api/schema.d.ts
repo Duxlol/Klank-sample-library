@@ -734,6 +734,10 @@ export interface operations {
                 collection?: number | null;
                 /** @description Only show sounds that were dragged out of the app. */
                 recently_used?: boolean;
+                /** @description Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM. */
+                project_bpm?: number | null;
+                /** @description Leave out sounds in a key that is not closely related to this one. */
+                project_key?: string | null;
                 limit?: number;
                 offset?: number;
             };
@@ -786,6 +790,10 @@ export interface operations {
                 collection?: number | null;
                 /** @description Only show sounds that were dragged out of the app. */
                 recently_used?: boolean;
+                /** @description Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM. */
+                project_bpm?: number | null;
+                /** @description Leave out sounds in a key that is not closely related to this one. */
+                project_key?: string | null;
             };
             header?: never;
             path?: never;
@@ -836,6 +844,10 @@ export interface operations {
                 collection?: number | null;
                 /** @description Only show sounds that were dragged out of the app. */
                 recently_used?: boolean;
+                /** @description Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM. */
+                project_bpm?: number | null;
+                /** @description Leave out sounds in a key that is not closely related to this one. */
+                project_key?: string | null;
             };
             header?: never;
             path?: never;
@@ -886,6 +898,10 @@ export interface operations {
                 collection?: number | null;
                 /** @description Only show sounds that were dragged out of the app. */
                 recently_used?: boolean;
+                /** @description Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM. */
+                project_bpm?: number | null;
+                /** @description Leave out sounds in a key that is not closely related to this one. */
+                project_key?: string | null;
                 limit?: number;
                 offset?: number;
                 description: string;
@@ -939,6 +955,10 @@ export interface operations {
                 collection?: number | null;
                 /** @description Only show sounds that were dragged out of the app. */
                 recently_used?: boolean;
+                /** @description Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM. */
+                project_bpm?: number | null;
+                /** @description Leave out sounds in a key that is not closely related to this one. */
+                project_key?: string | null;
                 limit?: number;
                 offset?: number;
             };

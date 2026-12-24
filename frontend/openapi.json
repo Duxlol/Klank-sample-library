@@ -217,6 +217,44 @@
             "description": "Only show sounds that were dragged out of the app."
           },
           {
+            "name": "project_bpm",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM.",
+              "title": "Project Bpm"
+            },
+            "description": "Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM."
+          },
+          {
+            "name": "project_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(C|C#|D|D#|E|F|F#|G|G#|A|A#|B) (major|minor)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Leave out sounds in a key that is not closely related to this one.",
+              "title": "Project Key"
+            },
+            "description": "Leave out sounds in a key that is not closely related to this one."
+          },
+          {
             "name": "limit",
             "in": "query",
             "required": false,
@@ -457,6 +495,44 @@
               "title": "Recently Used"
             },
             "description": "Only show sounds that were dragged out of the app."
+          },
+          {
+            "name": "project_bpm",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM.",
+              "title": "Project Bpm"
+            },
+            "description": "Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM."
+          },
+          {
+            "name": "project_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(C|C#|D|D#|E|F|F#|G|G#|A|A#|B) (major|minor)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Leave out sounds in a key that is not closely related to this one.",
+              "title": "Project Key"
+            },
+            "description": "Leave out sounds in a key that is not closely related to this one."
           }
         ],
         "responses": {
@@ -676,6 +752,44 @@
               "title": "Recently Used"
             },
             "description": "Only show sounds that were dragged out of the app."
+          },
+          {
+            "name": "project_bpm",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM.",
+              "title": "Project Bpm"
+            },
+            "description": "Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM."
+          },
+          {
+            "name": "project_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(C|C#|D|D#|E|F|F#|G|G#|A|A#|B) (major|minor)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Leave out sounds in a key that is not closely related to this one.",
+              "title": "Project Key"
+            },
+            "description": "Leave out sounds in a key that is not closely related to this one."
           }
         ],
         "responses": {
@@ -899,6 +1013,44 @@
               "title": "Recently Used"
             },
             "description": "Only show sounds that were dragged out of the app."
+          },
+          {
+            "name": "project_bpm",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM.",
+              "title": "Project Bpm"
+            },
+            "description": "Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM."
+          },
+          {
+            "name": "project_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(C|C#|D|D#|E|F|F#|G|G#|A|A#|B) (major|minor)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Leave out sounds in a key that is not closely related to this one.",
+              "title": "Project Key"
+            },
+            "description": "Leave out sounds in a key that is not closely related to this one."
           },
           {
             "name": "limit",
@@ -1161,6 +1313,44 @@
               "title": "Recently Used"
             },
             "description": "Only show sounds that were dragged out of the app."
+          },
+          {
+            "name": "project_bpm",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM.",
+              "title": "Project Bpm"
+            },
+            "description": "Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM."
+          },
+          {
+            "name": "project_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(C|C#|D|D#|E|F|F#|G|G#|A|A#|B) (major|minor)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Leave out sounds in a key that is not closely related to this one.",
+              "title": "Project Key"
+            },
+            "description": "Leave out sounds in a key that is not closely related to this one."
           },
           {
             "name": "limit",

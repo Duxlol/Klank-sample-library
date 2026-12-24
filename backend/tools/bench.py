@@ -26,6 +26,7 @@ FILTERS = (
     "sample_type=loop&bpm_min=85&bpm_max=95",
     "category=Bass&sample_type=loop&key=A%20minor&key=C%20major",
     "tags=badus&tags=lomi&category=FX",
+    "project_bpm=92&project_key=A%20minor",
 )
 
 
