@@ -19,4 +19,9 @@ jobs:
         with:
           enable-cache: false
       - run: uv tool install rust-just==1.60.0
-      - run: just eval --github
+      - shell: bash
+        run: |
+          if ! just eval --github 2>&1 | tee log.txt; then
+            echo "::error title=log::$(tail -c 3500 log.txt | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"
+            exit 1
+          fi
