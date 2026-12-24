@@ -1,0 +1,94 @@
+"""Times the API's requests against a made-up library in a temporary folder."""
+
+import argparse
+import math
+import os
+import sys
+import tempfile
+import time
+from contextlib import closing
+from typing import NamedTuple
+
+from fastapi.testclient import TestClient
+
+from app.db.database import connect, migrate
+from app.main import app
+from app.settings import database_path
+from tools.made_up_library import fill
+
+DEFAULT_SAMPLES = 80_000
+ROUNDS = 40
+
+
+class Case(NamedTuple):
+    name: str
+    limit_ms: int
+    urls: list[str]
+    """Requests of one kind. Each round sends the next one."""
+
+
+def cases(sample_count: int) -> list[Case]:
+    last_page = max(sample_count - 100, 0)
+    return [
+        Case("First page", 100, ["/api/samples"]),
+        Case("Middle of the list", 100, [f"/api/samples?offset={last_page // 2}"]),
+        Case("End of the list", 100, [f"/api/samples?offset={last_page}"]),
+        Case(
+            "File name search",
+            100,
+            [f"/api/samples?q={words}" for words in ("kick", "sna", "pad dus", "nothing-like-it")],
+        ),
+    ]
+
+
+def time_case(client: TestClient, case: Case, rounds: int) -> list[float]:
+    """Return how long each round took in milliseconds, shortest first."""
+    client.get(case.urls[0]).raise_for_status()
+    times = []
+    for number in range(rounds):
+        started = time.perf_counter()
+        response = client.get(case.urls[number % len(case.urls)])
+        times.append((time.perf_counter() - started) * 1000)
+        response.raise_for_status()
+    return sorted(times)
+
+
+def percentile(sorted_times: list[float], percent: int) -> float:
+    return sorted_times[math.ceil(len(sorted_times) * percent / 100) - 1]
+
+
+def run(sample_count: int, rounds: int) -> bool:
+    """Print a table of times. Return whether 95% of every kind of request met its limit."""
+    with closing(connect(database_path())) as connection:
+        migrate(connection)
+        fill(connection, sample_count)
+
+    print(f"{sample_count:,} made-up sounds, {rounds} requests of each kind, in milliseconds\n")
+    print(f"{'Request':<24}{'Typical':>9}{'95% under':>11}{'Limit':>7}")
+    all_met = True
+    with TestClient(app, base_url="http://127.0.0.1") as client:
+        for case in cases(sample_count):
+            times = time_case(client, case, rounds)
+            slowest = percentile(times, 95)
+            met = slowest < case.limit_ms
+            all_met = all_met and met
+            print(
+                f"{case.name:<24}{percentile(times, 50):>9.1f}{slowest:>11.1f}{case.limit_ms:>7}"
+                f"{'' if met else '  over the limit'}"
+            )
+    return all_met
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--samples", type=int, default=DEFAULT_SAMPLES)
+    parser.add_argument("--rounds", type=int, default=ROUNDS)
+    arguments = parser.parse_args()
+    with tempfile.TemporaryDirectory(prefix="sample-library-bench-") as folder:
+        # Keeps the owner's real library out of it.
+        os.environ["SAMPLE_LIBRARY_DATA_DIR"] = folder
+        return 0 if run(arguments.samples, arguments.rounds) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -22,6 +22,11 @@ format: format-frontend
     uv run ruff check --fix
     uv run ruff format
 
+# Time the API against 80,000 made-up sounds, without touching the real library
+[working-directory: 'backend']
+bench *arguments:
+    uv run python -m tools.bench {{ arguments }}
+
 # Update the frontend's API types after changing the backend's API
 types: export-openapi
     cd frontend && npm run types
