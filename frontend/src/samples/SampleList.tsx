@@ -6,6 +6,7 @@ import {
   errorMessage,
   fetchSamples,
   type OptionCount,
+  recordDrag,
   type Sample,
   setFavorite,
 } from "../api/client";
@@ -98,7 +99,12 @@ export function SampleList({
     const sample = sampleAt(index);
     if (!sample) return;
     setProblem(null);
-    dragFile(sample).catch((reason: unknown) => {
+    const remember = () => {
+      recordDrag(sample.id).catch((reason: unknown) => {
+        setProblem(`The sound could not be added to recently used: ${errorMessage(reason)}`);
+      });
+    };
+    dragFile(sample, remember).catch((reason: unknown) => {
       setProblem(`The sound could not be dragged: ${errorMessage(reason)}`);
     });
   };

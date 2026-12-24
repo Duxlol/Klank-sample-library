@@ -62,6 +62,11 @@ export async function setFavorite(sampleId: number, favorite: boolean) {
   });
 }
 
+/** Remembers that the sound was dragged out of the app just now. */
+export async function recordDrag(sampleId: number) {
+  await request(`/api/samples/${String(sampleId)}/drags`, { method: "POST" });
+}
+
 export function fetchCollections() {
   return fetchJson<Collection[]>("/api/collections");
 }

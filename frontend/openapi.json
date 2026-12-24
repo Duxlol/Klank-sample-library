@@ -205,6 +205,18 @@
             "description": "The id of a collection."
           },
           {
+            "name": "recently_used",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only show sounds that were dragged out of the app.",
+              "default": false,
+              "title": "Recently Used"
+            },
+            "description": "Only show sounds that were dragged out of the app."
+          },
+          {
             "name": "limit",
             "in": "query",
             "required": false,
@@ -433,6 +445,18 @@
               "title": "Collection"
             },
             "description": "The id of a collection."
+          },
+          {
+            "name": "recently_used",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only show sounds that were dragged out of the app.",
+              "default": false,
+              "title": "Recently Used"
+            },
+            "description": "Only show sounds that were dragged out of the app."
           }
         ],
         "responses": {
@@ -640,6 +664,18 @@
               "title": "Collection"
             },
             "description": "The id of a collection."
+          },
+          {
+            "name": "recently_used",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only show sounds that were dragged out of the app.",
+              "default": false,
+              "title": "Recently Used"
+            },
+            "description": "Only show sounds that were dragged out of the app."
           }
         ],
         "responses": {
@@ -851,6 +887,18 @@
               "title": "Collection"
             },
             "description": "The id of a collection."
+          },
+          {
+            "name": "recently_used",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only show sounds that were dragged out of the app.",
+              "default": false,
+              "title": "Recently Used"
+            },
+            "description": "Only show sounds that were dragged out of the app."
           },
           {
             "name": "limit",
@@ -1103,6 +1151,18 @@
             "description": "The id of a collection."
           },
           {
+            "name": "recently_used",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only show sounds that were dragged out of the app.",
+              "default": false,
+              "title": "Recently Used"
+            },
+            "description": "Only show sounds that were dragged out of the app."
+          },
+          {
             "name": "limit",
             "in": "query",
             "required": false,
@@ -1302,6 +1362,39 @@
       "delete": {
         "summary": "Remove Favorite",
         "operationId": "remove_favorite_api_samples__sample_id__favorite_delete",
+        "parameters": [
+          {
+            "name": "sample_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Sample Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/samples/{sample_id}/drags": {
+      "post": {
+        "summary": "Record Drag",
+        "description": "Remember that the sound was dragged out of the app just now.",
+        "operationId": "record_drag_api_samples__sample_id__drags_post",
         "parameters": [
           {
             "name": "sample_id",

@@ -161,6 +161,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/samples/{sample_id}/drags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Drag
+         * @description Remember that the sound was dragged out of the app just now.
+         */
+        post: operations["record_drag_api_samples__sample_id__drags_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/samples/{sample_id}/audio": {
         parameters: {
             query?: never;
@@ -712,6 +732,8 @@ export interface operations {
                 missing?: boolean;
                 /** @description The id of a collection. */
                 collection?: number | null;
+                /** @description Only show sounds that were dragged out of the app. */
+                recently_used?: boolean;
                 limit?: number;
                 offset?: number;
             };
@@ -762,6 +784,8 @@ export interface operations {
                 missing?: boolean;
                 /** @description The id of a collection. */
                 collection?: number | null;
+                /** @description Only show sounds that were dragged out of the app. */
+                recently_used?: boolean;
             };
             header?: never;
             path?: never;
@@ -810,6 +834,8 @@ export interface operations {
                 missing?: boolean;
                 /** @description The id of a collection. */
                 collection?: number | null;
+                /** @description Only show sounds that were dragged out of the app. */
+                recently_used?: boolean;
             };
             header?: never;
             path?: never;
@@ -858,6 +884,8 @@ export interface operations {
                 missing?: boolean;
                 /** @description The id of a collection. */
                 collection?: number | null;
+                /** @description Only show sounds that were dragged out of the app. */
+                recently_used?: boolean;
                 limit?: number;
                 offset?: number;
                 description: string;
@@ -909,6 +937,8 @@ export interface operations {
                 missing?: boolean;
                 /** @description The id of a collection. */
                 collection?: number | null;
+                /** @description Only show sounds that were dragged out of the app. */
+                recently_used?: boolean;
                 limit?: number;
                 offset?: number;
             };
@@ -1065,6 +1095,35 @@ export interface operations {
         };
     };
     remove_favorite_api_samples__sample_id__favorite_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sample_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_drag_api_samples__sample_id__drags_post: {
         parameters: {
             query?: never;
             header?: never;

@@ -147,6 +147,12 @@ try {
   if ((await dragRow(0, "-Cancel")) !== null) throw new Error("Esc did not cancel the drag");
   if ((await dragRow(0)) === null) throw new Error("Dragging after Esc did not work");
   console.log("ok: Esc cancels a drag, and the next one works");
+  await waitFor("every finished drag, but not the cancelled one, to be remembered", () =>
+    window.evaluate(`performance.getEntriesByType("resource")
+      .filter(({ name, responseStatus }) => name.endsWith("/drags") && responseStatus === 204)
+      .length === ${sounds.length + 1}`),
+  );
+  console.log("ok: finished drags are remembered as recently used");
 
   const otherProgram = spawn("notepad.exe");
   await waitFor("another program to come in front", () => !appIsInFront());

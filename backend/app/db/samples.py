@@ -21,18 +21,23 @@ from app.search.filters import (
 def search_samples(
     connection: sqlite3.Connection, filters: Filters, limit: int, offset: int
 ) -> tuple[int, list[sqlite3.Row]]:
-    """Return how many sounds match and one page of them."""
+    """Return how many sounds match and one page of them.
+
+    They are sorted by name, or by when they were last dragged if only those are shown.
+    """
     condition, values = matching(filters)
     # Walking the name index saves sorting, but looking up each sound's analysis in that order is
     # slower than sorting the matches.
-    source = SOUNDS if needs_analysis(filters) else SOUNDS_BY_NAME
+    source = SOUNDS if needs_analysis(filters) or filters.recently_used else SOUNDS_BY_NAME
+    order = "filename COLLATE NOCASE, samples.id"
+    if filters.recently_used:
+        order = "(SELECT max(id) FROM drags WHERE sample_id = samples.id) DESC"
     # Reading every matching id gives the total and any page in one go, however far down it is.
     cursor = connection.cursor()
     cursor.row_factory = None  # Plain tuples, because named rows add up over a whole library.
     matches = cursor.execute(
         f"""
-        SELECT samples.id FROM {source} WHERE {condition}
-        ORDER BY filename COLLATE NOCASE, samples.id
+        SELECT samples.id FROM {source} WHERE {condition} ORDER BY {order}
         """,  # noqa: S608
         values,
     ).fetchall()
@@ -41,8 +46,8 @@ def search_samples(
 
 
 def read_samples(connection: sqlite3.Connection, sample_ids: list[int]) -> list[sqlite3.Row]:
-    """Return what the list shows about these sounds, sorted by name."""
-    return connection.execute(
+    """Return what the list shows about these sounds, in this order. Skips unknown ones."""
+    rows = connection.execute(
         f"""
         SELECT samples.id, filename, duration_ms, analysis.loudness,
             {CATEGORY} AS category, {SUB_CATEGORY} AS sub_category, {SAMPLE_TYPE} AS sample_type,
@@ -54,10 +59,11 @@ def read_samples(connection: sqlite3.Connection, sample_ids: list[int]) -> list[
              AS is_missing,
             EXISTS (SELECT 1 FROM favorites WHERE sample_id = samples.id) AS is_favorite
         FROM {SOUNDS} WHERE samples.id IN ({", ".join("?" * len(sample_ids))})
-        ORDER BY filename COLLATE NOCASE, samples.id
         """,  # noqa: S608
         sample_ids,
-    ).fetchall()
+    )
+    found = {row["id"]: row for row in rows}
+    return [found[sample_id] for sample_id in sample_ids if sample_id in found]
 
 
 def find_file(connection: sqlite3.Connection, sample_id: int) -> tuple[Path, str] | None:

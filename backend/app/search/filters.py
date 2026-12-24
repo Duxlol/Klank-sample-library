@@ -75,6 +75,9 @@ class Filters(BaseModel):
         default=False, description="Only show sounds whose file was gone at the last import."
     )
     collection: int | None = Field(default=None, description="The id of a collection.")
+    recently_used: bool = Field(
+        default=False, description="Only show sounds that were dragged out of the app."
+    )
 
 
 def matching(filters: Filters) -> Condition:
@@ -135,6 +138,8 @@ def matching(filters: Filters) -> Condition:
                 [filters.collection],
             )
         )
+    if filters.recently_used:
+        conditions.append(("samples.id IN (SELECT sample_id FROM drags)", []))
     return (
         " AND ".join(f"({sql})" for sql, _ in conditions),
         [value for _, values in conditions for value in values],

@@ -120,6 +120,7 @@ function respond(url: URL, init?: RequestInit): Response {
       collections: collected.includes(id) ? [1] : [],
     });
   }
+  if (path.endsWith("/drags")) return new Response(null, { status: 204 });
   if (path.endsWith("/favorite")) {
     if (path.includes("/3/"))
       return Response.json({ detail: "The disk is full." }, { status: 500 });
@@ -498,8 +499,21 @@ test("an unsure kind is marked until the user confirms it", async () => {
 
 test("dragging a sound in the desktop app drags its original file", async () => {
   const invoke = vi.fn<(command: string, args: { item: string[] }) => Promise<void>>();
+  let sendToChannel: (message: unknown) => void = vi.fn();
   vi.stubGlobal("isTauri", true);
-  vi.stubGlobal("__TAURI_INTERNALS__", { invoke, transformCallback: () => 1 });
+  vi.stubGlobal("__TAURI_INTERNALS__", {
+    invoke,
+    transformCallback: (callback: typeof sendToChannel) => {
+      sendToChannel = callback;
+      return 1;
+    },
+  });
+  const endDrag = (result: string) => {
+    act(() => {
+      sendToChannel({ index: 0, message: { result } });
+    });
+  };
+  const remembered = () => requests.filter((request) => request.endsWith("/drags"));
   samples = [sample(1, "kick.wav"), sample(2, "gone.wav", { is_missing: true })];
   render(<App />);
   const row = (await screen.findByText("kick.wav")).closest("[role=option]");
@@ -511,11 +525,26 @@ test("dragging a sound in the desktop app drags its original file", async () => 
   expect(invoke.mock.calls[0]?.[0]).toBe("plugin:drag|start_drag");
   expect(invoke.mock.calls[0]?.[1].item).toEqual(["D:\\Pack\\kick.wav"]);
 
-  // Letting go over this window is not a request to import the sound.
+  endDrag("Dropped");
+  expect(remembered()).toEqual(["/api/samples/1/drags"]);
+
+  invoke.mockResolvedValueOnce();
+  fireEvent.dragStart(row);
+  endDrag("Cancel");
+  expect(remembered()).toHaveLength(1);
+
+  // Letting go over this window is not a request to import the sound, and does not use it.
+  invoke.mockResolvedValueOnce();
+  fireEvent.dragStart(row);
   act(() => {
     dropOnWindow({ payload: { type: "enter", paths: ["D:\\Pack\\kick.wav"] } });
   });
   expect(screen.queryByText("Drop the folder to add its sounds")).toBeNull();
+  act(() => {
+    dropOnWindow({ payload: { type: "drop", paths: ["D:\\Pack\\kick.wav"] } });
+  });
+  endDrag("Dropped");
+  expect(remembered()).toHaveLength(1);
 
   invoke.mockRejectedValueOnce("no such file");
   fireEvent.dragStart(row);
