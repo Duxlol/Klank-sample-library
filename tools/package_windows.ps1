@@ -31,6 +31,17 @@ if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notm
     throw "python.exe is not signed by the Python Software Foundation: $($signature.Status)"
 }
 
+# The AI engine needs Microsoft's Visual C++ files, which many PCs do not have. Microsoft allows
+# programs to bring them along unchanged:
+# https://learn.microsoft.com/visualstudio/releases/2026/redistribution
+$vswhere = "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe"
+$runtime = & $vswhere -products * -find 'VC/Redist/MSVC/*/x64/Microsoft.VC*.CRT/msvcp140.dll' |
+    Get-Item | Sort-Object { $_.VersionInfo.FileVersionRaw } | Select-Object -Last 1
+if (-not $runtime) { throw 'Install the C++ build tools of Visual Studio, which Rust needs too' }
+Write-Host "Visual C++ files: $runtime, $($runtime.VersionInfo.FileVersionRaw)"
+# All of them, because Python's own copy of one can be older than the others.
+Copy-Item "$($runtime.Directory)/*.dll" $backend -Force
+
 $requirements = Join-Path ([IO.Path]::GetTempPath()) 'sample-library-requirements.txt'
 uv export --project backend --locked --no-dev --group models --output-file $requirements --quiet
 uv pip install --target "$backend/packages" --python-version 3.13 --require-hashes --requirements $requirements

@@ -65,3 +65,5 @@ Run `just check` before opening a pull request. `just` on its own lists every co
 ## License
 
 The code is under the [MIT License](LICENSE). It does not cover sounds you import or download, which keep their own licenses.
+
+The Windows app also contains Microsoft's Visual C++ files, unchanged and under [Microsoft's terms](https://learn.microsoft.com/visualstudio/releases/2026/redistribution).
