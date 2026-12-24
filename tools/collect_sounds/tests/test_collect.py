@@ -67,6 +67,18 @@ def test_a_stopped_run_continues_without_repeating_sounds(tmp_path: Path) -> Non
     assert [record.key for record in Catalog(tmp_path).records] == ["a", "b"]
 
 
+def test_finished_run_leaves_no_downloads_and_does_not_start_over(tmp_path: Path) -> None:
+    assert collect.run(tmp_path, [source([sound("a", b"1")])])
+    assert {path.name for path in tmp_path.iterdir()} == {
+        "Credits.xlsx",
+        "Drums",
+        "finished.txt",
+        "sounds.jsonl",
+    }
+    assert collect.run(tmp_path, [source([sound("b", b"2")])])
+    assert [record.key for record in Catalog(tmp_path).records] == ["a"]
+
+
 def test_one_damaged_sound_does_not_stop_the_rest(tmp_path: Path) -> None:
     def damaged() -> bytes:
         raise zipfile.BadZipFile("bad checksum")

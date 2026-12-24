@@ -76,14 +76,14 @@ def open_split_zip(files: list[BinaryIO], sizes: list[int]) -> zipfile.ZipFile:
     has_zip64 = tail.startswith(b"PK\x06\x06") and tail[56:60] == b"PK\x06\x07"
     list_end = sizes[-1] - (98 if has_zip64 else 22)
     joined = JoinedFiles([*files, io.BytesIO(end_record)], [*sizes[:-1], list_end, 22])
-    archive = zipfile.ZipFile(joined)  # type: ignore[arg-type]
+    archive = zipfile.ZipFile(joined)
 
     # Split archives count each offset from the start of its own part. zipfile assumes one
     # file and shifts every offset by the start of the part that holds the file list.
     shift = joined.starts[len(files) - 1]
     for entry in archive.infolist():
         entry.header_offset += joined.starts[entry.volume] - shift
-        entry._end_offset = None
+        entry._end_offset = None  # type: ignore[attr-defined]
     return archive
 
 

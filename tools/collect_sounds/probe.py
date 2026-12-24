@@ -4,6 +4,7 @@ import collections
 import io
 import sys
 import urllib.request
+import zipfile
 
 import sources
 from archives import open_split_zip
@@ -46,8 +47,6 @@ def remote_zip(parts):
     return open_split_zip(files, [p.size for p in parts])
 
 
-import zipfile
-
 sources.zipfile = zipfile
 sources.open_zip = remote_zip
 for source in sources.SOURCES:
@@ -58,6 +57,8 @@ for source in sources.SOURCES:
         license = allowed_license(sound.license_url)
         counts[license.id if license else f"REJECTED {sound.license_url}"] += 1
         counts["no author"] += not sound.author
+        if source.id == "guitar" and " string " not in sound.title:
+            print("ODD", sound.key)
         if license and i % 7000 == 50:
             print(sound.folder, "|", sound.file_stem, "|", sound.author, "|", sound.tags[:6])
             data = sound.read()

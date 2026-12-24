@@ -70,3 +70,12 @@ def test_versilian_folders_survive_without_the_github_wrapper(tmp_path: Path) ->
     )
     (gong,) = sounds("vcsl", {"VCSL.zip": path})
     assert (gong.folder, gong.title, gong.file_type) == ("VCSL/Idiophones/Gong 2", "hit", ".wav")
+
+
+def test_guitar_file_without_a_fret_number_is_still_kept(tmp_path: Path) -> None:
+    path = make_zip(tmp_path / "c.zip", {"Chorus/Neck/6-16.wav": "x", "Chorus/Neck/extra.wav": "x"})
+    titles = [sound.title for sound in sounds("guitar", {"Chorus.zip": path})]
+    assert titles == [
+        "Electric Guitar Chorus Neck string 6 fret 16",
+        "Electric Guitar Chorus Neck extra",
+    ]

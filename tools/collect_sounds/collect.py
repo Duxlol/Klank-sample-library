@@ -54,7 +54,9 @@ def run(root: Path, sources: list[Source]) -> bool:
     print(f"Sounds are saved in: {root}")
 
     catalog = Catalog(root)
-    pending = [source for source in sources if not _done_marker(root, source).exists()]
+    finished = root / "finished.txt"
+    done = finished.read_text(encoding="utf-8").split() if finished.exists() else []
+    pending = [source for source in sources if source.id not in done]
     missing = bytes_needed(pending, downloads) - shutil.disk_usage(root).free
     # A resumed source already holds some of its sounds, which this first check can't see.
     if missing > 0 and not catalog.records:
@@ -66,13 +68,16 @@ def run(root: Path, sources: list[Source]) -> bool:
     for source in pending:
         try:
             _collect(source, catalog, downloads / source.id)
-            _done_marker(root, source).touch()
+            with finished.open("a", encoding="utf-8") as file:
+                file.write(f"{source.id}\n")
         except (DownloadError, OSError, EOFError, zipfile.BadZipFile) as error:
             print(f"\n{source.name} stopped: {error}")
             failed.append(source.name)
             continue
         shutil.rmtree(downloads / source.id, ignore_errors=True)
 
+    if not failed:
+        shutil.rmtree(downloads, ignore_errors=True)
     saved_credits = _save_credits(catalog)
     files = len({record.filepath for record in catalog.records})
     print(f"\nThe collection has {files:,} sounds.")
@@ -132,10 +137,6 @@ def _save_credits(catalog: Catalog) -> bool:
         print("\nCredits.xlsx is open in another program. Close it and start this again.")
         return False
     return True
-
-
-def _done_marker(root: Path, source: Source) -> Path:
-    return root / "_downloads" / f"{source.id}.done"
 
 
 class _Progress:

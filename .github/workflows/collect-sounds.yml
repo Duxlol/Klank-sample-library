@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        id: [fsd50k, loops, guitar]
+        id: [guitar]
     steps:
       - uses: actions/checkout@v7
       - run: python3 probe.py ${{ matrix.id }}
@@ -45,7 +45,8 @@ jobs:
       - run: pipx install uv
       - run: uv sync --locked
       - run: uv run pytest
-      - run: uv run pyinstaller --onefile --name "Sound Collector" collect.py
+      # Unpack beside the program instead of in the user's temp folder, so nothing is left there.
+      - run: uv run pyinstaller --onefile --runtime-tmpdir . --name "Sound Collector" collect.py
       - uses: actions/upload-artifact@v7
         with:
           name: sound-collector-windows
@@ -59,7 +60,7 @@ jobs:
         shell: bash
         run: |
           cd "dist/Collected Sounds"
-          ls -la . _downloads
+          ls -la . ..
           wc -l sounds.jsonl
           find . -name '*.wav' | wc -l
           find . -name '*.wav' | shuf -n 8 --random-source=sounds.jsonl

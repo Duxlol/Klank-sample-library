@@ -18,7 +18,12 @@ It creates a `Collected Sounds` folder next to itself:
 | Folders of audio | The sounds, unchanged from the source |
 | `Credits.xlsx` | Every file name with its author, license, source and a credit line to paste |
 | `sounds.jsonl` | The same details for the library's importer, one sound per line |
+| `finished.txt` | Which sources are done, so starting it again does not download them twice |
 | `problems.txt` | Any sounds that were damaged. Only there if something went wrong |
+
+Nothing is installed, and everything stays in that one folder. Downloaded archives are deleted as
+soon as their sounds are unpacked. Afterwards you can delete the program and keep only
+`Collected Sounds`.
 
 Do not rename or move the audio before importing it, because `sounds.jsonl` points to it.
 
@@ -28,5 +33,5 @@ Do not rename or move the audio before importing it, because `sounds.jsonl` poin
 uv sync
 uv run pytest
 uv run python collect.py --only percussion
-uv run pyinstaller --onefile --name "Sound Collector" collect.py
+uv run pyinstaller --onefile --runtime-tmpdir . --name "Sound Collector" collect.py
 ```
