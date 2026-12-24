@@ -8,6 +8,8 @@ import numpy as np
 from app.analysis.taxonomy import DESCRIPTIONS, Label
 
 Vectors = np.ndarray[tuple[int, ...], np.dtype[np.float32]]
+# The likelihood of every type, grouped by category
+Shares = dict[str, dict[str | None, float]]
 
 PHRASINGS = ("{}", "the sound of {}", "a music production sample of {}")
 # How strongly the model separates close matches. This value was learned in its training.
@@ -34,20 +36,30 @@ class Classifier:
         self._label_vectors = vectors / np.linalg.norm(vectors, axis=1, keepdims=True)
 
     def classify(self, sound: Vectors) -> Guess:
-        """Choose the main category first, then the exact type within it."""
+        return choose(self.shares(sound))
+
+    def shares(self, sound: Vectors) -> Shares:
+        """How likely each type is, compared with all the others."""
         closeness = SHARPNESS * (self._label_vectors @ sound)
         shares = np.exp(closeness - closeness.max())
         shares /= shares.sum()
-
-        by_category: dict[str, dict[str | None, float]] = {}
+        by_category: Shares = {}
         for (category, sub_category), share in zip(self._labels, shares, strict=True):
             by_category.setdefault(category, {})[sub_category] = float(share)
-        category = max(by_category, key=lambda name: sum(by_category[name].values()))
-        types = by_category[category]
-        confidence = sum(types.values())
-        if confidence < MIN_CATEGORY_CONFIDENCE:
-            return Guess(None, None, confidence)
+        return by_category
 
-        best_type = max(types, key=lambda name: types[name])
-        is_clear = types[best_type] / confidence >= MIN_TYPE_CONFIDENCE
-        return Guess(category, best_type if is_clear else None, confidence)
+
+def choose(
+    shares: Shares,
+    min_category_confidence: float = MIN_CATEGORY_CONFIDENCE,
+    min_type_confidence: float = MIN_TYPE_CONFIDENCE,
+) -> Guess:
+    """Choose the main category first, then the exact type within it."""
+    category = max(shares, key=lambda name: sum(shares[name].values()))
+    types = shares[category]
+    confidence = sum(types.values())
+    if confidence < min_category_confidence:
+        return Guess(None, None, confidence)
+    best_type = max(types, key=lambda name: types[name])
+    is_clear = types[best_type] / confidence >= min_type_confidence
+    return Guess(category, best_type if is_clear else None, confidence)
