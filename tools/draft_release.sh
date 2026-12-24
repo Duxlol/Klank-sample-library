@@ -16,6 +16,18 @@ cp "$built/sample-library-installer/Sample Library Setup.exe" "$files/Sample-Lib
 (cd "$built/sample-library-windows" && python3 -m zipfile -c "$files/Sample-Library-$version.zip" "Sample Library")
 (cd "$built/sound-collector-windows" && python3 -m zipfile -c "$files/Sound-Collector-$collector.zip" "Sound Collector")
 
+# The app only installs an update that is signed for exactly this version. The key is in the
+# TAURI_SIGNING_ variables.
+setup="Sample-Library-Setup-$version.exe"
+npm --prefix frontend exec -- tauri signer sign --app-version "$version" "$files/$setup" >/dev/null
+# The app reads this file to find its newest version. With the analysis version, it can say
+# beforehand that an update tags every sound again.
+analysis=$(sed -n 's/^ANALYSIS_VERSION = "\(.*\)"/\1/p' backend/app/analysis/analyze.py)
+jq -n --arg version "$version" --arg analysis "${analysis:?not found}" --rawfile signature "$files/$setup.sig" \
+  --arg url "https://github.com/$GITHUB_REPOSITORY/releases/download/v$version/$setup" \
+  '{version: $version, analysis_version: $analysis, platforms: {"windows-x86_64": {$url, $signature}}}' > "$files/latest.json"
+rm "$files/$setup.sig"
+
 notes=$(mktemp)
 cat > "$notes" <<END
 Sample Library $version finds, tags and plays the sounds on your PC, and drags them into FL Studio. It is free, and needs Windows 10 or 11.
@@ -25,8 +37,9 @@ Sample Library $version finds, tags and plays the sounds on your PC, and drags t
 | \`Sample-Library-Setup-$version.exe\` | **Most people need only this.** It installs the app, without an administrator. |
 | \`Sample-Library-$version.zip\` | The same app without an installer. Unzip it and open \`Sample Library.exe\`. |
 | \`Sound-Collector-$collector.zip\` | Optional. Downloads free sounds to fill your library. |
+| \`latest.json\` | Not for you. The app reads it to find updates. |
 
-None of them is signed, so your browser or Windows may warn about an unknown publisher. These are their SHA-256 checksums:
+Windows does not know who made them, so your browser or Windows may warn about an unknown publisher. These are their SHA-256 checksums:
 
 \`\`\`
 $(cd "$files" && sha256sum -- *)
