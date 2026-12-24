@@ -15,7 +15,12 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_drag::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
-        .invoke_handler(tauri::generate_handler![backend_url, show_folder])
+        .invoke_handler(tauri::generate_handler![
+            backend_url,
+            show_folder,
+            hotkey::hotkey,
+            hotkey::set_hotkey
+        ])
         .setup(set_up)
         .run(tauri::generate_context!())
         .expect("the app failed to start");
@@ -30,14 +35,12 @@ fn set_up(app: &mut tauri::App) -> Result<(), Box<dyn Error>> {
     fs::create_dir_all(&data)?;
 
     app.manage(Mutex::new(Backend::start(folder, &data)));
-    let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
+    hotkey::set_up(app, &data);
+    WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
         .title("Sample Library")
         .inner_size(1000.0, 700.0)
         .data_directory(data.join("window"))
         .build()?;
-    if hotkey::register(app).is_err() {
-        window.set_title("Sample Library (another program uses Ctrl+Shift+Space)")?;
-    }
     Ok(())
 }
 

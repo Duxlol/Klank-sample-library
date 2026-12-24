@@ -1,9 +1,11 @@
+import { isTauri } from "@tauri-apps/api/core";
 import { useMemo, useState } from "react";
 import { type Import, startImport } from "./api/client";
 import { AnalysisBar } from "./analysis/AnalysisBar";
 import { useAnalysis } from "./analysis/useAnalysis";
 import { CollectionBar } from "./collections/CollectionBar";
 import { useCollections } from "./collections/useCollections";
+import { HotkeySetting } from "./HotkeySetting";
 import { ImportPanel, startChosen } from "./imports/ImportPanel";
 import { ImportProgress } from "./imports/ImportProgress";
 import { useFolderDrop } from "./imports/useFolderDrop";
@@ -127,7 +129,8 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
             change({ kind });
           }}
         />
-        <div className="mt-3">
+        <div className="mt-3 flex min-h-0 flex-col gap-2">
+          {isTauri() && <HotkeySetting />}
           <ImportPanel imports={imports} running={running} problem={problem} onRun={run} />
         </div>
       </aside>

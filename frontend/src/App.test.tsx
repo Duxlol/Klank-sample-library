@@ -19,6 +19,7 @@ vi.mock("@tauri-apps/api/webview", () => ({
 
 vi.mock("@tauri-apps/plugin-dialog", () => ({ open: openFolderWindow }));
 
+const HOTKEY = ["Ctrl+Shift+Space", true];
 const played: string[] = [];
 const requests: string[] = [];
 const corrections: unknown[] = [];
@@ -228,6 +229,7 @@ beforeEach(() => {
   counts = { category: [], sample_type: [], key: [], license: [] };
   samples = ["kick a.wav", "kick b.wav", "snare.wav"].map((name, index) => sample(index + 1, name));
   play = () => Promise.resolve();
+  vi.stubGlobal("__TAURI_INTERNALS__", { invoke: () => Promise.resolve(HOTKEY) });
   localStorage.clear();
   vi.stubGlobal("fetch", (url: string, init?: RequestInit) =>
     Promise.resolve(respond(new URL(url, "http://127.0.0.1"), init)),
@@ -521,7 +523,8 @@ test("an unsure kind is marked until the user confirms it", async () => {
 });
 
 test("dragging a sound in the desktop app drags its original file", async () => {
-  const invoke = vi.fn<(command: string, args: { item: string[] }) => Promise<void>>();
+  const invoke = vi.fn<(command: string, args: { item: string[] }) => Promise<unknown>>();
+  invoke.mockResolvedValue(HOTKEY);
   let sendToChannel: (message: unknown) => void = vi.fn();
   vi.stubGlobal("isTauri", true);
   vi.stubGlobal("__TAURI_INTERNALS__", {
@@ -542,22 +545,22 @@ test("dragging a sound in the desktop app drags its original file", async () => 
   const row = (await screen.findByText("kick.wav")).closest("[role=option]");
   if (!row) throw new Error("The sound has no row");
 
-  invoke.mockResolvedValueOnce();
+  invoke.mockResolvedValueOnce(undefined);
   const browserDragContinued = fireEvent.dragStart(row);
   expect(browserDragContinued).toBe(false);
-  expect(invoke.mock.calls[0]?.[0]).toBe("plugin:drag|start_drag");
-  expect(invoke.mock.calls[0]?.[1].item).toEqual(["D:\\Pack\\kick.wav"]);
+  expect(invoke.mock.lastCall?.[0]).toBe("plugin:drag|start_drag");
+  expect(invoke.mock.lastCall?.[1].item).toEqual(["D:\\Pack\\kick.wav"]);
 
   endDrag("Dropped");
   expect(remembered()).toEqual(["/api/samples/1/drags"]);
 
-  invoke.mockResolvedValueOnce();
+  invoke.mockResolvedValueOnce(undefined);
   fireEvent.dragStart(row);
   endDrag("Cancel");
   expect(remembered()).toHaveLength(1);
 
   // Letting go over this window is not a request to import the sound, and does not use it.
-  invoke.mockResolvedValueOnce();
+  invoke.mockResolvedValueOnce(undefined);
   fireEvent.dragStart(row);
   act(() => {
     dropOnWindow({ payload: { type: "enter", paths: ["D:\\Pack\\kick.wav"] } });
@@ -1086,9 +1089,12 @@ test("the sounds that fit the project can be shown alone, and the project is rem
 });
 
 test("a collection can be copied to the FL Studio folder and shown in File Explorer", async () => {
-  const invoke = vi.fn<(command: string, args: { path: string }) => Promise<unknown>>((command) =>
-    Promise.resolve(command === "plugin:path|join" ? "C:\\Docs\\Sample Library" : "C:\\Docs"),
-  );
+  const invoke = vi.fn<(command: string, args: { path: string }) => Promise<unknown>>((command) => {
+    if (command === "hotkey") return Promise.resolve(HOTKEY);
+    return Promise.resolve(
+      command === "plugin:path|join" ? "C:\\Docs\\Sample Library" : "C:\\Docs",
+    );
+  });
   vi.stubGlobal("isTauri", true);
   vi.stubGlobal("__TAURI_INTERNALS__", { invoke });
   collections = [{ id: 1, name: "Night", count: 4 }];
@@ -1139,4 +1145,36 @@ test("recently used sounds have their own list, and can be collected from it", a
   await waitFor(() => {
     expect(collected).toEqual([3]);
   });
+});
+
+test("the hotkey can be changed, and an unusable one is refused", async () => {
+  let keys = "Ctrl+Shift+Space";
+  vi.stubGlobal("isTauri", true);
+  vi.stubGlobal("__TAURI_INTERNALS__", {
+    invoke: (command: string, args: { keys: string }) => {
+      if (command === "hotkey") return Promise.resolve([keys, false]);
+      // Tauri rejects with the command's text, not with an error object.
+      // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
+      if (args.keys === "Ctrl+Alt+Delete") return Promise.reject("Not these.");
+      keys = args.keys;
+      return Promise.resolve();
+    },
+  });
+  render(<App />);
+  const button = await screen.findByRole("button", { name: "Hotkey Ctrl+Shift+Space, change" });
+  expect(screen.getByText(/^Another program uses these keys/)).toBeTruthy();
+
+  fireEvent.click(button);
+  const held = { ctrlKey: true, altKey: true };
+  fireEvent.keyDown(button, { key: "Alt", code: "AltLeft", ...held });
+  fireEvent.keyDown(button, { key: "s", code: "KeyS", ctrlKey: true });
+  expect(keys).toBe("Ctrl+Shift+Space");
+  fireEvent.keyDown(button, { key: "l", code: "KeyL", ...held });
+  expect(await screen.findByText("Hotkey: Ctrl+Alt+L")).toBeTruthy();
+  expect(screen.queryByText(/^Another program uses these keys/)).toBeNull();
+
+  fireEvent.click(button);
+  fireEvent.keyDown(button, { key: "Delete", code: "Delete", ...held });
+  expect((await screen.findByRole("alert")).textContent).toBe("Not these.");
+  expect(screen.getByText("Hotkey: Ctrl+Alt+L")).toBeTruthy();
 });

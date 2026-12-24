@@ -20,7 +20,7 @@ You don't need any developer tools.
 1. Open the latest successful run of [Windows app](../../actions/workflows/windows-app.yml) while signed in to GitHub, and download `sample-library-windows`.
 2. Unzip it and open `Sample Library.exe`. The app itself is not signed yet, so Windows may show a warning for an unknown publisher.
 
-While the app is open, Ctrl+Shift+Space brings it in front of FL Studio, and pressing it again hides it.
+While the app is open, Ctrl+Shift+Space brings it in front of FL Studio, and pressing it again hides it. Click the hotkey on the left to choose other keys.
 
 The app keeps its database and temporary files in a `data` folder next to the program. It also has a `Test Sounds` folder to try. Delete the unzipped folder to remove everything. Your sounds stay where they are.
 

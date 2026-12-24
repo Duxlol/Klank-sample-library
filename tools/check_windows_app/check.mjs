@@ -207,8 +207,22 @@ try {
   await waitFor("the hotkey to hide the app", () => !appIsInFront());
   sendKeys("^+ ");
   await waitFor("the hotkey to show the hidden app", appIsInFront);
-  otherProgram.kill();
   console.log("ok: Ctrl+Shift+Space shows and hides the app");
+
+  await window.click("Hotkey: Ctrl+Shift+Space");
+  await window.evaluate(`[...document.querySelectorAll("button")]
+    .find((button) => button.innerText.startsWith("Press new keys")).focus()`);
+  sendKeys("^%l");
+  await waitFor("the new hotkey", () => window.shows("Hotkey: Ctrl+Alt+L"));
+  sendKeys("^%l");
+  await waitFor("the new hotkey to hide the app", () => !appIsInFront());
+  sendKeys("^+ ");
+  await sleep(1000);
+  if (appIsInFront()) throw new Error("The old hotkey still works");
+  sendKeys("^%l");
+  await waitFor("the new hotkey to show the app", appIsInFront);
+  otherProgram.kill();
+  console.log("ok: the hotkey can be changed");
 
   const flFolder = await copyThroughCollection();
   const copies = readdirSync(path.join(flFolder, "Night drive"));
@@ -224,6 +238,7 @@ try {
   app = startApp();
   window = await connect();
   await waitFor("the saved library", () => window.shows(allSounds));
+  await waitFor("the saved hotkey", () => window.shows("Hotkey: Ctrl+Alt+L"));
   console.log("ok: the library is still there after a restart");
 
   app.kill();

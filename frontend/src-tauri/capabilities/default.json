@@ -1,5 +1,13 @@
 {
   "identifier": "default",
   "windows": ["main"],
-  "permissions": ["core:default", "allow-backend-url", "allow-show-folder", "dialog:allow-open", "drag:default"]
+  "permissions": [
+    "core:default",
+    "allow-backend-url",
+    "allow-show-folder",
+    "allow-hotkey",
+    "allow-set-hotkey",
+    "dialog:allow-open",
+    "drag:default"
+  ]
 }
