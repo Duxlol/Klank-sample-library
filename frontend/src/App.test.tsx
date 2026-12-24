@@ -13,7 +13,19 @@ let play: () => Promise<void>;
 
 function sample(id: number, filename: string, changes: Partial<Sample> = {}): Sample {
   const filepath = `D:\\Pack\\${filename}`;
-  return { id, filename, filepath, duration_ms: 500, is_missing: false, ...changes };
+  return {
+    id,
+    filename,
+    filepath,
+    duration_ms: 500,
+    is_missing: false,
+    category: null,
+    sub_category: null,
+    sample_type: "unknown",
+    bpm: null,
+    key: null,
+    ...changes,
+  };
 }
 
 function folder(changes: Partial<Import>): Import {

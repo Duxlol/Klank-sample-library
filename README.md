@@ -45,6 +45,8 @@ Open http://127.0.0.1:5173. Paste the path of a folder to import it, then browse
 
 Run `just check` before opening a pull request. `just` on its own lists every command.
 
+`just bench` times the API with 80,000 made-up sounds. It works in a temporary folder and does not touch your library.
+
 ## Layout
 
 | Folder | Contents |
