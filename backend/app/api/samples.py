@@ -3,9 +3,10 @@ from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, Response
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
-from app.api.dependencies import Database
+from app.analysis.classify import Vectors
+from app.api.dependencies import Database, Descriptions, VectorStore
 from app.db.corrections import (
     STORED_FIELDS,
     Correction,
@@ -16,6 +17,7 @@ from app.db.samples import find_file, read_samples, search_samples
 from app.ingest.audio_file import UnreadableAudioError
 from app.preview import playable_file
 from app.search.counts import FilterCounts, OptionCount, count_options, count_tags
+from app.search.descriptions import ModelMissingError
 from app.search.filters import Filters, SampleType
 from app.search.words import index_outdated
 from app.settings import preview_cache_dir
@@ -55,14 +57,29 @@ class SamplePage(BaseModel):
     items: list[Sample]
 
 
+class RankedPage(SamplePage):
+    """The closest sounds first. `total` counts the sounds that could be compared."""
+
+    not_analyzed: int
+
+
 class PageOfFilters(Filters):
     limit: int = Field(100, ge=1, le=500)
     offset: int = Field(0, ge=0)
 
+    def filters(self) -> Filters:
+        return Filters(**self.model_dump(include=set(Filters.model_fields)))
+
+
+class DescribedPage(PageOfFilters):
+    description: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
+    ]
+
 
 @router.get("")
 def list_samples(database: Database, query: Annotated[PageOfFilters, Query()]) -> SamplePage:
-    filters = Filters(**query.model_dump(exclude={"limit", "offset"}))
+    filters = query.filters()
     _prepare_search(database, filters)
     total, rows = search_samples(database, filters, query.limit, query.offset)
     return SamplePage(total=total, items=[Sample.model_validate(dict(row)) for row in rows])
@@ -80,6 +97,36 @@ def read_tag_counts(database: Database, filters: Annotated[Filters, Query()]) ->
     """The most common tags among the sounds that pass the other filters."""
     _prepare_search(database, filters)
     return count_tags(database, filters)
+
+
+@router.get("/by-description")
+def list_by_description(
+    database: Database,
+    vectors: VectorStore,
+    descriptions: Descriptions,
+    query: Annotated[DescribedPage, Query()],
+) -> RankedPage:
+    """Sounds sorted by how well they fit a description, such as "dusty vinyl snare"."""
+    try:
+        target = descriptions.read(query.description)
+    except ModelMissingError as error:
+        raise HTTPException(503, "The AI model has not been downloaded yet.") from error
+    return _ranked_page(database, vectors, target, query)
+
+
+@router.get("/{sample_id}/similar")
+def list_similar(
+    sample_id: int,
+    database: Database,
+    vectors: VectorStore,
+    query: Annotated[PageOfFilters, Query()],
+) -> RankedPage:
+    """Sounds sorted by how alike they are to this one, which is left out."""
+    _details_or_404(database, sample_id)
+    target = vectors.vector_of(database, sample_id)
+    if target is None:
+        raise HTTPException(409, "This sound has not been analyzed yet.")
+    return _ranked_page(database, vectors, target, query, leave_out=sample_id)
 
 
 @router.get("/{sample_id}")
@@ -136,6 +183,26 @@ def list_credits(sample_id: int, database: Database) -> list[Credit]:
         (sample_id,),
     )
     return [Credit.model_validate(dict(row)) for row in rows]
+
+
+def _ranked_page(
+    database: Database,
+    vectors: VectorStore,
+    target: Vectors,
+    query: PageOfFilters,
+    leave_out: int | None = None,
+) -> RankedPage:
+    filters = query.filters()
+    _prepare_search(database, filters)
+    ranking = vectors.rank(database, target, filters)
+    ranked = [sample_id for sample_id in ranking.sample_ids if sample_id != leave_out]
+    page = ranked[query.offset : query.offset + query.limit]
+    rows = {row["id"]: row for row in read_samples(database, page)}
+    return RankedPage(
+        total=len(ranked),
+        not_analyzed=ranking.not_analyzed,
+        items=[Sample.model_validate(dict(rows[sample_id])) for sample_id in page],
+    )
 
 
 def _details_or_404(database: Database, sample_id: int) -> SampleDetails:

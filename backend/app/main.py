@@ -8,7 +8,9 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from app.api import health, imports, samples
 from app.db.database import connect, migrate
 from app.ingest.runner import ImportRunner
-from app.settings import database_path
+from app.search.descriptions import DescriptionReader
+from app.search.similar import SoundVectors
+from app.settings import database_path, model_dir
 
 
 @asynccontextmanager
@@ -18,6 +20,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     runner = ImportRunner(database_path())
     runner.resume_interrupted()
     app.state.import_runner = runner
+    app.state.sound_vectors = SoundVectors()
+    app.state.description_reader = DescriptionReader(model_dir())
     yield
     runner.close()
 

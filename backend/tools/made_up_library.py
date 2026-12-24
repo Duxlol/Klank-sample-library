@@ -4,6 +4,11 @@ import random
 import sqlite3
 from itertools import accumulate, batched
 
+import numpy as np
+
+from app.analysis.model_files import MODEL_ID
+from app.search.similar import VECTOR_LENGTH
+
 CATEGORIES: dict[str, tuple[str | None, ...]] = {
     "Drums": ("Kick", "Snare", "Clap", "Hi-Hat", "Cymbal", "Tom", "Percussion", "Full Loop"),
     "Bass": ("808/Sub", "Synth Bass", "Bass Guitar"),
@@ -42,6 +47,11 @@ def _tag_names(rng: random.Random) -> list[str]:
     while len(names) < TAG_COUNT:
         names["".join(rng.choices(SYLLABLES, k=rng.randint(2, 5)))] = None
     return list(names)
+
+
+def _made_up_vector(sample_id: int) -> bytes:
+    vector = np.random.default_rng(sample_id).standard_normal(VECTOR_LENGTH, dtype=np.float32)
+    return (vector / np.linalg.norm(vector)).astype("<f4").tobytes()
 
 
 def _add_batch(
@@ -112,4 +122,8 @@ def _add_batch(
         analysis,
     )
     connection.executemany("INSERT INTO user_overrides VALUES (?, ?, ?)", overrides)
+    connection.executemany(
+        "INSERT INTO embeddings VALUES (?, ?, ?)",
+        ((sample_id, MODEL_ID, _made_up_vector(sample_id)) for sample_id in sample_ids),
+    )
     connection.executemany("INSERT INTO sample_tags VALUES (?, ?, 'source')", sample_tags)
