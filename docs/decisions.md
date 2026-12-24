@@ -32,6 +32,38 @@ The test code is in commit 36d6bd8, in pull request 1.
 
 The plan's `samples` table held one path and one source, but it also says a duplicate must keep both files' attribution. `sample_locations` and `sample_sources` hold them instead. "Missing" is recorded per location, not as a sample status, so losing one copy does not hide the other or forget that the sound was analyzed.
 
+## 2026-12-24: Tasks go into `dev`, tested versions into `main`
+
+Task pull requests go into `dev`. At the end of each phase, one pull request takes `dev` into `main`, after the owner has tried the app. `main` then always holds a version that works, at the cost of one extra merge per phase.
+
 ## 2026-12-24: Plain SQL migrations
 
 Numbered SQL files and a short function that applies them replace a migration library. The app has one SQLite database, so a dependency adds little.
+
+## 2026-12-24: Task 0.2 passed, tag with `laion/clap-htsat-unfused`
+
+Two CLAP models tagged 87 openly licensed FSD50K sounds from the audio alone, choosing among all 27 taxonomy types. Run on the owner's Windows PC (Intel i5-8400, CPU only):
+
+| Model | Main category | Exact type | Seconds per file |
+|---|---|---|---|
+| `laion/clap-htsat-unfused` | 78/87 (90%) | 60/87 (69%) | 0.26 |
+| `laion/larger_clap_music_and_speech` | 74/87 (85%) | 56/87 (64%) | 0.43 |
+
+The bar for continuing as planned was 80% on main categories. The smaller model wins on both accuracy and speed. At 0.26 seconds each, 10,000 files take about 45 minutes.
+
+| Main category (smaller model) | Main category | Exact type |
+|---|---|---|
+| Drums | 31/32 | 25/32 |
+| Bass | 11/11 | 7/11 |
+| Keys | 2/4 | 2/4 |
+| Guitar | 3/4 | 3/4 |
+| Strings | 4/4 | 4/4 |
+| Brass/Wind | 4/4 | 4/4 |
+| Vocals | 11/12 | 5/12 |
+| FX | 12/16 | 10/16 |
+
+Its worst mistakes were an organ note tagged Brass/Wind (99% sure), a guitar pluck tagged Bass Guitar (78%) and jingling keys tagged Percussion (69%). It never tagged speech as Spoken, and mixed up Synth Bass with 808. Exact types need the filename clues (Task 3.2) and user corrections. A confidence threshold alone will not catch mistakes like the organ.
+
+Limits: there were 3 or 4 sounds per type, so single-type scores are rough. The models were trained partly on Freesound, where FSD50K comes from, so real packs may score lower. Labels came from titles, tags and FSD50K's checked labels, and nobody listened to them. FSD50K had no usable synth leads, pads, plucks, stabs or risers, so 20 generated sounds stood in and were scored separately: both models got 20/20 main categories. Task 3.5 must include real ones.
+
+The test code is in commit 8b082a8, in pull request 2.
