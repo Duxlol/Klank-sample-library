@@ -4,8 +4,8 @@ use std::{
 };
 
 use tauri::{
-    App, AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindow,
-    WebviewWindowBuilder, WindowEvent,
+    App, AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, Webview, WebviewUrl,
+    WebviewWindow, WebviewWindowBuilder, WindowEvent,
 };
 
 const LABEL: &str = "small";
@@ -53,6 +53,8 @@ pub fn show_or_hide(app: &AppHandle) -> tauri::Result<()> {
     } else {
         window.show()?;
         window.set_focus()?;
+        // The window and the page in it take the keyboard separately.
+        AsRef::<Webview>::as_ref(&window).set_focus()?;
         // The page looks for new sounds, and is ready for typing a search.
         window.emit_to(LABEL, "shown", ())
     }
