@@ -12,13 +12,13 @@ const ROW_HEIGHT = 48;
 const LOAD_AHEAD = 50;
 
 interface Props {
-  query: string;
+  filters: string;
   /** How many sounds have tags. The list loads its sounds again when this changes. */
   analyzed: number;
 }
 
-export function SampleList({ query, analyzed }: Props) {
-  const { total, error, sampleAt, loadRange } = useSamplePages(query, analyzed);
+export function SampleList({ filters, analyzed }: Props) {
+  const { total, error, sampleAt, loadRange } = useSamplePages(filters, analyzed);
   const [selected, setSelected] = useState<number | null>(null);
   const [dragError, setDragError] = useState<string | null>(null);
   const player = usePlayer();
@@ -70,6 +70,8 @@ export function SampleList({ query, analyzed }: Props) {
       return;
     }
     event.preventDefault();
+    // Otherwise the next Space would press the button that was clicked last, not replay the sound.
+    if (document.activeElement instanceof HTMLButtonElement) scroller.current?.focus();
   });
 
   useEffect(() => {
@@ -86,7 +88,7 @@ export function SampleList({ query, analyzed }: Props) {
   return (
     <>
       <p role="status" className="px-5 py-3 text-sm text-soft">
-        {error ?? dragError ?? summary(total, query)}
+        {error ?? dragError ?? summary(total, filters)}
       </p>
       <div
         ref={scroller}
@@ -135,8 +137,9 @@ function isControl(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest("input, button, summary") !== null;
 }
 
-function summary(total: number | null, query: string): string {
+function summary(total: number | null, filters: string): string {
   if (total === null) return "Loading…";
-  if (total === 0) return query ? "No sound matches your search." : "Add a folder to begin.";
+  if (total === 0)
+    return filters ? "No sound matches your search and filters." : "Add a folder to begin.";
   return total === 1 ? "1 sound" : `${total.toLocaleString("en")} sounds`;
 }

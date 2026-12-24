@@ -32,7 +32,7 @@ export function ImportPanel({ imports, running, onChange }: Props) {
 
   return (
     <section aria-label="Folders" className="flex min-h-0 flex-col gap-2 text-sm">
-      <ul className="max-h-48 overflow-y-auto">
+      <ul className="max-h-28 overflow-y-auto">
         {imports.map((item) => (
           <li key={item.id} className="px-3 py-1.5">
             <div className="flex items-center gap-2">

@@ -15,13 +15,15 @@
   --color-dim: #b9aec9;
 }
 
-body {
-  @apply bg-window text-ink;
-  scrollbar-width: thin;
-  scrollbar-color: #f3eef866 transparent;
-}
+@layer base {
+  body {
+    @apply bg-window text-ink;
+    scrollbar-width: thin;
+    scrollbar-color: #f3eef866 transparent;
+  }
 
-:focus-visible {
-  outline: 2px solid white;
-  outline-offset: 2px;
+  :focus-visible {
+    outline: 2px solid white;
+    outline-offset: 2px;
+  }
 }

@@ -4,10 +4,10 @@ import { errorMessage, fetchSamples, type Sample } from "../api/client";
 const PAGE_SIZE = 100;
 
 /**
- * Loads the sounds that match a search, one page at a time as the list scrolls.
+ * Loads the sounds that pass the filters, one page at a time as the list scrolls.
  * A new version loads them again, and the old ones stay visible until then.
  */
-export function useSamplePages(query: string, version: number) {
+export function useSamplePages(filters: string, version: number) {
   const [total, setTotal] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pages, setPages] = useState<ReadonlyMap<number, Sample[]>>(new Map());
@@ -19,7 +19,7 @@ export function useSamplePages(query: string, version: number) {
       const signal = lifetime.current?.signal;
       if (!signal || requested.current.has(page)) return;
       requested.current.add(page);
-      fetchSamples(query, PAGE_SIZE, page * PAGE_SIZE, signal)
+      fetchSamples(filters, PAGE_SIZE, page * PAGE_SIZE, signal)
         .then((result) => {
           setError(null);
           setTotal(result.total);
@@ -31,7 +31,7 @@ export function useSamplePages(query: string, version: number) {
           setError(errorMessage(reason));
         });
     },
-    [query],
+    [filters],
   );
 
   useEffect(() => {

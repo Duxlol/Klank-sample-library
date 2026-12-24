@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { AnalysisStatus, Import, Sample } from "./api/client";
+import type { AnalysisStatus, FilterCounts, Import, Sample } from "./api/client";
 import { App } from "./App";
 
 const openFolderWindow = vi.hoisted(() => vi.fn<() => Promise<string | null>>());
@@ -10,6 +10,7 @@ const played: string[] = [];
 let samples: Sample[];
 let imports: Import[];
 let analysis: AnalysisStatus;
+let counts: FilterCounts;
 let play: () => Promise<void>;
 
 function sample(id: number, filename: string, changes: Partial<Sample> = {}): Sample {
@@ -49,9 +50,17 @@ function respond(url: URL, init?: RequestInit): Response {
     const query = url.searchParams.get("q") ?? "";
     const offset = Number(url.searchParams.get("offset"));
     const limit = Number(url.searchParams.get("limit"));
-    const found = samples.filter((item) => item.filename.includes(query));
+    const categories = url.searchParams.getAll("category");
+    const parts = url.searchParams.getAll("sub_category");
+    const found = samples.filter(
+      (item) =>
+        item.filename.includes(query) &&
+        (categories.length === 0 || categories.includes(item.category ?? "")) &&
+        (parts.length === 0 || parts.includes(item.sub_category ?? "")),
+    );
     return Response.json({ total: found.length, items: found.slice(offset, offset + limit) });
   }
+  if (path === "/api/samples/counts") return Response.json(counts);
   if (path.endsWith("/waveform")) return new Response(new Uint8Array(200));
   if (path === "/api/samples/1/credits") {
     return Response.json([
@@ -90,6 +99,7 @@ beforeEach(() => {
     downloaded_bytes: null,
     download_size: null,
   };
+  counts = { category: [], sample_type: [], key: [], license: [] };
   samples = ["kick a.wav", "kick b.wav", "snare.wav"].map((name, index) => sample(index + 1, name));
   play = () => Promise.resolve();
   vi.stubGlobal("fetch", (url: string, init?: RequestInit) =>
@@ -166,6 +176,59 @@ test("searching shows the matching sounds", async () => {
 
   expect(await screen.findByText("2 sounds")).toBeTruthy();
   expect(screen.queryByText("snare.wav")).toBeNull();
+});
+
+test("picking a kind in the sidebar shows only its sounds", async () => {
+  samples = [
+    sample(1, "kick.wav", { category: "Drums", sub_category: "Kick" }),
+    sample(2, "snare.wav", { category: "Drums", sub_category: "Snare" }),
+    sample(3, "rhodes.wav", { category: "Keys" }),
+    sample(4, "nylon.wav", { category: "Guitar" }),
+    sample(5, "unknown.wav"),
+  ];
+  counts.sample_type = [{ value: "unknown", count: 1205 }];
+  counts.category = [
+    { value: "Drums", count: 2, sub_categories: [{ value: "Kick", count: 1 }] },
+    { value: "Keys", count: 1, sub_categories: [] },
+    { value: "Guitar", count: 1, sub_categories: [] },
+  ];
+  render(<App />);
+  const pick = (name: string) => {
+    fireEvent.click(screen.getByRole("button", { name }));
+  };
+  const names = () =>
+    screen.getAllByRole("option").map((row) => row.querySelector("span")?.textContent);
+  await screen.findByRole("button", { name: "Every kind 1,205" });
+  await screen.findByText("5 sounds");
+
+  pick("Drums 2");
+  await screen.findByText("kick.wav");
+  expect(names()).toEqual(["kick.wav", "snare.wav"]);
+  pick("Kick 1");
+  await screen.findByText("kick.wav");
+  expect(names()).toEqual(["kick.wav"]);
+
+  pick("Instruments 2");
+  await screen.findByText("rhodes.wav");
+  expect(names()).toEqual(["rhodes.wav", "nylon.wav"]);
+  pick("Guitar 1");
+  await screen.findByText("nylon.wav");
+  expect(names()).toEqual(["nylon.wav"]);
+
+  pick("Every kind 1,205");
+  expect(await screen.findByText("5 sounds")).toBeTruthy();
+});
+
+test("space replays after browsing, even when a kind was clicked before", async () => {
+  render(<App />);
+  await screen.findByText("kick a.wav");
+  const every = screen.getByRole("button", { name: /Every kind/ });
+  every.focus();
+
+  press("ArrowDown", every);
+  press(" ", document.activeElement ?? every);
+
+  expect(played).toHaveLength(2);
 });
 
 test("dragging a sound in the desktop app drags its original file", async () => {

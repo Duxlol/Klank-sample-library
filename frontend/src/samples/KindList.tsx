@@ -1,0 +1,90 @@
+import type { FilterCounts } from "../api/client";
+import { countKind, type Kind, KINDS, type PickedKind } from "./kinds";
+
+interface Props {
+  counts: FilterCounts | null;
+  picked: PickedKind | null;
+  onPick: (picked: PickedKind | null) => void;
+}
+
+const BUTTON =
+  "flex w-full items-center rounded-xl px-3 text-left -outline-offset-2 hover:bg-raised";
+
+/** The kinds of sound in the sidebar. The picked one opens to show its smaller groups. */
+export function KindList({ counts, picked, onPick }: Props) {
+  // Every sound is a one-shot, a loop or unknown, also when it has no kind yet.
+  const total = counts?.sample_type.reduce((sum, { count }) => sum + count, 0);
+
+  return (
+    <nav aria-label="Kinds of sound" className="min-h-0 flex-1 overflow-y-auto">
+      <button
+        aria-pressed={picked === null}
+        onClick={() => {
+          onPick(null);
+        }}
+        className={`${BUTTON} h-11 font-semibold ${picked === null ? "bg-raised" : ""}`}
+      >
+        <span className="flex-1">Every kind</span> <Count value={total} />
+      </button>
+      {KINDS.map((kind) => {
+        const open = picked?.kind === kind;
+        return (
+          <div key={kind.name}>
+            <button
+              aria-pressed={open}
+              onClick={() => {
+                onPick(open && picked.part === null ? null : { kind, part: null });
+              }}
+              className={`${BUTTON} h-11 gap-3 font-semibold ${open ? "bg-raised" : ""}`}
+              style={{ color: open ? kind.color : undefined }}
+            >
+              <Shape kind={kind} />
+              <span className="flex-1">{kind.name}</span>{" "}
+              <Count value={counts && countKind(counts, { kind, part: null })} />
+            </button>
+            {open && (
+              <div className="py-1 pl-12">
+                {kind.parts.map((part) => (
+                  <button
+                    key={part}
+                    aria-pressed={picked.part === part}
+                    onClick={() => {
+                      onPick({ kind, part: picked.part === part ? null : part });
+                    }}
+                    className={`${BUTTON} h-7 text-sm ${picked.part === part ? "bg-raised" : ""}`}
+                    style={{ color: picked.part === part ? kind.color : undefined }}
+                  >
+                    <span className="flex-1">{part}</span>{" "}
+                    <Count value={counts && countKind(counts, { kind, part })} />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </nav>
+  );
+}
+
+function Count({ value }: { value: number | null | undefined }) {
+  return (
+    <span className="text-sm font-medium text-dim tabular-nums">{value?.toLocaleString("en")}</span>
+  );
+}
+
+function Shape({ kind }: { kind: Kind }) {
+  return (
+    <svg
+      viewBox="0 0 63 100"
+      preserveAspectRatio="none"
+      className="h-6 w-9 shrink-0"
+      fill={kind.color}
+      aria-hidden
+    >
+      {kind.shape.map((height, index) => (
+        <rect key={index} x={index * 4} y={50 - height / 2} width={2.6} height={height} />
+      ))}
+    </svg>
+  );
+}

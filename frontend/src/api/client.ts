@@ -5,6 +5,7 @@ export type SamplePage = components["schemas"]["SamplePage"];
 export type Credit = components["schemas"]["Credit"];
 export type Import = components["schemas"]["Import"];
 export type ImportFailure = components["schemas"]["ImportFailure"];
+export type FilterCounts = components["schemas"]["FilterCounts"];
 export type AnalysisStatus = components["schemas"]["AnalysisStatus"];
 
 // Empty in the browser, where the page and the API share one address.
@@ -18,9 +19,17 @@ export function audioUrl(sampleId: number): string {
   return `${backendUrl}/api/samples/${String(sampleId)}/audio`;
 }
 
-export function fetchSamples(query: string, limit: number, offset: number, signal: AbortSignal) {
-  const params = new URLSearchParams({ q: query, limit: String(limit), offset: String(offset) });
+/** The filters are written as in a web address, such as "q=dusty&category=Drums". */
+export function fetchSamples(filters: string, limit: number, offset: number, signal: AbortSignal) {
+  const params = new URLSearchParams(filters);
+  params.set("limit", String(limit));
+  params.set("offset", String(offset));
   return fetchJson<SamplePage>(`/api/samples?${params.toString()}`, { signal });
+}
+
+export function fetchCounts(search: string, signal: AbortSignal) {
+  const params = new URLSearchParams({ q: search });
+  return fetchJson<FilterCounts>(`/api/samples/counts?${params.toString()}`, { signal });
 }
 
 export async function fetchWaveform(sampleId: number): Promise<Uint8Array> {
