@@ -18,8 +18,11 @@ function startApp() {
   return started;
 }
 
-function powershell(script) {
-  return execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" });
+/** Types into whichever window is in front, as a person would. */
+function sendKeys(keys) {
+  const script = `Add-Type -AssemblyName System.Windows.Forms
+    [Windows.Forms.SendKeys]::SendWait('${keys}')`;
+  execFileSync("powershell", ["-NoProfile", "-Command", script]);
 }
 
 function backendIsRunning() {
@@ -68,15 +71,14 @@ try {
   await window.click("Import a folder…");
   await sleep(3000);
   await window.screenshot(path.join(screenshotFolder, "1-empty.png"));
-  powershell(`
-    Add-Type -AssemblyName System.Windows.Forms
-    [Windows.Forms.SendKeys]::SendWait('${soundFolder}')
-    Start-Sleep 1
-    # The first Enter opens the folder, and the second chooses it.
-    [Windows.Forms.SendKeys]::SendWait('{ENTER}')
-    Start-Sleep 1
-    [Windows.Forms.SendKeys]::SendWait('{ENTER}')`);
-  await waitFor("the imported sounds", () => window.shows("4 sounds"));
+  sendKeys(soundFolder);
+  await waitFor("the imported sounds", async () => {
+    if (await window.shows("4 sounds")) return true;
+    // The first Enter opens the folder, and a later one chooses it.
+    sendKeys("{ENTER}");
+    await sleep(2000);
+    return false;
+  });
   console.log("ok: imported the folder chosen in the Windows folder window");
 
   await window.press("ArrowDown");
