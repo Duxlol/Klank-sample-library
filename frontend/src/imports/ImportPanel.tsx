@@ -1,6 +1,7 @@
-import { type SyntheticEvent, useState } from "react";
+import { useState } from "react";
 import { errorMessage, type Import, startImport, stopImport } from "../api/client";
 import { FailureList } from "./FailureList";
+import { FolderChooser } from "./FolderChooser";
 
 interface Props {
   imports: Import[];
@@ -11,10 +12,9 @@ interface Props {
 const BUTTON = "rounded bg-neutral-700 px-3 py-1 hover:bg-neutral-600 disabled:opacity-50";
 
 export function ImportPanel({ imports, running, onChange }: Props) {
-  const [folder, setFolder] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  const run = async (action: () => Promise<Import>) => {
+  const run = async (action: () => Promise<Import | null>) => {
     try {
       await action();
       setError(null);
@@ -24,28 +24,18 @@ export function ImportPanel({ imports, running, onChange }: Props) {
     await onChange();
   };
 
-  const submit = (event: SyntheticEvent) => {
-    event.preventDefault();
-    // "Copy as path" in File Explorer puts quotes around the path.
-    void run(() => startImport(folder.trim().replace(/^"(.*)"$/, "$1")));
+  const importChosen = async (choice: Promise<string | null>) => {
+    const folder = await choice;
+    return folder === null ? null : startImport(folder);
   };
 
   return (
     <section aria-label="Folders" className="border-b border-neutral-700 px-4 py-3 text-sm">
-      <form onSubmit={submit} className="flex gap-2">
-        <input
-          aria-label="Folder to import"
-          placeholder="Full path of a folder, such as D:\Samples"
-          value={folder}
-          onChange={(event) => {
-            setFolder(event.target.value);
-          }}
-          className="min-w-0 flex-1 rounded bg-neutral-800 px-3 py-1"
-        />
-        <button className={BUTTON} disabled={running || !folder.trim()}>
-          Import
-        </button>
-      </form>
+      <FolderChooser
+        className={BUTTON}
+        disabled={running}
+        onChoose={(choice) => void run(() => importChosen(choice))}
+      />
       {error && (
         <p role="alert" className="mt-2 text-red-400">
           {error}

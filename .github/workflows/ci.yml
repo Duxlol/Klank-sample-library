@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, dev]
 
 permissions:
   contents: read
@@ -68,10 +68,11 @@ jobs:
           curl -fsSL -o "$RUNNER_TEMP/osv-scanner" "https://github.com/google/osv-scanner/releases/download/v${OSV_SCANNER_VERSION}/osv-scanner_linux_amd64"
           echo "${OSV_SCANNER_SHA256}  $RUNNER_TEMP/osv-scanner" | sha256sum --check
           chmod +x "$RUNNER_TEMP/osv-scanner"
-      - name: Scan both lockfiles
+      - name: Scan the lockfiles
         # Exit code 1 only means something was found. The next step decides whether it fails CI.
         run: |
           "$RUNNER_TEMP/osv-scanner" scan source --format json --output-file "$RUNNER_TEMP/audit.json" \
-            --lockfile backend/uv.lock --lockfile frontend/package-lock.json || [ $? -eq 1 ]
+            --lockfile backend/uv.lock --lockfile frontend/package-lock.json \
+            --lockfile frontend/src-tauri/Cargo.lock || [ $? -eq 1 ]
       - name: Fail on high-severity issues that have a fix
         run: python3 backend/tools/audit_gate.py "$RUNNER_TEMP/audit.json"
