@@ -1,5 +1,6 @@
 import { isTauri } from "@tauri-apps/api/core";
 import type { Sample } from "../api/client";
+import { kindColor } from "./kinds";
 import { Playhead } from "./Playhead";
 import { Waveform } from "./Waveform";
 
@@ -12,7 +13,7 @@ interface Props {
 }
 
 export function SampleRow({ sample, selected, progress, onSelect, onDrag }: Props) {
-  if (!sample) return <div className="h-full border-b border-neutral-800" />;
+  if (!sample) return <div className="h-full border-b border-line" />;
   return (
     <div
       role="option"
@@ -24,22 +25,22 @@ export function SampleRow({ sample, selected, progress, onSelect, onDrag }: Prop
         event.preventDefault();
         onDrag();
       }}
-      className={`flex h-full items-center gap-4 border-b border-neutral-800 px-4 ${
-        selected ? "bg-neutral-700" : "hover:bg-neutral-800"
+      className={`flex h-full items-center gap-4 border-b border-line px-5 ${
+        selected ? "bg-selected" : "hover:bg-raised"
       } ${sample.is_missing ? "opacity-50" : ""}`}
     >
       <span className="min-w-0 flex-1 truncate" title={sample.filepath}>
         {sample.filename}
       </span>
-      <div className="relative w-50 shrink-0">
+      <div className="relative h-8 w-50 shrink-0">
         {sample.is_missing ? (
           <span className="text-xs">File missing</span>
         ) : (
-          <Waveform sampleId={sample.id} />
+          <Waveform sampleId={sample.id} color={kindColor(sample.category)} />
         )}
         {selected && !sample.is_missing && <Playhead progress={progress} />}
       </div>
-      <span className="w-14 shrink-0 text-right text-sm text-neutral-400 tabular-nums">
+      <span className="w-14 shrink-0 text-right text-sm text-dim tabular-nums">
         {formatDuration(sample.duration_ms)}
       </span>
     </div>

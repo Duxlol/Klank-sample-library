@@ -11,7 +11,7 @@ const root = createRoot(element);
 
 async function start() {
   if (isTauri()) {
-    root.render(<p className="p-4 text-neutral-400">Starting…</p>);
+    root.render(<p className="p-4 text-dim">Starting…</p>);
     setBackendUrl(await invoke<string>("backend_url"));
   }
   root.render(

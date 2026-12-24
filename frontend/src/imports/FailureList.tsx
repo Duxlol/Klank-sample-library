@@ -22,7 +22,7 @@ export function FailureList({ importId, count }: { importId: number; count: numb
     >
       <summary>{count === 1 ? "1 problem" : `${String(count)} problems`}</summary>
       {error && <p>{error}</p>}
-      <ul className="text-neutral-400">
+      <ul className="break-words text-dim">
         {failures.map((failure) => (
           <li key={failure.filepath}>
             {failure.filepath}: {failure.error}

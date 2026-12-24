@@ -1,0 +1,92 @@
+import { isTauri } from "@tauri-apps/api/core";
+import { useEffect, useState } from "react";
+import { type Credit, fetchCredits, type Sample } from "../api/client";
+import { kindColor } from "./kinds";
+import { Playhead } from "./Playhead";
+import type { Player } from "./usePlayer";
+import { Waveform } from "./Waveform";
+
+interface Props {
+  sample: Sample;
+  player: Player;
+  onDrag: () => void;
+}
+
+/** The selected sound, at the bottom of the window. */
+export function PlayerBar({ sample, player, onDrag }: Props) {
+  const license = useLicense(sample.id);
+  const color = kindColor(sample.category);
+
+  return (
+    <footer
+      aria-label="Selected sound"
+      className="flex shrink-0 items-center gap-4 bg-bar px-5 py-3.5"
+    >
+      <button
+        aria-label={player.playing ? "Stop" : "Play"}
+        disabled={sample.is_missing}
+        onClick={() => {
+          if (player.playing) player.stop();
+          else player.play(sample.id);
+        }}
+        className="grid size-14 shrink-0 place-items-center rounded-full text-window disabled:opacity-40"
+        style={{ backgroundColor: color }}
+      >
+        <svg viewBox="0 0 18 18" className="size-4.5" fill="currentColor" aria-hidden>
+          <path d={player.playing ? "M4 3h3.6v12H4zM10.4 3H14v12h-3.6z" : "M5 2.5v13l11-6.5z"} />
+        </svg>
+      </button>
+      <div className="min-w-0 flex-1 text-sm text-soft">
+        <h2 className="truncate text-xl font-bold text-ink">{sample.filename}</h2>
+        <p className="truncate" title={sample.filepath}>
+          {sample.filepath}
+        </p>
+        <p className="truncate">{license}</p>
+        {player.failed && <p className="text-red-400">This sound could not be played.</p>}
+      </div>
+      {!sample.is_missing && (
+        <div className="relative h-14 min-w-0 flex-1">
+          <Waveform sampleId={sample.id} color={color} />
+          <Playhead progress={player.progress} />
+        </div>
+      )}
+      {isTauri() && !sample.is_missing && (
+        <div
+          draggable
+          onDragStart={(event) => {
+            event.preventDefault();
+            onDrag();
+          }}
+          className="flex h-14 shrink-0 cursor-grab items-center rounded-xl px-5 font-bold text-window"
+          style={{ backgroundColor: color }}
+        >
+          Drag into FL Studio
+        </div>
+      )}
+    </footer>
+  );
+}
+
+function useLicense(sampleId: number): string {
+  const [license, setLicense] = useState("");
+
+  useEffect(() => {
+    const request = new AbortController();
+    fetchCredits(sampleId, request.signal)
+      .then((credits) => {
+        setLicense(credits.length > 0 ? credits.map(describe).join(" · ") : "License unknown");
+      })
+      .catch(() => {
+        if (!request.signal.aborted) setLicense("The license could not be loaded");
+      });
+    return () => {
+      request.abort();
+    };
+  }, [sampleId]);
+
+  return license;
+}
+
+function describe(credit: Credit): string {
+  return `“${credit.title ?? "Untitled"}” by ${credit.author ?? "unknown"}, ${credit.license_id}`;
+}

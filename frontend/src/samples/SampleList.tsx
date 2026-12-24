@@ -2,7 +2,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { errorMessage } from "../api/client";
 import { dragFile } from "./dragFile";
-import { SampleDetails } from "./SampleDetails";
+import { PlayerBar } from "./PlayerBar";
 import { SampleRow } from "./SampleRow";
 import { usePlayer } from "./usePlayer";
 import { useSamplePages } from "./useSamplePages";
@@ -79,7 +79,7 @@ export function SampleList({ query }: { query: string }) {
   const selectedSample = selected === null ? undefined : sampleAt(selected);
   return (
     <>
-      <p role="status" className="px-4 py-2 text-sm text-neutral-400">
+      <p role="status" className="px-5 py-3 text-sm text-soft">
         {error ?? dragError ?? summary(total, query)}
       </p>
       <div
@@ -112,7 +112,14 @@ export function SampleList({ query }: { query: string }) {
         </div>
       </div>
       {selectedSample && (
-        <SampleDetails key={selectedSample.id} sample={selectedSample} playFailed={player.failed} />
+        <PlayerBar
+          key={selectedSample.id}
+          sample={selectedSample}
+          player={player}
+          onDrag={() => {
+            if (selected !== null) drag(selected);
+          }}
+        />
       )}
     </>
   );
@@ -124,6 +131,6 @@ function isControl(target: EventTarget | null): boolean {
 
 function summary(total: number | null, query: string): string {
   if (total === null) return "Loading…";
-  if (total === 0) return query ? "No sound has that name." : "Import a folder to begin.";
+  if (total === 0) return query ? "No sound matches your search." : "Add a folder to begin.";
   return total === 1 ? "1 sound" : `${total.toLocaleString("en")} sounds`;
 }

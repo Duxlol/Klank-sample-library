@@ -70,9 +70,9 @@ const before = new Set(userFolders());
 let app = startApp();
 let window = await connect();
 try {
-  await waitFor("the empty library", () => window.shows("Import a folder to begin."));
+  await waitFor("the empty library", () => window.shows("Add a folder to begin."));
 
-  await window.click("Import a folder…");
+  await window.click("Add a folder");
   await sleep(3000);
   await window.screenshot(path.join(screenshotFolder, "1-empty.png"));
   sendKeys(soundFolder);
@@ -94,7 +94,7 @@ try {
       window.evaluate(`
         document.querySelector("[aria-selected=true]")?.parentElement.style.transform ===
           "translateY(${position * 48}px)" &&
-        parseFloat(document.querySelector("[aria-selected=true] .bg-orange-400").style.left) > 0`),
+        parseFloat(document.querySelector("[aria-selected=true] .bg-white").style.left) > 0`),
     );
   }
   console.log("ok: played every sound with the keyboard");

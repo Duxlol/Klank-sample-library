@@ -14,34 +14,40 @@ export function App() {
   const listKey = [query, importsStarted, running, hasNewSounds].join("/");
 
   return (
-    <main className="flex h-screen flex-col bg-neutral-900 text-neutral-100">
-      <header className="flex items-center gap-6 px-4 py-3">
-        <h1 className="text-lg font-semibold">Sample Library</h1>
-        <input
-          type="search"
-          aria-label="Search by file name"
-          placeholder="Search by file name"
-          value={search}
-          onChange={(event) => {
-            setSearch(event.target.value);
-          }}
-          className="min-w-0 flex-1 rounded bg-neutral-800 px-3 py-1.5"
-        />
-      </header>
-      {error && (
-        <p role="alert" className="px-4 pb-2 text-red-400">
-          {error}
-        </p>
-      )}
-      <ImportPanel
-        imports={imports}
-        running={running}
-        onChange={async () => {
-          await refresh();
-          setImportsStarted((count) => count + 1);
-        }}
-      />
-      <SampleList key={listKey} query={query} />
-    </main>
+    <div className="flex h-screen">
+      <aside className="flex w-56 shrink-0 flex-col bg-sidebar px-2.5 pb-3.5">
+        <h1 className="px-3 pt-5.5 pb-3.5 text-lg font-bold">Sample Library</h1>
+        <div className="mt-auto min-h-0">
+          <ImportPanel
+            imports={imports}
+            running={running}
+            onChange={async () => {
+              await refresh();
+              setImportsStarted((count) => count + 1);
+            }}
+          />
+        </div>
+      </aside>
+      <main className="flex min-w-0 flex-1 flex-col">
+        <div className="px-5 pt-3.5">
+          <input
+            type="search"
+            aria-label="Search"
+            placeholder="Search names, tags and authors"
+            value={search}
+            onChange={(event) => {
+              setSearch(event.target.value);
+            }}
+            className="h-11.5 w-full rounded-xl bg-field px-4 text-lg placeholder:text-dim"
+          />
+        </div>
+        {error && (
+          <p role="alert" className="px-5 pt-3 text-red-400">
+            {error}
+          </p>
+        )}
+        <SampleList key={listKey} query={query} />
+      </main>
+    </div>
   );
 }

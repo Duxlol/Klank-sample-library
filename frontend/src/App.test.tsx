@@ -132,7 +132,7 @@ test("space replays, except while typing", async () => {
 
   press(" ");
   expect(played).toHaveLength(2);
-  press(" ", screen.getByLabelText("Search by file name"));
+  press(" ", screen.getByLabelText("Search"));
   expect(played).toHaveLength(2);
 });
 
@@ -149,7 +149,7 @@ test("searching shows the matching sounds", async () => {
   render(<App />);
   await screen.findByText("snare.wav");
 
-  fireEvent.change(screen.getByLabelText("Search by file name"), { target: { value: "kick" } });
+  fireEvent.change(screen.getByLabelText("Search"), { target: { value: "kick" } });
 
   expect(await screen.findByText("2 sounds")).toBeTruthy();
   expect(screen.queryByText("snare.wav")).toBeNull();
@@ -213,16 +213,38 @@ test("says when a sound cannot be played, but not when the next one interrupts i
   expect(await screen.findByText("This sound could not be played.")).toBeTruthy();
 });
 
+test("the button in the bar plays the selected sound, and stops it", async () => {
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function (
+    this: HTMLMediaElement,
+  ) {
+    this.dispatchEvent(new Event("play"));
+    return Promise.resolve();
+  });
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(function (
+    this: HTMLMediaElement,
+  ) {
+    this.dispatchEvent(new Event("pause"));
+  });
+  render(<App />);
+  await screen.findByText("kick a.wav");
+
+  press("ArrowDown");
+  fireEvent.click(await screen.findByRole("button", { name: "Stop" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Play" }));
+
+  expect(await screen.findByRole("button", { name: "Stop" })).toBeTruthy();
+});
+
 test("importing a pasted path shows its new sounds and its problems", async () => {
   render(<App />);
   await screen.findByText("kick a.wav");
 
   fireEvent.change(screen.getByLabelText("Folder to import"), { target: { value: '"D:\\New"' } });
-  fireEvent.click(screen.getByRole("button", { name: "Import" }));
+  fireEvent.click(screen.getByRole("button", { name: "Add" }));
 
   expect(await screen.findByText("new kick.wav")).toBeTruthy();
   const panel = within(screen.getByLabelText("Folders"));
-  expect(panel.getByText("D:\\New")).toBeTruthy();
+  expect(panel.getByTitle("D:\\New")).toBeTruthy();
   const problems = panel.getByText("1 problem").closest("details");
   if (problems) problems.open = true;
   expect(await panel.findByText("D:\\Pack\\broken.wav: Not audio")).toBeTruthy();
@@ -232,7 +254,7 @@ test("the desktop app imports the folder chosen in the Windows folder window", a
   vi.stubGlobal("isTauri", true);
   render(<App />);
   await screen.findByText("kick a.wav");
-  const button = screen.getByRole("button", { name: "Import a folder…" });
+  const button = screen.getByRole("button", { name: "Add a folder" });
 
   openFolderWindow.mockResolvedValueOnce(null);
   fireEvent.click(button);
@@ -244,7 +266,7 @@ test("the desktop app imports the folder chosen in the Windows folder window", a
   openFolderWindow.mockResolvedValueOnce("D:\\Drums");
   fireEvent.click(button);
   expect(await screen.findByText("new kick.wav")).toBeTruthy();
-  expect(screen.getByText("D:\\Drums")).toBeTruthy();
+  expect(screen.getByTitle("D:\\Drums")).toBeTruthy();
 });
 
 test("a folder that does not exist shows why it was refused", async () => {
@@ -252,7 +274,7 @@ test("a folder that does not exist shows why it was refused", async () => {
   await screen.findByText("kick a.wav");
 
   fireEvent.change(screen.getByLabelText("Folder to import"), { target: { value: "D:\\Nowhere" } });
-  fireEvent.click(screen.getByRole("button", { name: "Import" }));
+  fireEvent.click(screen.getByRole("button", { name: "Add" }));
 
   expect((await screen.findByRole("alert")).textContent).toBe("Choose a folder that exists.");
 });
