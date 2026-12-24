@@ -141,7 +141,7 @@ function press(key: string, target: Element = document.body) {
 function selectedName(): string | null | undefined {
   return within(screen.getByLabelText("Sounds"))
     .queryByRole("option", { selected: true })
-    ?.querySelector("span")?.textContent;
+    ?.querySelector("[title]")?.textContent;
 }
 
 test("the arrow keys move through the list and play each sound", async () => {
@@ -209,7 +209,7 @@ test("picking a kind in the sidebar shows only its sounds", async () => {
   const names = () =>
     within(screen.getByLabelText("Sounds"))
       .getAllByRole("option")
-      .map((row) => row.querySelector("span")?.textContent);
+      .map((row) => row.querySelector("[title]")?.textContent);
   await screen.findByRole("button", { name: "Every kind 1,205" });
   await screen.findByText("5 sounds");
 
@@ -325,6 +325,22 @@ test("the keyboard reaches the search box, the menus and the list", async () => 
 
   press("ArrowDown", screen.getByLabelText("Key"));
   expect(played).toEqual([]);
+});
+
+test("longer sounds have wider waveforms, on one scale for the whole list", async () => {
+  samples = [200, 1000, 2000, 30_000, 90_000].map((duration_ms, index) =>
+    sample(index + 1, `${String(duration_ms)}.wav`, { duration_ms }),
+  );
+  render(<App />);
+  const width = (name: string) => {
+    const waveform = screen.getByText(name).closest("[role=option]")?.querySelector("canvas");
+    return parseFloat(waveform?.parentElement?.style.width ?? "");
+  };
+  await screen.findByText("200.wav");
+
+  expect(width("200.wav")).toBeGreaterThan(0);
+  expect(width("1000.wav")).toBeLessThan(width("2000.wav"));
+  expect([width("30000.wav"), width("90000.wav")]).toEqual([100, 100]);
 });
 
 test("dragging a sound in the desktop app drags its original file", async () => {
@@ -482,9 +498,8 @@ test("tags appear in the list while sounds are analyzed, and the selection stays
   const row = within(
     within(screen.getByLabelText("Sounds")).getByRole("option", { selected: true }),
   );
-  await row.findByText("Drums · Full Loop", {}, { timeout: 2000 });
-  expect(row.getByText("Loop")).toBeTruthy();
-  expect(row.getByText("87 BPM")).toBeTruthy();
+  await row.findByText("Full Loop", {}, { timeout: 2000 });
+  expect(row.getByText("87")).toBeTruthy();
   expect(row.getByText("A min")).toBeTruthy();
   expect(selectedName()).toBe("kick a.wav");
   expect(played).toHaveLength(1);

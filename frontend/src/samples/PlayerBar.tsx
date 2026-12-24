@@ -12,6 +12,8 @@ interface Props {
   onDrag: () => void;
 }
 
+const TYPE_NAMES = { one_shot: "One-shot · ", loop: "Loop · ", unknown: "" };
+
 /** The selected sound, at the bottom of the window. */
 export function PlayerBar({ sample, player, onDrag }: Props) {
   const license = useLicense(sample.id);
@@ -38,10 +40,13 @@ export function PlayerBar({ sample, player, onDrag }: Props) {
       </button>
       <div className="min-w-0 flex-1 text-sm text-soft">
         <h2 className="truncate text-xl font-bold text-ink">{sample.filename}</h2>
+        <p className="truncate">
+          {TYPE_NAMES[sample.sample_type]}
+          {formatDuration(sample.duration_ms)} · <span>{license}</span>
+        </p>
         <p className="truncate" title={sample.filepath}>
           {sample.filepath}
         </p>
-        <p className="truncate">{license}</p>
         {player.failed && <p className="text-red-400">This sound could not be played.</p>}
       </div>
       {!sample.is_missing && (
@@ -85,6 +90,12 @@ function useLicense(sampleId: number): string {
   }, [sampleId]);
 
   return license;
+}
+
+function formatDuration(milliseconds: number): string {
+  if (milliseconds < 60_000) return `${(milliseconds / 1000).toFixed(2)} s`;
+  const seconds = Math.round(milliseconds / 1000);
+  return `${String(Math.floor(seconds / 60))}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
 function describe(credit: Credit): string {

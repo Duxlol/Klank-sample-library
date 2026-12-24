@@ -93,7 +93,7 @@ try {
     await waitFor(`${sounds[position]} to play`, () =>
       window.evaluate(`
         document.querySelector("[aria-selected=true]")?.parentElement.style.transform ===
-          "translateY(${position * 48}px)" &&
+          "translateY(${position * 42}px)" &&
         parseFloat(document.querySelector("[aria-selected=true] .bg-white").style.left) > 0`),
     );
   }

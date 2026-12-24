@@ -2,12 +2,13 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
 import { errorMessage } from "../api/client";
 import { dragFile } from "./dragFile";
+import { ListHeader } from "./ListHeader";
 import { PlayerBar } from "./PlayerBar";
 import { SampleRow } from "./SampleRow";
 import { usePlayer } from "./usePlayer";
 import { useSamplePages } from "./useSamplePages";
 
-const ROW_HEIGHT = 48;
+const ROW_HEIGHT = 42;
 // Enough rows that holding an arrow key does not outrun the loading.
 const LOAD_AHEAD = 50;
 
@@ -99,12 +100,13 @@ export function SampleList({ filters, analyzed, children }: Props) {
       <p role="status" className="px-5 py-3 text-sm text-soft">
         {error ?? dragError ?? summary(total, filters)}
       </p>
+      {total !== 0 && <ListHeader />}
       <div
         ref={scroller}
         role="listbox"
         aria-label="Sounds"
         tabIndex={0}
-        className="min-h-0 flex-1 overflow-y-auto outline-none"
+        className="min-h-0 flex-1 overflow-y-auto outline-none [scrollbar-gutter:stable]"
       >
         {total === 0 && filters && children}
         <div className="relative" style={{ height: virtualizer.getTotalSize() }}>
