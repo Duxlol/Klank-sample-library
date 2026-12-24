@@ -73,3 +73,32 @@ The test code is in commit 8b082a8, in pull request 2.
 - The speed limits are measured with 80,000 sounds instead of 50,000, because the sound collector can fetch that many.
 - The numbers beside each filter load in their own request, with a 300 ms limit. The list itself keeps the plan's 100 ms.
 - Mood words such as "dusty" sort by closeness to the AI model's idea of the word. They are not yes/no tags, which would hide good sounds whenever the model is wrong.
+
+## 2026-12-24: Task 3.5 scored the tags, and the 80% goal is only just met
+
+`just eval` scores the tags on 461 openly licensed sounds from FSD50K and the Freesound Loop Dataset, listed in `backend/eval/sounds.csv`. The limits were chosen on one half. These are the results on the other half, which shares no uploader with it. A tag left empty counts as not right.
+
+| Held-out half | Audio alone | Audio and names |
+|---|---|---|
+| Main category | 155/193 (80%), 28 wrong, 10 empty | 167/193 (87%), 19 wrong, 7 empty |
+| Exact type | 109/157 (69%), 39 wrong, 9 empty | 122/157 (78%), 24 wrong, 11 empty |
+| Tempo within 1 BPM | 16/28 (57%), 5 wrong, 7 empty | 24/28 (86%), 4 wrong, 0 empty |
+| Key | 4/29 (14%), 3 wrong, 22 empty | 6/29 (21%), 3 wrong, 20 empty |
+
+The goal was 80% on main categories from the held-out sounds. With 193 sounds the true value could be about 6 points higher or lower, and the tuning half got 77%. Some labels were taken from names, so the second column flatters.
+
+| Main category (audio alone) | Precision | Recall |
+|---|---|---|
+| Bass | 17/19 | 17/23 |
+| Brass/Wind | 9/9 | 9/9 |
+| Drums | 53/65 | 53/56 |
+| FX | 28/30 | 28/40 |
+| Guitar | 8/8 | 8/9 |
+| Keys | 3/3 | 3/9 |
+| Strings | 8/12 | 8/9 |
+| Synth | 17/24 | 17/19 |
+| Vocals | 12/13 | 12/19 |
+
+Two limits changed. A category now needs 45% confidence instead of 40%, which on the tuning half removed 8 wrong tags and 2 right ones. A loop's rhythm may fit its length a little less exactly, which found 3 more tempos there and no wrong ones. On the held-out half, that gave 2 more right tempos and 2 more wrong ones.
+
+Weak spots: key from audio is mostly left empty, pianos and organs are often missed, and bass guitar is often called an 808. Risers, plucks, stabs, 808s, toms and vocal chops had fewer than 10 sounds each, so their results prove nothing. Nobody listened to the labels.
