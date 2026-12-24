@@ -23,5 +23,6 @@ if ($LASTEXITCODE -eq 0) { throw 'The AI engine started without msvcp140.dll, so
 Rename-Item "$AppFolder/backend/msvcp140.dll.hidden" 'msvcp140.dll'
 Write-Host 'ok: the AI engine does not start without the Visual C++ files'
 
-& $python "$PSScriptRoot/analyze.py" $SoundFolder
+# Without UTF-8, Python cannot print sound names in other alphabets here.
+& $python -X utf8 "$PSScriptRoot/analyze.py" $SoundFolder
 if ($LASTEXITCODE -ne 0) { throw 'The app could not analyze sounds with its own Visual C++ files' }
