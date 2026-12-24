@@ -1,6 +1,6 @@
 # Drags one row of the app onto a plain Windows drop target with real mouse input, and prints the
 # path of the file that landed. FL Studio itself is tested by hand.
-param([int]$AppId, [int]$X, [int]$Y, [string]$DropLog, [switch]$Cancel, [switch]$DropTarget)
+param([int]$AppId, [int]$X, [int]$Y, [string]$DropLog, [switch]$Cancel, [switch]$DropTarget, [switch]$Place)
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -39,9 +39,14 @@ function Move-Mouse([int]$ToX, [int]$ToY) {
     }
 }
 
-Remove-Item $DropLog -ErrorAction SilentlyContinue
 $window = (Get-Process -Id $AppId).MainWindowHandle
-[void][Native]::MoveWindow($window, 10, 40, 680, 700, $true)
+if ($Place) {
+    # Leaves room for the drop target beside the app.
+    [void][Native]::MoveWindow($window, 10, 40, 680, 700, $true)
+    exit
+}
+
+Remove-Item $DropLog -ErrorAction SilentlyContinue
 $start = New-Object Native+Point -Property @{ X = $X; Y = $Y }
 [void][Native]::ClientToScreen($window, [ref]$start)
 $target = Start-Process powershell -PassThru -NoNewWindow -ArgumentList '-STA', '-ExecutionPolicy', 'Bypass', '-File', $PSCommandPath, '-DropLog', "`"$DropLog`"", '-DropTarget'

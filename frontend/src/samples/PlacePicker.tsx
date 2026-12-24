@@ -1,0 +1,36 @@
+import type { Place } from "./filters";
+
+interface Props {
+  view: Place["view"];
+  onPick: (view: Place["view"]) => void;
+}
+
+const VIEWS = [
+  { view: "all", label: "All sounds" },
+  { view: "favorites", label: "Favorites" },
+  { view: "collections", label: "Collections" },
+] as const;
+
+/** Chooses between the whole library, the favorites and the collections. */
+export function PlacePicker({ view, onPick }: Props) {
+  return (
+    <div role="group" aria-label="Sounds to look through" className="flex gap-1.5">
+      {VIEWS.map((option) => (
+        <button
+          key={option.view}
+          aria-pressed={option.view === view}
+          onClick={() => {
+            onPick(option.view);
+          }}
+          className={`h-11.5 rounded-lg px-3 whitespace-nowrap ${
+            option.view === view
+              ? "bg-ink font-semibold text-window"
+              : "bg-raised hover:bg-selected"
+          }`}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
+}

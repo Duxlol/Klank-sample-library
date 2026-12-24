@@ -53,6 +53,8 @@ async function waitFor(what, check, seconds = 40) {
   throw new Error(`Timed out waiting for ${what}`);
 }
 
+const dragScript = ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(import.meta.dirname, "drag.ps1")];
+
 /** Drags a row onto another window. Returns the path of the file that landed, or null. */
 async function dragRow(index, ...options) {
   const { x, y } = await window.evaluate(`(() => {
@@ -62,11 +64,9 @@ async function dragRow(index, ...options) {
     return { x: Math.round(left + 40), y: Math.round(top + height / 2) };
   })()`);
   const dropLog = path.join(screenshotFolder, "dropped.txt");
-  const script = path.join(import.meta.dirname, "drag.ps1");
   execFileSync(
     "powershell",
-    ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, "-AppId", app.pid, "-X", x, "-Y", y,
-      "-DropLog", dropLog, ...options],
+    [...dragScript, "-AppId", app.pid, "-X", x, "-Y", y, "-DropLog", dropLog, ...options],
     { stdio: "inherit" },
   );
   return existsSync(dropLog) ? readFileSync(dropLog, "utf8").replace("\ufeff", "").trim() : null;
@@ -83,9 +83,9 @@ const before = new Set(userFolders());
 let app = startApp();
 let window = await connect();
 try {
-  await waitFor("the empty library", () => window.shows("Import a folder to begin."));
+  await waitFor("the empty library", () => window.shows("Add your first folder of sounds"));
 
-  await window.click("Import a folder…");
+  await window.click("Choose a folder");
   await sleep(3000);
   await window.screenshot(path.join(screenshotFolder, "1-empty.png"));
   sendKeys(soundFolder);
@@ -106,13 +106,16 @@ try {
     await waitFor(`${sounds[position]} to play`, () =>
       window.evaluate(`
         document.querySelector("[aria-selected=true]")?.parentElement.style.transform ===
-          "translateY(${position * 48}px)" &&
-        parseFloat(document.querySelector("[aria-selected=true] .bg-orange-400").style.left) > 0`),
+          "translateY(${position * 42}px)" &&
+        parseFloat(document.querySelector("[aria-selected=true] .bg-white").style.left) > 0`),
     );
   }
   console.log("ok: played every sound with the keyboard");
   await window.screenshot(path.join(screenshotFolder, "2-playing.png"));
 
+  // Before any row is measured, because the filters wrap in a narrower window and push the rows down.
+  execFileSync("powershell", [...dragScript, "-AppId", app.pid, "-Place"], { stdio: "inherit" });
+  await sleep(1000);
   for (const [index, name] of sounds.entries()) {
     const landed = await dragRow(index);
     if (landed !== path.join(soundFolder, name)) throw new Error(`Dragging ${name} gave ${landed}`);
