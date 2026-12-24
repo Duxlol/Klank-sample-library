@@ -47,7 +47,8 @@ def read_samples(connection: sqlite3.Connection, sample_ids: list[int]) -> list[
             (SELECT filepath FROM sample_locations WHERE sample_id = samples.id
              ORDER BY is_missing, id LIMIT 1) AS filepath,
             (SELECT min(is_missing) FROM sample_locations WHERE sample_id = samples.id)
-             AS is_missing
+             AS is_missing,
+            EXISTS (SELECT 1 FROM favorites WHERE sample_id = samples.id) AS is_favorite
         FROM {SOUNDS} WHERE samples.id IN ({", ".join("?" * len(sample_ids))})
         ORDER BY filename COLLATE NOCASE, samples.id
         """,  # noqa: S608

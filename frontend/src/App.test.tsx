@@ -26,6 +26,7 @@ function sample(id: number, filename: string, changes: Partial<Sample> = {}): Sa
     sample_type: "unknown",
     bpm: null,
     key: null,
+    is_favorite: false,
     ...changes,
   };
 }
@@ -422,11 +423,15 @@ test("shows the model download, and why tagging stopped", async () => {
   expect(await screen.findByText("Tagging sounds: 0 of 5 sounds")).toBeTruthy();
 });
 
-test("the tagging line is hidden when there is nothing to tag", async () => {
-  render(<App />);
-  await screen.findByText("kick a.wav");
-  expect(screen.queryByLabelText("Tagging")).toBeNull();
-});
+test.each(["idle", "paused"] as const)(
+  "no tagging line when %s with nothing to tag",
+  async (state) => {
+    analysis = { ...analysis, state };
+    render(<App />);
+    await screen.findByText("kick a.wav");
+    expect(screen.queryByLabelText("Tagging")).toBeNull();
+  },
+);
 
 test("says so when the backend cannot be reached", async () => {
   vi.stubGlobal("fetch", () => Promise.reject(new TypeError("Failed to fetch")));

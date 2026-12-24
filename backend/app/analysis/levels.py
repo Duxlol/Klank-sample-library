@@ -45,7 +45,9 @@ def _loudness(audio: Audio) -> float | None:
     channels = audio.channels
     if channels.shape[1] > MAX_LOUDNESS_CHANNELS:
         channels = audio.mono[:, np.newaxis]
-    meter = pyloudnorm.Meter(audio.rate, block_size=min(BLOCK_SECONDS, audio.seconds))
+    # Just under the full length, because rounding could make the block longer than the sound.
+    block_seconds = min(BLOCK_SECONDS, audio.seconds * (1 - 1e-9))
+    meter = pyloudnorm.Meter(audio.rate, block_size=block_seconds)
     loudness = float(meter.integrated_loudness(channels))
     # Sounds below the standard's -70 LUFS floor come back as minus infinity.
     return loudness if math.isfinite(loudness) else None
