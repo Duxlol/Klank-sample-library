@@ -140,3 +140,12 @@ def test_a_removed_tag_stays_removed_until_the_user_adds_it(
     assert [tuple(row) for row in origins] == [("warm", "model")]
 
     assert correct(client, organ, add_tags=["church"])["tags"] == ["church", "warm"]
+
+
+def test_the_desktop_window_may_send_corrections(client: TestClient) -> None:
+    response = client.options(
+        "/api/samples/1",
+        headers={"Origin": "http://tauri.localhost", "Access-Control-Request-Method": "PATCH"},
+    )
+
+    assert response.status_code == 200

@@ -29,7 +29,7 @@ app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://tauri.localhost"],
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "PATCH", "POST"],
     allow_headers=["Content-Type"],
 )
 app.include_router(health.router, prefix="/api")
