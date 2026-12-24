@@ -23,6 +23,13 @@ class Sample(BaseModel):
     is_missing: bool
 
 
+class Credit(BaseModel):
+    title: str | None
+    author: str | None
+    source_url: str | None
+    license_id: str
+
+
 class SamplePage(BaseModel):
     total: int
     items: list[Sample]
@@ -63,6 +70,20 @@ def read_waveform(sample_id: int, database: Database) -> Response:
     except UnreadableAudioError as error:
         raise HTTPException(422, str(error)) from error
     return Response(peaks, media_type="application/octet-stream")
+
+
+@router.get("/{sample_id}/credits")
+def list_credits(sample_id: int, database: Database) -> list[Credit]:
+    """Everyone to credit for a sound. Empty means its license is unknown."""
+    rows = database.execute(
+        """
+        SELECT title, author, source_url, license_id
+        FROM sources JOIN sample_sources ON source_id = sources.id
+        WHERE sample_id = ? ORDER BY sources.id
+        """,
+        (sample_id,),
+    )
+    return [Credit.model_validate(dict(row)) for row in rows]
 
 
 def _file_or_404(database: Database, sample_id: int) -> tuple[Path, str]:
