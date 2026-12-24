@@ -71,10 +71,10 @@ Record later decisions in `docs/decisions.md`: date, decision, and reason, in a 
 
 ## 4. GitHub Workflow, CI & Pull Requests
 
-* **Branches:** Never commit directly to `main`. Use descriptive names (`feat/phase-1-db-schema`, `fix/bpm-detection-timeout`).
+* **Branches:** Never commit directly to `main` or `dev`. Task branches start from `dev`, and their PRs go into `dev`. `main` holds only versions I have tried myself: at the end of each phase, one PR goes from `dev` into `main`. Use descriptive names (`feat/phase-1-db-schema`, `fix/bpm-detection-timeout`).
 * **Pull requests:** Aim for under ~400 changed lines, excluding lockfiles and generated code. Split larger tasks. Describe **What changed**, **Why**, **How to test**, and **Assumptions / Follow-ups**. Add a screenshot for UI changes.
 * **Before opening a PR:** Run `just check`, which runs the same checks as CI, and review your own diff.
-* **CI (`.github/workflows/ci.yml`)**, on pull requests and pushes to `main`:
+* **CI (`.github/workflows/ci.yml`)**, on pull requests and pushes to `main` or `dev`:
   * **Backend:** install from lockfile → `ruff check` → `ruff format --check` → `mypy` → `pytest` with coverage report.
   * **Frontend:** `npm ci` → ESLint → Prettier check → `tsc --noEmit` → `vitest` → production build.
   * **Dependency audit:** Scan both lockfiles. Fail on high-severity issues that have a fix available; report the rest.
@@ -169,7 +169,7 @@ The order gets a usable app early and tests the riskiest parts first. A phase is
 
 * **Task 1.1:** Create the folder structure, `.gitignore`, `README.md`, PR template, `.env.example`, and a project `LICENSE` (ask me which). Add a `CLAUDE.md` under ~60 lines with the commands, key rules, and a link to this plan.
 * **Task 1.2:** Configure `ruff`, `mypy`, `pytest`, ESLint, Prettier, `vitest`, and the `justfile`.
-* **Task 1.3:** Add the CI workflow. I will enable branch protection on `main`.
+* **Task 1.3:** Add the CI workflow. I will enable branch protection on `main` and `dev`.
 * **Task 1.4:** Implement the Section 6 schema with migrations and tests.
 * **Done when:** A fresh clone runs with two or three documented commands on my OS, and CI passes on a PR.
 
