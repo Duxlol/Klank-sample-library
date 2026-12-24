@@ -14,8 +14,8 @@ Shares = dict[str, dict[str | None, float]]
 PHRASINGS = ("{}", "the sound of {}", "a music production sample of {}")
 # How strongly the model separates close matches. This value was learned in its training.
 SHARPNESS = 18.66
-# Below these, a guess is wrong too often to store. Task 3.5 tunes them.
-MIN_CATEGORY_CONFIDENCE = 0.4
+# Below these, a guess is wrong too often to store. Chosen with `just eval`.
+MIN_CATEGORY_CONFIDENCE = 0.45
 MIN_TYPE_CONFIDENCE = 0.4
 
 

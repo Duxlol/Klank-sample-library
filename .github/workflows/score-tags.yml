@@ -26,7 +26,7 @@ jobs:
           restore-keys: labeled-sounds-
       - shell: bash
         run: |
-          if ! (cd backend && uv run --group models python -m tools.sweep) 2>&1 | tee log.txt; then
+          if ! just eval --github 2>&1 | tee log.txt; then
             echo "::error title=log::$(tail -c 3500 log.txt | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"
             exit 1
           fi
