@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 
 from app.db.database import connect, migrate
 from app.main import app
+from app.settings import database_path
 
 
 @pytest.fixture
@@ -22,3 +23,10 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClie
     monkeypatch.setenv("SAMPLE_LIBRARY_DATA_DIR", str(tmp_path / "data"))
     with TestClient(app, base_url="http://127.0.0.1") as test_client:
         yield test_client
+
+
+@pytest.fixture
+def library(client: TestClient) -> Iterator[sqlite3.Connection]:
+    """The database that the client's API reads."""
+    with closing(connect(database_path())) as connection:
+        yield connection

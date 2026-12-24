@@ -34,7 +34,12 @@ def search_samples(
         values,
     ).fetchall()
     page = [sample_id for (sample_id,) in matches[offset : offset + limit]]
-    rows = connection.execute(
+    return len(matches), read_samples(connection, page)
+
+
+def read_samples(connection: sqlite3.Connection, sample_ids: list[int]) -> list[sqlite3.Row]:
+    """Return what the list shows about these sounds, sorted by name."""
+    return connection.execute(
         f"""
         SELECT samples.id, filename, duration_ms,
             {CATEGORY} AS category, {SUB_CATEGORY} AS sub_category, {SAMPLE_TYPE} AS sample_type,
@@ -43,12 +48,11 @@ def search_samples(
              ORDER BY is_missing, id LIMIT 1) AS filepath,
             (SELECT min(is_missing) FROM sample_locations WHERE sample_id = samples.id)
              AS is_missing
-        FROM {SOUNDS} WHERE samples.id IN ({", ".join("?" * len(page))})
+        FROM {SOUNDS} WHERE samples.id IN ({", ".join("?" * len(sample_ids))})
         ORDER BY filename COLLATE NOCASE, samples.id
         """,  # noqa: S608
-        page,
+        sample_ids,
     ).fetchall()
-    return len(matches), rows
 
 
 def find_file(connection: sqlite3.Connection, sample_id: int) -> tuple[Path, str] | None:

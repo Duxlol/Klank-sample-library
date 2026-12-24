@@ -544,6 +544,93 @@
         }
       }
     },
+    "/api/samples/{sample_id}": {
+      "get": {
+        "summary": "Read Sample",
+        "operationId": "read_sample_api_samples__sample_id__get",
+        "parameters": [
+          {
+            "name": "sample_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Sample Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SampleDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Correct Sample",
+        "description": "Save the user's corrections. They win over the analysis, also when it runs again.",
+        "operationId": "correct_sample_api_samples__sample_id__patch",
+        "parameters": [
+          {
+            "name": "sample_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Sample Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Correction"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SampleDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/samples/{sample_id}/audio": {
       "get": {
         "summary": "Read Audio",
@@ -827,6 +914,108 @@
           "sub_categories"
         ],
         "title": "CategoryCount"
+      },
+      "Correction": {
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "sub_category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sub Category"
+          },
+          "sample_type": {
+            "type": "string",
+            "enum": [
+              "one_shot",
+              "loop",
+              "unknown"
+            ],
+            "title": "Sample Type",
+            "default": "unknown"
+          },
+          "bpm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMaximum": 1000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bpm"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(C|C#|D|D#|E|F|F#|G|G#|A|A#|B) (major|minor)$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key",
+            "description": "Such as \"C# minor\"."
+          },
+          "automatic": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "category",
+                "sample_type",
+                "bpm",
+                "key"
+              ]
+            },
+            "type": "array",
+            "uniqueItems": true,
+            "title": "Automatic",
+            "description": "Fields to return to the automatic value. \"category\" includes sub_category.",
+            "default": []
+          },
+          "add_tags": {
+            "items": {
+              "type": "string",
+              "maxLength": 100,
+              "minLength": 1
+            },
+            "type": "array",
+            "title": "Add Tags",
+            "default": []
+          },
+          "remove_tags": {
+            "items": {
+              "type": "string",
+              "maxLength": 100,
+              "minLength": 1
+            },
+            "type": "array",
+            "title": "Remove Tags",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Correction",
+        "description": "Only the fields that are sent change. null means that the sound has no such value."
       },
       "Credit": {
         "properties": {
@@ -1150,6 +1339,113 @@
           "key"
         ],
         "title": "Sample"
+      },
+      "SampleDetails": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "filepath": {
+            "type": "string",
+            "title": "Filepath"
+          },
+          "duration_ms": {
+            "type": "integer",
+            "title": "Duration Ms"
+          },
+          "is_missing": {
+            "type": "boolean",
+            "title": "Is Missing"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "sub_category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sub Category"
+          },
+          "sample_type": {
+            "type": "string",
+            "enum": [
+              "one_shot",
+              "loop",
+              "unknown"
+            ],
+            "title": "Sample Type"
+          },
+          "bpm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bpm"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags"
+          },
+          "corrected": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Corrected"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "filename",
+          "filepath",
+          "duration_ms",
+          "is_missing",
+          "category",
+          "sub_category",
+          "sample_type",
+          "bpm",
+          "key",
+          "tags",
+          "corrected"
+        ],
+        "title": "SampleDetails"
       },
       "SamplePage": {
         "properties": {
