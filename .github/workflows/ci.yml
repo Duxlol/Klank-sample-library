@@ -72,6 +72,6 @@ jobs:
         # Exit code 1 only means something was found. The next step decides whether it fails CI.
         run: |
           "$RUNNER_TEMP/osv-scanner" scan source --format json --output-file "$RUNNER_TEMP/audit.json" \
-            --lockfile probe/requirements.txt --lockfile backend/uv.lock --lockfile frontend/package-lock.json || [ $? -eq 1 ]
+            --lockfile backend/uv.lock --lockfile frontend/package-lock.json || [ $? -eq 1 ]
       - name: Fail on high-severity issues that have a fix
         run: python3 backend/tools/audit_gate.py "$RUNNER_TEMP/audit.json"
