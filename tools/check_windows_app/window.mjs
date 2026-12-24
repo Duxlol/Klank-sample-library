@@ -2,10 +2,12 @@
 import { writeFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 
-const KEY_CODES = { ArrowDown: 40, ArrowUp: 38 };
+const KEY_CODES = { ArrowDown: 40, ArrowUp: 38, KeyL: 76 };
+const CTRL_AND_ALT = 3;
 
-export async function connect() {
-  const socket = new WebSocket(await debuggerUrl());
+/** Connects to the full window, or to the small one, even while that is hidden. */
+export async function connect({ small = false } = {}) {
+  const socket = new WebSocket(await debuggerUrl(small));
   await new Promise((resolve, reject) => {
     socket.onopen = resolve;
     socket.onerror = reject;
@@ -41,8 +43,9 @@ export async function connect() {
     click: (text) =>
       evaluate(`[...document.querySelectorAll("button")]
         .find((button) => button.innerText === ${JSON.stringify(text)}).click()`),
-    press: async (key) => {
-      const event = { key, code: key, windowsVirtualKeyCode: KEY_CODES[key] };
+    press: async (key, { ctrlAlt = false } = {}) => {
+      const modifiers = ctrlAlt ? CTRL_AND_ALT : 0;
+      const event = { key, code: key, windowsVirtualKeyCode: KEY_CODES[key], modifiers };
       await send("Input.dispatchKeyEvent", { type: "keyDown", ...event });
       await send("Input.dispatchKeyEvent", { type: "keyUp", ...event });
     },
@@ -55,11 +58,11 @@ export async function connect() {
   };
 }
 
-async function debuggerUrl() {
+async function debuggerUrl(small) {
   for (let attempt = 0; attempt < 60; attempt++) {
     try {
       const pages = await (await fetch("http://127.0.0.1:9222/json")).json();
-      const page = pages.find((item) => item.type === "page");
+      const page = pages.find(({ type, url }) => type === "page" && url.endsWith("#small") === small);
       if (page) return page.webSocketDebuggerUrl;
     } catch {
       // The window is not open yet.
