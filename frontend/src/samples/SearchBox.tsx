@@ -37,7 +37,7 @@ export function SearchBox({ filters, onChange, autoFocus = false }: Props) {
       type="search"
       aria-label="Search"
       aria-keyshortcuts="Control+F /"
-      title="Ctrl+F or / to search, Enter to search by description, Esc to go to the sounds"
+      title="Ctrl+F or / to search, Enter to search by description, Esc to stop the sound and go to the list"
       placeholder="Search a name or describe a sound"
       value={filters.search}
       onChange={(event) => {

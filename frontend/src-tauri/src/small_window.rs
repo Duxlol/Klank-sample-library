@@ -69,6 +69,8 @@ pub fn show_small_window(app: AppHandle) -> Result<(), String> {
 /// Windows then gives the keyboard back to the program behind it.
 fn hide(window: &WebviewWindow) -> tauri::Result<()> {
     save_place(window)?;
+    // The page stops its sound.
+    window.emit_to(LABEL, "hidden", ())?;
     window.hide()
 }
 

@@ -18,11 +18,11 @@ vi.mock("@tauri-apps/api/webview", () => ({
   }),
 }));
 
-let showSmallWindow: () => void;
+const windowEvents = new Map<string, () => void>();
 vi.mock("@tauri-apps/api/window", () => ({
   getCurrentWindow: () => ({
-    listen: (_: string, listener: typeof showSmallWindow) => {
-      showSmallWindow = listener;
+    listen: (event: string, listener: () => void) => {
+      windowEvents.set(event, listener);
       return Promise.resolve(vi.fn());
     },
   }),
@@ -621,6 +621,24 @@ test("the selected sound shows its credit, or that its license is unknown", asyn
   expect(await screen.findByText("“Big Kick” by Zoë, CC-BY-4.0")).toBeTruthy();
   press("ArrowDown");
   expect(await screen.findByText("License unknown")).toBeTruthy();
+});
+
+test("Esc stops the sound, also while typing, and keeps the place in the list", async () => {
+  const pause = vi.spyOn(HTMLMediaElement.prototype, "pause");
+  render(<App />);
+  await screen.findByText("kick a.wav");
+  press("ArrowDown");
+  expect(pause).not.toHaveBeenCalled();
+
+  press("Escape");
+  expect(pause).toHaveBeenCalledTimes(1);
+  press("Escape", screen.getByLabelText("Search"));
+  expect(pause).toHaveBeenCalledTimes(2);
+  expect(played).toHaveLength(1);
+
+  press("ArrowDown");
+  expect(selectedName()).toBe("kick b.wav");
+  expect(played).toHaveLength(2);
 });
 
 test("a missing file is marked and not played", async () => {
@@ -1271,10 +1289,23 @@ test("the small window looks for new sounds each time it is shown", async () => 
 
   samples = [...samples, sample(4, "tom.wav")];
   act(() => {
-    showSmallWindow();
+    windowEvents.get("shown")?.();
   });
   expect(await screen.findByText("tom.wav")).toBeTruthy();
   expect(selectedName()).toBe("kick a.wav");
+});
+
+test("the small window stops its sound with Esc and when it is hidden", async () => {
+  const pause = vi.spyOn(HTMLMediaElement.prototype, "pause");
+  render(<SmallWindow />);
+  await screen.findByText("snare.wav");
+  press("ArrowDown", screen.getByLabelText("Search"));
+
+  press("Escape", screen.getByLabelText("Search"));
+  expect(pause).toHaveBeenCalledTimes(1);
+  press(" ");
+  windowEvents.get("hidden")?.();
+  expect(pause).toHaveBeenCalledTimes(2);
 });
 
 test("the project is shared between the two windows", async () => {

@@ -240,6 +240,15 @@ try {
   await window.press("ArrowDown");
   await waitFor("the first sound in the small window", () => window.shows("Plays at its own speed"));
   await window.screenshot(path.join(screenshotFolder, "3-small.png"));
+  // Unlike a sound that ends by itself, stopping one calls this.
+  await window.evaluate(`{
+    const { pause } = HTMLMediaElement.prototype;
+    HTMLMediaElement.prototype.pause = function () {
+      document.body.dataset.stopped = "yes";
+      pause.call(this);
+    };
+  }`);
+  const smallWindow = window;
   const landed = await dragRow(0);
   if (landed !== sounds[0]) throw new Error(`Dragging from the small window gave ${landed}`);
   window = fullWindow;
@@ -248,6 +257,9 @@ try {
   await waitFor("the small window to be in front after the drag", appIsInFront);
   sendKeys("^+ ");
   await waitFor("the hotkey to hide the small window", () => !appIsInFront());
+  await waitFor("the hidden small window to stop its sound", () =>
+    smallWindow.evaluate(`document.body.dataset.stopped === "yes"`),
+  );
   if (!/^-?\d+ -?\d+ \d+ \d+$/.test(readFileSync(path.join(appFolder, "data", "small-window.txt"), "utf8"))) {
     throw new Error("The place of the small window was not saved");
   }
