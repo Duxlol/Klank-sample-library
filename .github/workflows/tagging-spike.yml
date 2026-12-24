@@ -17,8 +17,12 @@ jobs:
           base=https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b
           curl -sSfL "$base/labels/eval.csv" -o eval.csv
           curl -sSfL "$base/metadata/eval_clips_info_FSD50K.json" -o eval.json
-          ls -l
-      - uses: actions/upload-artifact@v7
-        with:
-          name: metadata
-          path: "eval.*"
+          python3 - <<'PY'
+          import csv, json
+          info = json.load(open("eval.json"))
+          labels = {r["fname"]: r["labels"] for r in csv.DictReader(open("eval.csv"))}
+          for key, clip in info.items():
+              if "/by/" in clip["license"] or "/zero/" in clip["license"]:
+                  row = [key, clip["license"], labels.get(key), clip["title"], clip["uploader"], clip["tags"]]
+                  print("ROW" + json.dumps(row, ensure_ascii=True))
+          PY
