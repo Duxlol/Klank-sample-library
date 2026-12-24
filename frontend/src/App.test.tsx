@@ -163,6 +163,23 @@ function respond(url: URL, init?: RequestInit): Response {
     ];
     return Response.json(collections[0]);
   }
+  if (path === "/api/collections/1/credits") {
+    const { folder, replace } = JSON.parse(init?.body as string) as {
+      folder: string;
+      replace: boolean;
+    };
+    if (folder === "D:\\Open in Excel") {
+      return Response.json({ detail: "The credits could not be saved." }, { status: 400 });
+    }
+    if (folder === "D:\\Song" && !replace) {
+      return Response.json({ detail: "There already are credits." }, { status: 409 });
+    }
+    return Response.json({
+      text_file: `${folder}\\Night credits.txt`,
+      excel_file: `${folder}\\Night credits.xlsx`,
+      sounds_to_check: 2,
+    });
+  }
   if (path === "/api/fl-studio/folder") return Response.json({ folder: flFolder });
   if (path === "/api/fl-studio/copies") {
     const { folder } = JSON.parse(init?.body as string) as { folder: string };
@@ -1113,4 +1130,30 @@ test("a collection can be copied to the FL Studio folder and shown in File Explo
 
   fireEvent.click(panel.getByRole("button", { name: "Open folder" }));
   expect(invoke.mock.lastCall?.slice(0, 2)).toEqual(["show_folder", { path: "D:\\For FL" }]);
+});
+
+test("credits are saved in a chosen folder, and older ones are replaced only after asking", async () => {
+  vi.stubGlobal("isTauri", true);
+  vi.stubGlobal("__TAURI_INTERNALS__", { invoke: vi.fn() });
+  collections = [{ id: 1, name: "Night", count: 4 }];
+  render(<App />);
+  await screen.findByText("kick a.wav");
+  fireEvent.click(screen.getByRole("button", { name: "Collections" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Save credits" }));
+  const panel = within(screen.getByRole("region", { name: "Save credits" }));
+  const choose = (folder: string | null) => {
+    openFolderWindow.mockResolvedValueOnce(folder);
+    fireEvent.click(panel.getByRole("button", { name: "Choose a folder" }));
+  };
+
+  choose("D:\\Open in Excel");
+  expect((await panel.findByRole("alert")).textContent).toBe("The credits could not be saved.");
+
+  choose("D:\\Song");
+  fireEvent.click(await panel.findByRole("button", { name: "Replace them" }));
+
+  const status = (await panel.findByRole("status")).textContent;
+  expect(status).toContain("D:\\Song\\Night credits.xlsx");
+  expect(status).toContain("2 sounds have an unknown or limited license.");
+  expect(panel.queryByRole("alert")).toBeNull();
 });

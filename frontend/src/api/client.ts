@@ -8,11 +8,22 @@ export type SamplePage = components["schemas"]["SamplePage"] &
 export type Collection = components["schemas"]["Collection"];
 export type CopyReport = components["schemas"]["CopyReport"];
 export type Credit = components["schemas"]["Credit"];
+export type SavedCredits = components["schemas"]["SavedCredits"];
 export type Import = components["schemas"]["Import"];
 export type ImportFailure = components["schemas"]["ImportFailure"];
 export type OptionCount = components["schemas"]["OptionCount"];
 export type FilterCounts = components["schemas"]["FilterCounts"];
 export type AnalysisStatus = components["schemas"]["AnalysisStatus"];
+
+/** The backend refused a request. The message is meant for the person. */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
 
 // Empty in the browser, where the page and the API share one address.
 let backendUrl = "";
@@ -98,6 +109,14 @@ export async function setInCollection(collectionId: number, sampleId: number, in
   });
 }
 
+export function saveCredits(collectionId: number, folder: string, replace: boolean) {
+  return fetchJson<SavedCredits>(`/api/collections/${String(collectionId)}/credits`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ folder, replace }),
+  });
+}
+
 export function fetchCounts(filters: string, signal: AbortSignal) {
   return fetchJson<FilterCounts>(`/api/samples/counts?${filters}`, { signal });
 }
@@ -174,7 +193,7 @@ async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
 
 async function request(path: string, init?: RequestInit): Promise<Response> {
   const response = await fetch(backendUrl + path, init);
-  if (!response.ok) throw new Error(await problem(response));
+  if (!response.ok) throw new ApiError(response.status, await problem(response));
   return response;
 }
 

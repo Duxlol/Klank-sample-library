@@ -9,6 +9,7 @@ import {
 } from "../api/client";
 import { FlStudioFolder } from "./FlStudioFolder";
 import { NameForm } from "./NameForm";
+import { SaveCredits } from "./SaveCredits";
 
 interface Props {
   collections: Collection[];
@@ -20,9 +21,11 @@ interface Props {
 
 const BUTTON = "h-9 rounded-lg px-3 whitespace-nowrap";
 
-/** Picks, makes, renames and deletes collections. */
+/** Picks, makes, renames and deletes collections, and takes their sounds or credits elsewhere. */
 export function CollectionBar({ collections, picked, onPick, onChange }: Props) {
-  const [asking, setAsking] = useState<"create" | "rename" | "delete" | "copy" | null>(null);
+  const [asking, setAsking] = useState<"create" | "rename" | "delete" | "copy" | "credits" | null>(
+    null,
+  );
   const [error, setError] = useState<string | null>(null);
 
   const ask = (question: typeof asking) => {
@@ -87,15 +90,26 @@ export function CollectionBar({ collections, picked, onPick, onChange }: Props) 
         <div className="flex items-center gap-2">
           <h2 className="min-w-0 truncate text-2xl font-bold">{picked.name}</h2>
           {isTauri() && (
-            <button
-              aria-expanded={asking === "copy"}
-              onClick={() => {
-                ask("copy");
-              }}
-              className={`${BUTTON} ml-auto bg-raised hover:bg-selected`}
-            >
-              Copy to FL Studio folder
-            </button>
+            <>
+              <button
+                aria-expanded={asking === "copy"}
+                onClick={() => {
+                  ask("copy");
+                }}
+                className={`${BUTTON} ml-auto bg-raised hover:bg-selected`}
+              >
+                Copy to FL Studio folder
+              </button>
+              <button
+                aria-expanded={asking === "credits"}
+                onClick={() => {
+                  ask("credits");
+                }}
+                className={`${BUTTON} bg-raised hover:bg-selected`}
+              >
+                Save credits
+              </button>
+            </>
           )}
           <button
             aria-expanded={asking === "rename"}
@@ -118,6 +132,7 @@ export function CollectionBar({ collections, picked, onPick, onChange }: Props) 
         </div>
       )}
       {picked && asking === "copy" && <FlStudioFolder collection={picked} />}
+      {picked && asking === "credits" && <SaveCredits collection={picked} />}
       {picked && asking === "rename" && (
         <div className="max-w-100">
           <NameForm
