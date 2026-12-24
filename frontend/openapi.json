@@ -34,9 +34,11 @@
             "required": false,
             "schema": {
               "type": "string",
+              "description": "Words from file names, tags and authors, matched from their start.",
               "default": "",
               "title": "Q"
-            }
+            },
+            "description": "Words from file names, tags and authors, matched from their start."
           },
           {
             "name": "category",
@@ -220,9 +222,11 @@
             "required": false,
             "schema": {
               "type": "string",
+              "description": "Words from file names, tags and authors, matched from their start.",
               "default": "",
               "title": "Q"
-            }
+            },
+            "description": "Words from file names, tags and authors, matched from their start."
           },
           {
             "name": "category",
@@ -383,9 +387,11 @@
             "required": false,
             "schema": {
               "type": "string",
+              "description": "Words from file names, tags and authors, matched from their start.",
               "default": "",
               "title": "Q"
-            }
+            },
+            "description": "Words from file names, tags and authors, matched from their start."
           },
           {
             "name": "category",

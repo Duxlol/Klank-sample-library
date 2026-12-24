@@ -13,11 +13,13 @@ from fastapi.testclient import TestClient
 
 from app.db.database import connect, migrate
 from app.main import app
+from app.search.words import index_outdated
 from app.settings import database_path
 from tools.made_up_library import fill
 
 DEFAULT_SAMPLES = 80_000
 ROUNDS = 40
+WORDS = ("kick", "sna", "pad dus", "b", "nothing-like-it", "kick&category=Drums")
 FILTERS = (
     "category=Drums",
     "sub_category=Kick&sub_category=Snare&license=CC0-1.0",
@@ -41,15 +43,17 @@ def cases(sample_count: int) -> list[Case]:
         Case("Middle of the list", 100, [f"/api/samples?offset={last_page // 2}"]),
         Case("End of the list", 100, [f"/api/samples?offset={last_page}"]),
         Case(
-            "File name search",
+            "Word search",
             100,
-            [f"/api/samples?q={words}" for words in ("kick", "sna", "pad dus", "nothing-like-it")],
+            [f"/api/samples?q={words}" for words in WORDS],
         ),
         Case("Filters", 100, [f"/api/samples?{picked}" for picked in FILTERS]),
         Case("Filters, end of the list", 100, ["/api/samples?category=Drums&offset=25000"]),
         Case("Counts", 300, [f"/api/samples/counts?{picked}" for picked in FILTERS]),
+        Case("Counts with words", 300, [f"/api/samples/counts?q={words}" for words in WORDS]),
         Case("Counts, no filters", 300, ["/api/samples/counts"]),
         Case("Tag counts", 300, [f"/api/samples/tag-counts?{picked}" for picked in FILTERS]),
+        Case("Tag counts with words", 300, [f"/api/samples/tag-counts?q={w}" for w in WORDS]),
         Case("Tag counts, no filters", 300, ["/api/samples/tag-counts"]),
     ]
 
@@ -75,6 +79,9 @@ def run(sample_count: int, rounds: int) -> bool:
     with closing(connect(database_path())) as connection:
         migrate(connection)
         fill(connection, sample_count)
+        started = time.perf_counter()
+        index_outdated(connection)
+        print(f"Indexed the words of every sound in {time.perf_counter() - started:.1f} seconds")
 
     print(f"{sample_count:,} made-up sounds, {rounds} requests of each kind, in milliseconds\n")
     print(f"{'Request':<26}{'Typical':>9}{'95% under':>11}{'Limit':>7}")

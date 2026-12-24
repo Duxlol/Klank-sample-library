@@ -11,6 +11,7 @@ from app.search.filters import (
     SUB_CATEGORY,
     Filters,
     matching,
+    needs_analysis,
 )
 
 
@@ -19,9 +20,9 @@ def search_samples(
 ) -> tuple[int, list[sqlite3.Row]]:
     """Return how many sounds match and one page of them."""
     condition, values = matching(filters)
-    # The name index already has the whole library in order. With filters, sorting only the
-    # matches is faster than walking it.
-    source = SOUNDS_BY_NAME if filters == Filters() else SOUNDS
+    # Walking the name index saves sorting, but looking up each sound's analysis in that order is
+    # slower than sorting the matches.
+    source = SOUNDS if needs_analysis(filters) else SOUNDS_BY_NAME
     # Reading every matching id gives the total and any page in one go, however far down it is.
     cursor = connection.cursor()
     cursor.row_factory = None  # Plain tuples, because named rows add up over a whole library.

@@ -360,6 +360,7 @@ export interface operations {
     list_samples_api_samples_get: {
         parameters: {
             query?: {
+                /** @description Words from file names, tags and authors, matched from their start. */
                 q?: string;
                 category?: string[];
                 sub_category?: string[];
@@ -403,6 +404,7 @@ export interface operations {
     read_counts_api_samples_counts_get: {
         parameters: {
             query?: {
+                /** @description Words from file names, tags and authors, matched from their start. */
                 q?: string;
                 category?: string[];
                 sub_category?: string[];
@@ -444,6 +446,7 @@ export interface operations {
     read_tag_counts_api_samples_tag_counts_get: {
         parameters: {
             query?: {
+                /** @description Words from file names, tags and authors, matched from their start. */
                 q?: string;
                 category?: string[];
                 sub_category?: string[];

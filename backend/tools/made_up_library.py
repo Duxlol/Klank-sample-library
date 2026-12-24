@@ -20,7 +20,6 @@ KEY_ROOTS = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 LICENSES = ("CC0-1.0", "CC-BY-3.0", "CC-BY-4.0")
 SYLLABLES = ("ba", "cor", "dus", "el", "fi", "gran", "hol", "ka", "lo", "mi", "nor", "pu", "ty")
 TAG_COUNT = 5000
-AUTHOR_COUNT = 4000
 BATCH_SIZE = 5000
 
 
@@ -69,7 +68,7 @@ def _add_batch(
             (sample_id, f"D:\\Sounds\\Pack {sample_id % 300}\\{sample_id}\\{filename}")
         )
         sources.append(
-            (sample_id, f"Author {rng.randrange(AUTHOR_COUNT)}", filename, rng.choice(LICENSES))
+            (sample_id, " ".join(rng.choices(tags, k=2)), filename, rng.choice(LICENSES))
         )
         analysis.append(
             (
