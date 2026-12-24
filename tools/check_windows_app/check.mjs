@@ -1,0 +1,104 @@
+// Uses the built Windows app like a person would, then checks that it leaves nothing behind.
+// Run on a throwaway machine: node check.mjs <app folder> <folder of 3 sounds> <screenshot folder>
+import { execFileSync, spawn } from "node:child_process";
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
+import { connect } from "./window.mjs";
+
+const [appFolder, soundFolder, screenshotFolder] = process.argv.slice(2);
+mkdirSync(screenshotFolder, { recursive: true });
+
+function startApp() {
+  return spawn(path.join(appFolder, "Sample Library.exe"), {
+    env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--remote-debugging-port=9222" },
+    stdio: "ignore",
+  });
+}
+
+function powershell(script) {
+  return execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" });
+}
+
+function backendIsRunning() {
+  return execFileSync("tasklist", { encoding: "utf8" }).includes("sample-library-backend");
+}
+
+async function waitFor(what, check, seconds = 30) {
+  const deadline = Date.now() + seconds * 1000;
+  while (Date.now() < deadline) {
+    if (await check()) return;
+    await sleep(250);
+  }
+  throw new Error(`Timed out waiting for ${what}`);
+}
+
+/** The folders where Windows programs usually leave their files. */
+function userFolders() {
+  const folders = [process.env.APPDATA, process.env.LOCALAPPDATA, process.env.TEMP];
+  return folders.flatMap((folder) => readdirSync(folder).map((name) => path.join(folder, name)));
+}
+
+const before = new Set(userFolders());
+
+let app = startApp();
+let window = await connect();
+try {
+  await waitFor("the empty library", () => window.shows("Import a folder to begin."));
+
+  await window.click("Import a folder…");
+  await sleep(3000);
+  await window.screenshot(path.join(screenshotFolder, "1-empty.png"));
+  powershell(`
+    Add-Type -AssemblyName System.Windows.Forms
+    [Windows.Forms.SendKeys]::SendWait('${soundFolder}')
+    Start-Sleep 1
+    [Windows.Forms.SendKeys]::SendWait('{ENTER}')`);
+  await waitFor("the imported sounds", () => window.shows("3 sounds"));
+  console.log("ok: imported the folder chosen in the Windows folder window");
+
+  for (const position of [1, 2, 3]) {
+    await window.press("ArrowDown");
+    await waitFor(`sound ${position} to play`, () =>
+      window.evaluate(`
+        document.querySelector("[aria-selected=true]")?.parentElement.style.transform ===
+          "translateY(${(position - 1) * 48}px)" &&
+        parseFloat(document.querySelector("[aria-selected=true] .bg-orange-400").style.left) > 0`),
+    );
+  }
+  console.log("ok: played every sound with the keyboard");
+  await window.screenshot(path.join(screenshotFolder, "2-playing.png"));
+
+  execFileSync("taskkill", ["/PID", String(app.pid)]);
+  await waitFor("the app to close", () => app.exitCode !== null);
+  await waitFor("the backend to close", () => !backendIsRunning(), 15);
+  console.log("ok: closing the window closes the backend");
+
+  app = startApp();
+  window = await connect();
+  await waitFor("the saved library", () => window.shows("3 sounds"));
+  console.log("ok: the library is still there after a restart");
+
+  app.kill();
+  await waitFor("the backend to close", () => !backendIsRunning(), 15);
+  console.log("ok: a crash of the window closes the backend too");
+} catch (error) {
+  writeFileSync(path.join(screenshotFolder, "page.txt"), await window.evaluate("document.body.innerText"));
+  await window.screenshot(path.join(screenshotFolder, "failed.png"));
+  throw error;
+}
+
+const added = userFolders().filter((entry) => !before.has(entry));
+console.log("New in the user's folders:", added);
+if (added.some((entry) => /sample.?library|webview|_MEI/i.test(entry))) {
+  throw new Error("The app left files outside its own folder");
+}
+await waitFor("the app's folder to be deletable", () => {
+  try {
+    rmSync(appFolder, { recursive: true });
+    return true;
+  } catch {
+    return false;
+  }
+});
+console.log("ok: deleting the folder removes everything");

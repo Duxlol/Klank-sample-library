@@ -31,6 +31,21 @@ types: export-openapi
 export-openapi:
     uv run python -m tools.export_openapi
 
+# Build the Windows app in dist/Sample Library. Needs Windows and Rust.
+[windows]
+package: package-backend
+    cd frontend && npm run build
+    cd frontend/src-tauri && cargo build --release --locked
+    if exist "dist\Sample Library" rmdir /s /q "dist\Sample Library"
+    mkdir "dist\Sample Library"
+    move backend\dist\sample-library-backend "dist\Sample Library\backend"
+    copy frontend\src-tauri\target\release\sample-library.exe "dist\Sample Library\Sample Library.exe"
+
+[private]
+[working-directory: 'backend']
+package-backend:
+    uv run --group package pyinstaller --noconfirm --paths . --name sample-library-backend --add-data app/db/migrations:app/db/migrations app/desktop.py
+
 [working-directory: 'backend']
 setup-backend:
     uv sync --locked

@@ -1,0 +1,65 @@
+// Controls the app's window through WebView2's debugging port.
+import { writeFileSync } from "node:fs";
+import { setTimeout as sleep } from "node:timers/promises";
+
+const KEY_CODES = { ArrowDown: 40, ArrowUp: 38 };
+
+export async function connect() {
+  const socket = new WebSocket(await debuggerUrl());
+  await new Promise((resolve, reject) => {
+    socket.onopen = resolve;
+    socket.onerror = reject;
+  });
+  const waiting = new Map();
+  socket.onmessage = ({ data }) => {
+    const message = JSON.parse(data);
+    waiting.get(message.id)?.(message);
+    waiting.delete(message.id);
+  };
+
+  let lastId = 0;
+  const send = async (method, params) => {
+    const id = ++lastId;
+    const answer = new Promise((resolve) => waiting.set(id, resolve));
+    socket.send(JSON.stringify({ id, method, params }));
+    const { result, error } = await answer;
+    if (error) throw new Error(`${method}: ${error.message}`);
+    return result;
+  };
+  const evaluate = async (expression) => {
+    const { result, exceptionDetails } = await send("Runtime.evaluate", { expression });
+    if (exceptionDetails) throw new Error(exceptionDetails.exception.description);
+    return result.value;
+  };
+
+  return {
+    evaluate,
+    shows: (text) => evaluate(`document.body.innerText.includes(${JSON.stringify(text)})`),
+    click: (text) =>
+      evaluate(`[...document.querySelectorAll("button")]
+        .find((button) => button.innerText === ${JSON.stringify(text)}).click()`),
+    press: async (key) => {
+      const event = { key, code: key, windowsVirtualKeyCode: KEY_CODES[key] };
+      await send("Input.dispatchKeyEvent", { type: "keyDown", ...event });
+      await send("Input.dispatchKeyEvent", { type: "keyUp", ...event });
+    },
+    screenshot: async (file) => {
+      const { data } = await send("Page.captureScreenshot", {});
+      writeFileSync(file, Buffer.from(data, "base64"));
+    },
+  };
+}
+
+async function debuggerUrl() {
+  for (let attempt = 0; attempt < 60; attempt++) {
+    try {
+      const pages = await (await fetch("http://127.0.0.1:9222/json")).json();
+      const page = pages.find((item) => item.type === "page");
+      if (page) return page.webSocketDebuggerUrl;
+    } catch {
+      // The window is not open yet.
+    }
+    await sleep(500);
+  }
+  throw new Error("The app's window did not open");
+}

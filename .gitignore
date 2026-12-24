@@ -11,6 +11,8 @@ __pycache__/
 .mypy_cache/
 .pytest_cache/
 .ruff_cache/
+/backend/build/
+*.spec
 
 # Node
 node_modules/
@@ -19,6 +21,7 @@ dist/
 
 # Tauri
 /frontend/src-tauri/target/
+/frontend/src-tauri/gen/
 
 # The app's own database and caches
 /data/
