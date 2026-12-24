@@ -29,6 +29,7 @@ let imports: Import[];
 let analysis: AnalysisStatus;
 let counts: FilterCounts;
 let play: () => Promise<void>;
+let lastPlayer: HTMLMediaElement;
 
 function sample(id: number, filename: string, changes: Partial<Sample> = {}): Sample {
   const filepath = `D:\\Pack\\${filename}`;
@@ -208,6 +209,7 @@ beforeEach(() => {
   counts = { category: [], sample_type: [], key: [], license: [] };
   samples = ["kick a.wav", "kick b.wav", "snare.wav"].map((name, index) => sample(index + 1, name));
   play = () => Promise.resolve();
+  localStorage.clear();
   vi.stubGlobal("fetch", (url: string, init?: RequestInit) =>
     Promise.resolve(respond(new URL(url, "http://127.0.0.1"), init)),
   );
@@ -222,6 +224,8 @@ beforeEach(() => {
     this: HTMLMediaElement,
   ) {
     played.push(this.getAttribute("src") ?? "");
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- the app keeps its player to itself
+    lastPlayer = this;
     return play();
   });
 });
@@ -349,7 +353,7 @@ test("the filters in the sentence narrow the list until they are cleared", async
   ];
   counts.key = [{ value: "A minor", count: 2 }];
   render(<App />);
-  await screen.findByRole("option", { name: "A minor" });
+  await within(await screen.findByLabelText("Key")).findByRole("option", { name: "A minor" });
 
   fireEvent.change(screen.getByLabelText("Key"), { target: { value: "A minor" } });
   await screen.findByText("2 sounds");
@@ -979,4 +983,85 @@ test("a folder dropped on the window is imported", async () => {
     dropOnWindow({ payload: { type: "drop", paths: ["D:\\New"] } });
   });
   expect(await screen.findByText("new kick.wav")).toBeTruthy();
+});
+
+function speedOfLastSound(): number {
+  return lastPlayer.playbackRate;
+}
+
+test("loops are played at the project's BPM, also at half or double", async () => {
+  samples = [
+    sample(1, "slow.wav", { sample_type: "loop", bpm: 80 }),
+    sample(2, "fast.wav", { sample_type: "loop", bpm: 180 }),
+    sample(3, "no tempo.wav", { sample_type: "loop" }),
+    sample(4, "kick.wav", { sample_type: "one_shot", bpm: 80 }),
+  ];
+  render(<App />);
+  await screen.findByText("slow.wav");
+  fireEvent.change(screen.getByLabelText("Project BPM"), { target: { value: "92" } });
+
+  press("ArrowDown");
+  expect(speedOfLastSound()).toBeCloseTo(92 / 80);
+  expect(await screen.findByText(/Previewing at 92 BPM/)).toBeTruthy();
+  press("ArrowDown");
+  expect(speedOfLastSound()).toBeCloseTo(184 / 180);
+  press("ArrowDown");
+  expect(speedOfLastSound()).toBe(1);
+  expect(await screen.findByText(/plays at its own speed/)).toBeTruthy();
+  press("ArrowDown");
+  expect(speedOfLastSound()).toBe(1);
+});
+
+test("a loop that is playing follows a change of the project's BPM", async () => {
+  samples = [sample(1, "loop.wav", { sample_type: "loop", bpm: 100 })];
+  render(<App />);
+  await screen.findByText("loop.wav");
+  press("ArrowDown");
+  expect(speedOfLastSound()).toBe(1);
+
+  fireEvent.change(screen.getByLabelText("Project BPM"), { target: { value: "110" } });
+  expect(speedOfLastSound()).toBeCloseTo(1.1);
+  // Not a tempo that FL Studio allows.
+  fireEvent.change(screen.getByLabelText("Project BPM"), { target: { value: "1100" } });
+  expect(speedOfLastSound()).toBe(1);
+});
+
+test("tapping sets the project's BPM, and a pause starts again", async () => {
+  render(<App />);
+  const tap = await screen.findByRole("button", { name: "Tap" });
+  const now = vi.spyOn(performance, "now");
+  const tapAt = (times: number[]) => {
+    for (const time of times) {
+      now.mockReturnValue(time);
+      fireEvent.click(tap);
+    }
+  };
+
+  tapAt([1000]);
+  expect(screen.getByLabelText<HTMLInputElement>("Project BPM").value).toBe("");
+  tapAt([1490, 2010, 2500]);
+  expect(screen.getByLabelText<HTMLInputElement>("Project BPM").value).toBe("120");
+  tapAt([9000, 9600]);
+  expect(screen.getByLabelText<HTMLInputElement>("Project BPM").value).toBe("100");
+});
+
+test("the sounds that fit the project can be shown alone, and the project is remembered", async () => {
+  const { unmount } = render(<App />);
+  await screen.findByText("snare.wav");
+  const button = () => screen.getByRole<HTMLButtonElement>("button", { name: "Fits my project" });
+  expect(button().disabled).toBe(true);
+
+  fireEvent.change(screen.getByLabelText("Project BPM"), { target: { value: "92" } });
+  fireEvent.change(screen.getByLabelText("Project key"), { target: { value: "A minor" } });
+  fireEvent.click(button());
+  await waitFor(() => {
+    expect(requests.at(-1)).toContain("project_bpm=92&project_key=A+minor");
+  });
+
+  fireEvent.click(screen.getByRole("button", { name: "Clear all" }));
+  expect(button().getAttribute("aria-pressed")).toBe("false");
+  unmount();
+  render(<App />);
+  expect((await screen.findByLabelText<HTMLInputElement>("Project BPM")).value).toBe("92");
+  expect(screen.getByLabelText<HTMLSelectElement>("Project key").value).toBe("A minor");
 });

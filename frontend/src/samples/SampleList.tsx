@@ -26,6 +26,8 @@ const LOAD_AHEAD = 50;
 
 interface Props {
   filters: string;
+  /** Loops are played at this BPM. */
+  projectBpm: number | null;
   /** How many sounds have tags. The list loads its sounds again when this changes. */
   analyzed: number;
   /** Shown when no sound passes the filters. */
@@ -44,6 +46,7 @@ interface Props {
 
 export function SampleList({
   filters,
+  projectBpm,
   analyzed,
   children,
   tags,
@@ -60,7 +63,7 @@ export function SampleList({
   const [selected, setSelected] = useState<number | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [panel, setPanel] = useState<"tags" | "collect" | null>(null);
-  const player = usePlayer();
+  const player = usePlayer(projectBpm);
   const scroller = useRef<HTMLDivElement>(null);
   // eslint-disable-next-line react-hooks/incompatible-library -- the app does not use React Compiler
   const virtualizer = useVirtualizer({
@@ -252,6 +255,7 @@ export function SampleList({
           <PlayerBar
             key={selectedSample.id}
             sample={selectedSample}
+            projectBpm={projectBpm}
             player={player}
             onDrag={() => {
               if (selected !== null) drag(selected);

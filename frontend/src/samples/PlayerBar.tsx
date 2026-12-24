@@ -8,6 +8,7 @@ import { Waveform } from "./Waveform";
 
 interface Props {
   sample: Sample;
+  projectBpm: number | null;
   player: Player;
   onDrag: () => void;
   onFindSimilar: () => void;
@@ -23,6 +24,7 @@ const TYPE_NAMES = { one_shot: "One-shot · ", loop: "Loop · ", unknown: "" };
 /** The selected sound, at the bottom of the window. */
 export function PlayerBar({
   sample,
+  projectBpm,
   player,
   onDrag,
   onFindSimilar,
@@ -57,7 +59,8 @@ export function PlayerBar({
         </h2>
         <p className="truncate">
           {TYPE_NAMES[sample.sample_type]}
-          {formatDuration(sample.duration_ms)} · <span>{license}</span>
+          {formatDuration(sample.duration_ms)} · {previewSpeed(sample, projectBpm)}
+          <span>{license}</span>
         </p>
         {sample.category_unsure && (
           <p>
@@ -99,6 +102,13 @@ export function PlayerBar({
       )}
     </footer>
   );
+}
+
+function previewSpeed({ sample_type, bpm }: Sample, projectBpm: number | null): string {
+  if (sample_type !== "loop" || projectBpm === null) return "";
+  return bpm
+    ? `Previewing at ${String(projectBpm)} BPM · `
+    : "BPM unknown, plays at its own speed · ";
 }
 
 function useLicense(sampleId: number): string {

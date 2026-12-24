@@ -10,6 +10,8 @@ import { useFolderDrop } from "./imports/useFolderDrop";
 import { useImports } from "./imports/useImports";
 import { MissingNotice } from "./missing/MissingNotice";
 import { useMissingCount } from "./missing/useMissingCount";
+import { ProjectSentence } from "./project/ProjectSentence";
+import { projectBpm, useProject } from "./project/useProject";
 import { type Filters, filtersInUse, NO_FILTERS, toQuery } from "./samples/filters";
 import { FilterSentence } from "./samples/FilterSentence";
 import { KindList } from "./samples/KindList";
@@ -61,13 +63,23 @@ interface LibraryProps extends Omit<ReturnType<typeof useImports>, "refresh"> {
 }
 
 function Library({ imports, running, error, problem, run, started }: LibraryProps) {
-  const [filters, setFilters] = useState(NO_FILTERS);
+  const [project, changeProject] = useProject();
+  const [picked, setFilters] = useState(NO_FILTERS);
+  // Clearing the filters does not change the project.
+  const filters = useMemo(() => ({ ...picked, project }), [picked, project]);
   const search = useDebounced(filters.search, TYPING_PAUSE_MS);
   const bpmMin = useDebounced(filters.bpmMin, TYPING_PAUSE_MS);
   const bpmMax = useDebounced(filters.bpmMax, TYPING_PAUSE_MS);
+  const settledBpm = useDebounced(project.bpm, TYPING_PAUSE_MS);
   const settled = useMemo(
-    () => ({ ...filters, search, bpmMin, bpmMax }),
-    [filters, search, bpmMin, bpmMax],
+    () => ({
+      ...filters,
+      search,
+      bpmMin,
+      bpmMax,
+      project: { ...filters.project, bpm: settledBpm },
+    }),
+    [filters, search, bpmMin, bpmMax, settledBpm],
   );
   const query = toQuery(settled);
   const change = (changes: Partial<Filters>) => {
@@ -152,6 +164,14 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
               </button>
             )}
           </div>
+          <ProjectSentence
+            project={project}
+            onChange={changeProject}
+            fits={filters.fitsProject}
+            onFits={(fitsProject) => {
+              change({ fitsProject });
+            }}
+          />
           {filters.similar && (
             <p className="flex items-center gap-2 text-soft">
               <span className="min-w-0 truncate">
@@ -201,6 +221,7 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
           <SampleList
             key={`${libraryVersion}/${query}`}
             filters={query}
+            projectBpm={projectBpm(project)}
             analyzed={analyzed}
             tags={tags}
             collections={collected.collections ?? []}
