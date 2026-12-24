@@ -4,10 +4,17 @@ import type { Filters } from "./filters";
 interface Props {
   filters: Filters;
   onChange: (changes: Partial<Filters>) => void;
+  autoFocus?: boolean;
 }
 
-export function SearchBox({ filters, onChange }: Props) {
+export function SearchBox({ filters, onChange, autoFocus = false }: Props) {
   const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!autoFocus) return;
+    input.current?.focus();
+    input.current?.select();
+  }, [autoFocus]);
 
   useEffect(() => {
     const focus = (event: KeyboardEvent) => {

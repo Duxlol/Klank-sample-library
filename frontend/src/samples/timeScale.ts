@@ -16,3 +16,9 @@ export function timePosition(milliseconds: number): number {
 export function percent(position: number): string {
   return `${(position * 100).toFixed(1)}%`;
 }
+
+export function formatDuration(milliseconds: number): string {
+  if (milliseconds < 60_000) return `${(milliseconds / 1000).toFixed(2)} s`;
+  const seconds = Math.round(milliseconds / 1000);
+  return `${String(Math.floor(seconds / 60))}:${String(seconds % 60).padStart(2, "0")}`;
+}

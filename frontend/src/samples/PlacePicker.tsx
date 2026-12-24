@@ -9,12 +9,13 @@ const VIEWS = [
   { view: "all", label: "All sounds" },
   { view: "favorites", label: "Favorites" },
   { view: "collections", label: "Collections" },
+  { view: "recent", label: "Recently used" },
 ] as const;
 
-/** Chooses between the whole library, the favorites and the collections. */
+/** Chooses between the whole library, the favorites, the collections and the recently used sounds. */
 export function PlacePicker({ view, onPick }: Props) {
   return (
-    <div role="group" aria-label="Sounds to look through" className="flex gap-1.5">
+    <div role="group" aria-label="Sounds to look through" className="flex flex-wrap gap-1.5">
       {VIEWS.map((option) => (
         <button
           key={option.view}
