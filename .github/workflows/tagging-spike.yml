@@ -1,0 +1,24 @@
+name: Tagging spike
+
+on:
+  push:
+    paths: ["spike/tagging/**", ".github/workflows/tagging-spike.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  metadata:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Fetch dataset labels and licenses
+        run: |
+          base=https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b
+          curl -sSfL "$base/labels/eval.csv" -o eval.csv
+          curl -sSfL "$base/metadata/eval_clips_info_FSD50K.json" -o eval.json
+          ls -l
+      - uses: actions/upload-artifact@v7
+        with:
+          name: metadata
+          path: "eval.*"
