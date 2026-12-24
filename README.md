@@ -2,7 +2,7 @@
 
 A free, open-source desktop sample library for Windows and FL Studio, in the spirit of Splice and FL Cloud. It runs on your own computer, with your own folders and openly licensed sounds.
 
-**Status:** early development. There is no usable app yet.
+**Status:** early development. You can import a folder, browse it and listen.
 
 ## Planned for the first version
 
@@ -30,7 +30,7 @@ just setup
 just dev
 ```
 
-Open http://127.0.0.1:5173. For now it is a bare page that shows whether the backend is running. `just setup` also downloads Python if you don't have the right version.
+Open http://127.0.0.1:5173. Paste the path of a folder to import it, then browse with Up and Down, and press Space to replay. `just setup` also downloads Python if you don't have the right version.
 
 Run `just check` before opening a pull request. `just` on its own lists every command.
 
