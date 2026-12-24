@@ -280,7 +280,8 @@ try {
 } catch (error) {
   // Shows the reason on the job's page, not just in its log.
   console.log(`::error::${error.message.replaceAll("\n", "%0A")}`);
-  writeFileSync(path.join(screenshotFolder, "page.txt"), await window.evaluate("document.body.innerText"));
+  console.log("The backend's log:", readFileSync(path.join(appFolder, "data/backend.log"), "utf8"));
+  console.log("The window shows:", await window.evaluate("document.body.innerText"));
   await window.screenshot(path.join(screenshotFolder, "failed.png"));
   throw error;
 }
