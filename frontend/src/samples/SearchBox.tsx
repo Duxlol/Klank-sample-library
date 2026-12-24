@@ -40,7 +40,7 @@ export function SearchBox({ filters, onChange }: Props) {
         if (event.key !== "Enter") return;
         onChange({ description: filters.search.trim() || null, similar: null });
       }}
-      className="h-11.5 min-w-0 flex-1 rounded-xl bg-field px-4 text-lg placeholder:text-dim"
+      className="h-11.5 min-w-60 flex-1 rounded-xl bg-field px-4 text-lg placeholder:text-dim"
     />
   );
 }
