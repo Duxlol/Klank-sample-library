@@ -73,6 +73,19 @@ jobs:
           Copy-Item -Recurse "dist\Sample Library" $unzipped
           Copy-Item -Recurse "$unzipped\Test Sounds" "$env:RUNNER_TEMP\Installer Sounds"
           node tools/check_windows_app/installer.mjs "dist\installer\Sample Library Setup.exe" $unzipped "$env:RUNNER_TEMP\Installer Sounds" "$env:RUNNER_TEMP\screenshots"
+      - name: Say why the window did not open
+        if: failure()
+        shell: pwsh
+        run: |
+          # Windows writes its "a DLL was not found" messages here.
+          Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Application Popup' } -ErrorAction Continue |
+            Select-Object -First 10 | Format-List TimeCreated, Message
+          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 1, 2 } -MaxEvents 15 -ErrorAction Continue |
+            Format-List TimeCreated, ProviderName, Message
+          Get-CimInstance Win32_Process -Filter "Name like '%webview%' or Name like '%Library%' or Name = 'python.exe' or Name = 'WerFault.exe'" |
+            Format-List Name, ProcessId, CommandLine
+          Get-Process 'Sample Library' -ErrorAction Continue | Format-List Id, Responding, MainWindowTitle
+          (Get-Process 'Sample Library' -ErrorAction Continue).Modules.FileName
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sample-library-windows
