@@ -17,6 +17,8 @@ jobs:
   draft:
     needs: [app, collector]
     if: github.ref == 'refs/heads/main'
+    # Has the signing key. Its settings on GitHub allow only main, and ask the owner first.
+    environment: release
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

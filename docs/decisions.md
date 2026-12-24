@@ -119,4 +119,4 @@ The sound collector already brings in tens of thousands of sounds with their lic
 
 The owner wants to update with one click instead of running each new installer. Tauri's own updater does this for free, and the repository is public, so the app can read the releases page without an account. It only sees published, finished versions.
 
-The app only accepts an installer signed with the owner's key, for exactly the version it was offered. The private key is in GitHub's secrets, and the owner keeps a copy. If it is lost, a new key works too, but everyone has to run one more installer by hand.
+The app only accepts an installer signed with the owner's key, for exactly the version it was offered. The private key is in the GitHub environment `release`, which only works from `main` and with the owner's approval, and the owner keeps a copy. If it is lost, a new key works too, but everyone has to run one more installer by hand.
