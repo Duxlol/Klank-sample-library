@@ -41,6 +41,7 @@ export function App() {
       ...settled,
       kind: null,
       description: null,
+      similar: null,
       search: settled.description ? "" : search,
     }),
     `${libraryVersion}/${String(analyzed)}/${String(corrections)}`,
@@ -85,6 +86,21 @@ export function App() {
               </button>
             )}
           </div>
+          {filters.similar && (
+            <p className="flex items-center gap-2 text-soft">
+              <span className="min-w-0 truncate">
+                Sounds like <strong className="text-ink">{filters.similar.filename}</strong>
+              </span>
+              <button
+                onClick={() => {
+                  change({ similar: null });
+                }}
+                className="h-8 shrink-0 rounded-lg bg-raised px-3 text-ink hover:bg-selected"
+              >
+                Back to the list
+              </button>
+            </p>
+          )}
         </div>
         {error && (
           <p role="alert" className="px-5 pt-3 text-red-400">
@@ -101,6 +117,9 @@ export function App() {
           tags={tags}
           onCorrected={() => {
             setCorrections((count) => count + 1);
+          }}
+          onFindSimilar={({ id, filename }) => {
+            change({ similar: { id, filename }, search: "", description: null });
           }}
         >
           <NoMatches filters={settled} onChange={setFilters} />

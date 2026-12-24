@@ -34,11 +34,11 @@ export function SearchBox({ filters, onChange }: Props) {
       placeholder="Search a name, or describe a sound and press Enter"
       value={filters.search}
       onChange={(event) => {
-        onChange({ search: event.target.value, description: null });
+        onChange({ search: event.target.value, description: null, similar: null });
       }}
       onKeyDown={(event) => {
         if (event.key !== "Enter") return;
-        onChange({ description: filters.search.trim() || null });
+        onChange({ description: filters.search.trim() || null, similar: null });
       }}
       className="h-11.5 w-full rounded-xl bg-field px-4 text-lg placeholder:text-dim"
     />

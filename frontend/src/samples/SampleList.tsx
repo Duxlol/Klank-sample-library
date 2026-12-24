@@ -1,6 +1,12 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
-import { correctSample, errorMessage, type OptionCount, type Sample } from "../api/client";
+import {
+  correctSample,
+  errorMessage,
+  fetchSamples,
+  type OptionCount,
+  type Sample,
+} from "../api/client";
 import { dragFile } from "./dragFile";
 import { ListHeader } from "./ListHeader";
 import { PlayerBar } from "./PlayerBar";
@@ -22,10 +28,21 @@ interface Props {
   /** The most common tags, for the tag editor. */
   tags: OptionCount[];
   onCorrected: () => void;
+  onFindSimilar: (sample: Sample) => void;
 }
 
-export function SampleList({ filters, analyzed, children, tags, onCorrected }: Props) {
-  const { total, error, sampleAt, loadRange, replace } = useSamplePages(filters, analyzed);
+export function SampleList({
+  filters,
+  analyzed,
+  children,
+  tags,
+  onCorrected,
+  onFindSimilar,
+}: Props) {
+  const { total, notCompared, error, sampleAt, loadRange, replace } = useSamplePages(
+    filters,
+    analyzed,
+  );
   const [selected, setSelected] = useState<number | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
@@ -87,6 +104,18 @@ export function SampleList({ filters, analyzed, children, tags, onCorrected }: P
       });
   };
 
+  const findSimilar = (sample: Sample) => {
+    setProblem(null);
+    // Asked first, so that the list stays when this sound cannot be compared yet.
+    fetchSamples(`similar=${String(sample.id)}`, 1, 0, new AbortController().signal)
+      .then(() => {
+        onFindSimilar(sample);
+      })
+      .catch((reason: unknown) => {
+        setProblem(`Similar sounds could not be found: ${errorMessage(reason)}`);
+      });
+  };
+
   const handleKey = useEffectEvent((event: KeyboardEvent) => {
     if (event.ctrlKey || event.altKey || event.metaKey) return;
     if (event.key === "Escape") {
@@ -125,7 +154,7 @@ export function SampleList({ filters, analyzed, children, tags, onCorrected }: P
   return (
     <>
       <p role="status" className="px-5 py-3 text-sm text-soft">
-        {error ?? problem ?? summary(total, filters)}
+        {error ?? problem ?? summary(total, notCompared, filters)}
       </p>
       {total !== 0 && <ListHeader />}
       <div
@@ -178,6 +207,9 @@ export function SampleList({ filters, analyzed, children, tags, onCorrected }: P
           onDrag={() => {
             if (selected !== null) drag(selected);
           }}
+          onFindSimilar={() => {
+            findSimilar(selectedSample);
+          }}
           onEdit={() => {
             setEditing(!editing);
           }}
@@ -194,10 +226,16 @@ function isControl(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest("input, button, summary") !== null;
 }
 
-function summary(total: number | null, filters: string): string {
+function summary(total: number | null, notCompared: number, filters: string): string {
   if (total === null) return "Loading…";
   if (total === 0 && !filters) return "Add a folder to begin.";
   const sounds = total === 1 ? "1 sound" : `${total.toLocaleString("en")} sounds`;
-  const description = new URLSearchParams(filters).get("description");
-  return description ? `${sounds}, best matches for “${description}” first` : sounds;
+  const params = new URLSearchParams(filters);
+  const description = params.get("description");
+  let order = "";
+  if (params.has("similar")) order = ", the closest first";
+  else if (description) order = `, best matches for “${description}” first`;
+  const missing =
+    notCompared > 0 ? `. ${notCompared.toLocaleString("en")} more could not be compared yet.` : "";
+  return sounds + order + missing;
 }

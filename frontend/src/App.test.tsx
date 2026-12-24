@@ -70,6 +70,14 @@ function respond(url: URL, init?: RequestInit): Response {
     );
     return Response.json({ total: found.length, items: found.slice(offset, offset + limit) });
   }
+  const similarTo = Number(/^\/api\/samples\/(\d+)\/similar$/.exec(path)?.[1]);
+  if (similarTo === 3) {
+    return Response.json({ detail: "This sound has not been analyzed yet." }, { status: 409 });
+  }
+  if (similarTo) {
+    const items = samples.filter((item) => item.id !== similarTo).reverse();
+    return Response.json({ total: items.length, items, not_analyzed: 4 });
+  }
   const id = Number(/^\/api\/samples\/(\d+)$/.exec(path)?.[1]);
   if (id) {
     const index = samples.findIndex((item) => item.id === id);
@@ -621,6 +629,43 @@ test.each(["idle", "paused"] as const)(
     expect(screen.queryByLabelText("Tagging")).toBeNull();
   },
 );
+
+test("find similar lists the closest sounds, and goes back", async () => {
+  render(<App />);
+  fireEvent.mouseDown(await screen.findByText("kick a.wav"));
+  fireEvent.click(screen.getByText("Find similar"));
+
+  expect(
+    await screen.findByText("2 sounds, the closest first. 4 more could not be compared yet."),
+  ).toBeTruthy();
+  expect(screen.getAllByRole("option", { name: /wav/ }).map((row) => row.textContent)).toEqual([
+    expect.stringContaining("snare.wav"),
+    expect.stringContaining("kick b.wav"),
+  ]);
+
+  fireEvent.click(screen.getByText("Back to the list"));
+  expect(await screen.findByText("3 sounds")).toBeTruthy();
+});
+
+test("typing a search leaves the similar sounds", async () => {
+  render(<App />);
+  fireEvent.mouseDown(await screen.findByText("kick a.wav"));
+  fireEvent.click(screen.getByText("Find similar"));
+  await screen.findByText("Back to the list");
+  fireEvent.change(screen.getByLabelText("Search"), { target: { value: "snare" } });
+
+  expect(await screen.findByText("1 sound")).toBeTruthy();
+  expect(screen.queryByText("Back to the list")).toBeNull();
+});
+
+test("the list stays when a sound cannot be compared yet", async () => {
+  render(<App />);
+  fireEvent.mouseDown(await screen.findByText("snare.wav"));
+  fireEvent.click(screen.getByText("Find similar"));
+
+  expect(await screen.findByText(/This sound has not been analyzed yet/)).toBeTruthy();
+  expect(screen.getByText("kick a.wav")).toBeTruthy();
+});
 
 test("says so when the backend cannot be reached", async () => {
   vi.stubGlobal("fetch", () => Promise.reject(new TypeError("Failed to fetch")));

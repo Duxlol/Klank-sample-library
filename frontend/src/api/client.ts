@@ -3,7 +3,8 @@ import type { components } from "./schema";
 export type Sample = components["schemas"]["Sample"];
 export type SampleDetails = components["schemas"]["SampleDetails"];
 export type Correction = Partial<components["schemas"]["Correction"]>;
-export type SamplePage = components["schemas"]["SamplePage"];
+export type SamplePage = components["schemas"]["SamplePage"] &
+  Partial<components["schemas"]["RankedPage"]>;
 export type Credit = components["schemas"]["Credit"];
 export type Import = components["schemas"]["Import"];
 export type ImportFailure = components["schemas"]["ImportFailure"];
@@ -22,12 +23,19 @@ export function audioUrl(sampleId: number): string {
   return `${backendUrl}/api/samples/${String(sampleId)}/audio`;
 }
 
-/** The filters are written as in a web address, such as "q=dusty&category=Drums". */
+/**
+ * The filters are written as in a web address, such as "q=dusty&category=Drums".
+ * "similar" is the id of the sound to compare with.
+ */
 export function fetchSamples(filters: string, limit: number, offset: number, signal: AbortSignal) {
   const params = new URLSearchParams(filters);
   params.set("limit", String(limit));
   params.set("offset", String(offset));
-  const path = params.has("description") ? "/api/samples/by-description" : "/api/samples";
+  const similar = params.get("similar");
+  params.delete("similar");
+  let path = "/api/samples";
+  if (similar) path = `/api/samples/${similar}/similar`;
+  else if (params.has("description")) path = "/api/samples/by-description";
   return fetchJson<SamplePage>(`${path}?${params.toString()}`, { signal });
 }
 

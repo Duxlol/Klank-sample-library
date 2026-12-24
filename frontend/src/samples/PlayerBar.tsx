@@ -10,6 +10,7 @@ interface Props {
   sample: Sample;
   player: Player;
   onDrag: () => void;
+  onFindSimilar: () => void;
   onEdit: () => void;
   /** The user says that the unsure kind is right. */
   onConfirmKind: () => void;
@@ -19,7 +20,7 @@ const ACTION = "h-8 rounded-lg bg-raised px-3 whitespace-nowrap text-ink hover:b
 const TYPE_NAMES = { one_shot: "One-shot · ", loop: "Loop · ", unknown: "" };
 
 /** The selected sound, at the bottom of the window. */
-export function PlayerBar({ sample, player, onDrag, onEdit, onConfirmKind }: Props) {
+export function PlayerBar({ sample, player, onDrag, onFindSimilar, onEdit, onConfirmKind }: Props) {
   const license = useLicense(sample.id);
   const color = kindColor(sample.category);
 
@@ -59,6 +60,9 @@ export function PlayerBar({ sample, player, onDrag, onEdit, onConfirmKind }: Pro
           </p>
         )}
         <div className="mt-1.5 flex gap-1.5">
+          <button onClick={onFindSimilar} className={ACTION}>
+            Find similar
+          </button>
           <button onClick={onEdit} className={ACTION}>
             Edit tags
           </button>
