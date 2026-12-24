@@ -2341,6 +2341,18 @@
             ],
             "title": "Key"
           },
+          "category_unsure": {
+            "type": "boolean",
+            "title": "Category Unsure"
+          },
+          "bpm_unsure": {
+            "type": "boolean",
+            "title": "Bpm Unsure"
+          },
+          "key_unsure": {
+            "type": "boolean",
+            "title": "Key Unsure"
+          },
           "is_favorite": {
             "type": "boolean",
             "title": "Is Favorite"
@@ -2358,6 +2370,9 @@
           "sample_type",
           "bpm",
           "key",
+          "category_unsure",
+          "bpm_unsure",
+          "key_unsure",
           "is_favorite"
         ],
         "title": "Sample"
@@ -2437,6 +2452,18 @@
             ],
             "title": "Key"
           },
+          "category_unsure": {
+            "type": "boolean",
+            "title": "Category Unsure"
+          },
+          "bpm_unsure": {
+            "type": "boolean",
+            "title": "Bpm Unsure"
+          },
+          "key_unsure": {
+            "type": "boolean",
+            "title": "Key Unsure"
+          },
           "is_favorite": {
             "type": "boolean",
             "title": "Is Favorite"
@@ -2475,6 +2502,9 @@
           "sample_type",
           "bpm",
           "key",
+          "category_unsure",
+          "bpm_unsure",
+          "key_unsure",
           "is_favorite",
           "tags",
           "corrected",

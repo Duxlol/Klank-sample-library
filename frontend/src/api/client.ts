@@ -1,6 +1,8 @@
 import type { components } from "./schema";
 
 export type Sample = components["schemas"]["Sample"];
+export type SampleDetails = components["schemas"]["SampleDetails"];
+export type Correction = Partial<components["schemas"]["Correction"]>;
 export type SamplePage = components["schemas"]["SamplePage"];
 export type Credit = components["schemas"]["Credit"];
 export type Import = components["schemas"]["Import"];
@@ -27,6 +29,18 @@ export function fetchSamples(filters: string, limit: number, offset: number, sig
   params.set("offset", String(offset));
   const path = params.has("description") ? "/api/samples/by-description" : "/api/samples";
   return fetchJson<SamplePage>(`${path}?${params.toString()}`, { signal });
+}
+
+export function fetchDetails(sampleId: number, signal: AbortSignal) {
+  return fetchJson<SampleDetails>(`/api/samples/${String(sampleId)}`, { signal });
+}
+
+export function correctSample(sampleId: number, correction: Correction) {
+  return fetchJson<SampleDetails>(`/api/samples/${String(sampleId)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(correction),
+  });
 }
 
 export function fetchCounts(filters: string, signal: AbortSignal) {

@@ -8,6 +8,7 @@ vi.mock("@tauri-apps/plugin-dialog", () => ({ open: openFolderWindow }));
 
 const played: string[] = [];
 const requests: string[] = [];
+const corrections: unknown[] = [];
 let samples: Sample[];
 let imports: Import[];
 let analysis: AnalysisStatus;
@@ -27,6 +28,9 @@ function sample(id: number, filename: string, changes: Partial<Sample> = {}): Sa
     sample_type: "unknown",
     bpm: null,
     key: null,
+    category_unsure: false,
+    bpm_unsure: false,
+    key_unsure: false,
     is_favorite: false,
     ...changes,
   };
@@ -66,6 +70,22 @@ function respond(url: URL, init?: RequestInit): Response {
     );
     return Response.json({ total: found.length, items: found.slice(offset, offset + limit) });
   }
+  const id = Number(/^\/api\/samples\/(\d+)$/.exec(path)?.[1]);
+  if (id) {
+    const index = samples.findIndex((item) => item.id === id);
+    if (init?.method === "PATCH") {
+      const correction = JSON.parse(init.body as string) as Partial<Sample>;
+      corrections.push(correction);
+      if (correction.bpm === 999) return Response.json({ detail: "Too fast." }, { status: 422 });
+      samples[index] = { ...samples[index], ...correction, category_unsure: false } as Sample;
+    }
+    return Response.json({
+      ...samples[index],
+      tags: ["dusty"],
+      corrected: ["bpm"],
+      collections: [],
+    });
+  }
   if (path === "/api/samples/tag-counts") return Response.json([{ value: "warm", count: 1 }]);
   if (path === "/api/samples/counts") return Response.json(counts);
   if (path.endsWith("/waveform")) return new Response(new Uint8Array(200));
@@ -97,6 +117,7 @@ function respond(url: URL, init?: RequestInit): Response {
 beforeEach(() => {
   played.length = 0;
   requests.length = 0;
+  corrections.length = 0;
   imports = [];
   analysis = {
     state: "idle",
@@ -341,6 +362,62 @@ test("longer sounds have wider waveforms, on one scale for the whole list", asyn
   expect(width("200.wav")).toBeGreaterThan(0);
   expect(width("1000.wav")).toBeLessThan(width("2000.wav"));
   expect([width("30000.wav"), width("90000.wav")]).toEqual([100, 100]);
+});
+
+test("a wrong tempo and tags can be corrected, and only the changes are sent", async () => {
+  samples = [
+    sample(1, "guitar.wav", { category: "Guitar", bpm: 184, key: "A minor", bpm_unsure: true }),
+  ];
+  render(<App />);
+  await screen.findByText("184?");
+  press("ArrowDown");
+  fireEvent.click(await screen.findByRole("button", { name: "Edit tags" }));
+
+  fireEvent.click(await screen.findByRole("button", { name: "Half" }));
+  fireEvent.click(screen.getByRole("button", { name: "Remove tag dusty" }));
+  fireEvent.click(screen.getByRole("button", { name: "Add tag warm" }));
+  fireEvent.change(screen.getByLabelText("New tag"), { target: { value: " lo-fi " } });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+  await waitFor(() => {
+    expect(screen.queryByRole("region", { name: "Edit tags" })).toBeNull();
+  });
+  expect(corrections).toEqual([{ bpm: 92, add_tags: ["warm", "lo-fi"], remove_tags: ["dusty"] }]);
+  expect(await screen.findByText(/^92/)).toBeTruthy();
+  expect(selectedName()).toBe("guitar.wav");
+});
+
+test("a refused correction says why, and Esc closes the editor without saving", async () => {
+  render(<App />);
+  await screen.findByText("kick a.wav");
+  press("ArrowDown");
+  fireEvent.click(await screen.findByRole("button", { name: "Edit tags" }));
+  const editor = within(await screen.findByRole("region", { name: "Edit tags" }));
+
+  fireEvent.change(await editor.findByLabelText("BPM"), { target: { value: "fast" } });
+  expect(editor.getByRole("button", { name: "Save" }).hasAttribute("disabled")).toBe(true);
+  fireEvent.change(editor.getByLabelText("BPM"), { target: { value: "999" } });
+  fireEvent.click(editor.getByRole("button", { name: "Save" }));
+  await editor.findByText("Too fast.");
+
+  press("ArrowDown", editor.getByLabelText("BPM"));
+  expect(selectedName()).toBe("kick a.wav");
+  press("Escape", editor.getByLabelText("BPM"));
+  expect(screen.queryByRole("region", { name: "Edit tags" })).toBeNull();
+});
+
+test("an unsure kind is marked until the user confirms it", async () => {
+  samples = [sample(1, "x.wav", { category: "Drums", sub_category: "Tom", category_unsure: true })];
+  render(<App />);
+  await screen.findByText("Tom?");
+  press("ArrowDown");
+
+  fireEvent.click(await screen.findByRole("button", { name: "Yes, it is" }));
+
+  await waitFor(() => {
+    expect(screen.queryByText("Tom?")).toBeNull();
+  });
+  expect(corrections).toEqual([{ category: "Drums", sub_category: "Tom" }]);
 });
 
 test("dragging a sound in the desktop app drags its original file", async () => {

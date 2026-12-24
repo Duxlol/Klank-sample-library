@@ -10,12 +10,16 @@ interface Props {
   sample: Sample;
   player: Player;
   onDrag: () => void;
+  onEdit: () => void;
+  /** The user says that the unsure kind is right. */
+  onConfirmKind: () => void;
 }
 
+const ACTION = "h-8 rounded-lg bg-raised px-3 whitespace-nowrap text-ink hover:bg-selected";
 const TYPE_NAMES = { one_shot: "One-shot · ", loop: "Loop · ", unknown: "" };
 
 /** The selected sound, at the bottom of the window. */
-export function PlayerBar({ sample, player, onDrag }: Props) {
+export function PlayerBar({ sample, player, onDrag, onEdit, onConfirmKind }: Props) {
   const license = useLicense(sample.id);
   const color = kindColor(sample.category);
 
@@ -38,15 +42,27 @@ export function PlayerBar({ sample, player, onDrag }: Props) {
           <path d={player.playing ? "M4 3h3.6v12H4zM10.4 3H14v12h-3.6z" : "M5 2.5v13l11-6.5z"} />
         </svg>
       </button>
-      <div className="min-w-0 flex-1 text-sm text-soft">
-        <h2 className="truncate text-xl font-bold text-ink">{sample.filename}</h2>
+      <div className="min-w-0 flex-2 text-sm text-soft">
+        <h2 className="truncate text-xl font-bold text-ink" title={sample.filepath}>
+          {sample.filename}
+        </h2>
         <p className="truncate">
           {TYPE_NAMES[sample.sample_type]}
           {formatDuration(sample.duration_ms)} · <span>{license}</span>
         </p>
-        <p className="truncate" title={sample.filepath}>
-          {sample.filepath}
-        </p>
+        {sample.category_unsure && (
+          <p>
+            Not sure this is {sample.sub_category ?? sample.category}.{" "}
+            <button onClick={onConfirmKind} className="underline">
+              Yes, it is
+            </button>
+          </p>
+        )}
+        <div className="mt-1.5 flex gap-1.5">
+          <button onClick={onEdit} className={ACTION}>
+            Edit tags
+          </button>
+        </div>
         {player.failed && <p className="text-red-400">This sound could not be played.</p>}
       </div>
       {!sample.is_missing && (

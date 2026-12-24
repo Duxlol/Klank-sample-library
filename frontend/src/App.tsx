@@ -31,6 +31,7 @@ export function App() {
   const { imports, running, error, refresh } = useImports();
   const tagging = useAnalysis(running);
   const [importsStarted, setImportsStarted] = useState(0);
+  const [corrections, setCorrections] = useState(0);
   const hasNewSounds = imports.some((item) => item.status === "running" && item.files_added > 0);
   const libraryVersion = [importsStarted, running, hasNewSounds].join("/");
   const analyzed = tagging.analysis?.analyzed ?? 0;
@@ -42,7 +43,7 @@ export function App() {
       description: null,
       search: settled.description ? "" : search,
     }),
-    `${libraryVersion}/${String(analyzed)}`,
+    `${libraryVersion}/${String(analyzed)}/${String(corrections)}`,
   );
 
   return (
@@ -93,7 +94,15 @@ export function App() {
         <AnalysisBar analysis={tagging.analysis} error={tagging.error} onChange={tagging.update} />
         {/* A new key starts a fresh list: for each search or filter, when an import starts, when it
             has found its first sounds, and when it ends. Old answers are then never shown. */}
-        <SampleList key={`${libraryVersion}/${query}`} filters={query} analyzed={analyzed}>
+        <SampleList
+          key={`${libraryVersion}/${query}`}
+          filters={query}
+          analyzed={analyzed}
+          tags={tags}
+          onCorrected={() => {
+            setCorrections((count) => count + 1);
+          }}
+        >
           <NoMatches filters={settled} onChange={setFilters} />
         </SampleList>
       </main>

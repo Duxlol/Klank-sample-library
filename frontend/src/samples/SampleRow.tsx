@@ -40,6 +40,7 @@ export function SampleRow({ sample, selected, progress, onSelect, onDrag }: Prop
           style={{ backgroundColor: color }}
         >
           {sample.sub_category ?? sample.category}
+          {sample.category_unsure && "?"}
         </span>
       ) : (
         <span />
@@ -55,8 +56,14 @@ export function SampleRow({ sample, selected, progress, onSelect, onDrag }: Prop
           {selected && <Playhead progress={progress} />}
         </div>
       )}
-      <span className="text-right text-sm text-soft tabular-nums">{formatBpm(sample.bpm)}</span>
-      <span className="text-sm text-soft">{sample.key && shortKey(sample.key)}</span>
+      <span className="text-right text-sm text-soft tabular-nums">
+        {formatBpm(sample.bpm)}
+        {sample.bpm_unsure && "?"}
+      </span>
+      <span className="text-sm text-soft">
+        {sample.key && shortKey(sample.key)}
+        {sample.key_unsure && "?"}
+      </span>
     </div>
   );
 }

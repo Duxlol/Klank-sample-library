@@ -37,6 +37,10 @@ class Sample(BaseModel):
     sample_type: SampleType
     bpm: float | None
     key: str | None
+    # A guess that may well be wrong. Never true for the user's own values.
+    category_unsure: bool
+    bpm_unsure: bool
+    key_unsure: bool
     is_favorite: bool
 
 

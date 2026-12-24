@@ -1,10 +1,11 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
-import { errorMessage } from "../api/client";
+import { correctSample, errorMessage, type OptionCount, type Sample } from "../api/client";
 import { dragFile } from "./dragFile";
 import { ListHeader } from "./ListHeader";
 import { PlayerBar } from "./PlayerBar";
 import { SampleRow } from "./SampleRow";
+import { TagEditor } from "./TagEditor";
 import { usePlayer } from "./usePlayer";
 import { useSamplePages } from "./useSamplePages";
 
@@ -18,12 +19,16 @@ interface Props {
   analyzed: number;
   /** Shown when no sound passes the filters. */
   children: ReactNode;
+  /** The most common tags, for the tag editor. */
+  tags: OptionCount[];
+  onCorrected: () => void;
 }
 
-export function SampleList({ filters, analyzed, children }: Props) {
-  const { total, error, sampleAt, loadRange } = useSamplePages(filters, analyzed);
+export function SampleList({ filters, analyzed, children, tags, onCorrected }: Props) {
+  const { total, error, sampleAt, loadRange, replace } = useSamplePages(filters, analyzed);
   const [selected, setSelected] = useState<number | null>(null);
-  const [dragError, setDragError] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
   const player = usePlayer();
   const scroller = useRef<HTMLDivElement>(null);
   // eslint-disable-next-line react-hooks/incompatible-library -- the app does not use React Compiler
@@ -42,10 +47,17 @@ export function SampleList({ filters, analyzed, children }: Props) {
     loadRange(Math.max(first - LOAD_AHEAD, 0), Math.min(last + LOAD_AHEAD, total - 1));
   }, [first, last, total, loadRange, analyzed]);
 
+  // The editor takes room from the list, which must not hide the sound being edited.
+  const listHeight = virtualizer.scrollRect?.height;
+  useEffect(() => {
+    if (editing && selected !== null) virtualizer.scrollToIndex(selected);
+  }, [editing, selected, listHeight, virtualizer]);
+
   const select = (index: number) => {
     const sample = sampleAt(index);
     // Still loading. The next key press tries again.
     if (!sample) return;
+    if (index !== selected) setEditing(false);
     setSelected(index);
     virtualizer.scrollToIndex(index);
     if (sample.is_missing) player.stop();
@@ -55,21 +67,36 @@ export function SampleList({ filters, analyzed, children }: Props) {
   const drag = (index: number) => {
     const sample = sampleAt(index);
     if (!sample) return;
-    setDragError(null);
+    setProblem(null);
     dragFile(sample).catch((reason: unknown) => {
-      setDragError(`The sound could not be dragged: ${errorMessage(reason)}`);
+      setProblem(`The sound could not be dragged: ${errorMessage(reason)}`);
     });
+  };
+
+  const showCorrected = (sample: Sample) => {
+    replace(sample);
+    onCorrected();
+  };
+
+  const confirmKind = ({ id, category, sub_category }: Sample) => {
+    setProblem(null);
+    correctSample(id, { category, sub_category })
+      .then(showCorrected)
+      .catch((reason: unknown) => {
+        setProblem(`The kind could not be saved: ${errorMessage(reason)}`);
+      });
   };
 
   const handleKey = useEffectEvent((event: KeyboardEvent) => {
     if (event.ctrlKey || event.altKey || event.metaKey) return;
     if (event.key === "Escape") {
       event.preventDefault();
+      setEditing(false);
       scroller.current?.focus();
       return;
     }
-    // The arrow keys choose in a menu.
-    if (!total || event.target instanceof HTMLSelectElement) return;
+    // The arrow keys choose in a menu, and must not leave a half-finished edit.
+    if (!total || editing || event.target instanceof HTMLSelectElement) return;
     if (event.key === "ArrowDown") {
       select(selected === null ? 0 : Math.min(selected + 1, total - 1));
     } else if (event.key === "ArrowUp") {
@@ -98,7 +125,7 @@ export function SampleList({ filters, analyzed, children }: Props) {
   return (
     <>
       <p role="status" className="px-5 py-3 text-sm text-soft">
-        {error ?? dragError ?? summary(total, filters)}
+        {error ?? problem ?? summary(total, filters)}
       </p>
       {total !== 0 && <ListHeader />}
       <div
@@ -131,6 +158,18 @@ export function SampleList({ filters, analyzed, children }: Props) {
           ))}
         </div>
       </div>
+      {selectedSample && editing && (
+        <TagEditor
+          key={`editor ${String(selectedSample.id)}`}
+          sampleId={selectedSample.id}
+          tags={tags}
+          onSaved={showCorrected}
+          onClose={() => {
+            setEditing(false);
+            scroller.current?.focus();
+          }}
+        />
+      )}
       {selectedSample && (
         <PlayerBar
           key={selectedSample.id}
@@ -138,6 +177,12 @@ export function SampleList({ filters, analyzed, children }: Props) {
           player={player}
           onDrag={() => {
             if (selected !== null) drag(selected);
+          }}
+          onEdit={() => {
+            setEditing(!editing);
+          }}
+          onConfirmKind={() => {
+            confirmKind(selectedSample);
           }}
         />
       )}

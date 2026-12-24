@@ -585,6 +585,12 @@ export interface components {
             bpm: number | null;
             /** Key */
             key: string | null;
+            /** Category Unsure */
+            category_unsure: boolean;
+            /** Bpm Unsure */
+            bpm_unsure: boolean;
+            /** Key Unsure */
+            key_unsure: boolean;
             /** Is Favorite */
             is_favorite: boolean;
         };
@@ -613,6 +619,12 @@ export interface components {
             bpm: number | null;
             /** Key */
             key: string | null;
+            /** Category Unsure */
+            category_unsure: boolean;
+            /** Bpm Unsure */
+            bpm_unsure: boolean;
+            /** Key Unsure */
+            key_unsure: boolean;
             /** Is Favorite */
             is_favorite: boolean;
             /** Tags */

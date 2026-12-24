@@ -57,5 +57,13 @@ export function useSamplePages(filters: string, version: number) {
     [loadPage],
   );
 
-  return { total, error, sampleAt, loadRange };
+  /** Show a sound's new values in its place, even if the filters no longer fit it. */
+  const replace = useCallback((changed: Sample) => {
+    setPages((loaded) => {
+      const swap = (item: Sample) => (item.id === changed.id ? changed : item);
+      return new Map([...loaded].map(([page, items]) => [page, items.map(swap)]));
+    });
+  }, []);
+
+  return { total, error, sampleAt, loadRange, replace };
 }

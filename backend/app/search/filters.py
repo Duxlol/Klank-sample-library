@@ -33,6 +33,13 @@ def effective(field: str) -> str:
         ELSE analysis.{field} END"""  # noqa: S608
 
 
+def unsure(field: str, confidence: str, minimum: float) -> str:
+    """SQL for whether a sound's value is a guess of the analysis that may well be wrong."""
+    return f"""(analysis.{field} IS NOT NULL AND coalesce(analysis.{confidence} < {minimum}, 0)
+        AND NOT EXISTS (SELECT 1 FROM user_overrides
+                        WHERE sample_id = samples.id AND field = '{field}'))"""  # noqa: S608
+
+
 CATEGORY = effective("category")
 SUB_CATEGORY = effective("sub_category")
 SAMPLE_TYPE = f"coalesce({effective('sample_type')}, 'unknown')"
@@ -40,6 +47,10 @@ SAMPLE_TYPE = f"coalesce({effective('sample_type')}, 'unknown')"
 BPM = f"CAST({effective('bpm')} AS REAL)"
 KEY_ROOT = effective("key_root")
 KEY_MODE = effective("key_mode")
+CATEGORY_UNSURE = unsure("category", "category_confidence", 0.6)
+BPM_UNSURE = unsure("bpm", "bpm_confidence", 0.6)
+# This one says how well the notes fit the key. Below 0.7, no key is stored at all.
+KEY_UNSURE = unsure("key_root", "key_confidence", 0.8)
 KEY = f"({KEY_ROOT}) || ' ' || ({KEY_MODE})"
 
 
