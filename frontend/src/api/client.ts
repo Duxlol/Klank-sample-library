@@ -6,8 +6,15 @@ export type Credit = components["schemas"]["Credit"];
 export type Import = components["schemas"]["Import"];
 export type ImportFailure = components["schemas"]["ImportFailure"];
 
+// Empty in the browser, where the page and the API share one address.
+let backendUrl = "";
+
+export function setBackendUrl(url: string) {
+  backendUrl = url;
+}
+
 export function audioUrl(sampleId: number): string {
-  return `/api/samples/${String(sampleId)}/audio`;
+  return `${backendUrl}/api/samples/${String(sampleId)}/audio`;
 }
 
 export function fetchSamples(query: string, limit: number, offset: number, signal: AbortSignal) {
@@ -50,13 +57,13 @@ export function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await request(url, init);
+async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await request(path, init);
   return (await response.json()) as T;
 }
 
-async function request(url: string, init?: RequestInit): Promise<Response> {
-  const response = await fetch(url, init);
+async function request(path: string, init?: RequestInit): Promise<Response> {
+  const response = await fetch(backendUrl + path, init);
   if (!response.ok) throw new Error(await problem(response));
   return response;
 }

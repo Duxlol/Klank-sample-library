@@ -3,6 +3,9 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { Import, Sample } from "./api/client";
 import { App } from "./App";
 
+const openFolderWindow = vi.hoisted(() => vi.fn<() => Promise<string | null>>());
+vi.mock("@tauri-apps/plugin-dialog", () => ({ open: openFolderWindow }));
+
 const played: string[] = [];
 let samples: Sample[];
 let imports: Import[];
@@ -72,6 +75,7 @@ beforeEach(() => {
   vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(800);
   Element.prototype.scrollTo = vi.fn();
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+  vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockReturnValue("data:image/png;base64,");
   vi.spyOn(HTMLMediaElement.prototype, "pause").mockReturnValue();
   vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function (
     this: HTMLMediaElement,
@@ -139,6 +143,29 @@ test("searching shows the matching sounds", async () => {
   expect(screen.queryByText("snare.wav")).toBeNull();
 });
 
+test("dragging a sound in the desktop app drags its original file", async () => {
+  const invoke = vi.fn<(command: string, args: { item: string[] }) => Promise<void>>();
+  vi.stubGlobal("isTauri", true);
+  vi.stubGlobal("__TAURI_INTERNALS__", { invoke, transformCallback: () => 1 });
+  samples = [sample(1, "kick.wav"), sample(2, "gone.wav", { is_missing: true })];
+  render(<App />);
+  const row = (await screen.findByText("kick.wav")).closest("[role=option]");
+  if (!row) throw new Error("The sound has no row");
+
+  invoke.mockResolvedValueOnce();
+  const browserDragContinued = fireEvent.dragStart(row);
+  expect(browserDragContinued).toBe(false);
+  expect(invoke.mock.calls[0]?.[0]).toBe("plugin:drag|start_drag");
+  expect(invoke.mock.calls[0]?.[1].item).toEqual(["D:\\Pack\\kick.wav"]);
+
+  invoke.mockRejectedValueOnce("no such file");
+  fireEvent.dragStart(row);
+  expect(await screen.findByText("The sound could not be dragged: no such file")).toBeTruthy();
+
+  const missing = screen.getByText("gone.wav").closest("[role=option]");
+  expect(missing?.getAttribute("draggable")).toBe("false");
+});
+
 test("the selected sound shows its credit, or that its license is unknown", async () => {
   render(<App />);
   await screen.findByText("kick a.wav");
@@ -187,6 +214,25 @@ test("importing a pasted path shows its new sounds and its problems", async () =
   const problems = panel.getByText("1 problem").closest("details");
   if (problems) problems.open = true;
   expect(await panel.findByText("D:\\Pack\\broken.wav: Not audio")).toBeTruthy();
+});
+
+test("the desktop app imports the folder chosen in the Windows folder window", async () => {
+  vi.stubGlobal("isTauri", true);
+  render(<App />);
+  await screen.findByText("kick a.wav");
+  const button = screen.getByRole("button", { name: "Import a folder…" });
+
+  openFolderWindow.mockResolvedValueOnce(null);
+  fireEvent.click(button);
+  await waitFor(() => {
+    expect(openFolderWindow).toHaveBeenCalled();
+  });
+  expect(screen.queryByText("new kick.wav")).toBeNull();
+
+  openFolderWindow.mockResolvedValueOnce("D:\\Drums");
+  fireEvent.click(button);
+  expect(await screen.findByText("new kick.wav")).toBeTruthy();
+  expect(screen.getByText("D:\\Drums")).toBeTruthy();
 });
 
 test("a folder that does not exist shows why it was refused", async () => {
