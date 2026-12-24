@@ -96,9 +96,11 @@ try {
   console.log("ok: played every sound with the keyboard");
   await window.screenshot(path.join(screenshotFolder, "2-playing.png"));
 
+  await window.evaluate(`window.dbg=[]; for (const t of ["mousedown","mouseup","dragstart","pointerdown","pointercancel","mousemove"]) window.addEventListener(t, e => { if (t !== "mousemove" || dbg.at(-1)?.[0] !== t) dbg.push([t, e.clientX, e.clientY, e.buttons, e.target.textContent?.slice(0,20)]) }, true); 1`);
   const sounds = readdirSync(soundFolder).sort();
   for (const [index, name] of sounds.entries()) {
     const landed = await dragRow(index);
+    console.log("DEBUG", name, landed, await window.evaluate("JSON.stringify(dbg.splice(0)) + document.querySelector('[role=status]').innerText"));
     if (landed !== path.join(soundFolder, name)) throw new Error(`Dragging ${name} gave ${landed}`);
   }
   console.log("ok: dragged every original file into another window:", sounds);
