@@ -44,7 +44,7 @@ $window = (Get-Process -Id $AppId).MainWindowHandle
 [void][Native]::MoveWindow($window, 10, 40, 680, 700, $true)
 $start = New-Object Native+Point -Property @{ X = $X; Y = $Y }
 [void][Native]::ClientToScreen($window, [ref]$start)
-$target = Start-Process powershell -PassThru -ArgumentList '-STA', '-ExecutionPolicy', 'Bypass', '-File', $PSCommandPath, '-DropLog', "`"$DropLog`"", '-DropTarget'
+$target = Start-Process powershell -PassThru -NoNewWindow -ArgumentList '-STA', '-ExecutionPolicy', 'Bypass', '-File', $PSCommandPath, '-DropLog', "`"$DropLog`"", '-DropTarget'
 try {
     Start-Sleep -Seconds 4
     Move-Mouse $start.X $start.Y
