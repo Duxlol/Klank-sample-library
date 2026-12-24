@@ -25,7 +25,12 @@ print(command[0], flush=True)
 r = AnalysisRunner(db, command)
 random.seed(1); errors = 0; last = 0
 for n in range(18):
-    r.resume(); time.sleep(random.uniform(5, 9)); state = r.status
+    r.resume(); began = time.monotonic()
+    while True:
+        c = connect(db); now = read_progress(c).analyzed; c.close()
+        if now > last or time.monotonic() - began > 60: break
+        time.sleep(0.05)
+    time.sleep(random.uniform(0, 3)); state = r.status
     r.pause(); t = time.perf_counter(); tries = []
     while True:
         try:
