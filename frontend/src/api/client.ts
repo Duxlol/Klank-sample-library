@@ -1,0 +1,80 @@
+import type { components } from "./schema";
+
+export type Sample = components["schemas"]["Sample"];
+export type SamplePage = components["schemas"]["SamplePage"];
+export type Credit = components["schemas"]["Credit"];
+export type Import = components["schemas"]["Import"];
+export type ImportFailure = components["schemas"]["ImportFailure"];
+
+// Empty in the browser, where the page and the API share one address.
+let backendUrl = "";
+
+export function setBackendUrl(url: string) {
+  backendUrl = url;
+}
+
+export function audioUrl(sampleId: number): string {
+  return `${backendUrl}/api/samples/${String(sampleId)}/audio`;
+}
+
+export function fetchSamples(query: string, limit: number, offset: number, signal: AbortSignal) {
+  const params = new URLSearchParams({ q: query, limit: String(limit), offset: String(offset) });
+  return fetchJson<SamplePage>(`/api/samples?${params.toString()}`, { signal });
+}
+
+export async function fetchWaveform(sampleId: number): Promise<Uint8Array> {
+  const response = await request(`/api/samples/${String(sampleId)}/waveform`);
+  return new Uint8Array(await response.arrayBuffer());
+}
+
+export function fetchCredits(sampleId: number, signal: AbortSignal) {
+  return fetchJson<Credit[]>(`/api/samples/${String(sampleId)}/credits`, { signal });
+}
+
+export function fetchImports() {
+  return fetchJson<Import[]>("/api/imports");
+}
+
+export function startImport(folder: string) {
+  return fetchJson<Import>("/api/imports", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ folder }),
+  });
+}
+
+export function stopImport(importId: number) {
+  return fetchJson<Import>(`/api/imports/${String(importId)}/stop`, { method: "POST" });
+}
+
+export function fetchFailures(importId: number) {
+  return fetchJson<ImportFailure[]>(`/api/imports/${String(importId)}/failures`);
+}
+
+export function errorMessage(error: unknown): string {
+  // fetch reports an unreachable server as a TypeError with a different text in each browser.
+  if (error instanceof TypeError) return "The backend is not running.";
+  return error instanceof Error ? error.message : String(error);
+}
+
+async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await request(path, init);
+  return (await response.json()) as T;
+}
+
+async function request(path: string, init?: RequestInit): Promise<Response> {
+  const response = await fetch(backendUrl + path, init);
+  if (!response.ok) throw new Error(await problem(response));
+  return response;
+}
+
+async function problem(response: Response): Promise<string> {
+  const text = await response.text();
+  try {
+    const { detail } = JSON.parse(text) as { detail?: unknown };
+    if (typeof detail === "string") return detail;
+  } catch {
+    // Vite answers with plain text when the backend is down.
+  }
+  return `The backend answered with error ${String(response.status)}.`;
+}

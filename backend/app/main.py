@@ -2,18 +2,36 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, closing
 
 from fastapi import FastAPI
+from starlette.middleware.cors import CORSMiddleware
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app.api import health
+from app.api import health, imports, samples
 from app.db.database import connect, migrate
+from app.ingest.runner import ImportRunner
 from app.settings import database_path
 
 
 @asynccontextmanager
-async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     with closing(connect(database_path())) as connection:
         migrate(connection)
+    runner = ImportRunner(database_path())
+    runner.resume_interrupted()
+    app.state.import_runner = runner
     yield
+    runner.close()
 
 
 app = FastAPI(title="Sample Library", lifespan=lifespan)
+# Without this, a website could point its own domain at this computer and read the library.
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+# The desktop app's window has its own address, so the browser engine needs this permission.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://tauri.localhost"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
 app.include_router(health.router, prefix="/api")
+app.include_router(samples.router, prefix="/api")
+app.include_router(imports.router, prefix="/api")
