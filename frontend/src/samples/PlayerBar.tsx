@@ -40,12 +40,11 @@ export function PlayerBar({
     >
       <button
         aria-label={player.playing ? "Stop" : "Play"}
-        disabled={sample.is_missing}
         onClick={() => {
           if (player.playing) player.stop();
           else player.play(sample.id);
         }}
-        className="grid size-14 shrink-0 place-items-center rounded-full text-window disabled:opacity-40"
+        className="grid size-14 shrink-0 place-items-center rounded-full text-window"
         style={{ backgroundColor: color }}
       >
         <svg viewBox="0 0 18 18" className="size-4.5" fill="currentColor" aria-hidden>
@@ -81,13 +80,11 @@ export function PlayerBar({
         </div>
         {player.failed && <p className="text-red-400">This sound could not be played.</p>}
       </div>
-      {!sample.is_missing && (
-        <div className="relative h-14 min-w-0 flex-1">
-          <Waveform sampleId={sample.id} color={color} />
-          <Playhead progress={player.progress} />
-        </div>
-      )}
-      {isTauri() && !sample.is_missing && (
+      <div className="relative h-14 min-w-0 flex-1">
+        <Waveform sampleId={sample.id} color={color} />
+        <Playhead progress={player.progress} />
+      </div>
+      {isTauri() && (
         <div
           draggable
           onDragStart={(event) => {

@@ -81,6 +81,7 @@ function respond(url: URL, init?: RequestInit): Response {
         (!url.searchParams.has("key") || url.searchParams.get("key") === item.key) &&
         (!url.searchParams.has("bpm_min") ||
           (item.bpm ?? 0) >= Number(url.searchParams.get("bpm_min"))) &&
+        (!url.searchParams.has("missing") || item.is_missing) &&
         (!url.searchParams.has("favorite") || item.is_favorite) &&
         (!url.searchParams.has("collection") || collected.includes(item.id)) &&
         (parts.length === 0 || parts.includes(item.sub_category ?? "")),
@@ -96,6 +97,13 @@ function respond(url: URL, init?: RequestInit): Response {
     return Response.json({ total: items.length, items, not_analyzed: 4 });
   }
   const id = Number(/^\/api\/samples\/(\d+)$/.exec(path)?.[1]);
+  if (id && init?.method === "DELETE") {
+    if (id === 2) {
+      return Response.json({ detail: "The file of this sound is still there." }, { status: 409 });
+    }
+    samples = samples.filter((item) => item.id !== id);
+    return new Response(null, { status: 204 });
+  }
   if (id) {
     const index = samples.findIndex((item) => item.id === id);
     if (init?.method === "PATCH") {
@@ -535,6 +543,48 @@ test("a missing file is marked and not played", async () => {
 
   expect(selectedName()).toBe("gone.wav");
   expect(played).toEqual([]);
+});
+
+test("missing sounds can be listed and found again in another folder", async () => {
+  samples = [sample(1, "gone.wav", { is_missing: true }), sample(2, "kick.wav")];
+  render(<App />);
+  expect(await screen.findByText("1 sound is not where it used to be")).toBeTruthy();
+
+  fireEvent.click(screen.getByText("Show them"));
+  await screen.findByText("1 sound");
+  expect(screen.queryByText("kick.wav")).toBeNull();
+
+  const notice = within(screen.getByLabelText("Missing files"));
+  fireEvent.change(notice.getByLabelText("Folder to import"), { target: { value: "D:\\New" } });
+  fireEvent.click(notice.getByRole("button", { name: "Add" }));
+  expect(await screen.findByText("Every sound is where it should be")).toBeTruthy();
+
+  fireEvent.click(screen.getByText("Back to all sounds"));
+  expect(await screen.findByText("new kick.wav")).toBeTruthy();
+  expect(screen.queryByLabelText("Missing files")).toBeNull();
+});
+
+test("a missing sound is removed after asking, unless its file is back", async () => {
+  samples = [
+    sample(1, "gone.wav", { is_missing: true }),
+    sample(2, "back.wav", { is_missing: true }),
+    sample(3, "kick.wav"),
+  ];
+  render(<App />);
+  fireEvent.mouseDown(await screen.findByText("back.wav"));
+  fireEvent.click(screen.getByText("Remove from library"));
+  fireEvent.click(screen.getByText("Remove it"));
+  expect(await screen.findByText("The file of this sound is still there.")).toBeTruthy();
+
+  fireEvent.mouseDown(screen.getByText("gone.wav"));
+  fireEvent.click(screen.getByText("Remove from library"));
+  fireEvent.click(screen.getByText("Keep it"));
+  expect(samples).toHaveLength(3);
+  fireEvent.click(screen.getByText("Remove from library"));
+  fireEvent.click(screen.getByText("Remove it"));
+  expect(await screen.findByText("2 sounds")).toBeTruthy();
+  expect(screen.queryByText("gone.wav")).toBeNull();
+  expect(screen.getByText("1 sound is not where it used to be")).toBeTruthy();
 });
 
 test("says when a sound cannot be played, but not when the next one interrupts it", async () => {

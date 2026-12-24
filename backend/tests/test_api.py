@@ -202,3 +202,31 @@ def test_only_the_apps_own_window_may_read_answers(client: TestClient) -> None:
 
     assert allowed_origin("http://tauri.localhost") == "http://tauri.localhost"
     assert allowed_origin("https://evil.example") is None
+
+
+def test_only_a_missing_sound_can_be_removed(client: TestClient, tmp_path: Path) -> None:
+    pack = tmp_path / "pack"
+    kick = write_tone(pack / "kick.wav", 100)
+    write_tone(pack / "snare.wav", 200)
+    import_folder(client, pack)
+    client.put("/api/samples/1/favorite")
+    client.patch("/api/samples/1", json={"add_tags": ["dusty"]})
+    assert client.get("/api/samples?missing=true").json()["total"] == 0
+    assert client.delete("/api/samples/1").status_code == 409
+
+    kick.unlink()
+    import_folder(client, pack)
+    missing = client.get("/api/samples?missing=true").json()
+    assert [item["filename"] for item in missing["items"]] == ["kick.wav"]
+
+    # Back again since the last import.
+    write_tone(kick, 100)
+    assert client.delete("/api/samples/1").status_code == 409
+    kick.unlink()
+
+    assert client.delete("/api/samples/1").status_code == 204
+    assert client.delete("/api/samples/1").status_code == 404
+    left = client.get("/api/samples").json()["items"]
+    assert [item["filename"] for item in left] == ["snare.wav"]
+    assert client.get("/api/samples?q=dusty").json()["total"] == 0
+    assert [file.name for file in pack.iterdir()] == ["snare.wav"]

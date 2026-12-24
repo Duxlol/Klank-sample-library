@@ -8,6 +8,8 @@ import { ImportPanel, startChosen } from "./imports/ImportPanel";
 import { ImportProgress } from "./imports/ImportProgress";
 import { useFolderDrop } from "./imports/useFolderDrop";
 import { useImports } from "./imports/useImports";
+import { MissingNotice } from "./missing/MissingNotice";
+import { useMissingCount } from "./missing/useMissingCount";
 import { type Filters, filtersInUse, NO_FILTERS, toQuery } from "./samples/filters";
 import { FilterSentence } from "./samples/FilterSentence";
 import { KindList } from "./samples/KindList";
@@ -73,9 +75,10 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
   };
 
   const tagging = useAnalysis(running);
+  const [removed, setRemoved] = useState(0);
   const [changes, setChanges] = useState(0);
   const hasNewSounds = imports.some((item) => item.status === "running" && item.files_added > 0);
-  const libraryVersion = [started, running, hasNewSounds].join("/");
+  const libraryVersion = [started, running, hasNewSounds, removed].join("/");
   const analyzed = tagging.analysis?.analyzed ?? 0;
   // The sidebar shows what every kind would give, so the picked kind is left out.
   const { counts, tags } = useCounts(
@@ -89,6 +92,7 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
     `${libraryVersion}/${String(analyzed)}/${String(changes)}`,
   );
 
+  const missing = useMissingCount(libraryVersion);
   const collected = useCollections(libraryVersion);
   const { place } = filters;
   const collection =
@@ -174,6 +178,18 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
           .map((item) => (
             <ImportProgress key={item.id} item={item} />
           ))}
+        <MissingNotice
+          count={missing}
+          open={place.view === "missing"}
+          importing={running}
+          onShow={() => {
+            setFilters({ ...NO_FILTERS, place: { view: "missing" } });
+          }}
+          onClose={() => {
+            change({ place: { view: "all" } });
+          }}
+          onChoose={(choice) => void run(() => startChosen(choice))}
+        />
         <AnalysisBar analysis={tagging.analysis} error={tagging.error} onChange={tagging.update} />
         {/* A new key starts a fresh list: for each search or filter, when an import starts, when it
             has found its first sounds, and when it ends. Old answers are then never shown. */}
@@ -194,6 +210,9 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
             }}
             onChanged={() => {
               setChanges((count) => count + 1);
+            }}
+            onRemoved={() => {
+              setRemoved((count) => count + 1);
             }}
             onFindSimilar={({ id, filename }) => {
               change({ similar: { id, filename }, search: "", description: null });

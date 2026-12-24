@@ -4,6 +4,7 @@ import { kindFilters, type PickedKind } from "./kinds";
 export type Place =
   | { view: "all" }
   | { view: "favorites" }
+  | { view: "missing" }
   // Without a collection to show, the id is null.
   | { view: "collections"; id: number | null };
 
@@ -42,6 +43,7 @@ export function toQuery(filters: Filters): string {
   const { place, search, description, similar, kind, type, key, tag, bpmMin, bpmMax } = filters;
   const query = new URLSearchParams(kind ? kindFilters(kind) : []);
   if (place.view === "favorites") query.set("favorite", "true");
+  if (place.view === "missing") query.set("missing", "true");
   if (place.view === "collections" && place.id !== null) {
     query.set("collection", String(place.id));
   }

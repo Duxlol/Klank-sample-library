@@ -71,6 +71,9 @@ class Filters(BaseModel):
     tags: list[str] = []
     license: list[str] = Field(default=[], description='A license id, or "unknown".')
     favorite: bool = Field(default=False, description="Only show favorites.")
+    missing: bool = Field(
+        default=False, description="Only show sounds whose file was gone at the last import."
+    )
     collection: int | None = Field(default=None, description="The id of a collection.")
 
 
@@ -117,6 +120,14 @@ def matching(filters: Filters) -> Condition:
         conditions.append(_licensed(filters.license))
     if filters.favorite:
         conditions.append(("samples.id IN (SELECT sample_id FROM favorites)", []))
+    if filters.missing:
+        conditions.append(
+            (
+                """NOT EXISTS (SELECT 1 FROM sample_locations
+                    WHERE sample_id = samples.id AND NOT is_missing)""",
+                [],
+            )
+        )
     if filters.collection is not None:
         conditions.append(
             (

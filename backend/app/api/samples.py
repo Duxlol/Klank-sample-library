@@ -152,6 +152,15 @@ def correct_sample(sample_id: int, correction: Correction, database: Database) -
     return _details_or_404(database, sample_id)
 
 
+@router.delete("/{sample_id}", status_code=204)
+def remove_missing_sample(sample_id: int, database: Database) -> None:
+    """Forget a sound whose file is gone, with its tags. Never touches a file."""
+    if not _details_or_404(database, sample_id).is_missing or find_file(database, sample_id):
+        raise HTTPException(409, "The file of this sound is still there.")
+    with database:
+        database.execute("DELETE FROM samples WHERE id = ?", (sample_id,))
+
+
 @router.put("/{sample_id}/favorite", status_code=204)
 def add_favorite(sample_id: int, database: Database) -> None:
     _details_or_404(database, sample_id)

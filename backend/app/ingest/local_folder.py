@@ -200,7 +200,27 @@ def _save_file(connection: sqlite3.Connection, file: AudioFile) -> bool:
         """,
         (str(file.path), file.modified_ns, file.sha256),
     )
+    if inserted.rowcount == 0:
+        _mark_moved(connection, file)
     return inserted.rowcount == 1
+
+
+def _mark_moved(connection: sqlite3.Connection, file: AudioFile) -> None:
+    """Mark the sound's other files that are gone, so that this one is used instead.
+
+    A whole folder that moved is not marked missing, because it could be on an unplugged drive.
+    """
+    rows = connection.execute(
+        """
+        SELECT filepath FROM sample_locations JOIN samples ON samples.id = sample_id
+        WHERE sha256 = ? AND NOT is_missing
+        """,
+        (file.sha256,),
+    ).fetchall()
+    connection.executemany(
+        "UPDATE sample_locations SET is_missing = 1 WHERE filepath = ?",
+        [(row["filepath"],) for row in rows if not Path(row["filepath"]).is_file()],
+    )
 
 
 def _save_failures(connection: sqlite3.Connection, import_id: int, failures: list[Failure]) -> None:

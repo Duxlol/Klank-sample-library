@@ -129,7 +129,11 @@ export interface paths {
         get: operations["read_sample_api_samples__sample_id__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Remove Missing Sample
+         * @description Forget a sound whose file is gone, with its tags. Never touches a file.
+         */
+        delete: operations["remove_missing_sample_api_samples__sample_id__delete"];
         options?: never;
         head?: never;
         /**
@@ -700,6 +704,8 @@ export interface operations {
                 license?: string[];
                 /** @description Only show favorites. */
                 favorite?: boolean;
+                /** @description Only show sounds whose file was gone at the last import. */
+                missing?: boolean;
                 /** @description The id of a collection. */
                 collection?: number | null;
                 limit?: number;
@@ -748,6 +754,8 @@ export interface operations {
                 license?: string[];
                 /** @description Only show favorites. */
                 favorite?: boolean;
+                /** @description Only show sounds whose file was gone at the last import. */
+                missing?: boolean;
                 /** @description The id of a collection. */
                 collection?: number | null;
             };
@@ -794,6 +802,8 @@ export interface operations {
                 license?: string[];
                 /** @description Only show favorites. */
                 favorite?: boolean;
+                /** @description Only show sounds whose file was gone at the last import. */
+                missing?: boolean;
                 /** @description The id of a collection. */
                 collection?: number | null;
             };
@@ -840,6 +850,8 @@ export interface operations {
                 license?: string[];
                 /** @description Only show favorites. */
                 favorite?: boolean;
+                /** @description Only show sounds whose file was gone at the last import. */
+                missing?: boolean;
                 /** @description The id of a collection. */
                 collection?: number | null;
                 limit?: number;
@@ -889,6 +901,8 @@ export interface operations {
                 license?: string[];
                 /** @description Only show favorites. */
                 favorite?: boolean;
+                /** @description Only show sounds whose file was gone at the last import. */
+                missing?: boolean;
                 /** @description The id of a collection. */
                 collection?: number | null;
                 limit?: number;
@@ -941,6 +955,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SampleDetails"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_missing_sample_api_samples__sample_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sample_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

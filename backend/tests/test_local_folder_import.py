@@ -163,6 +163,22 @@ def test_a_folder_that_is_gone_fails_without_marking_its_sounds_missing(
     assert column(database, "SELECT is_missing FROM sample_locations") == [0]
 
 
+def test_a_moved_folder_is_found_again_at_its_new_place(
+    database: sqlite3.Connection, tmp_path: Path
+) -> None:
+    pack, moved = tmp_path / "pack", tmp_path / "moved"
+    write_tone(pack / "kick.wav")
+    import_folder(database, pack)
+
+    pack.rename(moved)
+    result = import_folder(database, moved)
+
+    assert result["files_added"] == 0
+    assert column(database, "SELECT filepath FROM sample_locations WHERE NOT is_missing") == [
+        str(moved / "kick.wav")
+    ]
+
+
 def test_import_never_changes_the_original_files(
     database: sqlite3.Connection, tmp_path: Path
 ) -> None:

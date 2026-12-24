@@ -52,6 +52,10 @@ export function correctSample(sampleId: number, correction: Correction) {
   });
 }
 
+export async function removeMissingSample(sampleId: number) {
+  await request(`/api/samples/${String(sampleId)}`, { method: "DELETE" });
+}
+
 export async function setFavorite(sampleId: number, favorite: boolean) {
   await request(`/api/samples/${String(sampleId)}/favorite`, {
     method: favorite ? "PUT" : "DELETE",

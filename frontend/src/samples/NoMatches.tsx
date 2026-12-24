@@ -13,6 +13,13 @@ interface Props {
   onChange: (filters: Filters) => void;
 }
 
+const EMPTY = {
+  all: null,
+  missing: null,
+  favorites: "No favorites yet. Click the heart next to a sound to keep it here.",
+  collections: "Nothing here yet. Select a sound and press Collect to add it.",
+};
+
 /** Says which filter to remove to see sounds again. */
 export function NoMatches({ filters, onChange }: Props) {
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
@@ -35,13 +42,7 @@ export function NoMatches({ filters, onChange }: Props) {
   }, [filters]);
 
   if (filtersInUse(filters).length === 0) {
-    return (
-      <p className="px-5 py-10 text-soft">
-        {filters.place.view === "favorites"
-          ? "No favorites yet. Click the heart next to a sound to keep it here."
-          : "Nothing here yet. Select a sound and press Collect to add it."}
-      </p>
-    );
+    return <p className="px-5 py-10 text-soft">{EMPTY[filters.place.view]}</p>;
   }
   return (
     <div className="px-5 py-10">

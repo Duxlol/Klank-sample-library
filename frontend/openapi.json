@@ -175,6 +175,18 @@
             "description": "Only show favorites."
           },
           {
+            "name": "missing",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only show sounds whose file was gone at the last import.",
+              "default": false,
+              "title": "Missing"
+            },
+            "description": "Only show sounds whose file was gone at the last import."
+          },
+          {
             "name": "collection",
             "in": "query",
             "required": false,
@@ -393,6 +405,18 @@
             "description": "Only show favorites."
           },
           {
+            "name": "missing",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only show sounds whose file was gone at the last import.",
+              "default": false,
+              "title": "Missing"
+            },
+            "description": "Only show sounds whose file was gone at the last import."
+          },
+          {
             "name": "collection",
             "in": "query",
             "required": false,
@@ -586,6 +610,18 @@
               "title": "Favorite"
             },
             "description": "Only show favorites."
+          },
+          {
+            "name": "missing",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only show sounds whose file was gone at the last import.",
+              "default": false,
+              "title": "Missing"
+            },
+            "description": "Only show sounds whose file was gone at the last import."
           },
           {
             "name": "collection",
@@ -785,6 +821,18 @@
               "title": "Favorite"
             },
             "description": "Only show favorites."
+          },
+          {
+            "name": "missing",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only show sounds whose file was gone at the last import.",
+              "default": false,
+              "title": "Missing"
+            },
+            "description": "Only show sounds whose file was gone at the last import."
           },
           {
             "name": "collection",
@@ -1025,6 +1073,18 @@
             "description": "Only show favorites."
           },
           {
+            "name": "missing",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only show sounds whose file was gone at the last import.",
+              "default": false,
+              "title": "Missing"
+            },
+            "description": "Only show sounds whose file was gone at the last import."
+          },
+          {
             "name": "collection",
             "in": "query",
             "required": false,
@@ -1163,6 +1223,37 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Remove Missing Sample",
+        "description": "Forget a sound whose file is gone, with its tags. Never touches a file.",
+        "operationId": "remove_missing_sample_api_samples__sample_id__delete",
+        "parameters": [
+          {
+            "name": "sample_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Sample Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
           },
           "422": {
             "description": "Validation Error",

@@ -10,6 +10,7 @@ import {
   setFavorite,
 } from "../api/client";
 import { CollectMenu } from "../collections/CollectMenu";
+import { MissingSound } from "../missing/MissingSound";
 import { dragFile } from "./dragFile";
 import { ListHeader } from "./ListHeader";
 import { PlayerBar } from "./PlayerBar";
@@ -36,6 +37,8 @@ interface Props {
   /** A sound may now count for other filters. */
   onChanged: () => void;
   onFindSimilar: (sample: Sample) => void;
+  /** A missing sound was removed from the library. */
+  onRemoved: () => void;
 }
 
 export function SampleList({
@@ -47,6 +50,7 @@ export function SampleList({
   onCollect,
   onChanged,
   onFindSimilar,
+  onRemoved,
 }: Props) {
   const { total, notCompared, error, sampleAt, loadRange, replace } = useSamplePages(
     filters,
@@ -226,7 +230,10 @@ export function SampleList({
           }}
         />
       )}
-      {selectedSample && (
+      {selectedSample?.is_missing && (
+        <MissingSound key={selectedSample.id} sample={selectedSample} onRemoved={onRemoved} />
+      )}
+      {selectedSample && !selectedSample.is_missing && (
         <div className="relative shrink-0">
           {panel === "collect" && (
             <CollectMenu
