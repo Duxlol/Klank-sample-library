@@ -233,6 +233,10 @@ try {
   await waitFor("the cursor in the search box", () =>
     window.evaluate(`document.activeElement.ariaLabel === "Search"`),
   );
+  sendKeys("snare");
+  await waitFor("the typed search", () => window.shows("1 sound\n"));
+  sendKeys("^a{BACKSPACE}");
+  await waitFor("all sounds in the small window again", () => window.shows(allSounds));
   await window.press("ArrowDown");
   await waitFor("the first sound in the small window", () => window.shows("Plays at its own speed"));
   await window.screenshot(path.join(screenshotFolder, "3-small.png"));
@@ -272,7 +276,13 @@ try {
   await waitFor("File Explorer to show the folder", () => selectedInExplorer() === flFolder);
   console.log("ok: copied a collection to the FL Studio folder:", path.join(flFolder, "Night drive", copies[0]));
 
-  execFileSync("taskkill", ["/PID", String(app.pid)]);
+  // Only the full window closes the app, so the small one is put away first.
+  if (!appIsInFront()) sendKeys("^%l");
+  await waitFor("the small window to be in front", appIsInFront);
+  sendKeys("^%l");
+  await waitFor("the small window to be hidden", () => !appIsInFront());
+  const close = `if (-not (Get-Process -Id ${app.pid}).CloseMainWindow()) { exit 1 }`;
+  execFileSync("powershell", ["-NoProfile", "-Command", close]);
   await waitFor("the app to close", () => app.exitCode !== null);
   await waitFor("the backend to close", () => !backendIsRunning(), 15);
   console.log("ok: closing the window closes the backend");
