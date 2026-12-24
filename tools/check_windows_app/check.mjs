@@ -97,6 +97,40 @@ function userFolders() {
   return folders.flatMap((folder) => readdirSync(folder).map((name) => path.join(folder, name)));
 }
 
+/** Opens the panel or list behind a button, once the button is there. */
+async function clickWhenShown(text) {
+  await waitFor(`the button "${text}"`, () => window.shows(text));
+  await window.click(text);
+}
+
+/** Copies the selected sound to the FL Studio folder, through a new collection. */
+async function copyThroughCollection() {
+  await window.click("Collect");
+  await waitFor("the collections", () =>
+    window.evaluate(`document.querySelector("[aria-label='New collection']")?.focus();
+      document.activeElement.ariaLabel === "New collection"`),
+  );
+  await window.type("Night drive");
+  await window.click("Create");
+  await waitFor("the sound to be collected", () =>
+    window.evaluate(`document.querySelector("[aria-label='Add to collection'] :checked") !== null`),
+  );
+  await clickWhenShown("Collections");
+  await clickWhenShown("Copy to FL Studio folder");
+  await waitFor("the folder in Documents", () => window.shows("Copies the sounds to"));
+  await window.click("Copy");
+  await waitFor("the copy to end", () => window.shows("1 sound copied."));
+  await window.screenshot(path.join(screenshotFolder, "3-fl-studio-folder.png"));
+  await window.click("Open folder");
+  return window.evaluate(`document.querySelector("[aria-label='Copy to FL Studio folder'] strong").innerText`);
+}
+
+function selectedInExplorer() {
+  const script = `(New-Object -ComObject Shell.Application).Windows() |
+    ForEach-Object { $_.Document.SelectedItems() } | ForEach-Object Path`;
+  return execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" }).trim();
+}
+
 const before = new Set(userFolders());
 
 let app = startApp();
@@ -164,6 +198,12 @@ try {
   await waitFor("the hotkey to show the hidden app", appIsInFront);
   otherProgram.kill();
   console.log("ok: Ctrl+Shift+Space shows and hides the app");
+
+  const flFolder = await copyThroughCollection();
+  const copies = readdirSync(path.join(flFolder, "Night drive"));
+  if (copies.length !== 1) throw new Error(`The FL Studio folder holds ${copies}`);
+  await waitFor("File Explorer to show the folder", () => selectedInExplorer() === flFolder);
+  console.log("ok: copied a collection to the FL Studio folder:", path.join(flFolder, "Night drive", copies[0]));
 
   execFileSync("taskkill", ["/PID", String(app.pid)]);
   await waitFor("the app to close", () => app.exitCode !== null);

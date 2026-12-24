@@ -3,7 +3,9 @@
 mod backend;
 mod hotkey;
 
-use std::{error::Error, fs, sync::Mutex};
+use std::{
+    error::Error, fs, os::windows::process::CommandExt, path::Path, process::Command, sync::Mutex,
+};
 
 use backend::Backend;
 use tauri::{Manager, State, WebviewUrl, WebviewWindowBuilder};
@@ -13,7 +15,7 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_drag::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
-        .invoke_handler(tauri::generate_handler![backend_url])
+        .invoke_handler(tauri::generate_handler![backend_url, show_folder])
         .setup(set_up)
         .run(tauri::generate_context!())
         .expect("the app failed to start");
@@ -44,4 +46,18 @@ fn set_up(app: &mut tauri::App) -> Result<(), Box<dyn Error>> {
 fn backend_url(backend: State<'_, Mutex<Backend>>) -> Result<String, String> {
     let mut backend = backend.lock().map_err(|error| error.to_string())?;
     backend.url()
+}
+
+/// Shows a folder in File Explorer, selected, so that it can be dragged from there.
+#[tauri::command]
+fn show_folder(path: &str) -> Result<(), String> {
+    if !Path::new(path).is_dir() {
+        return Err("The folder is not there any more.".into());
+    }
+    Command::new("explorer")
+        // Explorer has its own rules for quotes. A folder's name cannot contain one.
+        .raw_arg(format!("/select,\"{path}\""))
+        .spawn()
+        .map_err(|error| error.to_string())?;
+    Ok(())
 }

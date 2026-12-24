@@ -46,6 +46,8 @@ export async function connect() {
       await send("Input.dispatchKeyEvent", { type: "keyDown", ...event });
       await send("Input.dispatchKeyEvent", { type: "keyUp", ...event });
     },
+    /** Types into the field that has the focus. */
+    type: (text) => send("Input.insertText", { text }),
     screenshot: async (file) => {
       const { data } = await send("Page.captureScreenshot", {});
       writeFileSync(file, Buffer.from(data, "base64"));

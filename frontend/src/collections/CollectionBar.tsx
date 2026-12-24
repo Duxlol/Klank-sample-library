@@ -1,3 +1,4 @@
+import { isTauri } from "@tauri-apps/api/core";
 import { useState } from "react";
 import {
   type Collection,
@@ -6,6 +7,7 @@ import {
   errorMessage,
   renameCollection,
 } from "../api/client";
+import { FlStudioFolder } from "./FlStudioFolder";
 import { NameForm } from "./NameForm";
 
 interface Props {
@@ -20,7 +22,7 @@ const BUTTON = "h-9 rounded-lg px-3 whitespace-nowrap";
 
 /** Picks, makes, renames and deletes collections. */
 export function CollectionBar({ collections, picked, onPick, onChange }: Props) {
-  const [asking, setAsking] = useState<"create" | "rename" | "delete" | null>(null);
+  const [asking, setAsking] = useState<"create" | "rename" | "delete" | "copy" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const ask = (question: typeof asking) => {
@@ -84,12 +86,23 @@ export function CollectionBar({ collections, picked, onPick, onChange }: Props) 
       {picked && (
         <div className="flex items-center gap-2">
           <h2 className="min-w-0 truncate text-2xl font-bold">{picked.name}</h2>
+          {isTauri() && (
+            <button
+              aria-expanded={asking === "copy"}
+              onClick={() => {
+                ask("copy");
+              }}
+              className={`${BUTTON} ml-auto bg-raised hover:bg-selected`}
+            >
+              Copy to FL Studio folder
+            </button>
+          )}
           <button
             aria-expanded={asking === "rename"}
             onClick={() => {
               ask("rename");
             }}
-            className={`${BUTTON} ml-auto bg-raised hover:bg-selected`}
+            className={`${BUTTON} bg-raised hover:bg-selected ${isTauri() ? "" : "ml-auto"}`}
           >
             Rename
           </button>
@@ -104,6 +117,7 @@ export function CollectionBar({ collections, picked, onPick, onChange }: Props) 
           </button>
         </div>
       )}
+      {picked && asking === "copy" && <FlStudioFolder collection={picked} />}
       {picked && asking === "rename" && (
         <div className="max-w-100">
           <NameForm

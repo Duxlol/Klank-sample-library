@@ -25,6 +25,7 @@ const corrections: unknown[] = [];
 let samples: Sample[];
 let collections: Collection[];
 let collected: number[];
+let flFolder: string | null;
 let imports: Import[];
 let analysis: AnalysisStatus;
 let counts: FilterCounts;
@@ -162,6 +163,20 @@ function respond(url: URL, init?: RequestInit): Response {
     ];
     return Response.json(collections[0]);
   }
+  if (path === "/api/fl-studio/folder") return Response.json({ folder: flFolder });
+  if (path === "/api/fl-studio/copies") {
+    const { folder } = JSON.parse(init?.body as string) as { folder: string };
+    if (folder === "D:\\Locked") {
+      return Response.json({ detail: "The folder could not be made." }, { status: 422 });
+    }
+    flFolder = folder;
+    return Response.json({
+      path: `${folder}\\Night`,
+      copied: 1,
+      already_there: 2,
+      failed: [{ filename: "gone.wav", error: "The sound's file could not be found." }],
+    });
+  }
   if (path === "/api/samples/tag-counts") return Response.json([{ value: "warm", count: 1 }]);
   if (path === "/api/samples/counts") return Response.json(counts);
   if (path.endsWith("/waveform")) return new Response(new Uint8Array(200));
@@ -197,6 +212,7 @@ beforeEach(() => {
   imports = [folder({})];
   collections = [];
   collected = [];
+  flFolder = null;
   analysis = {
     state: "idle",
     error: null,
@@ -1064,4 +1080,37 @@ test("the sounds that fit the project can be shown alone, and the project is rem
   render(<App />);
   expect((await screen.findByLabelText<HTMLInputElement>("Project BPM")).value).toBe("92");
   expect(screen.getByLabelText<HTMLSelectElement>("Project key").value).toBe("A minor");
+});
+
+test("a collection can be copied to the FL Studio folder and shown in File Explorer", async () => {
+  const invoke = vi.fn<(command: string, args: { path: string }) => Promise<unknown>>((command) =>
+    Promise.resolve(command === "plugin:path|join" ? "C:\\Docs\\Sample Library" : "C:\\Docs"),
+  );
+  vi.stubGlobal("isTauri", true);
+  vi.stubGlobal("__TAURI_INTERNALS__", { invoke });
+  collections = [{ id: 1, name: "Night", count: 4 }];
+  render(<App />);
+  await screen.findByText("kick a.wav");
+  fireEvent.click(screen.getByRole("button", { name: "Collections" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Copy to FL Studio folder" }));
+  const panel = within(screen.getByRole("region", { name: "Copy to FL Studio folder" }));
+  expect(await panel.findByText("C:\\Docs\\Sample Library")).toBeTruthy();
+
+  openFolderWindow.mockResolvedValueOnce("D:\\Locked");
+  fireEvent.click(panel.getByRole("button", { name: "Use another folder" }));
+  await panel.findByText("D:\\Locked");
+  fireEvent.click(panel.getByRole("button", { name: "Copy" }));
+  expect((await panel.findByRole("alert")).textContent).toBe("The folder could not be made.");
+
+  openFolderWindow.mockResolvedValueOnce("D:\\For FL");
+  fireEvent.click(panel.getByRole("button", { name: "Use another folder" }));
+  await panel.findByText("D:\\For FL");
+  fireEvent.click(panel.getByRole("button", { name: "Copy" }));
+  expect((await panel.findByRole("status")).textContent).toBe(
+    "1 sound copied, 2 already there, 1 could not be copied.",
+  );
+  expect(panel.getByText("gone.wav: The sound's file could not be found.")).toBeTruthy();
+
+  fireEvent.click(panel.getByRole("button", { name: "Open folder" }));
+  expect(invoke.mock.lastCall?.slice(0, 2)).toEqual(["show_folder", { path: "D:\\For FL" }]);
 });
