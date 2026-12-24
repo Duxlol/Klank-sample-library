@@ -26,6 +26,7 @@ let samples: Sample[];
 let collections: Collection[];
 let collected: number[];
 let flFolder: string | null;
+let used: number[];
 let imports: Import[];
 let analysis: AnalysisStatus;
 let counts: FilterCounts;
@@ -86,6 +87,7 @@ function respond(url: URL, init?: RequestInit): Response {
           (item.bpm ?? 0) >= Number(url.searchParams.get("bpm_min"))) &&
         (!url.searchParams.has("missing") || item.is_missing) &&
         (!url.searchParams.has("favorite") || item.is_favorite) &&
+        (!url.searchParams.has("recently_used") || used.includes(item.id)) &&
         (!url.searchParams.has("collection") || collected.includes(item.id)) &&
         (parts.length === 0 || parts.includes(item.sub_category ?? "")),
     );
@@ -213,6 +215,7 @@ beforeEach(() => {
   collections = [];
   collected = [];
   flFolder = null;
+  used = [];
   analysis = {
     state: "idle",
     error: null,
@@ -1113,4 +1116,27 @@ test("a collection can be copied to the FL Studio folder and shown in File Explo
 
   fireEvent.click(panel.getByRole("button", { name: "Open folder" }));
   expect(invoke.mock.lastCall?.slice(0, 2)).toEqual(["show_folder", { path: "D:\\For FL" }]);
+});
+
+test("recently used sounds have their own list, and can be collected from it", async () => {
+  collections = [{ id: 1, name: "Night", count: 0 }];
+  render(<App />);
+  await screen.findByText("snare.wav");
+
+  fireEvent.click(screen.getByRole("button", { name: "Recently used" }));
+  expect(await screen.findByText(/^Nothing used yet/)).toBeTruthy();
+
+  used = [3];
+  fireEvent.click(screen.getByRole("button", { name: "All sounds" }));
+  await screen.findByText("kick a.wav");
+  fireEvent.click(screen.getByRole("button", { name: "Recently used" }));
+  await screen.findByText("1 sound");
+  press("ArrowDown");
+  expect(selectedName()).toBe("snare.wav");
+
+  fireEvent.click(screen.getByRole("button", { name: "Collect" }));
+  fireEvent.click(await screen.findByLabelText("Night"));
+  await waitFor(() => {
+    expect(collected).toEqual([3]);
+  });
 });

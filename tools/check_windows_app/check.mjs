@@ -186,6 +186,17 @@ try {
       .filter(({ name, responseStatus }) => name.endsWith("/drags") && responseStatus === 204)
       .length === ${sounds.length + 1}`),
   );
+  // The first sound was dragged again last, so it comes before the others.
+  await window.click("Recently used");
+  await waitFor("the recently used sounds, the latest first", async () => {
+    const names = await window.evaluate(
+      `[...document.querySelectorAll("[role=option] [title]")].map((name) => name.innerText)`,
+    );
+    return names[0] === path.basename(sounds[0]) && names[1] === path.basename(sounds.at(-1));
+  });
+  await window.click("All sounds");
+  await waitFor("all sounds", () => window.shows(allSounds));
+  await window.press("ArrowDown");
   console.log("ok: finished drags are remembered as recently used");
 
   const otherProgram = spawn("notepad.exe");
