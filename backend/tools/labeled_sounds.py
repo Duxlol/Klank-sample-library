@@ -2,10 +2,13 @@
 
 import csv
 import io
+import time
 import urllib.request
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from email.message import Message
+from http.client import HTTPException
 from pathlib import Path
 from typing import Any, Literal
 
@@ -16,6 +19,7 @@ FSD50K_URL = (
 )
 LOOPS_URL = "https://zenodo.org/api/records/3967852/files/FSL10K.zip/content"
 TIMEOUT_SECONDS = 60
+RETRY_WAITS = (5, 20, 60)
 # Enough for one loop, so that most of them take a single request.
 READ_AHEAD_BYTES = 2_000_000
 CONNECTIONS = 4
@@ -43,8 +47,8 @@ class WebFile(io.RawIOBase):
     def __init__(self, url: str) -> None:
         self._url = url
         self._position = 0
-        with self._request("bytes=0-0") as response:
-            self._size = int(response.headers["Content-Range"].rpartition("/")[2])
+        _, headers = _download(url, "bytes=0-0")
+        self._size = int(headers["Content-Range"].rpartition("/")[2])
 
     def readable(self) -> bool:
         return True
@@ -64,18 +68,10 @@ class WebFile(io.RawIOBase):
         end = min(self._position + len(buffer), self._size)
         if self._position >= end:
             return 0
-        with self._request(f"bytes={self._position}-{end - 1}") as response:
-            data = response.read()
+        data, _ = _download(self._url, f"bytes={self._position}-{end - 1}")
         buffer[: len(data)] = data
         self._position += len(data)
         return len(data)
-
-    def _request(self, part: str) -> Any:  # noqa: ANN401
-        request = urllib.request.Request(self._url, headers={"Range": part})  # noqa: S310
-        response = urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS)  # noqa: S310
-        if response.status != 206:
-            raise OSError("The site did not send just a part of the file.")
-        return response
 
 
 def read_list(path: Path = SOUND_LIST) -> list[LabeledSound]:
@@ -113,9 +109,8 @@ def fetch_sounds(sounds: list[LabeledSound], folder: Path) -> None:
 
 
 def _fetch_clip(sound: LabeledSound, folder: Path) -> None:
-    url = f"{FSD50K_URL}/{sound.file}"
-    with urllib.request.urlopen(url, timeout=TIMEOUT_SECONDS) as response:  # noqa: S310
-        _save(sound.path_in(folder), response.read())
+    data, _ = _download(f"{FSD50K_URL}/{sound.file}")
+    _save(sound.path_in(folder), data)
 
 
 def _fetch_loops(sounds: list[LabeledSound], folder: Path) -> None:
@@ -124,6 +119,23 @@ def _fetch_loops(sounds: list[LabeledSound], folder: Path) -> None:
     with zipfile.ZipFile(io.BufferedReader(WebFile(LOOPS_URL), READ_AHEAD_BYTES)) as archive:
         for sound in sounds:
             _save(sound.path_in(folder), archive.read(sound.file))
+
+
+def _download(url: str, part: str | None = None) -> tuple[bytes, Message]:
+    """Fetch a file, or the part of it named by a Range header."""
+    request = urllib.request.Request(url, headers={"Range": part} if part else {})  # noqa: S310
+    for wait in (*RETRY_WAITS, None):
+        try:
+            with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:  # noqa: S310
+                if part and response.status != 206:
+                    raise ValueError("The site did not send just a part of the file.")
+                return response.read(), response.headers
+        except (OSError, HTTPException):
+            # Both sites are sometimes slow or briefly refuse.
+            if wait is None:
+                raise
+        time.sleep(wait)
+    raise AssertionError("the last attempt always returns or raises")
 
 
 def _save(path: Path, data: bytes) -> None:
