@@ -24,10 +24,11 @@ def tone(frequency: float, seconds: float) -> Audio:
 
 
 def kick() -> Audio:
-    time = np.arange(int(RATE * 0.4)) / RATE
+    time: Audio = np.arange(int(RATE * 0.4)) / RATE
     # The pitch falls quickly from high to low.
     phase = 2 * np.pi * (50 * time + 6 * (1 - np.exp(-30 * time)))
-    return np.sin(phase) * fade(0.4, 9)
+    wave: Audio = np.sin(phase)
+    return wave * fade(0.4, 9)
 
 
 def noise(seconds: float, speed: float) -> Audio:
