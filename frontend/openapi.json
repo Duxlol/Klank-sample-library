@@ -163,6 +163,36 @@
             "description": "A license id, or \"unknown\"."
           },
           {
+            "name": "favorite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only show favorites.",
+              "default": false,
+              "title": "Favorite"
+            },
+            "description": "Only show favorites."
+          },
+          {
+            "name": "collection",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The id of a collection.",
+              "title": "Collection"
+            },
+            "description": "The id of a collection."
+          },
+          {
             "name": "limit",
             "in": "query",
             "required": false,
@@ -349,6 +379,36 @@
               "title": "License"
             },
             "description": "A license id, or \"unknown\"."
+          },
+          {
+            "name": "favorite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only show favorites.",
+              "default": false,
+              "title": "Favorite"
+            },
+            "description": "Only show favorites."
+          },
+          {
+            "name": "collection",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The id of a collection.",
+              "title": "Collection"
+            },
+            "description": "The id of a collection."
           }
         ],
         "responses": {
@@ -514,6 +574,36 @@
               "title": "License"
             },
             "description": "A license id, or \"unknown\"."
+          },
+          {
+            "name": "favorite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only show favorites.",
+              "default": false,
+              "title": "Favorite"
+            },
+            "description": "Only show favorites."
+          },
+          {
+            "name": "collection",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The id of a collection.",
+              "title": "Collection"
+            },
+            "description": "The id of a collection."
           }
         ],
         "responses": {
@@ -683,6 +773,36 @@
               "title": "License"
             },
             "description": "A license id, or \"unknown\"."
+          },
+          {
+            "name": "favorite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only show favorites.",
+              "default": false,
+              "title": "Favorite"
+            },
+            "description": "Only show favorites."
+          },
+          {
+            "name": "collection",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The id of a collection.",
+              "title": "Collection"
+            },
+            "description": "The id of a collection."
           },
           {
             "name": "limit",
@@ -893,6 +1013,36 @@
             "description": "A license id, or \"unknown\"."
           },
           {
+            "name": "favorite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only show favorites.",
+              "default": false,
+              "title": "Favorite"
+            },
+            "description": "Only show favorites."
+          },
+          {
+            "name": "collection",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The id of a collection.",
+              "title": "Collection"
+            },
+            "description": "The id of a collection."
+          },
+          {
             "name": "limit",
             "in": "query",
             "required": false,
@@ -1013,6 +1163,68 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/samples/{sample_id}/favorite": {
+      "put": {
+        "summary": "Add Favorite",
+        "operationId": "add_favorite_api_samples__sample_id__favorite_put",
+        "parameters": [
+          {
+            "name": "sample_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Sample Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Remove Favorite",
+        "operationId": "remove_favorite_api_samples__sample_id__favorite_delete",
+        "parameters": [
+          {
+            "name": "sample_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Sample Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
           },
           "422": {
             "description": "Validation Error",
@@ -1282,6 +1494,224 @@
         }
       }
     },
+    "/api/collections": {
+      "get": {
+        "summary": "List Collections",
+        "operationId": "list_collections_api_collections_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Collection"
+                  },
+                  "type": "array",
+                  "title": "Response List Collections Api Collections Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create Collection",
+        "operationId": "create_collection_api_collections_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollectionName"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Collection"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/collections/{collection_id}": {
+      "patch": {
+        "summary": "Rename Collection",
+        "operationId": "rename_collection_api_collections__collection_id__patch",
+        "parameters": [
+          {
+            "name": "collection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Collection Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollectionName"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Collection"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete Collection",
+        "description": "Delete the collection. Its sounds stay in the library.",
+        "operationId": "delete_collection_api_collections__collection_id__delete",
+        "parameters": [
+          {
+            "name": "collection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Collection Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/collections/{collection_id}/samples/{sample_id}": {
+      "put": {
+        "summary": "Add To Collection",
+        "operationId": "add_to_collection_api_collections__collection_id__samples__sample_id__put",
+        "parameters": [
+          {
+            "name": "collection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Collection Id"
+            }
+          },
+          {
+            "name": "sample_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Sample Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Remove From Collection",
+        "operationId": "remove_from_collection_api_collections__collection_id__samples__sample_id__delete",
+        "parameters": [
+          {
+            "name": "collection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Collection Id"
+            }
+          },
+          {
+            "name": "sample_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Sample Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/analysis": {
       "get": {
         "summary": "Read Status",
@@ -1436,6 +1866,44 @@
           "sub_categories"
         ],
         "title": "CategoryCount"
+      },
+      "Collection": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "count"
+        ],
+        "title": "Collection"
+      },
+      "CollectionName": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "CollectionName"
       },
       "Correction": {
         "properties": {
@@ -1872,6 +2340,10 @@
               }
             ],
             "title": "Key"
+          },
+          "is_favorite": {
+            "type": "boolean",
+            "title": "Is Favorite"
           }
         },
         "type": "object",
@@ -1885,7 +2357,8 @@
           "sub_category",
           "sample_type",
           "bpm",
-          "key"
+          "key",
+          "is_favorite"
         ],
         "title": "Sample"
       },
@@ -1964,6 +2437,10 @@
             ],
             "title": "Key"
           },
+          "is_favorite": {
+            "type": "boolean",
+            "title": "Is Favorite"
+          },
           "tags": {
             "items": {
               "type": "string"
@@ -1977,6 +2454,13 @@
             },
             "type": "array",
             "title": "Corrected"
+          },
+          "collections": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Collections"
           }
         },
         "type": "object",
@@ -1991,8 +2475,10 @@
           "sample_type",
           "bpm",
           "key",
+          "is_favorite",
           "tags",
-          "corrected"
+          "corrected",
+          "collections"
         ],
         "title": "SampleDetails"
       },

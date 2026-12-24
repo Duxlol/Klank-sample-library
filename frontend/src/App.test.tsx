@@ -27,6 +27,7 @@ function sample(id: number, filename: string, changes: Partial<Sample> = {}): Sa
     sample_type: "unknown",
     bpm: null,
     key: null,
+    is_favorite: false,
     ...changes,
   };
 }
