@@ -17,8 +17,12 @@ the packages.
 
 ## The sounds
 
-`test_sounds.csv` lists every sound with its label, author and license (CC0 or
-CC BY). They come from the evaluation half of
-[FSD50K](https://zenodo.org/records/4060432). The label comes from the
-uploader's title and tags plus FSD50K's own checked labels. Nobody has listened
-to them for this test.
+- `test_sounds.csv` lists 87 real sounds with their label, author and license
+  (CC0 or CC BY), from [FSD50K](https://zenodo.org/records/4060432). Labels come
+  from the uploader's title and tags plus FSD50K's own checked labels. Nobody
+  has listened to them for this test.
+- Rows marked `dev` (3 toms and 2 808s) come from the half of FSD50K meant for
+  training models, so these models may have heard them before.
+- FSD50K has no usable synth leads, pads, plucks, stabs or risers.
+  `generate.py` makes 20 of those instead. They are scored separately, because
+  simple generated sounds are a weaker test than real ones.

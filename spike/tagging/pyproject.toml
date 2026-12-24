@@ -13,3 +13,6 @@ dependencies = [
 
 [tool.uv]
 environments = ["sys_platform == 'win32'"]
+
+[tool.ruff]
+line-length = 100
