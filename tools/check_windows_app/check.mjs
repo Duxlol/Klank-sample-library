@@ -62,15 +62,18 @@ function userFolders() {
 }
 
 const before = new Set(userFolders());
+const dbg = (when) => console.log("DEBUG", when, userFolders().filter((entry) => !before.has(entry)));
 
 let app = startApp();
 let window = await connect();
 try {
   await waitFor("the empty library", () => window.shows("Import a folder to begin."));
 
+  await sleep(8000); dbg("before dialog");
   await window.click("Import a folder…");
   await sleep(3000);
   await window.screenshot(path.join(screenshotFolder, "1-empty.png"));
+  dbg("dialog open");
   sendKeys(soundFolder);
   await waitFor("the imported sounds", async () => {
     if (await window.shows("4 sounds")) return true;
@@ -96,11 +99,10 @@ try {
   console.log("ok: played every sound with the keyboard");
   await window.screenshot(path.join(screenshotFolder, "2-playing.png"));
 
-  await window.evaluate(`window.dbg=[]; for (const t of ["mousedown","mouseup","dragstart","pointerdown","pointercancel","mousemove"]) window.addEventListener(t, e => { if (t !== "mousemove" || dbg.at(-1)?.[0] !== t) dbg.push([t, e.clientX, e.clientY, e.buttons, e.target.textContent?.slice(0,20)]) }, true); 1`);
+  dbg("before drag");
   const sounds = readdirSync(soundFolder).sort();
   for (const [index, name] of sounds.entries()) {
     const landed = await dragRow(index);
-    console.log("DEBUG", name, landed, await window.evaluate("JSON.stringify(dbg.splice(0)) + document.querySelector('[role=status]').innerText"));
     if (landed !== path.join(soundFolder, name)) throw new Error(`Dragging ${name} gave ${landed}`);
   }
   console.log("ok: dragged every original file into another window:", sounds);
@@ -128,6 +130,7 @@ try {
 }
 
 const added = userFolders().filter((entry) => !before.has(entry));
+console.log("DEBUG tree", execFileSync("powershell", ["-NoProfile", "-Command", `Get-ChildItem -Recurse -Force $env:APPDATA\\Mozilla, $env:LOCALAPPDATA\\Mozilla | Select FullName, CreationTime | Format-Table -Auto | Out-String -Width 300; 'NAMED'; Get-ChildItem -Recurse -Force $env:USERPROFILE -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'sample.?library|samplelibrary' } | % FullName`], { encoding: "utf8" }));
 console.log("New in the user's folders:", added);
 if (added.some((entry) => /sample.?library|webview|_MEI/i.test(entry))) {
   throw new Error("The app left files outside its own folder");

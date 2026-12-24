@@ -51,11 +51,6 @@ try {
     [Native]::mouse_event(0x0002, 0, 0, 0, [UIntPtr]::Zero)
     Move-Mouse 850 200
     Start-Sleep -Milliseconds 500
-    $a = [Windows.Forms.SystemInformation]::VirtualScreen
-    $b = New-Object Drawing.Bitmap $a.Width, $a.Height
-    [Drawing.Graphics]::FromImage($b).CopyFromScreen($a.Location, [Drawing.Point]::Empty, $a.Size)
-    $m = New-Object IO.MemoryStream; $b.Save($m, [Drawing.Imaging.ImageFormat]::Jpeg)
-    'SHOT' + [Convert]::ToBase64String($m.ToArray())
     if ($Cancel) {
         [Native]::keybd_event(0x1B, 1, 0, [UIntPtr]::Zero)
         Start-Sleep -Milliseconds 100
