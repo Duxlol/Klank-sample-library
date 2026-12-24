@@ -26,7 +26,7 @@ class Credit(BaseModel):
 
     @property
     def kind(self) -> str:
-        """The collection a sound came from: "fsd50k" in the key "fsd50k:1234"."""
+        """The collection a sound came from: "freesound" in the key "freesound:1234"."""
         return self.key.partition(":")[0]
 
 

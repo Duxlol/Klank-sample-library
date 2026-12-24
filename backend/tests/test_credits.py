@@ -14,7 +14,7 @@ from tests.test_local_folder_import import import_folder as import_into
 def record(sound: Path, **changes: str | list[str]) -> str:
     """One line as the collector writes it."""
     fields = {
-        "key": "fsd50k:1234",
+        "key": "freesound:1234",
         "filepath": sound.name,
         "sha256": sha256(sound.read_bytes()).hexdigest(),
         "file_size": sound.stat().st_size,
@@ -61,7 +61,7 @@ def test_a_duplicate_keeps_every_credit_and_importing_again_adds_none(
         import_into(database, kick.parent)
 
     assert column(database, "SELECT author FROM sources ORDER BY id") == ["Zoë", "Bo"]
-    assert column(database, "SELECT kind FROM sources ORDER BY id") == ["fsd50k", "loops"]
+    assert column(database, "SELECT kind FROM sources ORDER BY id") == ["freesound", "loops"]
     assert column(database, "SELECT count(*) FROM sample_sources") == [2]
     assert column(database, "SELECT name FROM tags ORDER BY name") == ["drum", "kick"]
 
