@@ -47,7 +47,7 @@ setup-frontend:
 [private]
 [working-directory: 'backend']
 dev-backend:
-    uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+    uv run --group models uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 
 [private]
 [working-directory: 'frontend']

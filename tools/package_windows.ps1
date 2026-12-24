@@ -30,7 +30,7 @@ if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notm
 }
 
 $requirements = Join-Path ([IO.Path]::GetTempPath()) 'sample-library-requirements.txt'
-uv export --project backend --locked --no-dev --output-file $requirements --quiet
+uv export --project backend --locked --no-dev --group models --output-file $requirements --quiet
 uv pip install --target "$backend/packages" --python-version 3.13 --require-hashes --requirements $requirements
 # Command line starters, which the app does not use. They are unsigned .exe files.
 if (Test-Path "$backend/packages/bin") { Remove-Item -Recurse "$backend/packages/bin" }

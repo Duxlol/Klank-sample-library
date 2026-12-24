@@ -15,3 +15,12 @@ def database_path() -> Path:
 
 def preview_cache_dir() -> Path:
     return data_dir() / "previews"
+
+
+def models_dir() -> Path:
+    return data_dir() / "models"
+
+
+def analysis_enabled() -> bool:
+    """Off in automatic checks, because analysis downloads a large AI model first."""
+    return os.environ.get("SAMPLE_LIBRARY_ANALYSIS") != "off"
