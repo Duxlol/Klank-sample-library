@@ -38,6 +38,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/samples/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Counts
+         * @description How many sounds each option would show, given the other filters.
+         */
+        get: operations["read_counts_api_samples_counts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/samples/tag-counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Tag Counts
+         * @description The most common tags among the sounds that pass the other filters.
+         */
+        get: operations["read_tag_counts_api_samples_tag_counts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/samples/{sample_id}/audio": {
         parameters: {
             query?: never;
@@ -160,6 +200,15 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** CategoryCount */
+        CategoryCount: {
+            /** Value */
+            value: string;
+            /** Count */
+            count: number;
+            /** Sub Categories */
+            sub_categories: components["schemas"]["OptionCount"][];
+        };
         /** Credit */
         Credit: {
             /** Title */
@@ -170,6 +219,17 @@ export interface components {
             source_url: string | null;
             /** License Id */
             license_id: string;
+        };
+        /** FilterCounts */
+        FilterCounts: {
+            /** Category */
+            category: components["schemas"]["CategoryCount"][];
+            /** Sample Type */
+            sample_type: components["schemas"]["OptionCount"][];
+            /** Key */
+            key: components["schemas"]["OptionCount"][];
+            /** License */
+            license: components["schemas"]["OptionCount"][];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -215,6 +275,13 @@ export interface components {
             /** Folder */
             folder: string;
         };
+        /** OptionCount */
+        OptionCount: {
+            /** Value */
+            value: string;
+            /** Count */
+            count: number;
+        };
         /** Sample */
         Sample: {
             /** Id */
@@ -227,6 +294,19 @@ export interface components {
             duration_ms: number;
             /** Is Missing */
             is_missing: boolean;
+            /** Category */
+            category: string | null;
+            /** Sub Category */
+            sub_category: string | null;
+            /**
+             * Sample Type
+             * @enum {string}
+             */
+            sample_type: "one_shot" | "loop" | "unknown";
+            /** Bpm */
+            bpm: number | null;
+            /** Key */
+            key: string | null;
         };
         /** SamplePage */
         SamplePage: {
@@ -281,6 +361,16 @@ export interface operations {
         parameters: {
             query?: {
                 q?: string;
+                category?: string[];
+                sub_category?: string[];
+                sample_type?: ("one_shot" | "loop" | "unknown")[];
+                bpm_min?: number | null;
+                bpm_max?: number | null;
+                /** @description Such as "C# minor". */
+                key?: string[];
+                tags?: string[];
+                /** @description A license id, or "unknown". */
+                license?: string[];
                 limit?: number;
                 offset?: number;
             };
@@ -297,6 +387,88 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SamplePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_counts_api_samples_counts_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                category?: string[];
+                sub_category?: string[];
+                sample_type?: ("one_shot" | "loop" | "unknown")[];
+                bpm_min?: number | null;
+                bpm_max?: number | null;
+                /** @description Such as "C# minor". */
+                key?: string[];
+                tags?: string[];
+                /** @description A license id, or "unknown". */
+                license?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FilterCounts"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_tag_counts_api_samples_tag_counts_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                category?: string[];
+                sub_category?: string[];
+                sample_type?: ("one_shot" | "loop" | "unknown")[];
+                bpm_min?: number | null;
+                bpm_max?: number | null;
+                /** @description Such as "C# minor". */
+                key?: string[];
+                tags?: string[];
+                /** @description A license id, or "unknown". */
+                license?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionCount"][];
                 };
             };
             /** @description Validation Error */

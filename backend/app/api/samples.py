@@ -3,12 +3,14 @@ from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, Response
 from fastapi.responses import FileResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.api.dependencies import Database
 from app.db.samples import find_file, search_samples
 from app.ingest.audio_file import UnreadableAudioError
 from app.preview import playable_file
+from app.search.counts import FilterCounts, OptionCount, count_options, count_tags
+from app.search.filters import Filters, SampleType
 from app.settings import preview_cache_dir
 from app.waveform import load_waveform
 
@@ -21,6 +23,11 @@ class Sample(BaseModel):
     filepath: str
     duration_ms: int
     is_missing: bool
+    category: str | None
+    sub_category: str | None
+    sample_type: SampleType
+    bpm: float | None
+    key: str | None
 
 
 class Credit(BaseModel):
@@ -35,15 +42,28 @@ class SamplePage(BaseModel):
     items: list[Sample]
 
 
+class PageOfFilters(Filters):
+    limit: int = Field(100, ge=1, le=500)
+    offset: int = Field(0, ge=0)
+
+
 @router.get("")
-def list_samples(
-    database: Database,
-    q: str = "",
-    limit: Annotated[int, Query(ge=1, le=500)] = 100,
-    offset: Annotated[int, Query(ge=0)] = 0,
-) -> SamplePage:
-    total, rows = search_samples(database, q, limit, offset)
+def list_samples(database: Database, query: Annotated[PageOfFilters, Query()]) -> SamplePage:
+    filters = Filters(**query.model_dump(exclude={"limit", "offset"}))
+    total, rows = search_samples(database, filters, query.limit, query.offset)
     return SamplePage(total=total, items=[Sample.model_validate(dict(row)) for row in rows])
+
+
+@router.get("/counts")
+def read_counts(database: Database, filters: Annotated[Filters, Query()]) -> FilterCounts:
+    """How many sounds each option would show, given the other filters."""
+    return count_options(database, filters)
+
+
+@router.get("/tag-counts")
+def read_tag_counts(database: Database, filters: Annotated[Filters, Query()]) -> list[OptionCount]:
+    """The most common tags among the sounds that pass the other filters."""
+    return count_tags(database, filters)
 
 
 @router.get("/{sample_id}/audio", response_class=FileResponse)

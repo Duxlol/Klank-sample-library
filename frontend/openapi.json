@@ -39,6 +39,128 @@
             }
           },
           {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [],
+              "title": "Category"
+            }
+          },
+          {
+            "name": "sub_category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [],
+              "title": "Sub Category"
+            }
+          },
+          {
+            "name": "sample_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "one_shot",
+                  "loop",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              "default": [],
+              "title": "Sample Type"
+            }
+          },
+          {
+            "name": "bpm_min",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Bpm Min"
+            }
+          },
+          {
+            "name": "bpm_max",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Bpm Max"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^(C|C#|D|D#|E|F|F#|G|G#|A|A#|B) (major|minor)$"
+              },
+              "description": "Such as \"C# minor\".",
+              "default": [],
+              "title": "Key"
+            },
+            "description": "Such as \"C# minor\"."
+          },
+          {
+            "name": "tags",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [],
+              "title": "Tags"
+            }
+          },
+          {
+            "name": "license",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "A license id, or \"unknown\".",
+              "default": [],
+              "title": "License"
+            },
+            "description": "A license id, or \"unknown\"."
+          },
+          {
             "name": "limit",
             "in": "query",
             "required": false,
@@ -69,6 +191,336 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SamplePage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/samples/counts": {
+      "get": {
+        "summary": "Read Counts",
+        "description": "How many sounds each option would show, given the other filters.",
+        "operationId": "read_counts_api_samples_counts_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Q"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [],
+              "title": "Category"
+            }
+          },
+          {
+            "name": "sub_category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [],
+              "title": "Sub Category"
+            }
+          },
+          {
+            "name": "sample_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "one_shot",
+                  "loop",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              "default": [],
+              "title": "Sample Type"
+            }
+          },
+          {
+            "name": "bpm_min",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Bpm Min"
+            }
+          },
+          {
+            "name": "bpm_max",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Bpm Max"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^(C|C#|D|D#|E|F|F#|G|G#|A|A#|B) (major|minor)$"
+              },
+              "description": "Such as \"C# minor\".",
+              "default": [],
+              "title": "Key"
+            },
+            "description": "Such as \"C# minor\"."
+          },
+          {
+            "name": "tags",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [],
+              "title": "Tags"
+            }
+          },
+          {
+            "name": "license",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "A license id, or \"unknown\".",
+              "default": [],
+              "title": "License"
+            },
+            "description": "A license id, or \"unknown\"."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilterCounts"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/samples/tag-counts": {
+      "get": {
+        "summary": "Read Tag Counts",
+        "description": "The most common tags among the sounds that pass the other filters.",
+        "operationId": "read_tag_counts_api_samples_tag_counts_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Q"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [],
+              "title": "Category"
+            }
+          },
+          {
+            "name": "sub_category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [],
+              "title": "Sub Category"
+            }
+          },
+          {
+            "name": "sample_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "one_shot",
+                  "loop",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              "default": [],
+              "title": "Sample Type"
+            }
+          },
+          {
+            "name": "bpm_min",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Bpm Min"
+            }
+          },
+          {
+            "name": "bpm_max",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Bpm Max"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^(C|C#|D|D#|E|F|F#|G|G#|A|A#|B) (major|minor)$"
+              },
+              "description": "Such as \"C# minor\".",
+              "default": [],
+              "title": "Key"
+            },
+            "description": "Such as \"C# minor\"."
+          },
+          {
+            "name": "tags",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [],
+              "title": "Tags"
+            }
+          },
+          {
+            "name": "license",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "A license id, or \"unknown\".",
+              "default": [],
+              "title": "License"
+            },
+            "description": "A license id, or \"unknown\"."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OptionCount"
+                  },
+                  "title": "Response Read Tag Counts Api Samples Tag Counts Get"
                 }
               }
             }
@@ -344,6 +796,32 @@
   },
   "components": {
     "schemas": {
+      "CategoryCount": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "sub_categories": {
+            "items": {
+              "$ref": "#/components/schemas/OptionCount"
+            },
+            "type": "array",
+            "title": "Sub Categories"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "count",
+          "sub_categories"
+        ],
+        "title": "CategoryCount"
+      },
       "Credit": {
         "properties": {
           "title": {
@@ -392,6 +870,46 @@
           "license_id"
         ],
         "title": "Credit"
+      },
+      "FilterCounts": {
+        "properties": {
+          "category": {
+            "items": {
+              "$ref": "#/components/schemas/CategoryCount"
+            },
+            "type": "array",
+            "title": "Category"
+          },
+          "sample_type": {
+            "items": {
+              "$ref": "#/components/schemas/OptionCount"
+            },
+            "type": "array",
+            "title": "Sample Type"
+          },
+          "key": {
+            "items": {
+              "$ref": "#/components/schemas/OptionCount"
+            },
+            "type": "array",
+            "title": "Key"
+          },
+          "license": {
+            "items": {
+              "$ref": "#/components/schemas/OptionCount"
+            },
+            "type": "array",
+            "title": "License"
+          }
+        },
+        "type": "object",
+        "required": [
+          "category",
+          "sample_type",
+          "key",
+          "license"
+        ],
+        "title": "FilterCounts"
       },
       "HTTPValidationError": {
         "properties": {
@@ -518,6 +1036,24 @@
         ],
         "title": "ImportRequest"
       },
+      "OptionCount": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "count"
+        ],
+        "title": "OptionCount"
+      },
       "Sample": {
         "properties": {
           "id": {
@@ -539,6 +1075,59 @@
           "is_missing": {
             "type": "boolean",
             "title": "Is Missing"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "sub_category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sub Category"
+          },
+          "sample_type": {
+            "type": "string",
+            "enum": [
+              "one_shot",
+              "loop",
+              "unknown"
+            ],
+            "title": "Sample Type"
+          },
+          "bpm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bpm"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key"
           }
         },
         "type": "object",
@@ -547,7 +1136,12 @@
           "filename",
           "filepath",
           "duration_ms",
-          "is_missing"
+          "is_missing",
+          "category",
+          "sub_category",
+          "sample_type",
+          "bpm",
+          "key"
         ],
         "title": "Sample"
       },

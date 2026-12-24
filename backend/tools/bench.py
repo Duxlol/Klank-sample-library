@@ -18,6 +18,13 @@ from tools.made_up_library import fill
 
 DEFAULT_SAMPLES = 80_000
 ROUNDS = 40
+FILTERS = (
+    "category=Drums",
+    "sub_category=Kick&sub_category=Snare&license=CC0-1.0",
+    "sample_type=loop&bpm_min=85&bpm_max=95",
+    "category=Bass&sample_type=loop&key=A%20minor&key=C%20major",
+    "tags=badus&tags=lomi&category=FX",
+)
 
 
 class Case(NamedTuple):
@@ -38,6 +45,12 @@ def cases(sample_count: int) -> list[Case]:
             100,
             [f"/api/samples?q={words}" for words in ("kick", "sna", "pad dus", "nothing-like-it")],
         ),
+        Case("Filters", 100, [f"/api/samples?{picked}" for picked in FILTERS]),
+        Case("Filters, end of the list", 100, ["/api/samples?category=Drums&offset=25000"]),
+        Case("Counts", 300, [f"/api/samples/counts?{picked}" for picked in FILTERS]),
+        Case("Counts, no filters", 300, ["/api/samples/counts"]),
+        Case("Tag counts", 300, [f"/api/samples/tag-counts?{picked}" for picked in FILTERS]),
+        Case("Tag counts, no filters", 300, ["/api/samples/tag-counts"]),
     ]
 
 
@@ -64,7 +77,7 @@ def run(sample_count: int, rounds: int) -> bool:
         fill(connection, sample_count)
 
     print(f"{sample_count:,} made-up sounds, {rounds} requests of each kind, in milliseconds\n")
-    print(f"{'Request':<24}{'Typical':>9}{'95% under':>11}{'Limit':>7}")
+    print(f"{'Request':<26}{'Typical':>9}{'95% under':>11}{'Limit':>7}")
     all_met = True
     with TestClient(app, base_url="http://127.0.0.1") as client:
         for case in cases(sample_count):
@@ -73,7 +86,7 @@ def run(sample_count: int, rounds: int) -> bool:
             met = slowest < case.limit_ms
             all_met = all_met and met
             print(
-                f"{case.name:<24}{percentile(times, 50):>9.1f}{slowest:>11.1f}{case.limit_ms:>7}"
+                f"{case.name:<26}{percentile(times, 50):>9.1f}{slowest:>11.1f}{case.limit_ms:>7}"
                 f"{'' if met else '  over the limit'}"
             )
     return all_met
