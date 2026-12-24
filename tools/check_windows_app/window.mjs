@@ -27,14 +27,17 @@ export async function connect() {
     return result;
   };
   const evaluate = async (expression) => {
-    const { result, exceptionDetails } = await send("Runtime.evaluate", { expression });
+    const { result, exceptionDetails } = await send("Runtime.evaluate", {
+      expression,
+      returnByValue: true,
+    });
     if (exceptionDetails) throw new Error(exceptionDetails.exception.description);
     return result.value;
   };
 
   return {
     evaluate,
-    shows: (text) => evaluate(`document.body.innerText.includes(${JSON.stringify(text)})`),
+    shows: (text) => evaluate(`document.body?.innerText.includes(${JSON.stringify(text)}) ?? false`),
     click: (text) =>
       evaluate(`[...document.querySelectorAll("button")]
         .find((button) => button.innerText === ${JSON.stringify(text)}).click()`),
