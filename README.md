@@ -24,7 +24,7 @@ Finished versions will be on the [releases page](../../releases). To try the new
 
 Neither is signed, so Windows may show a warning for an unknown publisher.
 
-While the app is open, Ctrl+Shift+Space opens a small window that stays on top of FL Studio, and pressing it again hides it. Click the hotkey on the left of the full window to choose other keys.
+While the app is open, Ctrl+Shift+Space opens a small window that stays on top of FL Studio, and pressing it again hides it. Click the hotkey on the left of the full window to choose other keys. Esc stops the sound that is playing in either window, and hiding the small window stops its sound too.
 
 The app keeps its database and temporary files in a `data` folder next to the program. It also has a `Test Sounds` folder to try.
 

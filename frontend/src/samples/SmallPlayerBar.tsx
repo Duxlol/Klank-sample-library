@@ -1,4 +1,6 @@
 import { isTauri } from "@tauri-apps/api/core";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { useEffect } from "react";
 import type { Sample } from "../api/client";
 import { ClickableWaveform } from "./ClickableWaveform";
 import { kindColor } from "./kinds";
@@ -14,6 +16,17 @@ interface Props {
 
 /** The selected sound, at the bottom of the small window. */
 export function SmallPlayerBar({ sample, projectBpm, player, onDrag }: Props) {
+  const { stop } = player;
+  useEffect(() => {
+    // A hidden window would go on playing, out of reach of the keyboard.
+    const listening = getCurrentWindow().listen("hidden", stop);
+    return () => {
+      void listening.then((stopListening) => {
+        stopListening();
+      });
+    };
+  }, [stop]);
+
   const matches = sample.sample_type === "loop" && sample.bpm && projectBpm !== null;
   let state = matches ? `Previewing at ${String(projectBpm)} BPM` : "Plays at its own speed";
   if (player.failed) state = "This sound could not be played.";

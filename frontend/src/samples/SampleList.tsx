@@ -153,6 +153,7 @@ export function SampleList({ filters, projectBpm, analyzed, children, onChanged,
     if (event.ctrlKey || event.altKey || event.metaKey) return;
     if (event.key === "Escape") {
       event.preventDefault();
+      player.stop();
       setPanel(null);
       scroller.current?.focus();
       return;
