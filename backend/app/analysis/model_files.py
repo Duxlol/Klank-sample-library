@@ -6,6 +6,8 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
+# Saved with every vector, because vectors from different models cannot be compared.
+MODEL_ID = "laion/clap-htsat-unfused"
 # One exact version, so the results never change by themselves.
 REVISION = "c28f2883575e590e04d3146ff0713c2448d691ba"
 BASE_URL = f"https://huggingface.co/Xenova/clap-htsat-unfused/resolve/{REVISION}"

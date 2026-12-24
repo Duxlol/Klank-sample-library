@@ -1,0 +1,5 @@
+{
+  "identifier": "default",
+  "windows": ["main"],
+  "permissions": ["core:default", "allow-backend-url", "dialog:allow-open", "drag:default"]
+}

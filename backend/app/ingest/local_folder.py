@@ -14,6 +14,7 @@ from app.ingest.audio_file import (
     UnreadableAudioError,
     read_audio_file,
 )
+from app.ingest.credits import CREDITS_FILE, import_credits
 
 BATCH_SIZE = 50
 
@@ -101,6 +102,7 @@ def run_import(
     # A subfolder that could not be opened hides its files, which does not mean they are gone.
     if not scan_failures:
         _mark_missing(connection, known.keys() - {str(path) for path in paths})
+    _import_credits(connection, import_id, folder)
     _finish(connection, import_id, "finished")
 
 
@@ -118,6 +120,20 @@ def find_audio_files(folder: Path) -> tuple[list[Path], list[Failure]]:
         if Path(name).suffix.lower() in AUDIO_SUFFIXES and not name.startswith("._")
     ]
     return sorted(paths), failures
+
+
+def _import_credits(connection: sqlite3.Connection, import_id: int, folder: Path) -> None:
+    for credits_file in folder.rglob(CREDITS_FILE):
+        try:
+            unreadable = import_credits(connection, credits_file)
+        except OSError as error:
+            failure = _failure(credits_file, error)
+        else:
+            if not unreadable:
+                continue
+            failure = Failure(str(credits_file), f"Unreadable lines: {unreadable}")
+        with connection:
+            _save_failures(connection, import_id, [failure])
 
 
 def _known_files(connection: sqlite3.Connection, folder: Path) -> dict[str, KnownFile]:
