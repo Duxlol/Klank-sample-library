@@ -1,65 +1,12 @@
 import sqlite3
-from collections.abc import Iterator
-from contextlib import closing
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app.db.database import connect
 from app.db.samples import search_samples
 from app.search.filters import Filters
-from app.settings import database_path
-
-
-@pytest.fixture
-def library(client: TestClient) -> Iterator[sqlite3.Connection]:
-    """The database that the client's API reads."""
-    with closing(connect(database_path())) as connection:
-        yield connection
-
-
-def add_sound(
-    library: sqlite3.Connection,
-    name: str,
-    *,
-    tags: tuple[str, ...] = (),
-    licenses: tuple[str, ...] = (),
-    corrections: dict[str, str | None] | None = None,
-    **analysis: str | float,
-) -> None:
-    with library:
-        sample_id = library.execute(
-            "INSERT INTO samples (sha256, filename, duration_ms, file_size) VALUES (?, ?, 500, 1)",
-            (name.ljust(64, "0"), name),
-        ).lastrowid
-        library.execute(
-            "INSERT INTO sample_locations (sample_id, filepath) VALUES (?, ?)", (sample_id, name)
-        )
-        if analysis:
-            columns = ", ".join(analysis)
-            marks = ", ".join("?" * len(analysis))
-            library.execute(
-                f"INSERT INTO analysis (sample_id, analysis_version, {columns})"  # noqa: S608
-                f" VALUES (?, '1', {marks})",
-                (sample_id, *analysis.values()),
-            )
-        for field, value in (corrections or {}).items():
-            library.execute(
-                "INSERT INTO user_overrides VALUES (?, ?, ?)", (sample_id, field, value)
-            )
-        for tag in tags:
-            library.execute("INSERT OR IGNORE INTO tags (name) VALUES (?)", (tag,))
-            for origin in ("source", "filename"):
-                library.execute(
-                    "INSERT INTO sample_tags SELECT ?, id, ? FROM tags WHERE name = ?",
-                    (sample_id, origin, tag),
-                )
-        for license_id in licenses:
-            source_id = library.execute(
-                "INSERT INTO sources (kind, license_id) VALUES ('test', ?)", (license_id,)
-            ).lastrowid
-            library.execute("INSERT INTO sample_sources VALUES (?, ?)", (sample_id, source_id))
+from tests.library import add_sound
 
 
 @pytest.fixture

@@ -1,34 +1,12 @@
 import sqlite3
-from collections.abc import Iterator
 from contextlib import closing
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app.db.database import connect
 from app.search.words import index_outdated
 from app.settings import database_path
-
-
-@pytest.fixture
-def library(client: TestClient) -> Iterator[sqlite3.Connection]:
-    """The database that the client's API reads."""
-    with closing(connect(database_path())) as connection:
-        yield connection
-
-
-def add_sound(library: sqlite3.Connection, filename: str) -> int:
-    with library:
-        sample_id = library.execute(
-            "INSERT INTO samples (sha256, filename, duration_ms, file_size) VALUES (?, ?, 500, 1)",
-            (filename.encode().hex().ljust(64, "0")[:64], filename),
-        ).lastrowid
-        library.execute(
-            "INSERT INTO sample_locations (sample_id, filepath) VALUES (?, ?)",
-            (sample_id, filename),
-        )
-    assert sample_id is not None
-    return sample_id
+from tests.library import add_sound
 
 
 def add_tag(library: sqlite3.Connection, sample_id: int, name: str) -> None:

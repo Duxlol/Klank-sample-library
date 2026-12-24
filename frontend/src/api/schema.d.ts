@@ -78,6 +78,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/samples/{sample_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Sample */
+        get: operations["read_sample_api_samples__sample_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Correct Sample
+         * @description Save the user's corrections. They win over the analysis, also when it runs again.
+         */
+        patch: operations["correct_sample_api_samples__sample_id__patch"];
+        trace?: never;
+    };
     "/api/samples/{sample_id}/audio": {
         parameters: {
             query?: never;
@@ -209,6 +230,45 @@ export interface components {
             /** Sub Categories */
             sub_categories: components["schemas"]["OptionCount"][];
         };
+        /**
+         * Correction
+         * @description Only the fields that are sent change. null means that the sound has no such value.
+         */
+        Correction: {
+            /** Category */
+            category?: string | null;
+            /** Sub Category */
+            sub_category?: string | null;
+            /**
+             * Sample Type
+             * @default unknown
+             * @enum {string}
+             */
+            sample_type: "one_shot" | "loop" | "unknown";
+            /** Bpm */
+            bpm?: number | null;
+            /**
+             * Key
+             * @description Such as "C# minor".
+             */
+            key?: string | null;
+            /**
+             * Automatic
+             * @description Fields to return to the automatic value. "category" includes sub_category.
+             * @default []
+             */
+            automatic: ("category" | "sample_type" | "bpm" | "key")[];
+            /**
+             * Add Tags
+             * @default []
+             */
+            add_tags: string[];
+            /**
+             * Remove Tags
+             * @default []
+             */
+            remove_tags: string[];
+        };
         /** Credit */
         Credit: {
             /** Title */
@@ -307,6 +367,36 @@ export interface components {
             bpm: number | null;
             /** Key */
             key: string | null;
+        };
+        /** SampleDetails */
+        SampleDetails: {
+            /** Id */
+            id: number;
+            /** Filename */
+            filename: string;
+            /** Filepath */
+            filepath: string;
+            /** Duration Ms */
+            duration_ms: number;
+            /** Is Missing */
+            is_missing: boolean;
+            /** Category */
+            category: string | null;
+            /** Sub Category */
+            sub_category: string | null;
+            /**
+             * Sample Type
+             * @enum {string}
+             */
+            sample_type: "one_shot" | "loop" | "unknown";
+            /** Bpm */
+            bpm: number | null;
+            /** Key */
+            key: string | null;
+            /** Tags */
+            tags: string[];
+            /** Corrected */
+            corrected: string[];
         };
         /** SamplePage */
         SamplePage: {
@@ -472,6 +562,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OptionCount"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_sample_api_samples__sample_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sample_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SampleDetails"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    correct_sample_api_samples__sample_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sample_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Correction"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SampleDetails"];
                 };
             };
             /** @description Validation Error */
