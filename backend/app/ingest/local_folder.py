@@ -18,6 +18,8 @@ from app.ingest.credits import CREDITS_FILE, import_credits
 from app.search.words import index_outdated
 
 BATCH_SIZE = 50
+# Windows and most of its programs cannot open longer paths, unless a setting allows it.
+LONGEST_WINDOWS_PATH = 259
 
 logger = logging.getLogger(__name__)
 
@@ -171,6 +173,11 @@ def _read_if_changed(path: Path, known: KnownFile | None) -> AudioFile | Failure
 def _failure(path: Path, error: Exception) -> Failure:
     filepath = str(path).encode(errors="replace").decode()
     message = error.strerror if isinstance(error, OSError) and error.strerror else str(error)
+    if isinstance(error, FileNotFoundError) and len(filepath) > LONGEST_WINDOWS_PATH:
+        # Windows only says that the file does not exist.
+        message = (
+            f"The path is longer than {LONGEST_WINDOWS_PATH} characters. Move it to a shorter one."
+        )
     logger.warning("Could not import %s: %s", filepath, message)
     return Failure(filepath, message)
 

@@ -8,9 +8,28 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { connect } from "./window.mjs";
 
 const [appFolder, soundFolder, screenshotFolder] = process.argv.slice(2);
-const sounds = readdirSync(soundFolder).sort();
+const LONGEST_PATH = 259;
+addLongPaths();
+const sounds = readdirSync(soundFolder, { recursive: true })
+  .map((name) => path.join(soundFolder, name))
+  .filter((file) => path.extname(file) && file.length <= LONGEST_PATH)
+  .sort((a, b) => (path.basename(a) < path.basename(b) ? -1 : 1));
 const allSounds = `${sounds.length} sounds`;
 mkdirSync(screenshotFolder, { recursive: true });
+
+/** Adds one sound with the longest path most Windows programs can open, and one beyond that. */
+function addLongPaths() {
+  const start = path.join(soundFolder, "Long Path ");
+  const longest = `${start}${"x".repeat(LONGEST_PATH - start.length - 4)}.wav`;
+  const tooLong = path.join(soundFolder, "y".repeat(150), `Too Long ${"y".repeat(100)}.wav`);
+  mkdirSync(path.dirname(tooLong));
+  // The app shows identical files once, so each copy ends in a different byte.
+  const sound = readFileSync(path.join(soundFolder, "HiHat Closed.wav"));
+  for (const [index, file] of [longest, tooLong].entries()) {
+    sound[sound.length - 1] = index + 1;
+    writeFileSync(file, sound);
+  }
+}
 
 function startApp() {
   const started = spawn(path.join(appFolder, "Sample Library.exe"), {
@@ -100,6 +119,10 @@ try {
   await waitFor("the import to end", () => window.shows("Update"));
   await sleep(1000);
   console.log("ok: imported the folder chosen in the Windows folder window");
+  await window.evaluate('document.querySelector("details").open = true');
+  await waitFor("the reason a sound was skipped", () => window.shows("longer than 259 characters"));
+  await window.evaluate('document.querySelector("details").open = false');
+  console.log("ok: a path that is too long is listed with the reason");
 
   for (const position of sounds.keys()) {
     await window.press("ArrowDown");
@@ -113,9 +136,9 @@ try {
   console.log("ok: played every sound with the keyboard");
   await window.screenshot(path.join(screenshotFolder, "2-playing.png"));
 
-  for (const [index, name] of sounds.entries()) {
+  for (const [index, file] of sounds.entries()) {
     const landed = await dragRow(index);
-    if (landed !== path.join(soundFolder, name)) throw new Error(`Dragging ${name} gave ${landed}`);
+    if (landed !== file) throw new Error(`Dragging ${file} gave ${landed}`);
   }
   console.log("ok: dragged every original file into another window:", sounds);
   if ((await dragRow(0, "-Cancel")) !== null) throw new Error("Esc did not cancel the drag");

@@ -78,6 +78,7 @@ def make_sounds() -> dict[str, Audio]:
         "Pad Warm Cm.ogg": chord([130.8, 155.6, 196.0], 3),
         "Snare Dusty.flac": snare(),
         "Stab Am.wav": chord([220.0, 261.6, 329.6], 1) * fade(1, 4),
+        "Том 太鼓.wav": tone(110, 0.5) * fade(0.5, 8),
     }
 
 
