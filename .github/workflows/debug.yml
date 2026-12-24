@@ -1,0 +1,28 @@
+name: Debug (temporary)
+on:
+  pull_request:
+    paths: [".github/workflows/debug.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  debug:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@v7
+        with:
+          name: sample-library-windows
+          path: dist
+          run-id: 51603969065
+          github-token: ${{ github.token }}
+      - shell: bash
+        run: |
+          find dist -maxdepth 3 | head -20
+          node tools/check_windows_app/check.mjs "dist\\Sample Library" "$RUNNER_TEMP\\Test Sounds" "$RUNNER_TEMP\\screenshots" || true
+          find dist -path '*data*' | grep -v _internal | head -40
+          cat dist/*/data/backend.log
+      - if: always()
+        shell: powershell
+        run: Get-WinEvent -LogName Application -MaxEvents 30 | Where-Object { $_.LevelDisplayName -eq 'Error' } | Format-List TimeCreated, ProviderName, Message

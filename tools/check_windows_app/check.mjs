@@ -10,10 +10,12 @@ const [appFolder, soundFolder, screenshotFolder] = process.argv.slice(2);
 mkdirSync(screenshotFolder, { recursive: true });
 
 function startApp() {
-  return spawn(path.join(appFolder, "Sample Library.exe"), {
+  const started = spawn(path.join(appFolder, "Sample Library.exe"), {
     env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--remote-debugging-port=9222" },
-    stdio: "ignore",
+    stdio: ["ignore", "inherit", "inherit"],
   });
+  started.on("exit", (code) => console.log("The app ended with code", code));
+  return started;
 }
 
 function powershell(script) {
