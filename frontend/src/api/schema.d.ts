@@ -129,7 +129,11 @@ export interface paths {
         get: operations["read_sample_api_samples__sample_id__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Remove Missing Sample
+         * @description Forget a sound whose file is gone, with its tags. Never touches a file.
+         */
+        delete: operations["remove_missing_sample_api_samples__sample_id__delete"];
         options?: never;
         head?: never;
         /**
@@ -137,6 +141,24 @@ export interface paths {
          * @description Save the user's corrections. They win over the analysis, also when it runs again.
          */
         patch: operations["correct_sample_api_samples__sample_id__patch"];
+        trace?: never;
+    };
+    "/api/samples/{sample_id}/favorite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Add Favorite */
+        put: operations["add_favorite_api_samples__sample_id__favorite_put"];
+        post?: never;
+        /** Remove Favorite */
+        delete: operations["remove_favorite_api_samples__sample_id__favorite_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/samples/{sample_id}/audio": {
@@ -257,6 +279,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Collections */
+        get: operations["list_collections_api_collections_get"];
+        put?: never;
+        /** Create Collection */
+        post: operations["create_collection_api_collections_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/collections/{collection_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Collection
+         * @description Delete the collection. Its sounds stay in the library.
+         */
+        delete: operations["delete_collection_api_collections__collection_id__delete"];
+        options?: never;
+        head?: never;
+        /** Rename Collection */
+        patch: operations["rename_collection_api_collections__collection_id__patch"];
+        trace?: never;
+    };
+    "/api/collections/{collection_id}/samples/{sample_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Add To Collection */
+        put: operations["add_to_collection_api_collections__collection_id__samples__sample_id__put"];
+        post?: never;
+        /** Remove From Collection */
+        delete: operations["remove_from_collection_api_collections__collection_id__samples__sample_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/analysis": {
         parameters: {
             query?: never;
@@ -346,6 +425,20 @@ export interface components {
             count: number;
             /** Sub Categories */
             sub_categories: components["schemas"]["OptionCount"][];
+        };
+        /** Collection */
+        Collection: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Count */
+            count: number;
+        };
+        /** CollectionName */
+        CollectionName: {
+            /** Name */
+            name: string;
         };
         /**
          * Correction
@@ -496,6 +589,16 @@ export interface components {
             bpm: number | null;
             /** Key */
             key: string | null;
+            /** Category Unsure */
+            category_unsure: boolean;
+            /** Bpm Unsure */
+            bpm_unsure: boolean;
+            /** Key Unsure */
+            key_unsure: boolean;
+            /** Is Favorite */
+            is_favorite: boolean;
+            /** Loudness */
+            loudness: number | null;
         };
         /** SampleDetails */
         SampleDetails: {
@@ -522,10 +625,22 @@ export interface components {
             bpm: number | null;
             /** Key */
             key: string | null;
+            /** Category Unsure */
+            category_unsure: boolean;
+            /** Bpm Unsure */
+            bpm_unsure: boolean;
+            /** Key Unsure */
+            key_unsure: boolean;
+            /** Is Favorite */
+            is_favorite: boolean;
+            /** Loudness */
+            loudness: number | null;
             /** Tags */
             tags: string[];
             /** Corrected */
             corrected: string[];
+            /** Collections */
+            collections: number[];
         };
         /** SamplePage */
         SamplePage: {
@@ -591,6 +706,12 @@ export interface operations {
                 tags?: string[];
                 /** @description A license id, or "unknown". */
                 license?: string[];
+                /** @description Only show favorites. */
+                favorite?: boolean;
+                /** @description Only show sounds whose file was gone at the last import. */
+                missing?: boolean;
+                /** @description The id of a collection. */
+                collection?: number | null;
                 limit?: number;
                 offset?: number;
             };
@@ -635,6 +756,12 @@ export interface operations {
                 tags?: string[];
                 /** @description A license id, or "unknown". */
                 license?: string[];
+                /** @description Only show favorites. */
+                favorite?: boolean;
+                /** @description Only show sounds whose file was gone at the last import. */
+                missing?: boolean;
+                /** @description The id of a collection. */
+                collection?: number | null;
             };
             header?: never;
             path?: never;
@@ -677,6 +804,12 @@ export interface operations {
                 tags?: string[];
                 /** @description A license id, or "unknown". */
                 license?: string[];
+                /** @description Only show favorites. */
+                favorite?: boolean;
+                /** @description Only show sounds whose file was gone at the last import. */
+                missing?: boolean;
+                /** @description The id of a collection. */
+                collection?: number | null;
             };
             header?: never;
             path?: never;
@@ -719,6 +852,12 @@ export interface operations {
                 tags?: string[];
                 /** @description A license id, or "unknown". */
                 license?: string[];
+                /** @description Only show favorites. */
+                favorite?: boolean;
+                /** @description Only show sounds whose file was gone at the last import. */
+                missing?: boolean;
+                /** @description The id of a collection. */
+                collection?: number | null;
                 limit?: number;
                 offset?: number;
                 description: string;
@@ -764,6 +903,12 @@ export interface operations {
                 tags?: string[];
                 /** @description A license id, or "unknown". */
                 license?: string[];
+                /** @description Only show favorites. */
+                favorite?: boolean;
+                /** @description Only show sounds whose file was gone at the last import. */
+                missing?: boolean;
+                /** @description The id of a collection. */
+                collection?: number | null;
                 limit?: number;
                 offset?: number;
             };
@@ -826,6 +971,35 @@ export interface operations {
             };
         };
     };
+    remove_missing_sample_api_samples__sample_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sample_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     correct_sample_api_samples__sample_id__patch: {
         parameters: {
             query?: never;
@@ -849,6 +1023,64 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SampleDetails"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_favorite_api_samples__sample_id__favorite_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sample_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_favorite_api_samples__sample_id__favorite_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sample_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -1055,6 +1287,183 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ImportFailure"][];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_collections_api_collections_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Collection"][];
+                };
+            };
+        };
+    };
+    create_collection_api_collections_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollectionName"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Collection"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_collection_api_collections__collection_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collection_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rename_collection_api_collections__collection_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collection_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollectionName"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Collection"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_to_collection_api_collections__collection_id__samples__sample_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collection_id: number;
+                sample_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_from_collection_api_collections__collection_id__samples__sample_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collection_id: number;
+                sample_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

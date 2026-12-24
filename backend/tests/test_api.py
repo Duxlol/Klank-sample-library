@@ -1,3 +1,4 @@
+import sqlite3
 import threading
 import time
 from collections.abc import Iterator
@@ -11,6 +12,7 @@ from app.ingest import local_folder
 from app.ingest.audio_file import AudioFile, read_audio_file
 from app.main import app
 from tests.audio import write_tone
+from tests.library import add_sound
 
 
 def import_folder(client: TestClient, folder: Path) -> dict[str, Any]:
@@ -100,6 +102,17 @@ def test_audio_can_be_read_in_parts(client: TestClient, tmp_path: Path) -> None:
 
     assert (whole.headers["content-type"], whole.content) == ("audio/wav", kick.read_bytes())
     assert (part.status_code, part.content) == (206, kick.read_bytes()[10:20])
+
+
+def test_the_loudness_is_known_once_a_sound_is_analyzed(
+    client: TestClient, library: sqlite3.Connection
+) -> None:
+    add_sound(library, "a.wav", loudness=-9.5)
+    add_sound(library, "b.wav")
+
+    items = client.get("/api/samples").json()["items"]
+
+    assert [item["loudness"] for item in items] == [-9.5, None]
 
 
 def test_aiff_is_sent_as_wav_and_has_a_waveform(client: TestClient, tmp_path: Path) -> None:
@@ -202,3 +215,31 @@ def test_only_the_apps_own_window_may_read_answers(client: TestClient) -> None:
 
     assert allowed_origin("http://tauri.localhost") == "http://tauri.localhost"
     assert allowed_origin("https://evil.example") is None
+
+
+def test_only_a_missing_sound_can_be_removed(client: TestClient, tmp_path: Path) -> None:
+    pack = tmp_path / "pack"
+    kick = write_tone(pack / "kick.wav", 100)
+    write_tone(pack / "snare.wav", 200)
+    import_folder(client, pack)
+    client.put("/api/samples/1/favorite")
+    client.patch("/api/samples/1", json={"add_tags": ["dusty"]})
+    assert client.get("/api/samples?missing=true").json()["total"] == 0
+    assert client.delete("/api/samples/1").status_code == 409
+
+    kick.unlink()
+    import_folder(client, pack)
+    missing = client.get("/api/samples?missing=true").json()
+    assert [item["filename"] for item in missing["items"]] == ["kick.wav"]
+
+    # Back again since the last import.
+    write_tone(kick, 100)
+    assert client.delete("/api/samples/1").status_code == 409
+    kick.unlink()
+
+    assert client.delete("/api/samples/1").status_code == 204
+    assert client.delete("/api/samples/1").status_code == 404
+    left = client.get("/api/samples").json()["items"]
+    assert [item["filename"] for item in left] == ["snare.wav"]
+    assert client.get("/api/samples?q=dusty").json()["total"] == 0
+    assert [file.name for file in pack.iterdir()] == ["snare.wav"]

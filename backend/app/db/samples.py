@@ -3,8 +3,11 @@ from pathlib import Path
 
 from app.search.filters import (
     BPM,
+    BPM_UNSURE,
     CATEGORY,
+    CATEGORY_UNSURE,
     KEY,
+    KEY_UNSURE,
     SAMPLE_TYPE,
     SOUNDS,
     SOUNDS_BY_NAME,
@@ -41,13 +44,15 @@ def read_samples(connection: sqlite3.Connection, sample_ids: list[int]) -> list[
     """Return what the list shows about these sounds, sorted by name."""
     return connection.execute(
         f"""
-        SELECT samples.id, filename, duration_ms,
+        SELECT samples.id, filename, duration_ms, analysis.loudness,
             {CATEGORY} AS category, {SUB_CATEGORY} AS sub_category, {SAMPLE_TYPE} AS sample_type,
-            {BPM} AS bpm, {KEY} AS key,
+            {BPM} AS bpm, {KEY} AS key, {CATEGORY_UNSURE} AS category_unsure,
+            {BPM_UNSURE} AS bpm_unsure, {KEY_UNSURE} AS key_unsure,
             (SELECT filepath FROM sample_locations WHERE sample_id = samples.id
              ORDER BY is_missing, id LIMIT 1) AS filepath,
             (SELECT min(is_missing) FROM sample_locations WHERE sample_id = samples.id)
-             AS is_missing
+             AS is_missing,
+            EXISTS (SELECT 1 FROM favorites WHERE sample_id = samples.id) AS is_favorite
         FROM {SOUNDS} WHERE samples.id IN ({", ".join("?" * len(sample_ids))})
         ORDER BY filename COLLATE NOCASE, samples.id
         """,  # noqa: S608

@@ -1,5 +1,52 @@
 @import "tailwindcss";
+@import "@fontsource-variable/instrument-sans";
 
-body {
-  @apply bg-neutral-900;
+@theme {
+  --font-sans: "Instrument Sans Variable", "Segoe UI", sans-serif;
+  --color-window: #211c2b;
+  --color-sidebar: #1a1622;
+  --color-bar: #2f2740;
+  --color-field: #332c42;
+  --color-raised: #3a3249;
+  --color-selected: #43385c;
+  --color-line: #2d2639;
+  --color-ink: #f3eef8;
+  --color-soft: #d6cce4;
+  --color-dim: #b9aec9;
+}
+
+@layer base {
+  /* The browser's own bar is green. This app only runs in Chromium windows. */
+  progress {
+    appearance: none;
+  }
+
+  progress::-webkit-progress-bar {
+    border-radius: 99px;
+    background: var(--color-raised);
+  }
+
+  progress::-webkit-progress-value {
+    border-radius: 99px;
+    background: var(--color-ink);
+  }
+
+  progress:indeterminate {
+    animation: var(--animate-pulse);
+  }
+
+  :root {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-window text-ink;
+    scrollbar-width: thin;
+    scrollbar-color: #f3eef866 transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid white;
+    outline-offset: 2px;
+  }
 }
