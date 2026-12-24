@@ -4,7 +4,10 @@ param([string]$AppFolder, [string]$SoundFolder)
 $ErrorActionPreference = 'Stop'
 
 $python = "$AppFolder/backend/python.exe"
-foreach ($file in Get-ChildItem "$env:SystemRoot/System32/*140*.dll" | Where-Object Name -Match '^(concrt|msvcp|vccorlib|vcruntime)140') {
+# The files ending in _clr0400 are part of Windows itself, which PowerShell needs.
+$files = Get-ChildItem "$env:SystemRoot/System32/*140*.dll" |
+    Where-Object { $_.Name -match '^(concrt|msvcp|vccorlib|vcruntime)140' -and $_.Name -notmatch '_clr0400' }
+foreach ($file in $files) {
     # Windows protects this folder, even from administrators, until they own the file.
     takeown /F $file.FullName /A | Out-Null
     icacls $file.FullName /grant '*S-1-5-32-544:F' | Out-Null
