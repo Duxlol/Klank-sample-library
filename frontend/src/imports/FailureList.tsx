@@ -1,0 +1,34 @@
+import { useState } from "react";
+import { errorMessage, fetchFailures, type ImportFailure } from "../api/client";
+
+export function FailureList({ importId, count }: { importId: number; count: number }) {
+  const [failures, setFailures] = useState<ImportFailure[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = () => {
+    fetchFailures(importId)
+      .then(setFailures)
+      .catch((reason: unknown) => {
+        setError(errorMessage(reason));
+      });
+  };
+
+  return (
+    <details
+      className="text-amber-400"
+      onToggle={(event) => {
+        if (event.currentTarget.open) load();
+      }}
+    >
+      <summary>{count === 1 ? "1 problem" : `${String(count)} problems`}</summary>
+      {error && <p>{error}</p>}
+      <ul className="text-neutral-400">
+        {failures.map((failure) => (
+          <li key={failure.filepath}>
+            {failure.filepath}: {failure.error}
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
