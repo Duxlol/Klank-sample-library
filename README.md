@@ -22,6 +22,10 @@ You don't need any developer tools.
 
 The app keeps its database and temporary files in a `data` folder next to the program. It also has a `Test Sounds` folder to try. Delete the unzipped folder to remove everything. Your sounds stay where they are.
 
+### Backups
+
+Before an update changes the database, the app saves a copy of it in the `data` folder as `library.backup.db`. Each new copy replaces the last.
+
 ## Run it from source
 
 Install the tools once. On Windows, in PowerShell:
