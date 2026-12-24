@@ -11,8 +11,6 @@ __pycache__/
 .mypy_cache/
 .pytest_cache/
 .ruff_cache/
-/backend/build/
-*.spec
 
 # Node
 node_modules/
