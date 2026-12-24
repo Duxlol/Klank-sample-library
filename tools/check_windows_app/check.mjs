@@ -68,21 +68,14 @@ try {
   await window.click("Import a folder…");
   await sleep(3000);
   await window.screenshot(path.join(screenshotFolder, "1-empty.png"));
-  const debugShot = () => console.log(powershell(`    Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-    Get-Process | Where-Object { $_.MainWindowTitle } | ForEach-Object { "$($_.Id) $($_.ProcessName) $($_.MainWindowTitle)" }
-    $a = [Windows.Forms.SystemInformation]::VirtualScreen
-    $b = New-Object Drawing.Bitmap $a.Width, $a.Height
-    [Drawing.Graphics]::FromImage($b).CopyFromScreen($a.Location, [Drawing.Point]::Empty, $a.Size)
-    $m = New-Object IO.MemoryStream; $b.Save($m, [Drawing.Imaging.ImageFormat]::Jpeg)
-    'SHOT' + [Convert]::ToBase64String($m.ToArray())`));
-  debugShot();
   powershell(`
     Add-Type -AssemblyName System.Windows.Forms
     [Windows.Forms.SendKeys]::SendWait('${soundFolder}')
     Start-Sleep 1
+    # The first Enter opens the folder, and the second chooses it.
+    [Windows.Forms.SendKeys]::SendWait('{ENTER}')
+    Start-Sleep 1
     [Windows.Forms.SendKeys]::SendWait('{ENTER}')`);
-  await sleep(2000);
-  debugShot();
   await waitFor("the imported sounds", () => window.shows("4 sounds"));
   console.log("ok: imported the folder chosen in the Windows folder window");
 
