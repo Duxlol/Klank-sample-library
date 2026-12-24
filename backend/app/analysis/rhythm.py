@@ -22,13 +22,12 @@ MAX_BPM = 200
 COMMON_BPM = 120
 BEATS_PER_BAR = 4
 # How far, in steps, the rhythm may be from filling the file exactly.
-MAX_STEP_ERROR = 0.1
+MAX_STEP_ERROR = 0.15
 BINS_PER_STEP = 20
 # Hits usually fall on beats, half beats or quarter beats.
 BEAT_DIVISIONS = (1, 2, 4)
-MIN_PULSE = 0.4
 # A few hits line up by chance far more easily than many do (Rayleigh's test).
-MIN_PULSE_EVIDENCE = 4.5
+MIN_PULSE_EVIDENCE = 3
 
 Curve = np.ndarray[tuple[int, ...], np.dtype[np.float64]]
 
