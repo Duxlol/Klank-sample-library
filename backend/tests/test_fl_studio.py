@@ -35,7 +35,7 @@ def copy(client: TestClient, collection_id: int, folder: Path) -> dict[str, Any]
     return report
 
 
-def add_file(library: sqlite3.Connection, path: Path, **analysis: Any) -> int:
+def add_file(library: sqlite3.Connection, path: Path, **analysis: Any) -> int:  # noqa: ANN401
     write_tone(path, 200 + len(str(path)))
     sample_id = add_sound(library, path.name, **analysis)
     with library:
