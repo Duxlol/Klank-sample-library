@@ -11,6 +11,7 @@ dependencies = [
     "pyloudnorm>=0.2.0",
     "soundfile>=0.14.0",
     "uvicorn>=0.58.0",
+    "xlsxwriter>=3.3.7",
 ]
 
 [tool.uv]
@@ -30,7 +31,7 @@ strict = true
 files = ["app", "tests", "tools"]
 
 [[tool.mypy.overrides]]
-module = ["onnxruntime", "pyloudnorm", "soundfile", "tokenizers"]
+module = ["onnxruntime", "pyloudnorm", "soundfile", "tokenizers", "xlsxwriter.*"]
 ignore_missing_imports = true
 
 [tool.pytest]
