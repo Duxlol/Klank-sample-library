@@ -59,6 +59,8 @@ class Filters(BaseModel):
     )
     tags: list[str] = []
     license: list[str] = Field(default=[], description='A license id, or "unknown".')
+    favorite: bool = Field(default=False, description="Only show favorites.")
+    collection: int | None = Field(default=None, description="The id of a collection.")
 
 
 def matching(filters: Filters) -> Condition:
@@ -102,6 +104,15 @@ def matching(filters: Filters) -> Condition:
         )
     if filters.license:
         conditions.append(_licensed(filters.license))
+    if filters.favorite:
+        conditions.append(("samples.id IN (SELECT sample_id FROM favorites)", []))
+    if filters.collection is not None:
+        conditions.append(
+            (
+                "samples.id IN (SELECT sample_id FROM collection_samples WHERE collection_id = ?)",
+                [filters.collection],
+            )
+        )
     return (
         " AND ".join(f"({sql})" for sql, _ in conditions),
         [value for _, values in conditions for value in values],

@@ -1,0 +1,3 @@
+CREATE TABLE favorites (
+    sample_id INTEGER PRIMARY KEY REFERENCES samples (id) ON DELETE CASCADE
+) STRICT;
