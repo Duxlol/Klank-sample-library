@@ -1,0 +1,16 @@
+name: Sound collector
+
+on:
+  push:
+    paths: ["tools/collect_sounds/**", ".github/workflows/collect-sounds.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 tools/collect_sounds/probe.py
