@@ -1,0 +1,29 @@
+name: Tagging sound lookup
+
+on:
+  push:
+    paths: [".github/workflows/tagging-lookup.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  lookup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: List openly licensed synth, 808, tom and riser sounds
+        run: |
+          base=https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b
+          curl -sSfL "$base/labels/dev.csv" -o dev.csv
+          curl -sSfL "$base/metadata/dev_clips_info_FSD50K.json" -o dev.json
+          python3 - <<'PY'
+          import csv, json, re
+          wanted = set("tom toms tomtom 808 sub subbass lead pad pads pluck plucks plucked stab stabs chord chords riser risers rise rising uplifter buildup synth synthesizer".split())
+          labels = {r["fname"]: r["labels"] for r in csv.DictReader(open("dev.csv"))}
+          for key, clip in json.load(open("dev.json")).items():
+              words = set(re.findall("[a-z0-9]+", (clip["title"] + " " + " ".join(clip["tags"])).lower()))
+              openly = "/by/" in clip["license"] or "/zero/" in clip["license"]
+              if openly and words & wanted and "@" not in clip["uploader"]:
+                  print("ROW" + json.dumps([key, clip["license"], labels.get(key), clip["title"], clip["uploader"], clip["tags"]]))
+          PY
