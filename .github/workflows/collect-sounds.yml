@@ -7,14 +7,67 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    working-directory: tools/collect_sounds
+
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx install uv
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy .
+      - run: uv run pytest
+
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        steps: [percussion fsd overlap, loops, egfx, tinysol splitzip, github]
+        id: [fsd50k, loops, guitar]
     steps:
       - uses: actions/checkout@v7
-      - run: python3 tools/collect_sounds/probe.py ${{ matrix.steps }}
+      - run: python3 probe.py ${{ matrix.id }}
+
+  # The trial run downloads the two smallest sources, about 1.1 GB. This is a one-off
+  # exception the owner approved, because only a real download shows the program works.
+  windows-program:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx install uv
+      - run: uv sync --locked
+      - run: uv run pytest
+      - run: uv run pyinstaller --onefile --name "Sound Collector" collect.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sound-collector-windows
+          path: tools/collect_sounds/dist/Sound Collector.exe
+          if-no-files-found: error
+      - name: Trial run
+        run: '& "dist/Sound Collector.exe" --only percussion tinysol --no-pause'
+      - name: Second run finds nothing left to do
+        run: '& "dist/Sound Collector.exe" --only percussion tinysol --no-pause'
+      - name: Show what was collected
+        shell: bash
+        run: |
+          cd "dist/Collected Sounds"
+          ls -la . _downloads
+          wc -l sounds.jsonl
+          find . -name '*.wav' | wc -l
+          find . -name '*.wav' | shuf -n 8 --random-source=sounds.jsonl
+          sed -n '1p;9000p;$p' sounds.jsonl
+          cat problems.txt || true
+      - uses: actions/upload-artifact@v7
+        with:
+          name: trial-credits
+          path: |
+            tools/collect_sounds/dist/Collected Sounds/Credits.xlsx
+            tools/collect_sounds/dist/Collected Sounds/sounds.jsonl
