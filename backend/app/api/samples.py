@@ -11,6 +11,7 @@ from app.ingest.audio_file import UnreadableAudioError
 from app.preview import playable_file
 from app.search.counts import FilterCounts, OptionCount, count_options, count_tags
 from app.search.filters import Filters, SampleType
+from app.search.words import index_outdated
 from app.settings import preview_cache_dir
 from app.waveform import load_waveform
 
@@ -50,6 +51,7 @@ class PageOfFilters(Filters):
 @router.get("")
 def list_samples(database: Database, query: Annotated[PageOfFilters, Query()]) -> SamplePage:
     filters = Filters(**query.model_dump(exclude={"limit", "offset"}))
+    _prepare_search(database, filters)
     total, rows = search_samples(database, filters, query.limit, query.offset)
     return SamplePage(total=total, items=[Sample.model_validate(dict(row)) for row in rows])
 
@@ -57,12 +59,14 @@ def list_samples(database: Database, query: Annotated[PageOfFilters, Query()]) -
 @router.get("/counts")
 def read_counts(database: Database, filters: Annotated[Filters, Query()]) -> FilterCounts:
     """How many sounds each option would show, given the other filters."""
+    _prepare_search(database, filters)
     return count_options(database, filters)
 
 
 @router.get("/tag-counts")
 def read_tag_counts(database: Database, filters: Annotated[Filters, Query()]) -> list[OptionCount]:
     """The most common tags among the sounds that pass the other filters."""
+    _prepare_search(database, filters)
     return count_tags(database, filters)
 
 
@@ -104,6 +108,11 @@ def list_credits(sample_id: int, database: Database) -> list[Credit]:
         (sample_id,),
     )
     return [Credit.model_validate(dict(row)) for row in rows]
+
+
+def _prepare_search(database: Database, filters: Filters) -> None:
+    if filters.q:
+        index_outdated(database)
 
 
 def _file_or_404(database: Database, sample_id: int) -> tuple[Path, str]:

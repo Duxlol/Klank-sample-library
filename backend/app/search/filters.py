@@ -4,6 +4,8 @@ from typing import Annotated, Literal, get_args
 
 from pydantic import BaseModel, Field
 
+from app.search.words import search_expression
+
 KeyRoot = Literal["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 KeyMode = Literal["major", "minor"]
 SampleType = Literal["one_shot", "loop", "unknown"]
@@ -44,7 +46,9 @@ KEY = f"({KEY_ROOT}) || ' ' || ({KEY_MODE})"
 class Filters(BaseModel):
     """Different filters narrow the results. Several values in one filter widen them."""
 
-    q: str = ""
+    q: str = Field(
+        default="", description="Words from file names, tags and authors, matched from their start."
+    )
     category: list[str] = []
     sub_category: list[str] = []
     sample_type: list[SampleType] = []
@@ -64,8 +68,17 @@ def matching(filters: Filters) -> Condition:
     conditions: list[Condition] = [
         ("EXISTS (SELECT 1 FROM sample_locations WHERE sample_id = samples.id)", [])
     ]
-    for word in filters.q.split():
-        conditions.append((r"filename LIKE ? ESCAPE '\'", [f"%{_escape_like(word)}%"]))
+    if filters.q.strip():
+        expression = search_expression(filters.q)
+        if expression is None:
+            conditions.append(("FALSE", []))
+        else:
+            conditions.append(
+                (
+                    "samples.id IN (SELECT rowid FROM search_words WHERE search_words MATCH ?)",
+                    [expression],
+                )
+            )
     if filters.category:
         conditions.append(_one_of(CATEGORY, filters.category))
     if filters.sub_category:
@@ -95,6 +108,17 @@ def matching(filters: Filters) -> Condition:
     )
 
 
+def needs_analysis(filters: Filters) -> bool:
+    return bool(
+        filters.category
+        or filters.sub_category
+        or filters.sample_type
+        or filters.key
+        or filters.bpm_min is not None
+        or filters.bpm_max is not None
+    )
+
+
 def _one_of(expression: str, values: list[str] | list[SampleType]) -> Condition:
     return f"{expression} IN ({', '.join('?' * len(values))})", list(values)
 
@@ -107,7 +131,3 @@ def _licensed(licenses: list[str]) -> Condition:
         # The user's own files have no source record.
         condition += " OR NOT EXISTS (SELECT 1 FROM sample_sources WHERE sample_id = samples.id)"
     return condition, values
-
-
-def _escape_like(word: str) -> str:
-    return word.replace("\\", r"\\").replace("%", r"\%").replace("_", r"\_")

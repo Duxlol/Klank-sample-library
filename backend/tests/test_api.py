@@ -66,7 +66,8 @@ def test_import_then_browse_in_pages(client: TestClient, tmp_path: Path) -> None
     [
         ("KICK", ["100%_kick.wav", "kick loop.wav"]),
         ("loop kick", ["kick loop.wav"]),
-        ("%", ["100%_kick.wav"]),
+        ("%", []),
+        ("100% kick", ["100%_kick.wav"]),
         ("k_c", []),
         ("' OR 1=1 --", []),
     ],
