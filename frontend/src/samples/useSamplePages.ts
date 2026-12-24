@@ -3,8 +3,11 @@ import { errorMessage, fetchSamples, type Sample } from "../api/client";
 
 const PAGE_SIZE = 100;
 
-/** Loads the sounds that match a search, one page at a time as the list scrolls. */
-export function useSamplePages(query: string) {
+/**
+ * Loads the sounds that match a search, one page at a time as the list scrolls.
+ * A new version loads them again, and the old ones stay visible until then.
+ */
+export function useSamplePages(query: string, version: number) {
   const [total, setTotal] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pages, setPages] = useState<ReadonlyMap<number, Sample[]>>(new Map());
@@ -40,7 +43,7 @@ export function useSamplePages(query: string) {
       controller.abort();
       requestedPages.clear();
     };
-  }, [loadPage]);
+  }, [loadPage, version]);
 
   const sampleAt = (index: number): Sample | undefined =>
     pages.get(Math.floor(index / PAGE_SIZE))?.[index % PAGE_SIZE];

@@ -12,6 +12,9 @@ interface Props {
   onDrag: () => void;
 }
 
+const TAG = "shrink-0 text-sm text-dim";
+const TYPE_NAMES = { one_shot: "One-shot", loop: "Loop", unknown: "" };
+
 export function SampleRow({ sample, selected, progress, onSelect, onDrag }: Props) {
   if (!sample) return <div className="h-full border-b border-line" />;
   return (
@@ -32,7 +35,18 @@ export function SampleRow({ sample, selected, progress, onSelect, onDrag }: Prop
       <span className="min-w-0 flex-1 truncate" title={sample.filepath}>
         {sample.filename}
       </span>
-      <div className="relative h-8 w-50 shrink-0">
+      <span
+        className={`w-32 truncate lg:w-40 ${TAG}`}
+        style={{ color: kindColor(sample.category) }}
+      >
+        {describeCategory(sample)}
+      </span>
+      <span className={`hidden w-16 lg:block ${TAG}`}>{TYPE_NAMES[sample.sample_type]}</span>
+      <span className={`w-18 text-right tabular-nums ${TAG}`}>
+        {sample.bpm !== null && `${String(Math.round(sample.bpm * 10) / 10)} BPM`}
+      </span>
+      <span className={`w-14 ${TAG}`}>{sample.key && shortKey(sample.key)}</span>
+      <div className="relative h-8 w-28 shrink-0 lg:w-50">
         {sample.is_missing ? (
           <span className="text-xs">File missing</span>
         ) : (
@@ -45,6 +59,14 @@ export function SampleRow({ sample, selected, progress, onSelect, onDrag }: Prop
       </span>
     </div>
   );
+}
+
+function describeCategory({ category, sub_category }: Sample): string {
+  return [category, sub_category].filter(Boolean).join(" · ");
+}
+
+function shortKey(key: string): string {
+  return key.replace("minor", "min").replace("major", "maj");
 }
 
 function formatDuration(milliseconds: number): string {
