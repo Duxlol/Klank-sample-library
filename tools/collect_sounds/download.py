@@ -69,8 +69,9 @@ def _continue(remote: RemoteFile, partial: Path, report: Callable[[str, int, int
     headers = {"User-Agent": "sound-collector"}
     if done:
         headers["Range"] = f"bytes={done}-"
-    request = urllib.request.Request(remote.url, headers=headers)
-    with urllib.request.urlopen(request, timeout=60) as response:
+    # The addresses are fixed in sources.py, so no other kind of link can get here.
+    request = urllib.request.Request(remote.url, headers=headers)  # noqa: S310
+    with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310
         if response.status != 206:
             done = 0
         length = response.headers.get("Content-Length")

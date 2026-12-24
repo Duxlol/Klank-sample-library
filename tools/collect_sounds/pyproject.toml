@@ -18,7 +18,12 @@ package = false
 line-length = 100
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "B", "UP"]
+select = ["E", "F", "I", "B", "UP", "S", "PTH", "SIM", "ANN"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+"tests/test_archives.py" = ["S603", "S607"]  # runs the zip command on its own files
+"tests/test_download.py" = ["S324"]  # MD5 is the checksum Zenodo publishes
 
 [tool.mypy]
 strict = true
