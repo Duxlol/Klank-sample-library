@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from starlette.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app.api import health, imports, samples
+from app.api import collections, health, imports, samples
 from app.db.database import connect, migrate
 from app.ingest.runner import ImportRunner
 from app.search.descriptions import DescriptionReader
@@ -33,9 +33,10 @@ app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://tauri.localhost"],
-    allow_methods=["GET", "PATCH", "POST"],
+    allow_methods=["DELETE", "GET", "PATCH", "POST", "PUT"],
     allow_headers=["Content-Type"],
 )
 app.include_router(health.router, prefix="/api")
 app.include_router(samples.router, prefix="/api")
 app.include_router(imports.router, prefix="/api")
+app.include_router(collections.router, prefix="/api")
