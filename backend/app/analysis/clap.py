@@ -15,8 +15,6 @@ from tokenizers import Tokenizer
 from app.analysis.audio import Audio
 from app.analysis.classify import Vectors
 
-MODEL_ID = "laion/clap-htsat-unfused"
-
 # These settings are part of the model: it was trained on audio prepared exactly this way.
 RATE = 48_000
 CLIP_SAMPLES = 10 * RATE
