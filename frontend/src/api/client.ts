@@ -5,6 +5,7 @@ export type SamplePage = components["schemas"]["SamplePage"];
 export type Credit = components["schemas"]["Credit"];
 export type Import = components["schemas"]["Import"];
 export type ImportFailure = components["schemas"]["ImportFailure"];
+export type AnalysisStatus = components["schemas"]["AnalysisStatus"];
 
 // Empty in the browser, where the page and the API share one address.
 let backendUrl = "";
@@ -49,6 +50,18 @@ export function stopImport(importId: number) {
 
 export function fetchFailures(importId: number) {
   return fetchJson<ImportFailure[]>(`/api/imports/${String(importId)}/failures`);
+}
+
+export function fetchAnalysis() {
+  return fetchJson<AnalysisStatus>("/api/analysis");
+}
+
+export function pauseAnalysis() {
+  return fetchJson<AnalysisStatus>("/api/analysis/pause", { method: "POST" });
+}
+
+export function resumeAnalysis() {
+  return fetchJson<AnalysisStatus>("/api/analysis/resume", { method: "POST" });
 }
 
 export function errorMessage(error: unknown): string {

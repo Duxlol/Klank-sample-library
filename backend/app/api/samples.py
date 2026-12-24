@@ -3,12 +3,23 @@ from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, Response
 from fastapi.responses import FileResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, StringConstraints
 
-from app.api.dependencies import Database
-from app.db.samples import find_file, search_samples
+from app.analysis.classify import Vectors
+from app.api.dependencies import Database, Descriptions, VectorStore
+from app.db.corrections import (
+    STORED_FIELDS,
+    Correction,
+    InvalidCorrectionError,
+    save_correction,
+)
+from app.db.samples import find_file, read_samples, search_samples
 from app.ingest.audio_file import UnreadableAudioError
 from app.preview import playable_file
+from app.search.counts import FilterCounts, OptionCount, count_options, count_tags
+from app.search.descriptions import ModelMissingError
+from app.search.filters import Filters, SampleType
+from app.search.words import index_outdated
 from app.settings import preview_cache_dir
 from app.waveform import load_waveform
 
@@ -21,6 +32,17 @@ class Sample(BaseModel):
     filepath: str
     duration_ms: int
     is_missing: bool
+    category: str | None
+    sub_category: str | None
+    sample_type: SampleType
+    bpm: float | None
+    key: str | None
+
+
+class SampleDetails(Sample):
+    tags: list[str]
+    corrected: list[str]
+    """Fields whose value comes from the user."""
 
 
 class Credit(BaseModel):
@@ -35,15 +57,92 @@ class SamplePage(BaseModel):
     items: list[Sample]
 
 
+class RankedPage(SamplePage):
+    """The closest sounds first. `total` counts the sounds that could be compared."""
+
+    not_analyzed: int
+
+
+class PageOfFilters(Filters):
+    limit: int = Field(100, ge=1, le=500)
+    offset: int = Field(0, ge=0)
+
+    def filters(self) -> Filters:
+        return Filters(**self.model_dump(include=set(Filters.model_fields)))
+
+
+class DescribedPage(PageOfFilters):
+    description: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
+    ]
+
+
 @router.get("")
-def list_samples(
-    database: Database,
-    q: str = "",
-    limit: Annotated[int, Query(ge=1, le=500)] = 100,
-    offset: Annotated[int, Query(ge=0)] = 0,
-) -> SamplePage:
-    total, rows = search_samples(database, q, limit, offset)
+def list_samples(database: Database, query: Annotated[PageOfFilters, Query()]) -> SamplePage:
+    filters = query.filters()
+    _prepare_search(database, filters)
+    total, rows = search_samples(database, filters, query.limit, query.offset)
     return SamplePage(total=total, items=[Sample.model_validate(dict(row)) for row in rows])
+
+
+@router.get("/counts")
+def read_counts(database: Database, filters: Annotated[Filters, Query()]) -> FilterCounts:
+    """How many sounds each option would show, given the other filters."""
+    _prepare_search(database, filters)
+    return count_options(database, filters)
+
+
+@router.get("/tag-counts")
+def read_tag_counts(database: Database, filters: Annotated[Filters, Query()]) -> list[OptionCount]:
+    """The most common tags among the sounds that pass the other filters."""
+    _prepare_search(database, filters)
+    return count_tags(database, filters)
+
+
+@router.get("/by-description")
+def list_by_description(
+    database: Database,
+    vectors: VectorStore,
+    descriptions: Descriptions,
+    query: Annotated[DescribedPage, Query()],
+) -> RankedPage:
+    """Sounds sorted by how well they fit a description, such as "dusty vinyl snare"."""
+    try:
+        target = descriptions.read(query.description)
+    except ModelMissingError as error:
+        raise HTTPException(503, "The AI model has not been downloaded yet.") from error
+    return _ranked_page(database, vectors, target, query)
+
+
+@router.get("/{sample_id}/similar")
+def list_similar(
+    sample_id: int,
+    database: Database,
+    vectors: VectorStore,
+    query: Annotated[PageOfFilters, Query()],
+) -> RankedPage:
+    """Sounds sorted by how alike they are to this one, which is left out."""
+    _details_or_404(database, sample_id)
+    target = vectors.vector_of(database, sample_id)
+    if target is None:
+        raise HTTPException(409, "This sound has not been analyzed yet.")
+    return _ranked_page(database, vectors, target, query, leave_out=sample_id)
+
+
+@router.get("/{sample_id}")
+def read_sample(sample_id: int, database: Database) -> SampleDetails:
+    return _details_or_404(database, sample_id)
+
+
+@router.patch("/{sample_id}")
+def correct_sample(sample_id: int, correction: Correction, database: Database) -> SampleDetails:
+    """Save the user's corrections. They win over the analysis, also when it runs again."""
+    current = _details_or_404(database, sample_id)
+    try:
+        save_correction(database, sample_id, correction, current.category, current.sub_category)
+    except InvalidCorrectionError as error:
+        raise HTTPException(422, str(error)) from error
+    return _details_or_404(database, sample_id)
 
 
 @router.get("/{sample_id}/audio", response_class=FileResponse)
@@ -84,6 +183,54 @@ def list_credits(sample_id: int, database: Database) -> list[Credit]:
         (sample_id,),
     )
     return [Credit.model_validate(dict(row)) for row in rows]
+
+
+def _ranked_page(
+    database: Database,
+    vectors: VectorStore,
+    target: Vectors,
+    query: PageOfFilters,
+    leave_out: int | None = None,
+) -> RankedPage:
+    filters = query.filters()
+    _prepare_search(database, filters)
+    ranking = vectors.rank(database, target, filters)
+    ranked = [sample_id for sample_id in ranking.sample_ids if sample_id != leave_out]
+    page = ranked[query.offset : query.offset + query.limit]
+    rows = {row["id"]: row for row in read_samples(database, page)}
+    return RankedPage(
+        total=len(ranked),
+        not_analyzed=ranking.not_analyzed,
+        items=[Sample.model_validate(dict(rows[sample_id])) for sample_id in page],
+    )
+
+
+def _details_or_404(database: Database, sample_id: int) -> SampleDetails:
+    rows = read_samples(database, [sample_id])
+    # A sound without a location was replaced by an edited version of its file.
+    if not rows or rows[0]["filepath"] is None:
+        raise HTTPException(404, "There is no such sound.")
+    tags = database.execute(
+        "SELECT name FROM tags WHERE id IN (SELECT tag_id FROM sample_tags WHERE sample_id = ?)"
+        " ORDER BY name",
+        (sample_id,),
+    )
+    corrected = {
+        row["field"]
+        for row in database.execute(
+            "SELECT field FROM user_overrides WHERE sample_id = ?", (sample_id,)
+        )
+    }
+    return SampleDetails(
+        **rows[0],
+        tags=[row["name"] for row in tags],
+        corrected=[name for name, stored in STORED_FIELDS.items() if corrected & set(stored)],
+    )
+
+
+def _prepare_search(database: Database, filters: Filters) -> None:
+    if filters.q:
+        index_outdated(database)
 
 
 def _file_or_404(database: Database, sample_id: int) -> tuple[Path, str]:

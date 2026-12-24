@@ -1,6 +1,7 @@
 import logging
 import sqlite3
 import threading
+from collections.abc import Callable
 from contextlib import closing
 from pathlib import Path
 
@@ -17,8 +18,9 @@ class ImportBusyError(Exception):
 class ImportRunner:
     """Runs one import at a time in the background, so the app stays usable."""
 
-    def __init__(self, database_path: Path) -> None:
+    def __init__(self, database_path: Path, on_end: Callable[[], None]) -> None:
         self._database_path = database_path
+        self._on_end = on_end
         self._lock = threading.Lock()
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
@@ -75,3 +77,4 @@ class ImportRunner:
                         "UPDATE imports SET status = 'failed', error = ? WHERE id = ?",
                         (str(error), import_id),
                     )
+        self._on_end()

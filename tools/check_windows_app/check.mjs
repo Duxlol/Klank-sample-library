@@ -27,6 +27,17 @@ function sendKeys(keys) {
   execFileSync("powershell", ["-NoProfile", "-Command", script]);
 }
 
+function appIsInFront() {
+  const script = `Add-Type -Namespace Native -Name Window -MemberDefinition '
+      [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+      [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);'
+    $process = 0
+    [void][Native.Window]::GetWindowThreadProcessId([Native.Window]::GetForegroundWindow(), [ref]$process)
+    $process`;
+  const front = execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" });
+  return Number(front) === app.pid;
+}
+
 function backendIsRunning() {
   const script = "(Get-Process python -ErrorAction SilentlyContinue).Path";
   const paths = execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" });
@@ -45,7 +56,9 @@ async function waitFor(what, check, seconds = 40) {
 /** Drags a row onto another window. Returns the path of the file that landed, or null. */
 async function dragRow(index, ...options) {
   const { x, y } = await window.evaluate(`(() => {
-    const { left, top, height } = document.querySelectorAll("[role=option]")[${index}].getBoundingClientRect();
+    const row = document.querySelectorAll("[role=option]")[${index}];
+    row.scrollIntoView({ block: "nearest" });
+    const { left, top, height } = row.getBoundingClientRect();
     return { x: Math.round(left + 40), y: Math.round(top + height / 2) };
   })()`);
   const dropLog = path.join(screenshotFolder, "dropped.txt");
@@ -109,6 +122,17 @@ try {
   if ((await dragRow(0)) === null) throw new Error("Dragging after Esc did not work");
   console.log("ok: Esc cancels a drag, and the next one works");
 
+  const otherProgram = spawn("notepad.exe");
+  await waitFor("another program to come in front", () => !appIsInFront());
+  sendKeys("^+ ");
+  await waitFor("the hotkey to bring the app in front", appIsInFront);
+  sendKeys("^+ ");
+  await waitFor("the hotkey to hide the app", () => !appIsInFront());
+  sendKeys("^+ ");
+  await waitFor("the hotkey to show the hidden app", appIsInFront);
+  otherProgram.kill();
+  console.log("ok: Ctrl+Shift+Space shows and hides the app");
+
   execFileSync("taskkill", ["/PID", String(app.pid)]);
   await waitFor("the app to close", () => app.exitCode !== null);
   await waitFor("the backend to close", () => !backendIsRunning(), 15);
@@ -123,6 +147,8 @@ try {
   await waitFor("the backend to close", () => !backendIsRunning(), 15);
   console.log("ok: a crash of the window closes the backend too");
 } catch (error) {
+  // Shows the reason on the job's page, not just in its log.
+  console.log(`::error::${error.message.replaceAll("\n", "%0A")}`);
   writeFileSync(path.join(screenshotFolder, "page.txt"), await window.evaluate("document.body.innerText"));
   await window.screenshot(path.join(screenshotFolder, "failed.png"));
   throw error;

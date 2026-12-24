@@ -22,6 +22,11 @@ format: format-frontend
     uv run ruff check --fix
     uv run ruff format
 
+# Time the API against 80,000 made-up sounds, without touching the real library
+[working-directory: 'backend']
+bench *arguments:
+    uv run python -m tools.bench {{ arguments }}
+
 # Update the frontend's API types after changing the backend's API
 types: export-openapi
     cd frontend && npm run types
@@ -47,7 +52,7 @@ setup-frontend:
 [private]
 [working-directory: 'backend']
 dev-backend:
-    uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+    uv run --group models uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 
 [private]
 [working-directory: 'frontend']
@@ -69,6 +74,16 @@ check-frontend:
     npm run typecheck
     npm test
     npm run build
+
+# Test the real AI model. Downloads 620 MB into the data folder the first time
+[working-directory: 'backend']
+test-local:
+    uv run --group models pytest -m local
+
+# Score the automatic tags on 461 labeled sounds. Downloads about 1 GB into the data folder once
+[working-directory: 'backend']
+eval *arguments:
+    uv run --group models python -m tools.score_tags {{ arguments }}
 
 [private]
 [working-directory: 'frontend']

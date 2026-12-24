@@ -11,8 +11,14 @@ const ROW_HEIGHT = 48;
 // Enough rows that holding an arrow key does not outrun the loading.
 const LOAD_AHEAD = 50;
 
-export function SampleList({ query }: { query: string }) {
-  const { total, error, sampleAt, loadRange } = useSamplePages(query);
+interface Props {
+  query: string;
+  /** How many sounds have tags. The list loads its sounds again when this changes. */
+  analyzed: number;
+}
+
+export function SampleList({ query, analyzed }: Props) {
+  const { total, error, sampleAt, loadRange } = useSamplePages(query, analyzed);
   const [selected, setSelected] = useState<number | null>(null);
   const [dragError, setDragError] = useState<string | null>(null);
   const player = usePlayer();
@@ -31,7 +37,7 @@ export function SampleList({ query }: { query: string }) {
   useEffect(() => {
     if (first === undefined || last === undefined || !total) return;
     loadRange(Math.max(first - LOAD_AHEAD, 0), Math.min(last + LOAD_AHEAD, total - 1));
-  }, [first, last, total, loadRange]);
+  }, [first, last, total, loadRange, analyzed]);
 
   const select = (index: number) => {
     const sample = sampleAt(index);

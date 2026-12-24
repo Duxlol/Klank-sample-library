@@ -20,7 +20,13 @@ You don't need any developer tools.
 1. Open the latest successful run of [Windows app](../../actions/workflows/windows-app.yml) while signed in to GitHub, and download `sample-library-windows`.
 2. Unzip it and open `Sample Library.exe`. The app itself is not signed yet, so Windows may show a warning for an unknown publisher.
 
+While the app is open, Ctrl+Shift+Space brings it in front of FL Studio, and pressing it again hides it.
+
 The app keeps its database and temporary files in a `data` folder next to the program. It also has a `Test Sounds` folder to try. Delete the unzipped folder to remove everything. Your sounds stay where they are.
+
+### Backups
+
+Before an update changes the database, the app saves a copy of it in the `data` folder as `library.backup.db`. Each new copy replaces the last.
 
 ## Run it from source
 
@@ -44,6 +50,8 @@ Open http://127.0.0.1:5173. Paste the path of a folder to import it, then browse
 `just package` builds the Windows app. It also needs [Rust](https://www.rust-lang.org/tools/install).
 
 Run `just check` before opening a pull request. `just` on its own lists every command.
+
+`just bench` times the API with 80,000 made-up sounds. It works in a temporary folder and does not touch your library.
 
 ## Layout
 

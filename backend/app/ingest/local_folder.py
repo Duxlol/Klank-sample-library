@@ -15,6 +15,7 @@ from app.ingest.audio_file import (
     read_audio_file,
 )
 from app.ingest.credits import CREDITS_FILE, import_credits
+from app.search.words import index_outdated
 
 BATCH_SIZE = 50
 
@@ -103,6 +104,8 @@ def run_import(
     if not scan_failures:
         _mark_missing(connection, known.keys() - {str(path) for path in paths})
     _import_credits(connection, import_id, folder)
+    # The next search would do this too, but then the user would wait for it.
+    index_outdated(connection)
     _finish(connection, import_id, "finished")
 
 
