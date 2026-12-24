@@ -29,18 +29,24 @@ def wait_until_done(client: TestClient) -> dict[str, Any]:
     raise AssertionError("The import did not end.")
 
 
-@pytest.fixture
-def paused_import(monkeypatch: pytest.MonkeyPatch) -> Iterator[threading.Event]:
-    """Holds the import at its first file until the returned event is set."""
-    go_on = threading.Event()
+class PausedImport:
+    def __init__(self) -> None:
+        self.reading = threading.Event()
+        self.go_on = threading.Event()
 
-    def wait_then_read(path: Path) -> AudioFile:
-        go_on.wait(10)
+    def read(self, path: Path) -> AudioFile:
+        self.reading.set()
+        self.go_on.wait(10)
         return read_audio_file(path)
 
-    monkeypatch.setattr(local_folder, "read_audio_file", wait_then_read)
-    yield go_on
-    go_on.set()
+
+@pytest.fixture
+def paused_import(monkeypatch: pytest.MonkeyPatch) -> Iterator[PausedImport]:
+    """Holds the import at its first file until `go_on` is set."""
+    paused = PausedImport()
+    monkeypatch.setattr(local_folder, "read_audio_file", paused.read)
+    yield paused
+    paused.go_on.set()
 
 
 def test_import_then_browse_in_pages(client: TestClient, tmp_path: Path) -> None:
@@ -139,16 +145,17 @@ def test_import_needs_a_real_folder(client: TestClient, folder: str) -> None:
 
 
 def test_only_one_import_runs_and_it_can_be_stopped(
-    client: TestClient, tmp_path: Path, paused_import: threading.Event
+    client: TestClient, tmp_path: Path, paused_import: PausedImport
 ) -> None:
     write_tone(tmp_path / "pack" / "a.wav", 200)
     write_tone(tmp_path / "pack" / "b.wav", 300)
     folder = {"folder": str(tmp_path / "pack")}
     import_id = client.post("/api/imports", json=folder).json()["id"]
 
+    assert paused_import.reading.wait(10)
     assert client.post("/api/imports", json=folder).status_code == 409
     assert client.post(f"/api/imports/{import_id}/stop").status_code == 202
-    paused_import.set()
+    paused_import.go_on.set()
 
     stopped = wait_until_done(client)
     assert (stopped["status"], stopped["files_done"]) == ("stopped", 1)
@@ -156,14 +163,15 @@ def test_only_one_import_runs_and_it_can_be_stopped(
 
 
 def test_closing_the_app_pauses_the_import_until_the_next_start(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, paused_import: threading.Event
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, paused_import: PausedImport
 ) -> None:
     monkeypatch.setenv("SAMPLE_LIBRARY_DATA_DIR", str(tmp_path / "data"))
     write_tone(tmp_path / "pack" / "a.wav", 200)
     write_tone(tmp_path / "pack" / "b.wav", 300)
     with TestClient(app, base_url="http://127.0.0.1") as client:
         client.post("/api/imports", json={"folder": str(tmp_path / "pack")})
-        threading.Timer(0.2, paused_import.set).start()
+        assert paused_import.reading.wait(10)
+        threading.Timer(0.2, paused_import.go_on.set).start()
 
     with TestClient(app, base_url="http://127.0.0.1") as client:
         result = wait_until_done(client)
