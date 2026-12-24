@@ -2,13 +2,14 @@
 
 mod backend;
 mod hotkey;
+mod small_window;
 
 use std::{
     error::Error, fs, os::windows::process::CommandExt, path::Path, process::Command, sync::Mutex,
 };
 
 use backend::Backend;
-use tauri::{Manager, State, WebviewUrl, WebviewWindowBuilder};
+use tauri::{Manager, State, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
 fn main() {
     tauri::Builder::default()
@@ -19,7 +20,8 @@ fn main() {
             backend_url,
             show_folder,
             hotkey::hotkey,
-            hotkey::set_hotkey
+            hotkey::set_hotkey,
+            small_window::show_small_window
         ])
         .setup(set_up)
         .run(tauri::generate_context!())
@@ -35,12 +37,22 @@ fn set_up(app: &mut tauri::App) -> Result<(), Box<dyn Error>> {
     fs::create_dir_all(&data)?;
 
     app.manage(Mutex::new(Backend::start(folder, &data)));
+    small_window::set_up(app, &data)?;
     hotkey::set_up(app, &data);
-    WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
+    let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
         .title("Sample Library")
         .inner_size(1000.0, 700.0)
         .data_directory(data.join("window"))
         .build()?;
+    let handle = app.handle().clone();
+    window.on_window_event(move |event| {
+        if let WindowEvent::Destroyed = event {
+            // The hidden small window would keep the app running. Its place is worth less than
+            // closing, so a failure to save it is ignored.
+            let _ = small_window::save_place_before_closing(&handle);
+            handle.exit(0);
+        }
+    });
     Ok(())
 }
 

@@ -4,13 +4,15 @@ use std::{
     sync::Mutex,
 };
 
-use tauri::{App, AppHandle, Manager, Runtime, State};
+use tauri::{App, AppHandle, Manager, State};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
+
+use crate::small_window;
 
 /// Not in FL Studio's own shortcut list. Ctrl+Alt+Space is, so it is no alternative.
 const FIRST_CHOICE: &str = "Ctrl+Shift+Space";
 
-/// The keys that show or hide the app from any program.
+/// The keys that show or hide the small window from any program.
 pub struct Hotkey {
     keys: String,
     /// False when another program already uses these keys.
@@ -61,21 +63,7 @@ fn register(app: &AppHandle, keys: &str) -> Result<(), tauri_plugin_global_short
     app.global_shortcut().on_shortcut(keys, |app, _, event| {
         if event.state == ShortcutState::Pressed {
             // Fails only when the window is closing, and then there is nothing to show.
-            let _ = show_or_hide(app);
+            let _ = small_window::show_or_hide(app);
         }
     })
-}
-
-fn show_or_hide<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
-    let Some(window) = app.get_webview_window("main") else {
-        return Ok(());
-    };
-    if window.is_focused()? {
-        // Minimizing gives the keyboard back to the program behind it, and keeps the app in the
-        // taskbar for when the hotkey does not work.
-        window.minimize()
-    } else {
-        window.unminimize()?;
-        window.set_focus()
-    }
 }

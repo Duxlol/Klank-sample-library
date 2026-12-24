@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { type KeyboardEvent, useEffect, useState } from "react";
 import { errorMessage } from "./api/client";
 
-/** Shows the keys that open the app from FL Studio, and lets the user press others. */
+/** Opens the small window, and shows and changes the keys that do so from FL Studio. */
 export function HotkeySetting() {
   const [keys, setKeys] = useState("");
   const [works, setWorks] = useState(true);
@@ -45,7 +45,19 @@ export function HotkeySetting() {
   return (
     <div className="px-3 text-sm text-dim">
       <button
-        title="Change the keys that show or hide this app from any program"
+        title="A small window that stays on top of FL Studio"
+        onClick={() => {
+          setError(null);
+          invoke("show_small_window").catch((reason: unknown) => {
+            setError(errorMessage(reason));
+          });
+        }}
+        className="mb-1 block h-9 w-full rounded-lg bg-raised text-base text-ink hover:bg-selected"
+      >
+        Small window
+      </button>
+      <button
+        title="Change the keys that show or hide the small window from any program"
         aria-label={choosing ? undefined : `Hotkey ${keys}, change`}
         onClick={() => {
           setChoosing(!choosing);

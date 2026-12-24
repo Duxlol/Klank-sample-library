@@ -120,7 +120,7 @@ async function copyThroughCollection() {
   await waitFor("the folder in Documents", () => window.shows("Copies the sounds to"));
   await window.click("Copy");
   await waitFor("the copy to end", () => window.shows("1 sound copied."));
-  await window.screenshot(path.join(screenshotFolder, "3-fl-studio-folder.png"));
+  await window.screenshot(path.join(screenshotFolder, "4-fl-studio-folder.png"));
   await window.click("Open folder");
   return window.evaluate(`document.querySelector("[aria-label='Copy to FL Studio folder'] strong").innerText`);
 }
@@ -202,25 +202,43 @@ try {
   const otherProgram = spawn("notepad.exe");
   await waitFor("another program to come in front", () => !appIsInFront());
   sendKeys("^+ ");
-  await waitFor("the hotkey to bring the app in front", appIsInFront);
+  await waitFor("the hotkey to bring the small window in front", appIsInFront);
+  const fullWindow = window;
+  window = await connect({ small: true });
+  await waitFor("the sounds in the small window", () => window.shows(allSounds));
+  await waitFor("the cursor in the search box", () =>
+    window.evaluate(`document.activeElement.ariaLabel === "Search"`),
+  );
+  await window.press("ArrowDown");
+  await waitFor("the first sound in the small window", () => window.shows("Plays at its own speed"));
+  await window.screenshot(path.join(screenshotFolder, "3-small.png"));
+  const landed = await dragRow(0);
+  if (landed !== sounds[0]) throw new Error(`Dragging from the small window gave ${landed}`);
+  window = fullWindow;
+  console.log("ok: the small window finds, plays and drags sounds");
+  if (!appIsInFront()) sendKeys("^+ ");
+  await waitFor("the small window to be in front after the drag", appIsInFront);
   sendKeys("^+ ");
-  await waitFor("the hotkey to hide the app", () => !appIsInFront());
+  await waitFor("the hotkey to hide the small window", () => !appIsInFront());
+  if (!/^-?\d+ -?\d+ \d+ \d+$/.test(readFileSync(path.join(appFolder, "data", "small-window.txt"), "utf8"))) {
+    throw new Error("The place of the small window was not saved");
+  }
   sendKeys("^+ ");
-  await waitFor("the hotkey to show the hidden app", appIsInFront);
-  console.log("ok: Ctrl+Shift+Space shows and hides the app");
+  await waitFor("the hotkey to show the small window again", appIsInFront);
+  console.log("ok: Ctrl+Shift+Space shows and hides the small window");
 
   await window.click("Hotkey: Ctrl+Shift+Space");
   await window.evaluate(`[...document.querySelectorAll("button")]
     .find((button) => button.innerText.startsWith("Press new keys")).focus()`);
-  sendKeys("^%l");
+  await window.press("KeyL", { ctrlAlt: true });
   await waitFor("the new hotkey", () => window.shows("Hotkey: Ctrl+Alt+L"));
   sendKeys("^%l");
-  await waitFor("the new hotkey to hide the app", () => !appIsInFront());
+  await waitFor("the new hotkey to hide the small window", () => !appIsInFront());
   sendKeys("^+ ");
   await sleep(1000);
   if (appIsInFront()) throw new Error("The old hotkey still works");
   sendKeys("^%l");
-  await waitFor("the new hotkey to show the app", appIsInFront);
+  await waitFor("the new hotkey to show the small window", appIsInFront);
   otherProgram.kill();
   console.log("ok: the hotkey can be changed");
 

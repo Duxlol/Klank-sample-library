@@ -5,6 +5,7 @@ fn main() {
             "show_folder",
             "hotkey",
             "set_hotkey",
+            "show_small_window",
         ]),
     ))
     .expect("failed to prepare the Tauri build");
