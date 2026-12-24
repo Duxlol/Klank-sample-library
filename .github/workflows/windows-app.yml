@@ -55,6 +55,13 @@ jobs:
           for number, name in enumerate(['a.wav', 'b.aif', 'c.mp3', 'd Ünï 音.flac']):
               write_tone(folder / name, 200 + 100 * number, seconds=2)
           "
+      - name: Let the check control the app's window
+        # WebView2 ignores its environment variables in programs run by an administrator, as here.
+        shell: powershell
+        run: |
+          $key = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+          New-Item -Force $key | Out-Null
+          Set-ItemProperty $key -Name 'Sample Library.exe' -Value '--remote-debugging-port=9222'
       - name: Use the app
         shell: bash
         run: node tools/check_windows_app/check.mjs "dist\\Sample Library" "$RUNNER_TEMP\\Test Sounds" "$RUNNER_TEMP\\screenshots"
