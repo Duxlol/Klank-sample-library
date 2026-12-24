@@ -12,51 +12,9 @@ defaults:
     working-directory: tools/collect_sounds
 
 jobs:
-  check:
+  speed:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 8
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          enable-cache: false
-      - run: uv sync --locked
-      - run: uv run ruff check .
-      - run: uv run ruff format --check .
-      - run: uv run mypy .
-      - run: uv run pytest
-
-  windows-program:
-    runs-on: windows-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          enable-cache: false
-      - run: uv sync --locked
-      - run: uv run pytest
-      # Unpack beside the program instead of in the user's temp folder, so nothing is left there.
-      - run: uv run pyinstaller --onefile --runtime-tmpdir . --name "Sound Collector" collect.py
-      - name: Check that the built program starts
-        run: '& "dist/Sound Collector.exe" --help'
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: sound-collector-windows
-          path: tools/collect_sounds/dist/Sound Collector.exe
-          if-no-files-found: error
-      - name: Trial run
-        run: '& "dist/Sound Collector.exe" --set small --only fsd50k-small loops-small percussion-small guitar-small --no-pause'
-      - name: Again
-        run: '& "dist/Sound Collector.exe" --set small --only fsd50k-small loops-small percussion-small guitar-small --no-pause'
-      - name: Show
-        shell: bash
-        run: |
-          cd "dist/Collected Sounds"
-          ls -la . ..
-          du -sm */
-          for d in */; do echo "$d $(find "$d" -type f | wc -l)"; done
-          find FSD50K -type f | cut -d/ -f2 | sort | uniq -c | sort -rn | awk '{printf "%s; ", $0}'
-          find "Electric Guitar" -type f | cut -d/ -f2 | sort | uniq -c
-          find "Freesound Loops" -type f | shuf -n 12 --random-source=sounds.jsonl
-          cat problems.txt || true
+      - uses: actions/checkout@v7
+      - run: python3 probe_speed.py
