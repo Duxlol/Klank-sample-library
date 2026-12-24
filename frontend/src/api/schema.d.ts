@@ -356,6 +356,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/collections/{collection_id}/credits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save Collection Credits
+         * @description Save who to credit as a text and an Excel file. Replaces older ones only when asked to.
+         */
+        post: operations["save_collection_credits_api_collections__collection_id__credits_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/analysis": {
         parameters: {
             query?: never;
@@ -577,6 +597,16 @@ export interface components {
             /** License Id */
             license_id: string;
         };
+        /** CreditsRequest */
+        CreditsRequest: {
+            /** Folder */
+            folder: string;
+            /**
+             * Replace
+             * @default false
+             */
+            replace: boolean;
+        };
         /** FilterCounts */
         FilterCounts: {
             /** Category */
@@ -735,6 +765,15 @@ export interface components {
             total: number;
             /** Items */
             items: components["schemas"]["Sample"][];
+        };
+        /** SavedCredits */
+        SavedCredits: {
+            /** Text File */
+            text_file: string;
+            /** Excel File */
+            excel_file: string;
+            /** Sounds To Check */
+            sounds_to_check: number;
         };
         /** ValidationError */
         ValidationError: {
@@ -1610,6 +1649,41 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_collection_credits_api_collections__collection_id__credits_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collection_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreditsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedCredits"];
+                };
             };
             /** @description Validation Error */
             422: {

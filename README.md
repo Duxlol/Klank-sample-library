@@ -17,12 +17,24 @@ The [master plan](open_source_sample_library_master_plan.md) has the full design
 
 You don't need any developer tools.
 
-1. Open the latest successful run of [Windows app](../../actions/workflows/windows-app.yml) while signed in to GitHub, and download `sample-library-windows`.
-2. Unzip it and open `Sample Library.exe`. The app itself is not signed yet, so Windows may show a warning for an unknown publisher.
+Finished versions will be on the [releases page](../../releases). To try the newest build before that, open the latest successful run of [Windows app](../../actions/workflows/windows-app.yml) while signed in to GitHub, and download one of these:
+
+- **`sample-library-installer`** has `Sample Library Setup.exe`. It adds the app to the Start menu and needs no administrator. To update, run a newer one.
+- **`sample-library-windows`** is the app without an installer. Unzip it and open `Sample Library.exe`.
+
+Neither is signed, so Windows may show a warning for an unknown publisher.
 
 While the app is open, Ctrl+Shift+Space opens a small window that stays on top of FL Studio, and pressing it again hides it. Click the hotkey on the left of the full window to choose other keys.
 
-The app keeps its database and temporary files in a `data` folder next to the program. It also has a `Test Sounds` folder to try. Delete the unzipped folder to remove everything. Your sounds stay where they are.
+The app keeps its database and temporary files in a `data` folder next to the program. It also has a `Test Sounds` folder to try.
+
+### Move from the unzipped app to the installed one
+
+Close the app, run the installer, and choose the folder that has your `Sample Library.exe` and `data`. The app is updated there and your library stays, so nothing is tagged again. To have the app somewhere else, move that whole folder before you run the installer.
+
+### Remove the app
+
+Uninstall it in Windows' settings. Your library's database stays unless you tick **Delete the application data**. If you only unzipped the app, delete its folder. Your sounds and your FL Studio folder stay where they are.
 
 ### Backups
 
@@ -49,6 +61,8 @@ Open http://127.0.0.1:5173. Paste the path of a folder to import it, then browse
 
 `just package` builds the Windows app. It also needs [Rust](https://www.rust-lang.org/tools/install).
 
+To prepare a release, raise the version in `frontend/src-tauri/tauri.conf.json`, get that into `main`, and run the [Release](../../actions/workflows/release.yml) workflow. It makes a draft that only you can see. Nothing is public until you open it on the releases page and press **Publish release**.
+
 Run `just check` before opening a pull request. `just` on its own lists every command.
 
 `just bench` times the API with 80,000 made-up sounds. It works in a temporary folder and does not touch your library.
@@ -65,3 +79,5 @@ Run `just check` before opening a pull request. `just` on its own lists every co
 ## License
 
 The code is under the [MIT License](LICENSE). It does not cover sounds you import or download, which keep their own licenses.
+
+`Licenses.txt` in the Windows app has the licenses of the free software it contains. The app also contains Microsoft's Visual C++ files, unchanged and under [Microsoft's terms](https://learn.microsoft.com/visualstudio/releases/2026/redistribution).

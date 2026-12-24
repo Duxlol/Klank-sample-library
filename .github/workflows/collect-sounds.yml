@@ -3,6 +3,8 @@ name: Sound collector
 on:
   push:
     paths: ["tools/collect_sounds/**", "tools/scan_for_viruses.ps1", ".github/workflows/collect-sounds.yml"]
+  # Called by release.yml.
+  workflow_call:
 
 permissions:
   contents: read

@@ -1,10 +1,13 @@
 import sqlite3
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, StringConstraints
+from xlsxwriter.exceptions import XlsxFileError
 
 from app.api.dependencies import Database
+from app.credits import CHECK, credit_files, read_credits, save_credits
 
 router = APIRouter(prefix="/collections")
 
@@ -27,6 +30,17 @@ class Collection(BaseModel):
     id: int
     name: str
     count: int
+
+
+class CreditsRequest(BaseModel):
+    folder: str
+    replace: bool = False
+
+
+class SavedCredits(BaseModel):
+    text_file: str
+    excel_file: str
+    sounds_to_check: int
 
 
 @router.get("")
@@ -85,6 +99,33 @@ def remove_from_collection(collection_id: int, sample_id: int, database: Databas
             "DELETE FROM collection_samples WHERE collection_id = ? AND sample_id = ?",
             (collection_id, sample_id),
         )
+
+
+@router.post("/{collection_id}/credits", status_code=201)
+def save_collection_credits(
+    collection_id: int, request: CreditsRequest, database: Database
+) -> SavedCredits:
+    """Save who to credit as a text and an Excel file. Replaces older ones only when asked to."""
+    collection = _collection_or_404(database, collection_id)
+    folder = Path(request.folder)
+    if not folder.is_absolute() or not folder.is_dir():
+        raise HTTPException(422, "Choose a folder that exists, with its full path.")
+    files = credit_files(folder, collection.name)
+    if not request.replace and any(file.exists() for file in files):
+        raise HTTPException(409, "The folder already has credits for this collection.")
+    credits = read_credits(database, collection_id)
+    try:
+        save_credits(credits, collection.name, files)
+    except (OSError, XlsxFileError) as error:
+        raise HTTPException(
+            400, f"The credits could not be saved. Is the file open in Excel? {error}"
+        ) from error
+    text_file, excel_file = files
+    return SavedCredits(
+        text_file=str(text_file),
+        excel_file=str(excel_file),
+        sounds_to_check=len({credit.sample_id for credit in credits if credit.need == CHECK}),
+    )
 
 
 def _refuse_used_name(database: Database, name: str, except_id: int | None = None) -> None:
