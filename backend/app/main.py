@@ -9,6 +9,8 @@ from app.analysis.runner import AnalysisRunner, worker_command
 from app.api import analysis, health, imports, samples
 from app.db.database import connect, migrate
 from app.ingest.runner import ImportRunner
+from app.search.descriptions import DescriptionReader
+from app.search.similar import SoundVectors
 from app.settings import analysis_enabled, database_path, model_dir
 
 
@@ -24,6 +26,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     importer.resume_interrupted()
     app.state.analysis_runner = analyzer
     app.state.import_runner = importer
+    app.state.sound_vectors = SoundVectors()
+    app.state.description_reader = DescriptionReader(model_dir())
     yield
     # The import goes first, because its end would start the analysis again.
     importer.close()
