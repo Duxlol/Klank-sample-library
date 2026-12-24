@@ -34,6 +34,15 @@ export function NoMatches({ filters, onChange }: Props) {
     };
   }, [filters]);
 
+  if (filtersInUse(filters).length === 0) {
+    return (
+      <p className="px-5 py-10 text-soft">
+        {filters.place.view === "favorites"
+          ? "No favorites yet. Click the heart next to a sound to keep it here."
+          : "Nothing here yet. Select a sound and press Collect to add it."}
+      </p>
+    );
+  }
   return (
     <div className="px-5 py-10">
       <h2 className="text-xl font-bold">No sound matches all of this</h2>

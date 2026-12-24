@@ -24,6 +24,7 @@ export function ListHeader() {
       </div>
       <span className="text-right">BPM</span>
       <span>Key</span>
+      <span />
     </div>
   );
 }

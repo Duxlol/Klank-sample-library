@@ -5,6 +5,7 @@ export type SampleDetails = components["schemas"]["SampleDetails"];
 export type Correction = Partial<components["schemas"]["Correction"]>;
 export type SamplePage = components["schemas"]["SamplePage"] &
   Partial<components["schemas"]["RankedPage"]>;
+export type Collection = components["schemas"]["Collection"];
 export type Credit = components["schemas"]["Credit"];
 export type Import = components["schemas"]["Import"];
 export type ImportFailure = components["schemas"]["ImportFailure"];
@@ -48,6 +49,42 @@ export function correctSample(sampleId: number, correction: Correction) {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(correction),
+  });
+}
+
+export async function setFavorite(sampleId: number, favorite: boolean) {
+  await request(`/api/samples/${String(sampleId)}/favorite`, {
+    method: favorite ? "PUT" : "DELETE",
+  });
+}
+
+export function fetchCollections() {
+  return fetchJson<Collection[]>("/api/collections");
+}
+
+export function createCollection(name: string) {
+  return fetchJson<Collection>("/api/collections", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name }),
+  });
+}
+
+export function renameCollection(collectionId: number, name: string) {
+  return fetchJson<Collection>(`/api/collections/${String(collectionId)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name }),
+  });
+}
+
+export async function deleteCollection(collectionId: number) {
+  await request(`/api/collections/${String(collectionId)}`, { method: "DELETE" });
+}
+
+export async function setInCollection(collectionId: number, sampleId: number, inside: boolean) {
+  await request(`/api/collections/${String(collectionId)}/samples/${String(sampleId)}`, {
+    method: inside ? "PUT" : "DELETE",
   });
 }
 

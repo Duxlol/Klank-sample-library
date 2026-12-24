@@ -1,12 +1,15 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
 import {
+  type Collection,
   correctSample,
   errorMessage,
   fetchSamples,
   type OptionCount,
   type Sample,
+  setFavorite,
 } from "../api/client";
+import { CollectMenu } from "../collections/CollectMenu";
 import { dragFile } from "./dragFile";
 import { ListHeader } from "./ListHeader";
 import { PlayerBar } from "./PlayerBar";
@@ -27,7 +30,11 @@ interface Props {
   children: ReactNode;
   /** The most common tags, for the tag editor. */
   tags: OptionCount[];
-  onCorrected: () => void;
+  collections: Collection[];
+  /** Loads the collections again. */
+  onCollect: () => Promise<void>;
+  /** A sound may now count for other filters. */
+  onChanged: () => void;
   onFindSimilar: (sample: Sample) => void;
 }
 
@@ -36,7 +43,9 @@ export function SampleList({
   analyzed,
   children,
   tags,
-  onCorrected,
+  collections,
+  onCollect,
+  onChanged,
   onFindSimilar,
 }: Props) {
   const { total, notCompared, error, sampleAt, loadRange, replace } = useSamplePages(
@@ -45,7 +54,7 @@ export function SampleList({
   );
   const [selected, setSelected] = useState<number | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const [editing, setEditing] = useState(false);
+  const [panel, setPanel] = useState<"tags" | "collect" | null>(null);
   const player = usePlayer();
   const scroller = useRef<HTMLDivElement>(null);
   // eslint-disable-next-line react-hooks/incompatible-library -- the app does not use React Compiler
@@ -67,14 +76,14 @@ export function SampleList({
   // The editor takes room from the list, which must not hide the sound being edited.
   const listHeight = virtualizer.scrollRect?.height;
   useEffect(() => {
-    if (editing && selected !== null) virtualizer.scrollToIndex(selected);
-  }, [editing, selected, listHeight, virtualizer]);
+    if (panel === "tags" && selected !== null) virtualizer.scrollToIndex(selected);
+  }, [panel, selected, listHeight, virtualizer]);
 
   const select = (index: number) => {
     const sample = sampleAt(index);
     // Still loading. The next key press tries again.
     if (!sample) return;
-    if (index !== selected) setEditing(false);
+    if (index !== selected) setPanel(null);
     setSelected(index);
     virtualizer.scrollToIndex(index);
     if (sample.is_missing) player.stop();
@@ -92,7 +101,7 @@ export function SampleList({
 
   const showCorrected = (sample: Sample) => {
     replace(sample);
-    onCorrected();
+    onChanged();
   };
 
   const confirmKind = ({ id, category, sub_category }: Sample) => {
@@ -101,6 +110,20 @@ export function SampleList({
       .then(showCorrected)
       .catch((reason: unknown) => {
         setProblem(`The kind could not be saved: ${errorMessage(reason)}`);
+      });
+  };
+
+  const toggleFavorite = (sample: Sample) => {
+    setProblem(null);
+    const changed = { ...sample, is_favorite: !sample.is_favorite };
+    setFavorite(sample.id, changed.is_favorite)
+      .then(() => {
+        // It stays in the list of favorites for now, so a wrong click is easy to undo.
+        replace(changed);
+        onChanged();
+      })
+      .catch((reason: unknown) => {
+        setProblem(`The favorite could not be saved: ${errorMessage(reason)}`);
       });
   };
 
@@ -120,12 +143,12 @@ export function SampleList({
     if (event.ctrlKey || event.altKey || event.metaKey) return;
     if (event.key === "Escape") {
       event.preventDefault();
-      setEditing(false);
+      setPanel(null);
       scroller.current?.focus();
       return;
     }
     // The arrow keys choose in a menu, and must not leave a half-finished edit.
-    if (!total || editing || event.target instanceof HTMLSelectElement) return;
+    if (!total || panel || event.target instanceof HTMLSelectElement) return;
     if (event.key === "ArrowDown") {
       select(selected === null ? 0 : Math.min(selected + 1, total - 1));
     } else if (event.key === "ArrowUp") {
@@ -182,41 +205,58 @@ export function SampleList({
                 onDrag={() => {
                   drag(row.index);
                 }}
+                onFavorite={() => {
+                  const sample = sampleAt(row.index);
+                  if (sample) toggleFavorite(sample);
+                }}
               />
             </div>
           ))}
         </div>
       </div>
-      {selectedSample && editing && (
+      {selectedSample && panel === "tags" && (
         <TagEditor
           key={`editor ${String(selectedSample.id)}`}
           sampleId={selectedSample.id}
           tags={tags}
           onSaved={showCorrected}
           onClose={() => {
-            setEditing(false);
+            setPanel(null);
             scroller.current?.focus();
           }}
         />
       )}
       {selectedSample && (
-        <PlayerBar
-          key={selectedSample.id}
-          sample={selectedSample}
-          player={player}
-          onDrag={() => {
-            if (selected !== null) drag(selected);
-          }}
-          onFindSimilar={() => {
-            findSimilar(selectedSample);
-          }}
-          onEdit={() => {
-            setEditing(!editing);
-          }}
-          onConfirmKind={() => {
-            confirmKind(selectedSample);
-          }}
-        />
+        <div className="relative shrink-0">
+          {panel === "collect" && (
+            <CollectMenu
+              key={`collect ${String(selectedSample.id)}`}
+              sampleId={selectedSample.id}
+              collections={collections}
+              onChange={onCollect}
+            />
+          )}
+          <PlayerBar
+            key={selectedSample.id}
+            sample={selectedSample}
+            player={player}
+            onDrag={() => {
+              if (selected !== null) drag(selected);
+            }}
+            onFindSimilar={() => {
+              findSimilar(selectedSample);
+            }}
+            onEdit={() => {
+              setPanel(panel === "tags" ? null : "tags");
+            }}
+            onCollect={() => {
+              setPanel(panel === "collect" ? null : "collect");
+            }}
+            onConfirmKind={() => {
+              confirmKind(selectedSample);
+            }}
+          />
+        </div>
       )}
     </>
   );

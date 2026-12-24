@@ -1,6 +1,14 @@
 import { kindFilters, type PickedKind } from "./kinds";
 
+/** Which sounds to look through. The filters then narrow these down. */
+export type Place =
+  | { view: "all" }
+  | { view: "favorites" }
+  // Without a collection to show, the id is null.
+  | { view: "collections"; id: number | null };
+
 export interface Filters {
+  place: Place;
   /** Words from names, tags and authors. */
   search: string;
   /** Sorts by how well sounds fit this text, instead of searching for its words. */
@@ -17,6 +25,7 @@ export interface Filters {
 }
 
 export const NO_FILTERS: Filters = {
+  place: { view: "all" },
   search: "",
   description: null,
   similar: null,
@@ -30,8 +39,12 @@ export const NO_FILTERS: Filters = {
 
 /** The filters as the API reads them. The same filters always give the same text. */
 export function toQuery(filters: Filters): string {
-  const { search, description, similar, kind, type, key, tag, bpmMin, bpmMax } = filters;
+  const { place, search, description, similar, kind, type, key, tag, bpmMin, bpmMax } = filters;
   const query = new URLSearchParams(kind ? kindFilters(kind) : []);
+  if (place.view === "favorites") query.set("favorite", "true");
+  if (place.view === "collections" && place.id !== null) {
+    query.set("collection", String(place.id));
+  }
   if (similar) query.set("similar", String(similar.id));
   else if (description !== null) query.set("description", description);
   else if (search.trim()) query.set("q", search.trim());

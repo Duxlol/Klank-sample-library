@@ -12,6 +12,7 @@ interface Props {
   onDrag: () => void;
   onFindSimilar: () => void;
   onEdit: () => void;
+  onCollect: () => void;
   /** The user says that the unsure kind is right. */
   onConfirmKind: () => void;
 }
@@ -20,7 +21,15 @@ const ACTION = "h-8 rounded-lg bg-raised px-3 whitespace-nowrap text-ink hover:b
 const TYPE_NAMES = { one_shot: "One-shot · ", loop: "Loop · ", unknown: "" };
 
 /** The selected sound, at the bottom of the window. */
-export function PlayerBar({ sample, player, onDrag, onFindSimilar, onEdit, onConfirmKind }: Props) {
+export function PlayerBar({
+  sample,
+  player,
+  onDrag,
+  onFindSimilar,
+  onEdit,
+  onCollect,
+  onConfirmKind,
+}: Props) {
   const license = useLicense(sample.id);
   const color = kindColor(sample.category);
 
@@ -65,6 +74,9 @@ export function PlayerBar({ sample, player, onDrag, onFindSimilar, onEdit, onCon
           </button>
           <button onClick={onEdit} className={ACTION}>
             Edit tags
+          </button>
+          <button onClick={onCollect} className={ACTION}>
+            Collect
           </button>
         </div>
         {player.failed && <p className="text-red-400">This sound could not be played.</p>}

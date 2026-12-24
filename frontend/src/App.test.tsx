@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { AnalysisStatus, FilterCounts, Import, Sample } from "./api/client";
+import type { AnalysisStatus, Collection, FilterCounts, Import, Sample } from "./api/client";
 import { App } from "./App";
 
 const openFolderWindow = vi.hoisted(() => vi.fn<() => Promise<string | null>>());
@@ -10,6 +10,8 @@ const played: string[] = [];
 const requests: string[] = [];
 const corrections: unknown[] = [];
 let samples: Sample[];
+let collections: Collection[];
+let collected: number[];
 let imports: Import[];
 let analysis: AnalysisStatus;
 let counts: FilterCounts;
@@ -66,6 +68,8 @@ function respond(url: URL, init?: RequestInit): Response {
         (!url.searchParams.has("key") || url.searchParams.get("key") === item.key) &&
         (!url.searchParams.has("bpm_min") ||
           (item.bpm ?? 0) >= Number(url.searchParams.get("bpm_min"))) &&
+        (!url.searchParams.has("favorite") || item.is_favorite) &&
+        (!url.searchParams.has("collection") || collected.includes(item.id)) &&
         (parts.length === 0 || parts.includes(item.sub_category ?? "")),
     );
     return Response.json({ total: found.length, items: found.slice(offset, offset + limit) });
@@ -91,8 +95,48 @@ function respond(url: URL, init?: RequestInit): Response {
       ...samples[index],
       tags: ["dusty"],
       corrected: ["bpm"],
-      collections: [],
+      collections: collected.includes(id) ? [1] : [],
     });
+  }
+  if (path.endsWith("/favorite")) {
+    if (path.includes("/3/"))
+      return Response.json({ detail: "The disk is full." }, { status: 500 });
+    samples = samples.map((item) =>
+      path.includes(`/${String(item.id)}/`)
+        ? { ...item, is_favorite: init?.method === "PUT" }
+        : item,
+    );
+    return new Response(null, { status: 204 });
+  }
+  if (path === "/api/collections" && init?.method === "POST") {
+    const { name } = JSON.parse(init.body as string) as { name: string };
+    if (collections.some((item) => item.name === name)) {
+      return Response.json(
+        { detail: "There already is a collection with that name." },
+        { status: 409 },
+      );
+    }
+    const created = { id: collections.length + 1, name, count: 0 };
+    collections = [...collections, created];
+    return Response.json(created, { status: 201 });
+  }
+  if (path === "/api/collections") return Response.json(collections);
+  const inside = /^\/api\/collections\/1\/samples\/(\d+)$/.exec(path)?.[1];
+  if (inside) {
+    collected = collected.filter((other) => other !== Number(inside));
+    if (init?.method === "PUT") collected.push(Number(inside));
+    collections = collections.map((item) => ({ ...item, count: collected.length }));
+    return new Response(null, { status: 204 });
+  }
+  if (path === "/api/collections/1") {
+    if (init?.method === "DELETE") {
+      collections = [];
+      return new Response(null, { status: 204 });
+    }
+    collections = [
+      { id: 1, count: collected.length, ...(JSON.parse(init?.body as string) as { name: string }) },
+    ];
+    return Response.json(collections[0]);
   }
   if (path === "/api/samples/tag-counts") return Response.json([{ value: "warm", count: 1 }]);
   if (path === "/api/samples/counts") return Response.json(counts);
@@ -127,6 +171,8 @@ beforeEach(() => {
   requests.length = 0;
   corrections.length = 0;
   imports = [];
+  collections = [];
+  collected = [];
   analysis = {
     state: "idle",
     error: null,
@@ -665,6 +711,90 @@ test("the list stays when a sound cannot be compared yet", async () => {
 
   expect(await screen.findByText(/This sound has not been analyzed yet/)).toBeTruthy();
   expect(screen.getByText("kick a.wav")).toBeTruthy();
+});
+
+test("hearts keep a sound under favorites, without playing it", async () => {
+  render(<App />);
+  const heart = await screen.findByLabelText("Favorite kick b.wav");
+  fireEvent.mouseDown(heart);
+  fireEvent.click(heart);
+  await waitFor(() => {
+    expect(heart.getAttribute("aria-pressed")).toBe("true");
+  });
+  expect(played).toEqual([]);
+
+  fireEvent.click(screen.getByText("Favorites"));
+  expect(await screen.findByText("1 sound")).toBeTruthy();
+  expect(screen.getByText("kick b.wav")).toBeTruthy();
+});
+
+test("a favorite that cannot be saved says why", async () => {
+  render(<App />);
+  const heart = await screen.findByLabelText("Favorite snare.wav");
+  fireEvent.click(heart);
+
+  expect(await screen.findByText(/The disk is full/)).toBeTruthy();
+  expect(heart.getAttribute("aria-pressed")).toBe("false");
+});
+
+test("collect puts a sound in a new collection, and takes it out", async () => {
+  render(<App />);
+  fireEvent.mouseDown(await screen.findByText("kick a.wav"));
+  fireEvent.click(screen.getByText("Collect"));
+  fireEvent.change(await screen.findByLabelText("New collection"), { target: { value: "Night" } });
+  fireEvent.click(screen.getByText("Create"));
+
+  const box = await screen.findByLabelText<HTMLInputElement>("Night");
+  await waitFor(() => {
+    expect(box.checked).toBe(true);
+  });
+  expect(collected).toEqual([1]);
+  fireEvent.click(box);
+  await waitFor(() => {
+    expect(box.checked).toBe(false);
+  });
+  expect(collected).toEqual([]);
+
+  press("Escape");
+  expect(screen.queryByLabelText("Add to collection")).toBeNull();
+});
+
+test("collections can be made, renamed and deleted", async () => {
+  render(<App />);
+  await screen.findByText("kick a.wav");
+  fireEvent.click(screen.getByText("Collections"));
+  fireEvent.click(await screen.findByText("+ New collection"));
+  fireEvent.change(screen.getByLabelText("Name of the new collection"), {
+    target: { value: "Night" },
+  });
+  fireEvent.click(screen.getByText("Create"));
+  expect(await screen.findByRole("heading", { name: "Night" })).toBeTruthy();
+  expect(await screen.findByText(/Nothing here yet/)).toBeTruthy();
+
+  fireEvent.click(screen.getByText("Rename"));
+  fireEvent.change(screen.getByLabelText("New name"), { target: { value: "Late" } });
+  fireEvent.click(screen.getByText("Save"));
+  expect(await screen.findByRole("heading", { name: "Late" })).toBeTruthy();
+
+  fireEvent.click(screen.getByText("Delete"));
+  fireEvent.click(screen.getByText("Delete the collection"));
+  expect(await screen.findByText(/Make your first one/)).toBeTruthy();
+  fireEvent.click(screen.getByText("All sounds"));
+  expect(await screen.findByText("3 sounds")).toBeTruthy();
+});
+
+test("a used collection name is refused", async () => {
+  collections = [{ id: 1, name: "Night", count: 0 }];
+  render(<App />);
+  await screen.findByText("kick a.wav");
+  fireEvent.click(screen.getByText("Collections"));
+  fireEvent.click(await screen.findByText("+ New collection"));
+  fireEvent.change(screen.getByLabelText("Name of the new collection"), {
+    target: { value: "Night" },
+  });
+  fireEvent.click(screen.getByText("Create"));
+
+  expect(await screen.findByText("There already is a collection with that name.")).toBeTruthy();
 });
 
 test("says so when the backend cannot be reached", async () => {

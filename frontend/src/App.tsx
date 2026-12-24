@@ -1,12 +1,15 @@
 import { useMemo, useState } from "react";
 import { AnalysisBar } from "./analysis/AnalysisBar";
 import { useAnalysis } from "./analysis/useAnalysis";
+import { CollectionBar } from "./collections/CollectionBar";
+import { useCollections } from "./collections/useCollections";
 import { ImportPanel } from "./imports/ImportPanel";
 import { useImports } from "./imports/useImports";
 import { type Filters, filtersInUse, NO_FILTERS, toQuery } from "./samples/filters";
 import { FilterSentence } from "./samples/FilterSentence";
 import { KindList } from "./samples/KindList";
 import { NoMatches } from "./samples/NoMatches";
+import { PlacePicker } from "./samples/PlacePicker";
 import { SampleList } from "./samples/SampleList";
 import { SearchBox } from "./samples/SearchBox";
 import { useCounts } from "./samples/useCounts";
@@ -31,7 +34,7 @@ export function App() {
   const { imports, running, error, refresh } = useImports();
   const tagging = useAnalysis(running);
   const [importsStarted, setImportsStarted] = useState(0);
-  const [corrections, setCorrections] = useState(0);
+  const [changes, setChanges] = useState(0);
   const hasNewSounds = imports.some((item) => item.status === "running" && item.files_added > 0);
   const libraryVersion = [importsStarted, running, hasNewSounds].join("/");
   const analyzed = tagging.analysis?.analyzed ?? 0;
@@ -44,8 +47,18 @@ export function App() {
       similar: null,
       search: settled.description ? "" : search,
     }),
-    `${libraryVersion}/${String(analyzed)}/${String(corrections)}`,
+    `${libraryVersion}/${String(analyzed)}/${String(changes)}`,
   );
+
+  const collected = useCollections(libraryVersion);
+  const { place } = filters;
+  const collection =
+    place.view === "collections"
+      ? collected.collections?.find(({ id }) => id === place.id)
+      : undefined;
+  const pickCollection = (id: number | null) => {
+    change({ place: { view: "collections", id } });
+  };
 
   return (
     <div className="flex h-screen">
@@ -72,13 +85,30 @@ export function App() {
       </aside>
       <main className="flex min-w-0 flex-1 flex-col">
         <div className="flex flex-col gap-3 px-5 pt-3.5">
-          <SearchBox filters={filters} onChange={change} />
+          <div className="flex gap-2">
+            <SearchBox filters={filters} onChange={change} />
+            <PlacePicker
+              view={place.view}
+              onPick={(view) => {
+                if (view === "collections") pickCollection(collected.collections?.[0]?.id ?? null);
+                else change({ place: { view } });
+              }}
+            />
+          </div>
+          {place.view === "collections" && collected.collections && (
+            <CollectionBar
+              collections={collected.collections}
+              picked={collection}
+              onPick={pickCollection}
+              onChange={collected.refresh}
+            />
+          )}
           <div className="flex items-center gap-3">
             <FilterSentence filters={filters} counts={counts} tags={tags} onChange={change} />
             {filtersInUse(filters).length > 0 && (
               <button
                 onClick={() => {
-                  setFilters(NO_FILTERS);
+                  setFilters({ ...NO_FILTERS, place });
                 }}
                 className="shrink-0 underline"
               >
@@ -102,28 +132,39 @@ export function App() {
             </p>
           )}
         </div>
-        {error && (
+        {(error ?? collected.error) && (
           <p role="alert" className="px-5 pt-3 text-red-400">
-            {error}
+            {error ?? collected.error}
           </p>
         )}
         <AnalysisBar analysis={tagging.analysis} error={tagging.error} onChange={tagging.update} />
         {/* A new key starts a fresh list: for each search or filter, when an import starts, when it
             has found its first sounds, and when it ends. Old answers are then never shown. */}
-        <SampleList
-          key={`${libraryVersion}/${query}`}
-          filters={query}
-          analyzed={analyzed}
-          tags={tags}
-          onCorrected={() => {
-            setCorrections((count) => count + 1);
-          }}
-          onFindSimilar={({ id, filename }) => {
-            change({ similar: { id, filename }, search: "", description: null });
-          }}
-        >
-          <NoMatches filters={settled} onChange={setFilters} />
-        </SampleList>
+        {place.view === "collections" && place.id === null ? (
+          <p className="px-5 py-10 text-soft">
+            Collections keep sounds together, for a track or a mood. Make your first one above.
+          </p>
+        ) : (
+          <SampleList
+            key={`${libraryVersion}/${query}`}
+            filters={query}
+            analyzed={analyzed}
+            tags={tags}
+            collections={collected.collections ?? []}
+            onCollect={async () => {
+              await collected.refresh();
+              setChanges((count) => count + 1);
+            }}
+            onChanged={() => {
+              setChanges((count) => count + 1);
+            }}
+            onFindSimilar={({ id, filename }) => {
+              change({ similar: { id, filename }, search: "", description: null });
+            }}
+          >
+            <NoMatches filters={settled} onChange={setFilters} />
+          </SampleList>
+        )}
       </main>
     </div>
   );

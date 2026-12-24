@@ -1,0 +1,147 @@
+import { useState } from "react";
+import {
+  type Collection,
+  createCollection,
+  deleteCollection,
+  errorMessage,
+  renameCollection,
+} from "../api/client";
+import { NameForm } from "./NameForm";
+
+interface Props {
+  collections: Collection[];
+  picked: Collection | undefined;
+  onPick: (id: number | null) => void;
+  /** Loads the collections again. */
+  onChange: () => Promise<void>;
+}
+
+const BUTTON = "h-9 rounded-lg px-3 whitespace-nowrap";
+
+/** Picks, makes, renames and deletes collections. */
+export function CollectionBar({ collections, picked, onPick, onChange }: Props) {
+  const [asking, setAsking] = useState<"create" | "rename" | "delete" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const ask = (question: typeof asking) => {
+    setError(null);
+    setAsking(asking === question ? null : question);
+  };
+
+  const remove = async ({ id }: Collection) => {
+    try {
+      await deleteCollection(id);
+      setAsking(null);
+      onPick(collections.find((other) => other.id !== id)?.id ?? null);
+      await onChange();
+    } catch (reason) {
+      setError(errorMessage(reason));
+    }
+  };
+
+  return (
+    <section aria-label="Your collections" className="flex flex-col gap-3">
+      <div className="flex max-h-29 flex-wrap gap-1.5 overflow-y-auto">
+        {collections.map(({ id, name, count }) => (
+          <button
+            key={id}
+            aria-pressed={id === picked?.id}
+            onClick={() => {
+              setAsking(null);
+              onPick(id);
+            }}
+            className={`${BUTTON} max-w-60 truncate font-semibold ${
+              id === picked?.id ? "bg-ink text-window" : "bg-raised hover:bg-selected"
+            }`}
+          >
+            {name} <span className="font-normal">{count.toLocaleString("en")}</span>
+          </button>
+        ))}
+        <button
+          aria-expanded={asking === "create"}
+          onClick={() => {
+            ask("create");
+          }}
+          className={`${BUTTON} border border-dashed border-[#a195b5]`}
+        >
+          + New collection
+        </button>
+      </div>
+      {asking === "create" && (
+        <div className="max-w-100">
+          <NameForm
+            label="Name of the new collection"
+            button="Create"
+            onSave={async (name) => {
+              const { id } = await createCollection(name);
+              await onChange();
+              setAsking(null);
+              onPick(id);
+            }}
+          />
+        </div>
+      )}
+      {picked && (
+        <div className="flex items-center gap-2">
+          <h2 className="min-w-0 truncate text-2xl font-bold">{picked.name}</h2>
+          <button
+            aria-expanded={asking === "rename"}
+            onClick={() => {
+              ask("rename");
+            }}
+            className={`${BUTTON} ml-auto bg-raised hover:bg-selected`}
+          >
+            Rename
+          </button>
+          <button
+            aria-expanded={asking === "delete"}
+            onClick={() => {
+              ask("delete");
+            }}
+            className={`${BUTTON} bg-raised hover:bg-selected`}
+          >
+            Delete
+          </button>
+        </div>
+      )}
+      {picked && asking === "rename" && (
+        <div className="max-w-100">
+          <NameForm
+            label="New name"
+            name={picked.name}
+            button="Save"
+            onSave={async (name) => {
+              await renameCollection(picked.id, name);
+              await onChange();
+              setAsking(null);
+            }}
+          />
+        </div>
+      )}
+      {picked && asking === "delete" && (
+        <div className="flex flex-wrap items-center gap-2">
+          <p>Delete “{picked.name}”? Its sounds stay in your library.</p>
+          <button
+            onClick={() => void remove(picked)}
+            className={`${BUTTON} bg-ink font-semibold text-window`}
+          >
+            Delete the collection
+          </button>
+          <button
+            onClick={() => {
+              setAsking(null);
+            }}
+            className={`${BUTTON} bg-raised hover:bg-selected`}
+          >
+            Keep it
+          </button>
+        </div>
+      )}
+      {error && (
+        <p role="alert" className="text-red-400">
+          {error}
+        </p>
+      )}
+    </section>
+  );
+}
