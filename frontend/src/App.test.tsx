@@ -432,9 +432,14 @@ test("when nothing matches, removing a filter that helps is suggested", async ()
   samples = [sample(1, "kick.wav", { key: "C major" })];
   counts.key = [{ value: "A minor", count: 1 }];
   render(<App />);
-  await screen.findByRole("option", { name: "A minor" });
+  // The project's key has the same option before the counts are here.
+  await within(await screen.findByLabelText("Key")).findByRole("option", { name: "A minor" });
 
   fireEvent.change(screen.getByLabelText("Search"), { target: { value: "kick" } });
+  // The search starts after a pause, and would replace a suggestion that is already here.
+  await waitFor(() => {
+    expect(requests.some((request) => request.includes("q=kick"))).toBe(true);
+  });
   fireEvent.change(screen.getByLabelText("Key"), { target: { value: "A minor" } });
   const suggestion = await screen.findByRole("button", {
     name: "Key: A minor Remove, and see 1 sound",
