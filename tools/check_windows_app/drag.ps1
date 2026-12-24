@@ -1,0 +1,65 @@
+# Drags one row of the app onto a plain Windows drop target with real mouse input, and prints the
+# path of the file that landed. FL Studio itself is tested by hand.
+param([int]$AppId, [int]$X, [int]$Y, [string]$DropLog, [switch]$Cancel, [switch]$DropTarget)
+
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+
+if ($DropTarget) {
+    $form = New-Object Windows.Forms.Form -Property @{
+        Text = 'Drop target'; StartPosition = 'Manual'; Left = 700; Top = 40
+        Width = 300; Height = 300; AllowDrop = $true; TopMost = $true
+    }
+    $form.Add_DragEnter({ $_.Effect = 'Copy' })
+    $form.Add_DragDrop({ $_.Data.GetData('FileDrop') | Set-Content $DropLog -Encoding UTF8 })
+    [void]$form.ShowDialog()
+    exit
+}
+
+Add-Type @'
+using System;
+using System.Runtime.InteropServices;
+public static class Native {
+    [StructLayout(LayoutKind.Sequential)] public struct Point { public int X, Y; }
+    [DllImport("user32.dll")] public static extern void mouse_event(uint flags, int x, int y, uint data, UIntPtr extra);
+    [DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);
+    [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr window, int x, int y, int width, int height, bool repaint);
+    [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr window, ref Point point);
+}
+'@
+
+function Move-Mouse([int]$ToX, [int]$ToY) {
+    $from = [Windows.Forms.Cursor]::Position
+    foreach ($step in 0..20) {
+        $position = New-Object Drawing.Point ([int]($from.X + ($ToX - $from.X) * $step / 20)), ([int]($from.Y + ($ToY - $from.Y) * $step / 20))
+        [Windows.Forms.Cursor]::Position = $position
+        # A zero-length move makes Windows report the new position as mouse input.
+        [Native]::mouse_event(0x0001, 0, 0, 0, [UIntPtr]::Zero)
+        Start-Sleep -Milliseconds 30
+    }
+}
+
+Remove-Item $DropLog -ErrorAction SilentlyContinue
+$window = (Get-Process -Id $AppId).MainWindowHandle
+[void][Native]::MoveWindow($window, 10, 40, 680, 700, $true)
+$start = New-Object Native+Point -Property @{ X = $X; Y = $Y }
+[void][Native]::ClientToScreen($window, [ref]$start)
+$target = Start-Process powershell -PassThru -NoNewWindow -ArgumentList '-STA', '-ExecutionPolicy', 'Bypass', '-File', $PSCommandPath, '-DropLog', "`"$DropLog`"", '-DropTarget'
+try {
+    Start-Sleep -Seconds 4
+    Move-Mouse $start.X $start.Y
+    [Native]::mouse_event(0x0002, 0, 0, 0, [UIntPtr]::Zero)
+    Move-Mouse 850 200
+    Start-Sleep -Milliseconds 500
+    if ($Cancel) {
+        [Native]::keybd_event(0x1B, 1, 0, [UIntPtr]::Zero)
+        Start-Sleep -Milliseconds 100
+        [Native]::keybd_event(0x1B, 1, 2, [UIntPtr]::Zero)
+        Start-Sleep -Milliseconds 500
+    }
+    [Native]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero)
+    Start-Sleep -Seconds 1
+    if (-not (Get-Process -Id $AppId).Responding) { throw 'The app stopped responding' }
+} finally {
+    Stop-Process $target
+}
