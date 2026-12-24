@@ -2141,6 +2141,63 @@
           }
         }
       }
+    },
+    "/api/fl-studio/folder": {
+      "get": {
+        "summary": "Read Folder",
+        "operationId": "read_folder_api_fl_studio_folder_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopyFolder"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/fl-studio/copies": {
+      "post": {
+        "summary": "Copy To Folder",
+        "description": "Copy a collection's new sounds. Files that were copied before are never changed.",
+        "operationId": "copy_to_folder_api_fl_studio_copies_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CopyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopyReport"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2278,6 +2335,93 @@
           "name"
         ],
         "title": "CollectionName"
+      },
+      "CopyFailure": {
+        "properties": {
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "error": {
+            "type": "string",
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "filename",
+          "error"
+        ],
+        "title": "CopyFailure"
+      },
+      "CopyFolder": {
+        "properties": {
+          "folder": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Folder"
+          }
+        },
+        "type": "object",
+        "required": [
+          "folder"
+        ],
+        "title": "CopyFolder"
+      },
+      "CopyReport": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "copied": {
+            "type": "integer",
+            "title": "Copied"
+          },
+          "already_there": {
+            "type": "integer",
+            "title": "Already There"
+          },
+          "failed": {
+            "items": {
+              "$ref": "#/components/schemas/CopyFailure"
+            },
+            "type": "array",
+            "title": "Failed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "path",
+          "copied",
+          "already_there",
+          "failed"
+        ],
+        "title": "CopyReport"
+      },
+      "CopyRequest": {
+        "properties": {
+          "collection_id": {
+            "type": "integer",
+            "title": "Collection Id"
+          },
+          "folder": {
+            "type": "string",
+            "title": "Folder"
+          }
+        },
+        "type": "object",
+        "required": [
+          "collection_id",
+          "folder"
+        ],
+        "title": "CopyRequest"
       },
       "Correction": {
         "properties": {

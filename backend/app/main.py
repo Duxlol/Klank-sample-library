@@ -6,7 +6,7 @@ from starlette.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.analysis.runner import AnalysisRunner, worker_command
-from app.api import analysis, collections, health, imports, samples
+from app.api import analysis, collections, fl_studio, health, imports, samples
 from app.db.database import connect, migrate
 from app.ingest.runner import ImportRunner
 from app.search.descriptions import DescriptionReader
@@ -49,3 +49,4 @@ app.include_router(samples.router, prefix="/api")
 app.include_router(imports.router, prefix="/api")
 app.include_router(collections.router, prefix="/api")
 app.include_router(analysis.router, prefix="/api")
+app.include_router(fl_studio.router, prefix="/api")

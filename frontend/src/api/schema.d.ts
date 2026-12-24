@@ -413,6 +413,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/fl-studio/folder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Folder */
+        get: operations["read_folder_api_fl_studio_folder_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/fl-studio/copies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Copy To Folder
+         * @description Copy a collection's new sounds. Files that were copied before are never changed.
+         */
+        post: operations["copy_to_folder_api_fl_studio_copies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -459,6 +496,36 @@ export interface components {
         CollectionName: {
             /** Name */
             name: string;
+        };
+        /** CopyFailure */
+        CopyFailure: {
+            /** Filename */
+            filename: string;
+            /** Error */
+            error: string;
+        };
+        /** CopyFolder */
+        CopyFolder: {
+            /** Folder */
+            folder: string | null;
+        };
+        /** CopyReport */
+        CopyReport: {
+            /** Path */
+            path: string;
+            /** Copied */
+            copied: number;
+            /** Already There */
+            already_there: number;
+            /** Failed */
+            failed: components["schemas"]["CopyFailure"][];
+        };
+        /** CopyRequest */
+        CopyRequest: {
+            /** Collection Id */
+            collection_id: number;
+            /** Folder */
+            folder: string;
         };
         /**
          * Correction
@@ -1611,6 +1678,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnalysisStatus"];
+                };
+            };
+        };
+    };
+    read_folder_api_fl_studio_folder_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CopyFolder"];
+                };
+            };
+        };
+    };
+    copy_to_folder_api_fl_studio_copies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CopyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CopyReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
