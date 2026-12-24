@@ -9,14 +9,14 @@ from app.analysis.runner import AnalysisRunner, worker_command
 from app.api import analysis, health, imports, samples
 from app.db.database import connect, migrate
 from app.ingest.runner import ImportRunner
-from app.settings import analysis_enabled, database_path, models_dir
+from app.settings import analysis_enabled, database_path, model_dir
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     with closing(connect(database_path())) as connection:
         migrate(connection)
-    analyzer = AnalysisRunner(database_path(), worker_command(database_path(), models_dir()))
+    analyzer = AnalysisRunner(database_path(), worker_command(database_path(), model_dir()))
     if not analysis_enabled():
         analyzer.pause()
     importer = ImportRunner(database_path(), on_end=analyzer.sounds_added)

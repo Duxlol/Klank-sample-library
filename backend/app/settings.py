@@ -17,7 +17,7 @@ def preview_cache_dir() -> Path:
     return data_dir() / "previews"
 
 
-def models_dir() -> Path:
+def model_dir() -> Path:
     return data_dir() / "models"
 
 

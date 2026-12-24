@@ -14,12 +14,11 @@ from app.db.database import connect
 
 State = Literal["idle", "running", "paused", "failed"]
 
-# Without a window of its own, and only using what other programs leave over. Windows only.
-LOW_PRIORITY = (
-    subprocess.BELOW_NORMAL_PRIORITY_CLASS | subprocess.CREATE_NO_WINDOW
-    if sys.platform == "win32"
-    else 0
-)
+if sys.platform == "win32":
+    # No window of its own, and only the computing time that other programs leave over.
+    LOW_PRIORITY = subprocess.BELOW_NORMAL_PRIORITY_CLASS | subprocess.CREATE_NO_WINDOW
+else:
+    LOW_PRIORITY = 0
 
 
 @dataclass(frozen=True)
