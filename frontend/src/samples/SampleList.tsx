@@ -268,7 +268,7 @@ function isControl(target: EventTarget | null): boolean {
 
 function summary(total: number | null, notCompared: number, filters: string): string {
   if (total === null) return "Loading…";
-  if (total === 0 && !filters) return "Add a folder to begin.";
+  if (total === 0 && !filters) return "No sounds yet.";
   const sounds = total === 1 ? "1 sound" : `${total.toLocaleString("en")} sounds`;
   const params = new URLSearchParams(filters);
   const description = params.get("description");

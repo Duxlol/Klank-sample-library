@@ -1,35 +1,18 @@
-import { useState } from "react";
-import { errorMessage, type Import, startImport, stopImport } from "../api/client";
+import { type Import, startImport, stopImport } from "../api/client";
 import { FailureList } from "./FailureList";
 import { FolderChooser } from "./FolderChooser";
 
 interface Props {
   imports: Import[];
   running: boolean;
-  onChange: () => Promise<void>;
+  problem: string | null;
+  onRun: (action: () => Promise<Import | null>) => Promise<void>;
 }
 
 const SMALL_BUTTON =
   "shrink-0 rounded-md bg-raised px-2 py-0.5 hover:bg-selected disabled:opacity-50";
 
-export function ImportPanel({ imports, running, onChange }: Props) {
-  const [error, setError] = useState<string | null>(null);
-
-  const run = async (action: () => Promise<Import | null>) => {
-    try {
-      await action();
-      setError(null);
-    } catch (reason) {
-      setError(errorMessage(reason));
-    }
-    await onChange();
-  };
-
-  const importChosen = async (choice: Promise<string | null>) => {
-    const folder = await choice;
-    return folder === null ? null : startImport(folder);
-  };
-
+export function ImportPanel({ imports, running, problem, onRun }: Props) {
   return (
     <section aria-label="Folders" className="flex min-h-0 flex-col gap-2 text-sm">
       <ul className="max-h-28 overflow-y-auto">
@@ -42,7 +25,7 @@ export function ImportPanel({ imports, running, onChange }: Props) {
               {item.status === "running" ? (
                 <button
                   className={SMALL_BUTTON}
-                  onClick={() => void run(() => stopImport(item.id))}
+                  onClick={() => void onRun(() => stopImport(item.id))}
                 >
                   Stop
                 </button>
@@ -50,7 +33,7 @@ export function ImportPanel({ imports, running, onChange }: Props) {
                 <button
                   className={SMALL_BUTTON}
                   disabled={running}
-                  onClick={() => void run(() => startImport(item.folder))}
+                  onClick={() => void onRun(() => startImport(item.folder))}
                 >
                   {item.status === "stopped" ? "Continue" : "Update"}
                 </button>
@@ -63,18 +46,25 @@ export function ImportPanel({ imports, running, onChange }: Props) {
           </li>
         ))}
       </ul>
-      {error && (
+      {problem && (
         <p role="alert" className="px-3 text-red-400">
-          {error}
+          {problem}
         </p>
       )}
       <FolderChooser
+        label="Add a folder"
         className="h-11 w-full rounded-xl bg-field text-base font-semibold hover:bg-raised disabled:opacity-50"
         disabled={running}
-        onChoose={(choice) => void run(() => importChosen(choice))}
+        onChoose={(choice) => void onRun(() => startChosen(choice))}
       />
     </section>
   );
+}
+
+/** Imports the chosen folder. The choice is null when it was cancelled. */
+export async function startChosen(choice: Promise<string | null>): Promise<Import | null> {
+  const folder = await choice;
+  return folder === null ? null : startImport(folder);
 }
 
 function folderName(path: string): string {

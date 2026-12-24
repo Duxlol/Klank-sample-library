@@ -1,0 +1,110 @@
+import { type ReactNode, useState } from "react";
+import { FolderChooser } from "./imports/FolderChooser";
+
+function Screen({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex h-screen">
+      <aside className="w-56 shrink-0 bg-sidebar px-2.5">
+        <h1 className="px-3 pt-5.5 text-lg font-bold">Sample Library</h1>
+      </aside>
+      <main className="flex min-w-0 flex-1 flex-col items-start justify-center gap-4 px-14">
+        {children}
+      </main>
+    </div>
+  );
+}
+
+const TITLE = "text-3xl font-bold";
+const TEXT = "max-w-130 text-soft";
+const MAIN_BUTTON = "h-12 rounded-xl bg-ink px-6 font-bold text-window disabled:opacity-50";
+
+export function Opening() {
+  return (
+    <Screen>
+      <p role="status" className="text-xl text-soft">
+        Opening your library…
+      </p>
+    </Screen>
+  );
+}
+
+interface EmptyLibraryProps {
+  problem: string | null;
+  onChoose: (folder: Promise<string | null>) => void;
+}
+
+export function EmptyLibrary({ problem, onChoose }: EmptyLibraryProps) {
+  return (
+    <Screen>
+      <h2 className={TITLE}>Add your first folder of sounds</h2>
+      <p className={TEXT}>
+        The app listens to each sound and sorts it by kind, tempo and key. Your files stay where
+        they are and are never changed.
+      </p>
+      <FolderChooser
+        label="Choose a folder"
+        className={MAIN_BUTTON}
+        disabled={false}
+        onChoose={onChoose}
+      />
+      {problem && (
+        <p role="alert" className="text-red-400">
+          {problem}
+        </p>
+      )}
+      <p className={TEXT}>
+        You can also drop a folder anywhere in this window. WAV, AIFF, FLAC, MP3 and OGG all work.
+      </p>
+    </Screen>
+  );
+}
+
+interface NotOpenedProps {
+  error: string;
+  /** Left out when only a restart of the app can help. */
+  onRetry?: () => void;
+}
+
+export function NotOpened({ error, onRetry }: NotOpenedProps) {
+  const [copied, setCopied] = useState<string | null>(null);
+
+  const copy = () => {
+    const details = [error, new Date().toISOString(), navigator.userAgent].join("\n");
+    navigator.clipboard
+      .writeText(details)
+      .then(() => {
+        setCopied("Copied.");
+      })
+      .catch(() => {
+        setCopied("The details could not be copied. You can select the text above instead.");
+      });
+  };
+
+  return (
+    <Screen>
+      <h2 className={TITLE}>Your library did not open</h2>
+      <p className={TEXT}>
+        The part of the app that reads your sounds stopped working. Your audio files have not been
+        touched.
+      </p>
+      <p role="alert" className="max-w-130 break-words text-red-400 select-text">
+        {error}
+      </p>
+      <div className="flex items-center gap-2">
+        {onRetry && (
+          <button onClick={onRetry} className={MAIN_BUTTON}>
+            Try again
+          </button>
+        )}
+        <button onClick={copy} className="h-12 rounded-xl bg-raised px-6 hover:bg-selected">
+          Copy error details
+        </button>
+      </div>
+      <p role="status">{copied}</p>
+      <p className={TEXT}>
+        {onRetry ? "If it happens again, restart the app." : "Close the app and start it again."}{" "}
+        The error details help to find the cause.
+      </p>
+    </Screen>
+  );
+}

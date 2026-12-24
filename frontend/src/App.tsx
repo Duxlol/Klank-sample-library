@@ -1,9 +1,12 @@
 import { useMemo, useState } from "react";
+import { type Import, startImport } from "./api/client";
 import { AnalysisBar } from "./analysis/AnalysisBar";
 import { useAnalysis } from "./analysis/useAnalysis";
 import { CollectionBar } from "./collections/CollectionBar";
 import { useCollections } from "./collections/useCollections";
-import { ImportPanel } from "./imports/ImportPanel";
+import { ImportPanel, startChosen } from "./imports/ImportPanel";
+import { ImportProgress } from "./imports/ImportProgress";
+import { useFolderDrop } from "./imports/useFolderDrop";
 import { useImports } from "./imports/useImports";
 import { type Filters, filtersInUse, NO_FILTERS, toQuery } from "./samples/filters";
 import { FilterSentence } from "./samples/FilterSentence";
@@ -13,11 +16,49 @@ import { PlacePicker } from "./samples/PlacePicker";
 import { SampleList } from "./samples/SampleList";
 import { SearchBox } from "./samples/SearchBox";
 import { useCounts } from "./samples/useCounts";
+import { EmptyLibrary, NotOpened, Opening } from "./Screens";
 import { useDebounced } from "./useDebounced";
 
 const TYPING_PAUSE_MS = 150;
 
 export function App() {
+  const folders = useImports();
+  const { imports, error, refresh, problem, run } = folders;
+  const dropping = useFolderDrop((paths) => {
+    void run(() => {
+      const [folder, another] = paths;
+      if (!folder || another) throw new Error("Drop one folder at a time.");
+      return startImport(folder);
+    });
+  });
+
+  let content;
+  if (imports === null) {
+    content = error ? <NotOpened error={error} onRetry={() => void refresh()} /> : <Opening />;
+  } else if (imports.length === 0) {
+    content = (
+      <EmptyLibrary problem={problem} onChoose={(choice) => void run(() => startChosen(choice))} />
+    );
+  } else {
+    content = <Library {...folders} imports={imports} />;
+  }
+  return (
+    <>
+      {content}
+      {dropping && (
+        <div className="fixed inset-3 z-20 grid place-items-center rounded-2xl border-2 border-dashed border-ink bg-window/90 text-2xl font-bold">
+          Drop the folder to add its sounds
+        </div>
+      )}
+    </>
+  );
+}
+
+interface LibraryProps extends Omit<ReturnType<typeof useImports>, "refresh"> {
+  imports: Import[];
+}
+
+function Library({ imports, running, error, problem, run, started }: LibraryProps) {
   const [filters, setFilters] = useState(NO_FILTERS);
   const search = useDebounced(filters.search, TYPING_PAUSE_MS);
   const bpmMin = useDebounced(filters.bpmMin, TYPING_PAUSE_MS);
@@ -31,12 +72,10 @@ export function App() {
     setFilters((current) => ({ ...current, ...changes }));
   };
 
-  const { imports, running, error, refresh } = useImports();
   const tagging = useAnalysis(running);
-  const [importsStarted, setImportsStarted] = useState(0);
   const [changes, setChanges] = useState(0);
   const hasNewSounds = imports.some((item) => item.status === "running" && item.files_added > 0);
-  const libraryVersion = [importsStarted, running, hasNewSounds].join("/");
+  const libraryVersion = [started, running, hasNewSounds].join("/");
   const analyzed = tagging.analysis?.analyzed ?? 0;
   // The sidebar shows what every kind would give, so the picked kind is left out.
   const { counts, tags } = useCounts(
@@ -73,14 +112,7 @@ export function App() {
           }}
         />
         <div className="mt-3">
-          <ImportPanel
-            imports={imports}
-            running={running}
-            onChange={async () => {
-              await refresh();
-              setImportsStarted((count) => count + 1);
-            }}
-          />
+          <ImportPanel imports={imports} running={running} problem={problem} onRun={run} />
         </div>
       </aside>
       <main className="flex min-w-0 flex-1 flex-col">
@@ -137,6 +169,11 @@ export function App() {
             {error ?? collected.error}
           </p>
         )}
+        {imports
+          .filter(({ status }) => status === "running")
+          .map((item) => (
+            <ImportProgress key={item.id} item={item} />
+          ))}
         <AnalysisBar analysis={tagging.analysis} error={tagging.error} onChange={tagging.update} />
         {/* A new key starts a fresh list: for each search or filter, when an import starts, when it
             has found its first sounds, and when it ends. Old answers are then never shown. */}

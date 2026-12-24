@@ -1,9 +1,22 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { AnalysisStatus, Collection, FilterCounts, Import, Sample } from "./api/client";
 import { App } from "./App";
 
 const openFolderWindow = vi.hoisted(() => vi.fn<() => Promise<string | null>>());
+interface DropEvent {
+  payload: { type: string; paths: string[] };
+}
+let dropOnWindow: (event: DropEvent) => void;
+vi.mock("@tauri-apps/api/webview", () => ({
+  getCurrentWebview: () => ({
+    onDragDropEvent: (listener: typeof dropOnWindow) => {
+      dropOnWindow = listener;
+      return Promise.resolve(vi.fn());
+    },
+  }),
+}));
+
 vi.mock("@tauri-apps/plugin-dialog", () => ({ open: openFolderWindow }));
 
 const played: string[] = [];
@@ -170,7 +183,7 @@ beforeEach(() => {
   played.length = 0;
   requests.length = 0;
   corrections.length = 0;
-  imports = [];
+  imports = [folder({})];
   collections = [];
   collected = [];
   analysis = {
@@ -354,7 +367,7 @@ test("typing sends one search, after a pause", async () => {
 
 test("enter sorts by the description, and typing searches names again", async () => {
   render(<App />);
-  const box = screen.getByLabelText("Search");
+  const box = await screen.findByLabelText("Search");
   await screen.findByText("snare.wav");
 
   fireEvent.change(box, { target: { value: "dusty snare" } });
@@ -489,6 +502,12 @@ test("dragging a sound in the desktop app drags its original file", async () => 
   expect(invoke.mock.calls[0]?.[0]).toBe("plugin:drag|start_drag");
   expect(invoke.mock.calls[0]?.[1].item).toEqual(["D:\\Pack\\kick.wav"]);
 
+  // Letting go over this window is not a request to import the sound.
+  act(() => {
+    dropOnWindow({ payload: { type: "enter", paths: ["D:\\Pack\\kick.wav"] } });
+  });
+  expect(screen.queryByText("Drop the folder to add its sounds")).toBeNull();
+
   invoke.mockRejectedValueOnce("no such file");
   fireEvent.dragStart(row);
   expect(await screen.findByText("The sound could not be dragged: no such file")).toBeTruthy();
@@ -602,12 +621,15 @@ test("progress updates until the import ends, and a stopped one can continue", a
   imports = [folder({ status: "running", files_done: 4, files_added: 4 })];
   render(<App />);
   await screen.findByText("4 of 10 files");
+  expect(screen.getByText("Adding D:\\Pack")).toBeTruthy();
+  expect(screen.getByText("Files checked: 4 of 10")).toBeTruthy();
   expect(screen.getByRole("button", { name: "Stop" })).toBeTruthy();
 
   imports = [folder({ status: "stopped", files_done: 6 })];
 
   await waitFor(() => screen.getByText("Stopped at 6 of 10 files"), { timeout: 2000 });
   expect(screen.getByRole("button", { name: "Continue" })).toBeTruthy();
+  expect(screen.queryByText("Adding D:\\Pack")).toBeNull();
 });
 
 test("tags appear in the list while sounds are analyzed, and the selection stays", async () => {
@@ -800,5 +822,58 @@ test("a used collection name is refused", async () => {
 test("says so when the backend cannot be reached", async () => {
   vi.stubGlobal("fetch", () => Promise.reject(new TypeError("Failed to fetch")));
   render(<App />);
-  expect((await screen.findByRole("alert")).textContent).toBe("The backend is not running.");
+  expect(await screen.findByText("Your library did not open")).toBeTruthy();
+  expect(screen.getByRole("alert").textContent).toBe("The backend is not running.");
+});
+
+test("the error details can be copied, and trying again opens the library", async () => {
+  const working = fetch;
+  vi.stubGlobal("fetch", () => Promise.reject(new TypeError("Failed to fetch")));
+  const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue();
+  vi.stubGlobal("navigator", { userAgent: "Test", clipboard: { writeText } });
+  render(<App />);
+  fireEvent.click(await screen.findByText("Copy error details"));
+  expect(await screen.findByText("Copied.")).toBeTruthy();
+  expect(writeText.mock.calls[0]?.[0]).toContain("The backend is not running.");
+
+  vi.stubGlobal("fetch", working);
+  fireEvent.click(screen.getByText("Try again"));
+  expect(await screen.findByText("kick a.wav")).toBeTruthy();
+});
+
+test("an empty library asks for the first folder", async () => {
+  imports = [];
+  render(<App />);
+  expect(screen.getByText("Opening your library…")).toBeTruthy();
+  expect(await screen.findByText("Add your first folder of sounds")).toBeTruthy();
+
+  const path = screen.getByLabelText("Folder to import");
+  fireEvent.change(path, { target: { value: "D:\\Nowhere" } });
+  fireEvent.click(screen.getByRole("button", { name: "Add" }));
+  expect((await screen.findByRole("alert")).textContent).toBe("Choose a folder that exists.");
+
+  fireEvent.change(path, { target: { value: "D:\\New" } });
+  fireEvent.click(screen.getByRole("button", { name: "Add" }));
+  expect(await screen.findByText("new kick.wav")).toBeTruthy();
+});
+
+test("a folder dropped on the window is imported", async () => {
+  vi.stubGlobal("isTauri", true);
+  render(<App />);
+  await screen.findByText("kick a.wav");
+
+  act(() => {
+    dropOnWindow({ payload: { type: "enter", paths: ["D:\\New"] } });
+  });
+  expect(screen.getByText("Drop the folder to add its sounds")).toBeTruthy();
+  act(() => {
+    dropOnWindow({ payload: { type: "drop", paths: ["D:\\New", "D:\\Other"] } });
+  });
+  expect(screen.queryByText("Drop the folder to add its sounds")).toBeNull();
+  expect((await screen.findByRole("alert")).textContent).toBe("Drop one folder at a time.");
+
+  act(() => {
+    dropOnWindow({ payload: { type: "drop", paths: ["D:\\New"] } });
+  });
+  expect(await screen.findByText("new kick.wav")).toBeTruthy();
 });

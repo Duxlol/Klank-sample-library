@@ -16,6 +16,25 @@
 }
 
 @layer base {
+  /* The browser's own bar is green. This app only runs in Chromium windows. */
+  progress {
+    appearance: none;
+  }
+
+  progress::-webkit-progress-bar {
+    border-radius: 99px;
+    background: var(--color-raised);
+  }
+
+  progress::-webkit-progress-value {
+    border-radius: 99px;
+    background: var(--color-ink);
+  }
+
+  progress:indeterminate {
+    animation: var(--animate-pulse);
+  }
+
   :root {
     color-scheme: dark;
   }

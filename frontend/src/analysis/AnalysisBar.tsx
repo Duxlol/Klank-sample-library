@@ -23,6 +23,14 @@ export function AnalysisBar({ analysis, error, onChange }: Props) {
       >
         {error ?? describe(analysis)}
       </span>
+      {state === "running" && analysis.downloaded_bytes === null && waiting > 0 && (
+        <progress
+          aria-label="Sounds tagged"
+          value={analysis.analyzed + failed}
+          max={analysis.analyzed + failed + waiting}
+          className="h-1.5 w-40"
+        />
+      )}
       {state === "running" && (
         <button className={BUTTON} onClick={() => void onChange(pauseAnalysis())}>
           Pause

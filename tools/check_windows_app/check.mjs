@@ -72,9 +72,9 @@ const before = new Set(userFolders());
 let app = startApp();
 let window = await connect();
 try {
-  await waitFor("the empty library", () => window.shows("Add a folder to begin."));
+  await waitFor("the empty library", () => window.shows("Add your first folder of sounds"));
 
-  await window.click("Add a folder");
+  await window.click("Choose a folder");
   await sleep(3000);
   await window.screenshot(path.join(screenshotFolder, "1-empty.png"));
   sendKeys(soundFolder);
