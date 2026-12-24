@@ -37,7 +37,13 @@ class Sample(BaseModel):
     sample_type: SampleType
     bpm: float | None
     key: str | None
+    # A guess that may well be wrong. Never true for the user's own values.
+    category_unsure: bool
+    bpm_unsure: bool
+    key_unsure: bool
     is_favorite: bool
+    loudness: float | None
+    """In LUFS. Empty until the sound is analyzed, and for a silent one."""
 
 
 class SampleDetails(Sample):
@@ -146,6 +152,15 @@ def correct_sample(sample_id: int, correction: Correction, database: Database) -
     except InvalidCorrectionError as error:
         raise HTTPException(422, str(error)) from error
     return _details_or_404(database, sample_id)
+
+
+@router.delete("/{sample_id}", status_code=204)
+def remove_missing_sample(sample_id: int, database: Database) -> None:
+    """Forget a sound whose file is gone, with its tags. Never touches a file."""
+    if not _details_or_404(database, sample_id).is_missing or find_file(database, sample_id):
+        raise HTTPException(409, "The file of this sound is still there.")
+    with database:
+        database.execute("DELETE FROM samples WHERE id = ?", (sample_id,))
 
 
 @router.put("/{sample_id}/favorite", status_code=204)

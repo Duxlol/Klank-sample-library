@@ -1,0 +1,59 @@
+import { useState } from "react";
+import { errorMessage } from "../api/client";
+
+interface Props {
+  label: string;
+  name?: string;
+  button: string;
+  /** Throws when the name cannot be used. */
+  onSave: (name: string) => Promise<void>;
+}
+
+/** Asks for the name of a collection. */
+export function NameForm({ label, name: first = "", button, onSave }: Props) {
+  const [name, setName] = useState(first);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      await onSave(name.trim());
+      setError(null);
+      setName("");
+    } catch (reason) {
+      setError(errorMessage(reason));
+    }
+    setSaving(false);
+  };
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        void save();
+      }}
+      className="flex flex-col gap-1"
+    >
+      <div className="flex gap-2">
+        <input
+          aria-label={label}
+          placeholder={label}
+          maxLength={100}
+          value={name}
+          onChange={(event) => {
+            setName(event.target.value);
+          }}
+          className="h-9 min-w-0 flex-1 rounded-lg bg-field px-3 text-white placeholder:text-soft"
+        />
+        <button
+          disabled={saving || !name.trim()}
+          className="h-9 rounded-lg bg-raised px-3 font-semibold text-ink hover:bg-selected disabled:opacity-50"
+        >
+          {button}
+        </button>
+      </div>
+      {error && <p role="alert">{error}</p>}
+    </form>
+  );
+}

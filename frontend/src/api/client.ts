@@ -1,7 +1,11 @@
 import type { components } from "./schema";
 
 export type Sample = components["schemas"]["Sample"];
-export type SamplePage = components["schemas"]["SamplePage"];
+export type SampleDetails = components["schemas"]["SampleDetails"];
+export type Correction = Partial<components["schemas"]["Correction"]>;
+export type SamplePage = components["schemas"]["SamplePage"] &
+  Partial<components["schemas"]["RankedPage"]>;
+export type Collection = components["schemas"]["Collection"];
 export type Credit = components["schemas"]["Credit"];
 export type Import = components["schemas"]["Import"];
 export type ImportFailure = components["schemas"]["ImportFailure"];
@@ -20,13 +24,72 @@ export function audioUrl(sampleId: number): string {
   return `${backendUrl}/api/samples/${String(sampleId)}/audio`;
 }
 
-/** The filters are written as in a web address, such as "q=dusty&category=Drums". */
+/**
+ * The filters are written as in a web address, such as "q=dusty&category=Drums".
+ * "similar" is the id of the sound to compare with.
+ */
 export function fetchSamples(filters: string, limit: number, offset: number, signal: AbortSignal) {
   const params = new URLSearchParams(filters);
   params.set("limit", String(limit));
   params.set("offset", String(offset));
-  const path = params.has("description") ? "/api/samples/by-description" : "/api/samples";
+  const similar = params.get("similar");
+  params.delete("similar");
+  let path = "/api/samples";
+  if (similar) path = `/api/samples/${similar}/similar`;
+  else if (params.has("description")) path = "/api/samples/by-description";
   return fetchJson<SamplePage>(`${path}?${params.toString()}`, { signal });
+}
+
+export function fetchDetails(sampleId: number, signal: AbortSignal) {
+  return fetchJson<SampleDetails>(`/api/samples/${String(sampleId)}`, { signal });
+}
+
+export function correctSample(sampleId: number, correction: Correction) {
+  return fetchJson<SampleDetails>(`/api/samples/${String(sampleId)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(correction),
+  });
+}
+
+export async function removeMissingSample(sampleId: number) {
+  await request(`/api/samples/${String(sampleId)}`, { method: "DELETE" });
+}
+
+export async function setFavorite(sampleId: number, favorite: boolean) {
+  await request(`/api/samples/${String(sampleId)}/favorite`, {
+    method: favorite ? "PUT" : "DELETE",
+  });
+}
+
+export function fetchCollections() {
+  return fetchJson<Collection[]>("/api/collections");
+}
+
+export function createCollection(name: string) {
+  return fetchJson<Collection>("/api/collections", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name }),
+  });
+}
+
+export function renameCollection(collectionId: number, name: string) {
+  return fetchJson<Collection>(`/api/collections/${String(collectionId)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name }),
+  });
+}
+
+export async function deleteCollection(collectionId: number) {
+  await request(`/api/collections/${String(collectionId)}`, { method: "DELETE" });
+}
+
+export async function setInCollection(collectionId: number, sampleId: number, inside: boolean) {
+  await request(`/api/collections/${String(collectionId)}/samples/${String(sampleId)}`, {
+    method: inside ? "PUT" : "DELETE",
+  });
 }
 
 export function fetchCounts(filters: string, signal: AbortSignal) {

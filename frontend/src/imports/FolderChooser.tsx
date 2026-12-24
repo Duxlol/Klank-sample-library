@@ -3,6 +3,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { type SyntheticEvent, useState } from "react";
 
 interface Props {
+  label: string;
   className: string;
   disabled: boolean;
   /** Gets the chosen folder, or null when the choice was cancelled. */
@@ -10,7 +11,7 @@ interface Props {
 }
 
 /** A Windows folder window in the desktop app. A browser cannot give us a folder's path. */
-export function FolderChooser({ className, disabled, onChoose }: Props) {
+export function FolderChooser({ label, className, disabled, onChoose }: Props) {
   const [path, setPath] = useState("");
 
   if (isTauri()) {
@@ -22,7 +23,7 @@ export function FolderChooser({ className, disabled, onChoose }: Props) {
           onChoose(open({ directory: true, title: "Choose a folder of sounds" }));
         }}
       >
-        Add a folder
+        {label}
       </button>
     );
   }

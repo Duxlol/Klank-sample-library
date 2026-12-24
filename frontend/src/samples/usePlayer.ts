@@ -1,14 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { audioUrl } from "../api/client";
+import { audioUrl, type Sample } from "../api/client";
 
 export interface Player {
   /** Play a sound from its start. Whatever was playing stops at once. */
-  play: (sampleId: number) => void;
+  play: (sample: Sample) => void;
   stop: () => void;
   /** How much has been played, from 0 to 1. */
   progress: () => number;
   playing: boolean;
   failed: boolean;
+}
+
+// Loud enough to judge a sound, and most samples are louder. A player can only turn sounds down.
+const TARGET_LOUDNESS = -18;
+// About that of a usual sample, so that a sound without a measurement does not stand out.
+const UNKNOWN_LOUDNESS = -12;
+
+/** The volume, from 0 to 1, that makes loud sounds about as loud as the others. */
+function evenVolume(loudness: number | null): number {
+  const tooLoud = (loudness ?? UNKNOWN_LOUDNESS) - TARGET_LOUDNESS;
+  return Math.min(1, 10 ** (-tooLoud / 20));
 }
 
 export function usePlayer(): Player {
@@ -20,7 +31,7 @@ export function usePlayer(): Player {
     element.current?.pause();
   }, []);
 
-  const play = useCallback((sampleId: number) => {
+  const play = useCallback(({ id, loudness }: Sample) => {
     const audio = (element.current ??= new Audio());
     audio.onplay = () => {
       setPlaying(true);
@@ -29,8 +40,9 @@ export function usePlayer(): Player {
     audio.onpause = () => {
       setPlaying(false);
     };
-    const url = audioUrl(sampleId);
+    const url = audioUrl(id);
     setFailed(false);
+    audio.volume = evenVolume(loudness);
     if (audio.getAttribute("src") === url && !audio.error) {
       audio.currentTime = 0;
     } else {

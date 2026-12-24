@@ -93,9 +93,9 @@ const before = new Set(userFolders());
 let app = startApp();
 let window = await connect();
 try {
-  await waitFor("the empty library", () => window.shows("Add a folder to begin."));
+  await waitFor("the empty library", () => window.shows("Add your first folder of sounds"));
 
-  await window.click("Add a folder");
+  await window.click("Choose a folder");
   // A slow machine takes a while to open it, and keys typed before that are lost.
   await waitFor("the folder window", () => titleInFront() === "Choose a folder of sounds");
   await sleep(2000);

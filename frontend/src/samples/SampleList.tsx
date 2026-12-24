@@ -1,10 +1,21 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
-import { errorMessage } from "../api/client";
+import {
+  type Collection,
+  correctSample,
+  errorMessage,
+  fetchSamples,
+  type OptionCount,
+  type Sample,
+  setFavorite,
+} from "../api/client";
+import { CollectMenu } from "../collections/CollectMenu";
+import { MissingSound } from "../missing/MissingSound";
 import { dragFile } from "./dragFile";
 import { ListHeader } from "./ListHeader";
 import { PlayerBar } from "./PlayerBar";
 import { SampleRow } from "./SampleRow";
+import { TagEditor } from "./TagEditor";
 import { usePlayer } from "./usePlayer";
 import { useSamplePages } from "./useSamplePages";
 
@@ -18,12 +29,36 @@ interface Props {
   analyzed: number;
   /** Shown when no sound passes the filters. */
   children: ReactNode;
+  /** The most common tags, for the tag editor. */
+  tags: OptionCount[];
+  collections: Collection[];
+  /** Loads the collections again. */
+  onCollect: () => Promise<void>;
+  /** A sound may now count for other filters. */
+  onChanged: () => void;
+  onFindSimilar: (sample: Sample) => void;
+  /** A missing sound was removed from the library. */
+  onRemoved: () => void;
 }
 
-export function SampleList({ filters, analyzed, children }: Props) {
-  const { total, error, sampleAt, loadRange } = useSamplePages(filters, analyzed);
+export function SampleList({
+  filters,
+  analyzed,
+  children,
+  tags,
+  collections,
+  onCollect,
+  onChanged,
+  onFindSimilar,
+  onRemoved,
+}: Props) {
+  const { total, notCompared, error, sampleAt, loadRange, replace } = useSamplePages(
+    filters,
+    analyzed,
+  );
   const [selected, setSelected] = useState<number | null>(null);
-  const [dragError, setDragError] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [panel, setPanel] = useState<"tags" | "collect" | null>(null);
   const player = usePlayer();
   const scroller = useRef<HTMLDivElement>(null);
   // eslint-disable-next-line react-hooks/incompatible-library -- the app does not use React Compiler
@@ -42,34 +77,82 @@ export function SampleList({ filters, analyzed, children }: Props) {
     loadRange(Math.max(first - LOAD_AHEAD, 0), Math.min(last + LOAD_AHEAD, total - 1));
   }, [first, last, total, loadRange, analyzed]);
 
+  // The editor takes room from the list, which must not hide the sound being edited.
+  const listHeight = virtualizer.scrollRect?.height;
+  useEffect(() => {
+    if (panel === "tags" && selected !== null) virtualizer.scrollToIndex(selected);
+  }, [panel, selected, listHeight, virtualizer]);
+
   const select = (index: number) => {
     const sample = sampleAt(index);
     // Still loading. The next key press tries again.
     if (!sample) return;
+    if (index !== selected) setPanel(null);
     setSelected(index);
     virtualizer.scrollToIndex(index);
     if (sample.is_missing) player.stop();
-    else player.play(sample.id);
+    else player.play(sample);
   };
 
   const drag = (index: number) => {
     const sample = sampleAt(index);
     if (!sample) return;
-    setDragError(null);
+    setProblem(null);
     dragFile(sample).catch((reason: unknown) => {
-      setDragError(`The sound could not be dragged: ${errorMessage(reason)}`);
+      setProblem(`The sound could not be dragged: ${errorMessage(reason)}`);
     });
+  };
+
+  const showCorrected = (sample: Sample) => {
+    replace(sample);
+    onChanged();
+  };
+
+  const confirmKind = ({ id, category, sub_category }: Sample) => {
+    setProblem(null);
+    correctSample(id, { category, sub_category })
+      .then(showCorrected)
+      .catch((reason: unknown) => {
+        setProblem(`The kind could not be saved: ${errorMessage(reason)}`);
+      });
+  };
+
+  const toggleFavorite = (sample: Sample) => {
+    setProblem(null);
+    const changed = { ...sample, is_favorite: !sample.is_favorite };
+    setFavorite(sample.id, changed.is_favorite)
+      .then(() => {
+        // It stays in the list of favorites for now, so a wrong click is easy to undo.
+        replace(changed);
+        onChanged();
+      })
+      .catch((reason: unknown) => {
+        setProblem(`The favorite could not be saved: ${errorMessage(reason)}`);
+      });
+  };
+
+  const findSimilar = (sample: Sample) => {
+    setProblem(null);
+    // Asked first, so that the list stays when this sound cannot be compared yet.
+    fetchSamples(`similar=${String(sample.id)}`, 1, 0, new AbortController().signal)
+      .then(() => {
+        onFindSimilar(sample);
+      })
+      .catch((reason: unknown) => {
+        setProblem(`Similar sounds could not be found: ${errorMessage(reason)}`);
+      });
   };
 
   const handleKey = useEffectEvent((event: KeyboardEvent) => {
     if (event.ctrlKey || event.altKey || event.metaKey) return;
     if (event.key === "Escape") {
       event.preventDefault();
+      setPanel(null);
       scroller.current?.focus();
       return;
     }
-    // The arrow keys choose in a menu.
-    if (!total || event.target instanceof HTMLSelectElement) return;
+    // The arrow keys choose in a menu, and must not leave a half-finished edit.
+    if (!total || panel || event.target instanceof HTMLSelectElement) return;
     if (event.key === "ArrowDown") {
       select(selected === null ? 0 : Math.min(selected + 1, total - 1));
     } else if (event.key === "ArrowUp") {
@@ -98,7 +181,7 @@ export function SampleList({ filters, analyzed, children }: Props) {
   return (
     <>
       <p role="status" className="px-5 py-3 text-sm text-soft">
-        {error ?? dragError ?? summary(total, filters)}
+        {error ?? problem ?? summary(total, notCompared, filters)}
       </p>
       {total !== 0 && <ListHeader />}
       <div
@@ -126,20 +209,61 @@ export function SampleList({ filters, analyzed, children }: Props) {
                 onDrag={() => {
                   drag(row.index);
                 }}
+                onFavorite={() => {
+                  const sample = sampleAt(row.index);
+                  if (sample) toggleFavorite(sample);
+                }}
               />
             </div>
           ))}
         </div>
       </div>
-      {selectedSample && (
-        <PlayerBar
-          key={selectedSample.id}
-          sample={selectedSample}
-          player={player}
-          onDrag={() => {
-            if (selected !== null) drag(selected);
+      {selectedSample && panel === "tags" && (
+        <TagEditor
+          key={`editor ${String(selectedSample.id)}`}
+          sampleId={selectedSample.id}
+          tags={tags}
+          onSaved={showCorrected}
+          onClose={() => {
+            setPanel(null);
+            scroller.current?.focus();
           }}
         />
+      )}
+      {selectedSample?.is_missing && (
+        <MissingSound key={selectedSample.id} sample={selectedSample} onRemoved={onRemoved} />
+      )}
+      {selectedSample && !selectedSample.is_missing && (
+        <div className="relative shrink-0">
+          {panel === "collect" && (
+            <CollectMenu
+              key={`collect ${String(selectedSample.id)}`}
+              sampleId={selectedSample.id}
+              collections={collections}
+              onChange={onCollect}
+            />
+          )}
+          <PlayerBar
+            key={selectedSample.id}
+            sample={selectedSample}
+            player={player}
+            onDrag={() => {
+              if (selected !== null) drag(selected);
+            }}
+            onFindSimilar={() => {
+              findSimilar(selectedSample);
+            }}
+            onEdit={() => {
+              setPanel(panel === "tags" ? null : "tags");
+            }}
+            onCollect={() => {
+              setPanel(panel === "collect" ? null : "collect");
+            }}
+            onConfirmKind={() => {
+              confirmKind(selectedSample);
+            }}
+          />
+        </div>
       )}
     </>
   );
@@ -149,10 +273,16 @@ function isControl(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest("input, button, summary") !== null;
 }
 
-function summary(total: number | null, filters: string): string {
+function summary(total: number | null, notCompared: number, filters: string): string {
   if (total === null) return "Loading…";
-  if (total === 0 && !filters) return "Add a folder to begin.";
+  if (total === 0 && !filters) return "No sounds yet.";
   const sounds = total === 1 ? "1 sound" : `${total.toLocaleString("en")} sounds`;
-  const description = new URLSearchParams(filters).get("description");
-  return description ? `${sounds}, best matches for “${description}” first` : sounds;
+  const params = new URLSearchParams(filters);
+  const description = params.get("description");
+  let order = "";
+  if (params.has("similar")) order = ", the closest first";
+  else if (description) order = `, best matches for “${description}” first`;
+  const missing =
+    notCompared > 0 ? `. ${notCompared.toLocaleString("en")} more could not be compared yet.` : "";
+  return sounds + order + missing;
 }

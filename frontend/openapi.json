@@ -175,6 +175,18 @@
             "description": "Only show favorites."
           },
           {
+            "name": "missing",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only show sounds whose file was gone at the last import.",
+              "default": false,
+              "title": "Missing"
+            },
+            "description": "Only show sounds whose file was gone at the last import."
+          },
+          {
             "name": "collection",
             "in": "query",
             "required": false,
@@ -393,6 +405,18 @@
             "description": "Only show favorites."
           },
           {
+            "name": "missing",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only show sounds whose file was gone at the last import.",
+              "default": false,
+              "title": "Missing"
+            },
+            "description": "Only show sounds whose file was gone at the last import."
+          },
+          {
             "name": "collection",
             "in": "query",
             "required": false,
@@ -586,6 +610,18 @@
               "title": "Favorite"
             },
             "description": "Only show favorites."
+          },
+          {
+            "name": "missing",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only show sounds whose file was gone at the last import.",
+              "default": false,
+              "title": "Missing"
+            },
+            "description": "Only show sounds whose file was gone at the last import."
           },
           {
             "name": "collection",
@@ -785,6 +821,18 @@
               "title": "Favorite"
             },
             "description": "Only show favorites."
+          },
+          {
+            "name": "missing",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only show sounds whose file was gone at the last import.",
+              "default": false,
+              "title": "Missing"
+            },
+            "description": "Only show sounds whose file was gone at the last import."
           },
           {
             "name": "collection",
@@ -1025,6 +1073,18 @@
             "description": "Only show favorites."
           },
           {
+            "name": "missing",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only show sounds whose file was gone at the last import.",
+              "default": false,
+              "title": "Missing"
+            },
+            "description": "Only show sounds whose file was gone at the last import."
+          },
+          {
             "name": "collection",
             "in": "query",
             "required": false,
@@ -1163,6 +1223,37 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Remove Missing Sample",
+        "description": "Forget a sound whose file is gone, with its tags. Never touches a file.",
+        "operationId": "remove_missing_sample_api_samples__sample_id__delete",
+        "parameters": [
+          {
+            "name": "sample_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Sample Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
           },
           "422": {
             "description": "Validation Error",
@@ -2341,9 +2432,32 @@
             ],
             "title": "Key"
           },
+          "category_unsure": {
+            "type": "boolean",
+            "title": "Category Unsure"
+          },
+          "bpm_unsure": {
+            "type": "boolean",
+            "title": "Bpm Unsure"
+          },
+          "key_unsure": {
+            "type": "boolean",
+            "title": "Key Unsure"
+          },
           "is_favorite": {
             "type": "boolean",
             "title": "Is Favorite"
+          },
+          "loudness": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Loudness"
           }
         },
         "type": "object",
@@ -2358,7 +2472,11 @@
           "sample_type",
           "bpm",
           "key",
-          "is_favorite"
+          "category_unsure",
+          "bpm_unsure",
+          "key_unsure",
+          "is_favorite",
+          "loudness"
         ],
         "title": "Sample"
       },
@@ -2437,9 +2555,32 @@
             ],
             "title": "Key"
           },
+          "category_unsure": {
+            "type": "boolean",
+            "title": "Category Unsure"
+          },
+          "bpm_unsure": {
+            "type": "boolean",
+            "title": "Bpm Unsure"
+          },
+          "key_unsure": {
+            "type": "boolean",
+            "title": "Key Unsure"
+          },
           "is_favorite": {
             "type": "boolean",
             "title": "Is Favorite"
+          },
+          "loudness": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Loudness"
           },
           "tags": {
             "items": {
@@ -2475,7 +2616,11 @@
           "sample_type",
           "bpm",
           "key",
+          "category_unsure",
+          "bpm_unsure",
+          "key_unsure",
           "is_favorite",
+          "loudness",
           "tags",
           "corrected",
           "collections"

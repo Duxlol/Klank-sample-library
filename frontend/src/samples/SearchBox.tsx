@@ -30,17 +30,17 @@ export function SearchBox({ filters, onChange }: Props) {
       type="search"
       aria-label="Search"
       aria-keyshortcuts="Control+F /"
-      title="Ctrl+F or / to search, Esc to go to the sounds"
-      placeholder="Search a name, or describe a sound and press Enter"
+      title="Ctrl+F or / to search, Enter to search by description, Esc to go to the sounds"
+      placeholder="Search a name or describe a sound"
       value={filters.search}
       onChange={(event) => {
-        onChange({ search: event.target.value, description: null });
+        onChange({ search: event.target.value, description: null, similar: null });
       }}
       onKeyDown={(event) => {
         if (event.key !== "Enter") return;
-        onChange({ description: filters.search.trim() || null });
+        onChange({ description: filters.search.trim() || null, similar: null });
       }}
-      className="h-11.5 w-full rounded-xl bg-field px-4 text-lg placeholder:text-dim"
+      className="h-11.5 min-w-60 flex-1 rounded-xl bg-field px-4 text-lg placeholder:text-dim"
     />
   );
 }
