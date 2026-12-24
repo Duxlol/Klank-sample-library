@@ -1,12 +1,11 @@
 import { isTauri } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import { type Credit, fetchCredits, type Sample } from "../api/client";
+import { ClickableWaveform } from "./ClickableWaveform";
 import { kindColor } from "./kinds";
 import { PlayButton } from "./PlayButton";
-import { Playhead } from "./Playhead";
 import { formatDuration } from "./timeScale";
 import type { Player } from "./usePlayer";
-import { Waveform } from "./Waveform";
 
 interface Props {
   sample: Sample;
@@ -74,8 +73,14 @@ export function PlayerBar({
         {player.failed && <p className="text-red-400">This sound could not be played.</p>}
       </div>
       <div className="relative h-14 min-w-0 flex-1 max-[900px]:hidden">
-        <Waveform sampleId={sample.id} color={color} />
-        <Playhead progress={player.progress} />
+        <ClickableWaveform
+          sampleId={sample.id}
+          color={color}
+          progress={player.progress}
+          onPlayFrom={(position) => {
+            player.play(sample, position);
+          }}
+        />
       </div>
       {isTauri() && (
         <div
