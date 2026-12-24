@@ -170,6 +170,15 @@ try {
   console.log("ok: played every sound with the keyboard");
   await window.screenshot(path.join(screenshotFolder, "2-playing.png"));
 
+  // The line about tagging goes away when the tagging ends, which would move the rows during a drag.
+  await waitFor("the tagging to pause or end", () =>
+    window.evaluate(`(() => {
+      const line = document.querySelector("[aria-label=Tagging]");
+      const button = line?.querySelector("button");
+      if (button?.innerText === "Pause") button.click();
+      return !line || /^Tagging (paused|stopped)/.test(line.innerText);
+    })()`),
+  );
   // Before any row is measured, because the filters wrap in a narrower window and push the rows down.
   execFileSync("powershell", [...dragScript, "-AppId", app.pid, "-Place"], { stdio: "inherit" });
   await sleep(1000);
@@ -195,7 +204,10 @@ try {
     return names[0] === path.basename(sounds[0]) && names[1] === path.basename(sounds.at(-1));
   });
   await window.click("All sounds");
-  await waitFor("all sounds", () => window.shows(allSounds));
+  // The line about tagging can hold the same words before the list has loaded.
+  await waitFor("all sounds", () =>
+    window.evaluate(`document.querySelector("[role=status]").innerText === "${allSounds}"`),
+  );
   await window.press("ArrowDown");
   console.log("ok: finished drags are remembered as recently used");
 
