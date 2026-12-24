@@ -17,7 +17,7 @@ The [master plan](open_source_sample_library_master_plan.md) has the full design
 
 You don't need any developer tools.
 
-Open the latest successful run of [Windows app](../../actions/workflows/windows-app.yml) while signed in to GitHub, and download one of these:
+Finished versions will be on the [releases page](../../releases). To try the newest build before that, open the latest successful run of [Windows app](../../actions/workflows/windows-app.yml) while signed in to GitHub, and download one of these:
 
 - **`sample-library-installer`** has `Sample Library Setup.exe`. It adds the app to the Start menu and needs no administrator. To update, run a newer one.
 - **`sample-library-windows`** is the app without an installer. Unzip it and open `Sample Library.exe`.
@@ -61,6 +61,8 @@ Open http://127.0.0.1:5173. Paste the path of a folder to import it, then browse
 
 `just package` builds the Windows app. It also needs [Rust](https://www.rust-lang.org/tools/install).
 
+To prepare a release, raise the version in `frontend/src-tauri/tauri.conf.json`, get that into `main`, and run the [Release](../../actions/workflows/release.yml) workflow. It makes a draft that only you can see. Nothing is public until you open it on the releases page and press **Publish release**.
+
 Run `just check` before opening a pull request. `just` on its own lists every command.
 
 `just bench` times the API with 80,000 made-up sounds. It works in a temporary folder and does not touch your library.
@@ -78,4 +80,4 @@ Run `just check` before opening a pull request. `just` on its own lists every co
 
 The code is under the [MIT License](LICENSE). It does not cover sounds you import or download, which keep their own licenses.
 
-The Windows app also contains Microsoft's Visual C++ files, unchanged and under [Microsoft's terms](https://learn.microsoft.com/visualstudio/releases/2026/redistribution).
+`Licenses.txt` in the Windows app has the licenses of the free software it contains. The app also contains Microsoft's Visual C++ files, unchanged and under [Microsoft's terms](https://learn.microsoft.com/visualstudio/releases/2026/redistribution).

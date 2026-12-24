@@ -19,8 +19,6 @@ cargo build --release --locked
 Pop-Location
 Pop-Location
 Copy-Item frontend/src-tauri/target/release/sample-library.exe "$app/Sample Library.exe"
-# The font's license has to travel with it.
-Copy-Item frontend/node_modules/@fontsource-variable/instrument-sans/LICENSE "$app/Font license.txt"
 
 $zip = Join-Path ([IO.Path]::GetTempPath()) "python-$pythonVersion.zip"
 Invoke-WebRequest "https://www.python.org/ftp/python/$pythonVersion/python-$pythonVersion-embed-amd64.zip" -OutFile $zip
@@ -47,6 +45,7 @@ uv export --project backend --locked --no-dev --group models --output-file $requ
 uv pip install --target "$backend/packages" --python-version 3.13 --require-hashes --requirements $requirements
 # Command line starters, which the app does not use. They are unsigned .exe files.
 if (Test-Path "$backend/packages/bin") { Remove-Item -Recurse "$backend/packages/bin" }
+uv run --no-project --python 3.13 python -I tools/collect_licenses.py "$backend/packages" "$app/Licenses.txt"
 Copy-Item -Recurse backend/app "$backend/app" -Exclude __pycache__
 # This file is Python's whole search path, so nothing else installed on the PC is ever loaded.
 Set-Content "$backend/python313._pth" 'python313.zip', '.', 'packages'

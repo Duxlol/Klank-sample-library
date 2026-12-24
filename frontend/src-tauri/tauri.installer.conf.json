@@ -8,7 +8,7 @@
     "resources": {
       "../../dist/Sample Library/backend": "backend",
       "../../dist/Sample Library/Test Sounds": "Test Sounds",
-      "../../dist/Sample Library/Font license.txt": "Font license.txt"
+      "../../dist/Sample Library/Licenses.txt": "Licenses.txt"
     },
     "windows": {
       "nsis": {

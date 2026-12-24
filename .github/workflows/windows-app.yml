@@ -5,6 +5,8 @@ on:
     paths: ["backend/**", "frontend/**", "tools/**", "justfile", ".github/workflows/windows-app.yml"]
   push:
     branches: [dev]
+  # Called by release.yml.
+  workflow_call:
 
 permissions:
   contents: read
