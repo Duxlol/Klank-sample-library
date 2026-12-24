@@ -9,6 +9,7 @@ import sqlite3
 import sys
 from contextlib import closing
 from pathlib import Path
+from urllib.error import URLError
 
 from app.analysis.analyze import Analysis, Tagger, analyze_sound
 from app.analysis.audio import Audio
@@ -29,8 +30,19 @@ BATCH_SIZE = 50
 logger = logging.getLogger(__name__)
 
 
+class NoConnectionError(Exception):
+    pass
+
+
 def main(database: Path, models: Path) -> None:
-    download_model(models, CLAP_FILES, lambda done, total: _report(downloaded=done, total=total))
+    try:
+        download_model(
+            models, CLAP_FILES, lambda done, total: _report(downloaded=done, total=total)
+        )
+    except (URLError, ConnectionError, TimeoutError) as error:
+        raise NoConnectionError(
+            "The AI model could not be downloaded. Check your internet connection."
+        ) from error
     with closing(connect(database)) as connection:
         analyze_waiting(connection, _load_tagger(models))
 

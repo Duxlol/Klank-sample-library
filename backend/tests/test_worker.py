@@ -1,5 +1,6 @@
 import sqlite3
 from pathlib import Path
+from urllib.error import URLError
 
 import numpy as np
 import pytest
@@ -107,3 +108,14 @@ def test_a_new_version_analyzes_again_and_keeps_corrections(
     worker.analyze_waiting(database, tag)
     assert database.execute("SELECT category FROM analysis").fetchone()[0] == "Synth"
     assert database.execute("SELECT value FROM user_overrides").fetchone()[0] == "Keys"
+
+
+def test_says_so_when_the_model_cannot_be_downloaded(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def no_internet(*_: object) -> None:
+        raise URLError("getaddrinfo failed")
+
+    monkeypatch.setattr(worker, "download_model", no_internet)
+    with pytest.raises(worker.NoConnectionError, match="Check your internet connection"):
+        worker.main(tmp_path / "library.db", tmp_path / "models")
