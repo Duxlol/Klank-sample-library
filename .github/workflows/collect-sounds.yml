@@ -10,7 +10,11 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        steps: [percussion fsd overlap, loops, egfx, tinysol splitzip, github]
     steps:
       - uses: actions/checkout@v7
-      - run: python3 tools/collect_sounds/probe.py
+      - run: python3 tools/collect_sounds/probe.py ${{ matrix.steps }}

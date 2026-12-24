@@ -4,7 +4,7 @@ import collections, io, json, subprocess, traceback, urllib.request, zipfile
 def get(url, rng=None):
     h = {"User-Agent": "sound-collector"}
     if rng: h["Range"] = rng
-    r = urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=120)
+    r = urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=60)
     if rng and r.status != 206: raise OSError("no range support")
     return r
 
@@ -78,6 +78,7 @@ def github():
         print(collections.Counter("/".join(n.split("/")[:2]) for n in names).most_common(60)); print(names[:5], names[::max(1, len(names)//25)])
         for n in names:
             if "/" not in n and n.lower().startswith(("license", "readme", "copying")): print("--", n, g("show", f"HEAD:{n}")[:1500])
+        continue
         resp = get(f"https://codeload.github.com/sgossner/{r}/zip/{sha}"); t = 0
         while b := resp.read(1 << 20): t += len(b)
         print("zip bytes", t)
@@ -87,4 +88,6 @@ def splitzip():
 def overlap():
     allf = ids["fsd_dev"] | ids["fsd_eval"]
     print("perc&fsd", len(ids["perc"] & allf), "loops&fsd", len(ids["loops"] & allf), "perc&loops", len(ids["perc"] & ids["loops"]))
-for f in (records, percussion, fsd, loops, egfx, tinysol, github, splitzip, overlap): step(f)
+import sys
+step(records)
+for n in sys.argv[1:]: step(globals()[n])
