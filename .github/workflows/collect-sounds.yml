@@ -41,33 +41,3 @@ jobs:
           name: sound-collector-windows
           path: tools/collect_sounds/dist/Sound Collector.exe
           if-no-files-found: error
-
-  probe:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    defaults:
-      run:
-        working-directory: .
-    steps:
-      - env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          for x in VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e; do
-            r=${x%/*}; c=${x#*/}
-            gh api "repos/sgossner/$r/git/trees/$c?recursive=1" > t.json
-            jq -c '{truncated, wavs: [.tree[]|select(.path|test("wav$";"i"))|.size]|{n:length,bytes:add,min:min,max:max}, longest: ([.tree[].path|length]|max), dup: ([.tree[]|select(.path|test("wav$";"i"))|.sha]|unique|length)}' t.json
-            curl -sL "https://raw.githubusercontent.com/sgossner/$r/$c/.gitattributes" | head -20
-            curl -sSL -D h "https://github.com/sgossner/$r/archive/$c.zip" 2>/dev/null | head -c 3000000 > part.zip || true
-            grep -iE '^(HTTP|content-|accept-ranges)' h
-            python3 - <<'PY'
-          import struct, zlib
-          d=open("part.zip","rb").read(); p=0
-          for _ in range(12):
-              if d[p:p+4]!=b"PK\x03\x04": print("stop",d[p:p+4]); break
-              f=struct.unpack("<HHHHHIIIHH",d[p+4:p+30]); n=d[p+30:p+30+f[8]]; q=p+30+f[8]+f[9]
-              print(n, "method",f[2],"comp",f[6],"size",f[7], "flags",f[1])
-              if n.endswith(b".wav"): print(zlib.decompressobj(-15).decompress(d[q:q+2000],12) if f[2]==8 else d[q:q+12]); break
-              if f[1]&8: break
-              p=q+f[6]
-          PY
-          done

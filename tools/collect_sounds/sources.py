@@ -312,7 +312,7 @@ SOURCES = [
         "VCSL",
         "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
         5_000_000_000,
-        6_000_000_000,
+        6_500_000_000,
     ),
     _versilian(
         "vsco2",
