@@ -78,8 +78,15 @@ class AnalysisRunner:
         self._process = subprocess.Popen(  # noqa: S603 - a fixed command of our own
             self._command,
             cwd=Path(__file__).parents[2],
-            # Otherwise numba may leave its compiled code in the user's own folders.
-            env={**os.environ, "NUMBA_CACHE_DIR": str(self._database_path.parent / "numba")},
+            env={
+                **os.environ,
+                # Otherwise numba may leave its compiled code in the user's own folders.
+                "NUMBA_CACHE_DIR": str(self._database_path.parent / "numba"),
+                # The worker analyzes several sounds at once. If the math libraries also split
+                # each sound over all processor cores, they get in each other's way.
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1",
+            },
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             text=True,

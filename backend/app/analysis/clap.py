@@ -29,9 +29,14 @@ MAX_WORDS = 77
 class ClapModel:
     """Load it once and reuse it, because loading takes far longer than one sound."""
 
-    def __init__(self, folder: Path) -> None:
+    def __init__(self, folder: Path, threads: int = 0) -> None:
+        """`threads` is for one sound. 0 uses every processor core, which wastes time when
+        several sounds are analyzed at once.
+        """
         self._folder = folder
-        self._audio = onnxruntime.InferenceSession(folder / "audio_model.onnx")
+        options = onnxruntime.SessionOptions()
+        options.intra_op_num_threads = threads
+        self._audio = onnxruntime.InferenceSession(folder / "audio_model.onnx", options)
         self._text: onnxruntime.InferenceSession | None = None
         self._tokenizer = Tokenizer.from_file(str(folder / "tokenizer.json"))
         self._tokenizer.enable_truncation(MAX_WORDS)

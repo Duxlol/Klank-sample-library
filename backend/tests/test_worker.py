@@ -1,4 +1,5 @@
 import sqlite3
+import threading
 from pathlib import Path
 from urllib.error import URLError
 
@@ -94,6 +95,46 @@ def test_a_sound_without_its_file_waits(database: sqlite3.Connection, tmp_path: 
     (tmp_path / "a.wav").rename(folder / "a.wav")
     worker.analyze_waiting(database, tag)
     assert read_progress(database) == Progress(waiting=0, analyzed=2, failed=0)
+
+
+def test_several_sounds_are_analyzed_at_once_and_keep_their_own_results(
+    database: sqlite3.Connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(worker, "SOUNDS_AT_ONCE", 3)
+    folder = tmp_path / "pack"
+    folder.mkdir()
+    for number in range(1, 7):
+        write_tone(folder / f"{number}.wav", 200, seconds=number / 10)
+    run_import(database, start_import(database, folder), lambda: False)
+    # Each sound waits here until three are being analyzed, or fails.
+    together = threading.Barrier(3, timeout=10)
+
+    def tag_with_length(audio: Audio) -> tuple[Vectors, Guess]:
+        together.wait()
+        return np.full(512, round(audio.seconds * 10), dtype=np.float32), Guess(None, None, 0)
+
+    worker.analyze_waiting(database, tag_with_length)
+    assert read_progress(database) == Progress(waiting=0, analyzed=6, failed=0)
+    rows = database.execute(
+        "SELECT filename, vector FROM samples JOIN embeddings ON sample_id = id"
+    ).fetchall()
+    assert {name: np.frombuffer(vector, "<f4")[0] for name, vector in rows} == {
+        f"{number}.wav": number for number in range(1, 7)
+    }
+
+
+def test_a_file_that_disappears_during_its_batch_waits(
+    database: sqlite3.Connection, tmp_path: Path
+) -> None:
+    folder = tmp_path / "pack"
+    import_sounds(database, folder, ["a.wav"])
+
+    def unplug(audio: Audio) -> tuple[Vectors, Guess]:
+        (folder / "a.wav").unlink()
+        raise OSError("The device is not ready.")
+
+    worker.analyze_waiting(database, unplug)
+    assert read_progress(database) == Progress(waiting=1, analyzed=0, failed=0)
 
 
 def test_a_new_version_analyzes_again_and_keeps_corrections(
