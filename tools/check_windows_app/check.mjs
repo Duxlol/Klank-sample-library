@@ -79,14 +79,11 @@ try {
     await sleep(2000);
     return false;
   });
+  // The list starts again when the import ends, which drops the selection.
+  await waitFor("the import to end", () => window.shows("Update"));
+  await sleep(1000);
   console.log("ok: imported the folder chosen in the Windows folder window");
 
-  await window.press("ArrowDown");
-  await sleep(1500);
-  console.log("DEBUG", await window.evaluate(`JSON.stringify({text: document.body.innerText, sel: document.querySelector("[aria-selected=true]")?.outerHTML.slice(0,1500), style: document.querySelector("[aria-selected=true]")?.parentElement.style.transform})`));
-  await window.evaluate(`window.dbg = []; fetch(performance.getEntriesByType("resource").map(e=>e.name).find(n=>n.includes("/api/samples?")).replace(/samples.*/, "samples/1/audio")).then(async r => { dbg.push(r.status, r.headers.get("content-type"), (await r.arrayBuffer()).byteLength); const a = new Audio(r.url); a.onerror = () => dbg.push("error " + a.error.code + a.error.message); a.play().then(() => dbg.push("playing"), e => dbg.push(String(e))); setInterval(() => dbg.push(a.currentTime + "/" + a.duration + "/" + a.readyState), 500); }); 1`);
-  await sleep(2500);
-  console.log("DEBUG", await window.evaluate("JSON.stringify(dbg)"));
   for (const position of [1, 2, 3, 4]) {
     await window.press("ArrowDown");
     await waitFor(`sound ${position} to play`, () =>
