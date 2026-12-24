@@ -14,8 +14,9 @@ interface Props {
   onFavorite: () => void;
 }
 
+// In a narrow window the name needs the space more than the waveform.
 export const COLUMNS =
-  "grid grid-cols-[6.5rem_minmax(0,2fr)_minmax(0,3fr)_3rem_3.5rem_1.5rem] items-center gap-3 px-5";
+  "grid grid-cols-[6.5rem_minmax(0,2fr)_minmax(0,3fr)_3rem_3.5rem_1.5rem] max-[900px]:grid-cols-[6.5rem_minmax(0,1fr)_3rem_3rem_3.5rem_1.5rem] items-center gap-3 px-5";
 
 export function SampleRow({ sample, selected, progress, onSelect, onDrag, onFavorite }: Props) {
   if (!sample) return <div className="h-full border-b border-line" />;

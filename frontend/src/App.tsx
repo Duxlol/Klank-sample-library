@@ -121,7 +121,7 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
       </aside>
       <main className="flex min-w-0 flex-1 flex-col">
         <div className="flex flex-col gap-3 px-5 pt-3.5">
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <SearchBox filters={filters} onChange={change} />
             <PlacePicker
               view={place.view}
