@@ -20,7 +20,7 @@ You don't need any developer tools.
 1. Open the latest successful run of [Windows app](../../actions/workflows/windows-app.yml) while signed in to GitHub, and download `sample-library-windows`.
 2. Unzip it and open `Sample Library.exe`. It is not signed, so Windows may ask you to choose **More info**, then **Run anyway**.
 
-The app keeps its database and temporary files in a `data` folder next to the program. Delete the unzipped folder to remove everything. Your sounds stay where they are.
+The app keeps its database and temporary files in a `data` folder next to the program. It also has a `Test Sounds` folder to try. Delete the unzipped folder to remove everything. Your sounds stay where they are.
 
 ## Run it from source
 

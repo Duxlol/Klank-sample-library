@@ -41,8 +41,9 @@ impl Backend {
 }
 
 fn spawn(folder: &Path, data: &Path) -> io::Result<Child> {
-    let mut command = Command::new(folder.join("backend").join("sample-library-backend.exe"));
+    let mut command = Command::new(folder.join("backend").join("python.exe"));
     command
+        .args(["-m", "app.desktop"])
         .env("SAMPLE_LIBRARY_DATA_DIR", data)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())

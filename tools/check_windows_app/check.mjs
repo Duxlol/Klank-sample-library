@@ -1,6 +1,6 @@
 // Uses the built Windows app like a person would, then checks that it leaves nothing behind.
 // Needs WebView2's debugging port, see .github/workflows/windows-app.yml.
-// Run on a throwaway machine: node check.mjs <app folder> <folder of 3 sounds> <screenshot folder>
+// Run on a throwaway machine: node check.mjs <app folder> <folder of sounds> <screenshot folder>
 import { execFileSync, spawn } from "node:child_process";
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -8,6 +8,8 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { connect } from "./window.mjs";
 
 const [appFolder, soundFolder, screenshotFolder] = process.argv.slice(2);
+const sounds = readdirSync(soundFolder).sort();
+const allSounds = `${sounds.length} sounds`;
 mkdirSync(screenshotFolder, { recursive: true });
 
 function startApp() {
@@ -26,10 +28,12 @@ function sendKeys(keys) {
 }
 
 function backendIsRunning() {
-  return execFileSync("tasklist", { encoding: "utf8" }).includes("sample-library-backend");
+  const script = "(Get-Process python -ErrorAction SilentlyContinue).Path";
+  const paths = execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" });
+  return paths.includes(path.join("Sample Library", "backend"));
 }
 
-async function waitFor(what, check, seconds = 30) {
+async function waitFor(what, check, seconds = 40) {
   const deadline = Date.now() + seconds * 1000;
   while (Date.now() < deadline) {
     if (await check()) return;
@@ -56,7 +60,7 @@ try {
   await window.screenshot(path.join(screenshotFolder, "1-empty.png"));
   sendKeys(soundFolder);
   await waitFor("the imported sounds", async () => {
-    if (await window.shows("3 sounds")) return true;
+    if (await window.shows(allSounds)) return true;
     // The first Enter opens the folder, and a later one chooses it.
     sendKeys("{ENTER}");
     await sleep(2000);
@@ -67,12 +71,12 @@ try {
   await sleep(1000);
   console.log("ok: imported the folder chosen in the Windows folder window");
 
-  for (const position of [1, 2, 3]) {
+  for (const position of sounds.keys()) {
     await window.press("ArrowDown");
-    await waitFor(`sound ${position} to play`, () =>
+    await waitFor(`${sounds[position]} to play`, () =>
       window.evaluate(`
         document.querySelector("[aria-selected=true]")?.parentElement.style.transform ===
-          "translateY(${(position - 1) * 48}px)" &&
+          "translateY(${position * 48}px)" &&
         parseFloat(document.querySelector("[aria-selected=true] .bg-orange-400").style.left) > 0`),
     );
   }
@@ -86,7 +90,7 @@ try {
 
   app = startApp();
   window = await connect();
-  await waitFor("the saved library", () => window.shows("3 sounds"));
+  await waitFor("the saved library", () => window.shows(allSounds));
   console.log("ok: the library is still there after a restart");
 
   app.kill();
@@ -100,7 +104,7 @@ try {
 
 const added = userFolders().filter((entry) => !before.has(entry));
 console.log("New in the user's folders:", added);
-if (added.some((entry) => /sample.?library|webview|_MEI/i.test(entry))) {
+if (added.some((entry) => /sample.?library|webview/i.test(entry))) {
   throw new Error("The app left files outside its own folder");
 }
 await waitFor("the app's folder to be deletable", () => {
