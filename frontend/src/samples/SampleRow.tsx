@@ -12,7 +12,8 @@ interface Props {
   onDrag: () => void;
 }
 
-const TAG = "shrink-0 text-sm text-dim";
+// In a narrow window the name needs the space more.
+const TAG = "shrink-0 text-sm text-dim max-[900px]:hidden";
 const TYPE_NAMES = { one_shot: "One-shot", loop: "Loop", unknown: "" };
 
 export function SampleRow({ sample, selected, progress, onSelect, onDrag }: Props) {

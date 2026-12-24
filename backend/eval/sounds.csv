@@ -1,0 +1,462 @@
+split,collection,file,category,sub_category,bpm,key,evidence,title,author,license
+test,loops,audio/wav/107165_1671292.wav.wav,,,70,,two researchers agree,808-7.wav,newshooze,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/13645_195.wav.wav,,,118,F minor,two researchers agree,060102yohaYohLoop128steps117bpmMulch.wav,starpause,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/149284_2096720.wav.wav,,,,D major,two researchers agree,Rhythmguitar Dmaj P107,Strever953,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/151330_1677.wav.wav,,,180,C major,two researchers agree,etrange.wav,rap2h,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/151336_1677.wav.wav,,,,C minor,two researchers agree,houhouhou.wav,rap2h,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/152645_2764107.aiff.wav,,,120,,two researchers agree,Electro-House Beat 02,usinggarageband,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/179540_759821.wav.wav,,,140,,two researchers agree,Talker 140bpm.wav,Clinthammer,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/205893_3799249.wav.wav,,,130,,two researchers agree,"Loop A02 - Drums, Sub, Vox",VectorSpace,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/211555_1676145.wav.wav,,,128,G major,two researchers agree,"128 bpm trance (oldschool, cheesy 'epic' trance)",waveplay_old,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/254890_1676145.wav.wav,,,,F minor,two researchers agree,shitty loop,waveplay_old,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/25769_50378.aiff.wav,,,120,F major,two researchers agree,melohaus kalimba 120bpm.aif,jim68000,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/261563_4882128.wav.wav,,,120,E minor,two researchers agree,Orchestra Strings Pad 2 (Em - 120 BPM).wav,Xinematix,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/270686_5137234.wav.wav,,,,C major,two researchers agree,Song6_STRINGS_Do_3:4_120bpms.wav,bcnlab,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/270693_5137234.wav.wav,,,,C major,two researchers agree,Song2_PIANO_Do_4:4_80bpms.wav,bcnlab,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/270735_5137234.wav.wav,,,80,,two researchers agree,Song1_RHODES_Fa_4:4_80bpms.wav,bcnlab,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/315848_97763.wav.wav,,,,D minor,two researchers agree,Nitrous PD_004.wav,AlienXXX,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/32062_199517.wav.wav,,,,D minor,two researchers agree,hf-7303_110bpm_Tranceform!.wav,hello_flowers,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/331295_4766646.wav.wav,,,128,,two researchers agree,Closed Hi-hat 128bpm.wav,djfroyd,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/365795_6407605.wav.wav,,,100,F# minor,two researchers agree,loose-guitar-01-100.wav,ollisuoranta,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/40768_95609.wav.wav,,,120,,two researchers agree,loop120.wav,UncleSigmund,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/418400_7052167.wav.wav,,,,G# minor,two researchers agree,bass f e dd 120bpm delay-01.wav,@realdavidfloat,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/418630_7052167.wav.wav,,,,F# major,two researchers agree,bassline c fsharpc120bpm-01.wav,@realdavidfloat,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/424043_7052167.wav.wav,,,,B minor,two researchers agree,biggish saw synth d a b e 102 bpm.wav,@realdavidfloat,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/427792_9497060.wav.wav,,,,C# minor,two researchers agree,Synth Loop 43 - (140bpm),Erokia,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/434962_7043405.wav.wav,,,,F major,two researchers agree,DrumBass_80sUpdown_F_120BPM.wav,dekstromoramid,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/44706_183905.aiff.wav,,,109,,two researchers agree,bongos_109bpm.aif,uiop,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/447129_907272.wav.wav,,,100,A major,two researchers agree,piano_pop1 (Amajor-100bpm).wav,Pax11,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/44910_350554.wav.wav,,,,C major,two researchers agree,Bgun_62_1.wav,Dolfeus,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/45527_5849.aiff.wav,,,120,C minor,two researchers agree,ZEF-rastathing_120bpm.aif,lezef,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/477262_9497060.wav.wav,,,,A major,two researchers agree,Synth Loop 15 - (90 BPM),Erokia,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/477309_9497060.wav.wav,,,174,B minor,two researchers agree,Synth Loop 39_5 - (174 BPM),Erokia,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/483129_5674468.wav.wav,,,,F# minor,two researchers agree,Electric bass guitar loop 3 bpm 110.wav,josefpres,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/485399_9585786.wav.wav,,,111,,two researchers agree,Djembe Loop 09 - 111 BPM.wav,Manuel.Ed,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/491285_4882128.wav.wav,,,80,A minor,two researchers agree,Emotional Piano 005 (Am-80),Xinematix,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/493117_5674468.wav.wav,,,110,C major,two researchers agree,002 Example - bass riff loop 110 bpm.wav,josefpres,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/72894_704648.wav.wav,,,,C# minor,two researchers agree,INDUSTRY LOOP 120bpm.wav,uzerx,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/82022_1218236.wav.wav,,,,A minor,two researchers agree,loop.wav,Shangyne,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/130109_1492425.wav.wav,,,,A minor,two researchers agree,grit dubstep bass loop 140 bpm,shitefromaheight,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/138201_2518.wav.wav,,,120,,two researchers agree,120 BPM DRUMLOOPS - 32 bit export-05.wav,Jovica,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/140397_2550351.wav.wav,,,122,,two researchers agree,interface_saw_01_122bpm.wav,ochimaru,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/157779_33044.wav.wav,,,,C minor,two researchers agree,bass looper 102.wav,Snapper4298,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/169879_1881471.wav.wav,,,120,C minor,two researchers agree,Synthbass_120bpm_loop1_C.wav,tichec,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/179200_3323881.wav.wav,,,,D# minor,two researchers agree,Piano (Resonance/Room) .wav,StonedB,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/192349_3584219.wav.wav,,,140,C major,two researchers agree,Layered DUB.wav,24thelement,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/200847_3734261.wav.wav,,,140,,two researchers agree,supertobot.wav,LoopPacks,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/200864_3734261.wav.wav,,,92,E major,two researchers agree,hiphop-01.wav,LoopPacks,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/200893_3734261.wav.wav,,,,G minor,two researchers agree,hiphop-34.wav,LoopPacks,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/220060_1092443.wav.wav,,,90,D major,two researchers agree,quiz game music loop BPM 90.wav,portwain,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/221837_2518.wav.wav,,,120,,two researchers agree,20140306_attackloop_120BPM_4_4_23rd_century_loop3f.flac,Jovica,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/23042_16518.wav.wav,,,80,D minor,two researchers agree,emptinesslikedust.wav,kkz,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/231464_2518.wav.wav,,,,G minor,two researchers agree,20140316_attackloop_120BPM_4_4_Analog_1_Kit_ConstructionKit_Bass2.flac,Jovica,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/231469_2518.wav.wav,,,,C minor,two researchers agree,20140316_attackloop_120BPM_4_4_Analog_1_Kit_ConstructionKit_BassAmped1.flac,Jovica,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/246090_4522120.wav.wav,,,,C# minor,two researchers agree,23_ca_dnb layers.wav,lerwickdj,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/269547_1492425.wav.wav,,,,C major,two researchers agree,140bpm Piano Solo 11.Apr_10.wav,shitefromaheight,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/269548_1492425.wav.wav,,,140,C minor,two researchers agree,140bpm Piano Solo 11.Apr_1.wav,shitefromaheight,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/317507_1518902.wav.wav,,,110,G major,two researchers agree,Guitar Harmonic 1 - 110bpm G.wav,waggstar,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/331230_3746946.wav.wav,,,89,C major,two researchers agree,Crystal Caves (Loop),JoeHowell,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/348381_416656.wav.wav,,,130,A# minor,two researchers agree,CLN GUIT FX 130BPM 7.wav,REVEREND.BLACK,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/349034_33044.wav.wav,,,,E minor,two researchers agree,guitar-elec-echo-102bpm.wav,Snapper4298,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/353272_3283808.wav.wav,,,130,,two researchers agree,Boss Intro 01,ADnova,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/361912_5968459.wav.wav,,,140,F# major,two researchers agree,Trance Arp 140 BPM,SSS_Samples,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/362380_5968459.wav.wav,,,,D minor,two researchers agree,Theatrical Loop 140 BPM,SSS_Samples,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/396290_2032854.wav.wav,,,,G major,two researchers agree,Gm_120bpm_EDM.wav,wmquincy101,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/4049_7740.wav.wav,,,113,D minor,two researchers agree,funkloop113bpm.wav,RealRhodesSounds,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/423385_6078577.wav.wav,,,120,A major,two researchers agree,simple kalimba loop on 120 bpm,crazymonke9,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/426034_2155630.wav.wav,,,128,,two researchers agree,breakbeat_loop_4_4bars_128bpm.wav,eardeer,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/427026_197130.wav.wav,,,140,D major,two researchers agree,African Wildlife Loopable Instrumental African Vibes,CarlosCarty,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/427272_7099958.wav.wav,,,125,,two researchers agree,indian percussion loop 2.wav,Elnosos,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/45741_279089.wav.wav,,,88,A# minor,two researchers agree,east_river_twisted_88bpm.wav,torn.rugged.audio.35,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/4604_2518.wav.wav,,,60,C# minor,two researchers agree,convoluted bare bone loop 60 bpm 158.wav,Jovica,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/473915_9015615.wav.wav,,,,D# minor,two researchers agree,SYNTHWAVE LOOP,XHALE303,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/50437_81283.wav.wav,,,,C major,two researchers agree,laban x0xb0x 20080322 134 BPM C50 R75 E75 D75 A75.wav,laban,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/50490_81283.wav.wav,,,,C major,two researchers agree,x0xb0x 20080322 Corrected C75 R75 E75 D75 A75.wav,laban,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/69606_984625.wav.wav,,,86,C minor,two researchers agree,HipHopPiano0186BPM.wav,deleted_user_984625,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/90927_872714.wav.wav,,,,C major,two researchers agree,Loop180BPM1.wav,Blackie666,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/237429_1676145.wav.wav,Bass,808/Sub,,,title,160 bpm sub bass sequence,waveplay_old,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/237431_1676145.wav.wav,Bass,808/Sub,,,title, 160 bpm sub bass distorted sequence,waveplay_old,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/239510_2112203.wav.wav,Bass,808/Sub,,,title,sub-bass-wobble-slide-c1.wav,luckylittleraven,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/239511_2112203.wav.wav,Bass,808/Sub,,,title,sub-bass-g1-b0.wav,luckylittleraven,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/239515_2112203.wav.wav,Bass,808/Sub,,,title,sine-sub-bass-e1-g0.wav,luckylittleraven,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/242848_33044.wav.wav,Bass,808/Sub,,,title,144_808_loop.wav,Snapper4298,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/242849_33044.wav.wav,Bass,808/Sub,,,title,808_80bpm,Snapper4298,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/359148_5968459.wav.wav,Bass,808/Sub,,,title,808 Bass 130 BPM,SSS_Samples,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/414045_4397472.wav.wav,Bass,808/Sub,,,title,Subbass #D 128 bpm,Greek555,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/122429.wav,Bass,Bass Guitar,,,checked label,GrungeBass_C3.WAV,Anillogic,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/169042.wav,Bass,Bass Guitar,,,checked label,DJ Bass.mp3,Joebags,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/255833.wav,Bass,Bass Guitar,,,checked label,Electric bass funk lick in C (~120 bpm),2opremio,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/328878.wav,Bass,Bass Guitar,,,checked label,guitar_phrase_tzu.wav,tzurkan,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/334093.wav,Bass,Bass Guitar,,,checked label,159 - Bassline 1,madnessxd,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/351519.wav,Bass,Bass Guitar,,,checked label,Polka Bassline 130BPM,madnessxd,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/37247.wav,Bass,Bass Guitar,,,checked label,bass 8ths sample.wav,beatloaf,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/69732.wav,Bass,Bass Guitar,,,checked label,fdv_basse1_A1.wav,FaireDesVagues,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/69739.wav,Bass,Bass Guitar,,,checked label,fdv_basse1_D3.wav,FaireDesVagues,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/105091.wav,Bass,Bass Guitar,,,checked label,FunkyJam-B201.wav,visual,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/105092.wav,Bass,Bass Guitar,,,checked label,FunkyJam-B203.wav,visual,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/25613.wav,Bass,Bass Guitar,,,checked label,Crackle Square.aif,Walter_Odington,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/337765.wav,Bass,Bass Guitar,,,checked label,70bpm  SlideBassInBLocrian - 06.wav,turtlewithpants,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/35257.wav,Bass,Bass Guitar,,,checked label,caliFORMIA.WAV,camalbio,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/365950.wav,Bass,Bass Guitar,,,checked label,geldimgördümgerdim.wav,spidervis,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/412130.wav,Bass,Bass Guitar,,,checked label,"Fretless bass, open E, both pickups",mrforfs,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/412132.wav,Bass,Bass Guitar,,,checked label,"Fretless bass, open B, both pickups",mrforfs,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/77629.wav,Bass,Bass Guitar,,,checked label,Bass Loop (7).wav,Spol,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/171338_1956076.wav.wav,Bass,Synth Bass,,,title and tags,Bass Synth II.wav,Puniho,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/214548_4012250.wav.wav,Bass,Synth Bass,,,title and tags,57-8th Dubstep Bass c3.wav,SpankMyFilth,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/214620_4012250.wav.wav,Bass,Synth Bass,,,title and tags,4-16th Dubstep Bass c2.wav,SpankMyFilth,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/234296_1676145.wav.wav,Bass,Synth Bass,,,title and tags,120 bpm bass sequence,waveplay_old,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/254992_3146873.wav.wav,Bass,Synth Bass,,,title and tags,140 Bass Synth,harrybates01,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/349228_6399290.wav.wav,Bass,Synth Bass,,,title and tags,80_Rover_Bass_Loop_F_G#.wav,ILJah,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/418413_7052167.wav.wav,Bass,Synth Bass,,,title and tags,bass f e dd 120bpm delay-12.wav,@realdavidfloat,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/418418_7052167.wav.wav,Bass,Synth Bass,,,title and tags,bass f e dd 120bpm-03.wav,@realdavidfloat,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/464382_7372230.wav.wav,Bass,Synth Bass,,,title and tags,Bpm90_Gm_Bass.wav,mgrin10@student.dkit.ie,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/182301_3172867.wav.wav,Bass,Synth Bass,,,title and tags,boring Bass(140 BPM),Goup_1,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/239076_997039.wav.wav,Bass,Synth Bass,110,,title and tags,Bass 110 BPM (2 bar),Bronxio,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/240011_997039.wav.wav,Bass,Synth Bass,,,title and tags,Bass Red Sky A - 2 bar - 140 BPM (no swing),Bronxio,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/248345_3172867.wav.wav,Bass,Synth Bass,,,title and tags,"Simple Bass 140 BPM, C Major Scale.wav",Goup_1,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/399087_4067257.wav.wav,Bass,Synth Bass,,D minor,title and tags,Queens_Bass_Loop_120bpm.wav,newagesoup,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/401929_7682129.wav.wav,Bass,Synth Bass,,,title and tags,Alpha Bass (130 bpm),TheFlakesMaster,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/404053_7682129.wav.wav,Bass,Synth Bass,120,,title and tags,Dance Bass,TheFlakesMaster,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/413061_2388718.wav.wav,Bass,Synth Bass,,,title and tags,analog bass 6890 D 108bpm.wav,stixthule,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/458551_8462944.wav.wav,Bass,Synth Bass,,,title and tags,Arturia Acid Bass 1 128BPM Key of F.wav,Doctor_Dreamchip,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/121045.wav,Brass/Wind,,,,checked label,150 clarinet loop 2.wav,Thirsk,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/121066.wav,Brass/Wind,,,,checked label,75 flutes 2.wav,Thirsk,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/212984.wav,Brass/Wind,,,,checked label,E2-1.wav,Vlad99,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/212990.wav,Brass/Wind,,,,checked label,G1-1.wav,Vlad99,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/2323.wav,Brass/Wind,,,,checked label,TrumpetLoop01.aif,Synapse,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/413207.wav,Brass/Wind,,,,checked label,Just about.mp3,joepayne,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/78823.wav,Brass/Wind,,,,checked label,Fanfare 2.wav,primordiality,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/91346.wav,Brass/Wind,,,,checked label,B 2.wav,ttptp,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/91356.wav,Brass/Wind,,,,checked label,G# 2.wav,ttptp,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/130083.wav,Brass/Wind,,,,checked label,trombone 4a.wav,thatjeffcarter,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/179693.wav,Brass/Wind,,,,checked label,Major scaled played on bansuri,sankalp,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/179694.wav,Brass/Wind,,,,checked label,single note played on bansuri in three octaves,sankalp,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/255174.wav,Brass/Wind,,,,checked label,bassoon_2.wav,elettroedo,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/258115.wav,Brass/Wind,,,,checked label,a8p2-transformed-1.wav,mauress,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/400163.wav,Brass/Wind,,,,checked label,Fanfare short.wav,vitovsky1,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/429066.wav,Brass/Wind,,,,checked label,DIZI FLUTE LOOP 19 120 BPM.wav,CarlosCarty,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/429848.wav,Brass/Wind,,,,checked label,DIZI FLUTE LOOP 24 120 BPM.wav,CarlosCarty,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/82323.wav,Brass/Wind,,,,checked label,oboe horn tune & audience r.aif,IEDlabs,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/154399.wav,Drums,Clap,,,checked label and title,hand clap.wav,semccab,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/174509.wav,Drums,Clap,,,checked label and title,Pool Claps.wav,Henrythetrain,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/195476.wav,Drums,Clap,,,checked label and title,C_CLAP_05.wav,Stumber,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/196559.wav,Drums,Clap,,,checked label and title,clean_clap.wav,Stumber,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/251931.wav,Drums,Clap,,,checked label and title,Room Clap.wav,pan14,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/256582.wav,Drums,Clap,,,checked label and title,Loud Claps.mp3,sjnewton,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/342658.wav,Drums,Clap,,,checked label and title,claps.mp3,thiagoriedel,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/362954.wav,Drums,Clap,,,checked label and title,Hand Claps,josepharaoh99,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/408601.wav,Drums,Clap,,,checked label and title,25.Claps.wav,miguelab1998,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/dev/338182.wav,Drums,Clap,,,checked label and title,Jimmy's 4x4 Hand Claps Comp,jimmygu3,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/130794.wav,Drums,Clap,,,checked label and title,Clap with natural reverb.wav,juskiddink,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/216659.wav,Drums,Clap,,,checked label and title,Clap_95bpm_3.aif,ptp8ss,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/320274.wav,Drums,Clap,,,checked label and title,Hand Clap_01.wav,Vihaleipa,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/320277.wav,Drums,Clap,,,checked label and title,Hand Clap_06.wav,Vihaleipa,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/345258.wav,Drums,Clap,,,checked label and title,clap.wav,kulppari,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/389990.wav,Drums,Clap,,,checked label and title,hand slaps wall- clap,morganveilleux,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/391290.wav,Drums,Clap,,,checked label and title,human_claps_click_track.wav,slimclic,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/430816.wav,Drums,Clap,,,checked label and title,kids Hand Claps.wav,Ben Keaton,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/117979.wav,Drums,Cymbal,,,checked label,Crash3_Med.wav,jesterdyne,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/272276.wav,Drums,Cymbal,,,checked label,Cymbal  ,Rollo145,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/28724.wav,Drums,Cymbal,,,checked label,crash16brush1.wav,teleport8,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/28746.wav,Drums,Cymbal,,,checked label,ridecrash.wav,teleport8,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/317079.wav,Drums,Cymbal,,,checked label,cymbal big1.wav,shpira,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/41730.wav,Drums,Cymbal,,,checked label,matchCYMBOL.wav,bgygi,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/425433.wav,Drums,Cymbal,,,checked label,18'' crash hit bell.aif,trivialAccapella,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/60987.wav,Drums,Cymbal,,,checked label,CRASH 18 ZILDJIAN A CUSTOM PROJECTION.wav,folktelemetry,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/81235.wav,Drums,Cymbal,,,checked label,China_Low.wav,jesterdyne,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/104209.wav,Drums,Cymbal,,,checked label,CRASH Paiste Pst5 17'' left F.wav,minorr,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/11388.wav,Drums,Cymbal,,,checked label,KD-cym0a.wav,atomwrath,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/138361.wav,Drums,Cymbal,,,checked label,CRASH 2R F.wav,minorr,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/15577.wav,Drums,Cymbal,,,checked label,crashmute 2.wav,lewis,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/15589.wav,Drums,Cymbal,,,checked label,sabbella.wav,lewis,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/165235.wav,Drums,Cymbal,,,checked label,Crash Cymbal with Reverb,DJxM4C,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/341652.wav,Drums,Cymbal,,,checked label,Cinematic Build.wav,bigmanjoe,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/397020.wav,Drums,Cymbal,,,checked label,Drum rolls13.wav,Jedo,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/78513.wav,Drums,Cymbal,,,checked label,Cymbal.aif,irjames,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/177797_2387482.aiff.wav,Drums,Full Loop,140,,two researchers and title,140 bpm break beat drum loop 7.aif,Louderest,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/199188_34300.wav.wav,Drums,Full Loop,,,two researchers and title,TinCanBeat_125bpm02_LoopCache_AbstractPercussion.wav,aikighost,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/205805_3799249.wav.wav,Drums,Full Loop,,,two researchers and title,Loop A01a - Drums,VectorSpace,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/270784_5137234.wav.wav,Drums,Full Loop,,,two researchers and title,Song6_DRUMS_Do_3:4_120bpms.wav,bcnlab,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/418991_7052167.wav.wav,Drums,Full Loop,120,,two researchers and title,44 beat kick snare dry 120bpm stick ride-04.wav,@realdavidfloat,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/419016_7052167.wav.wav,Drums,Full Loop,120,,two researchers and title,44 beat kick snare dry 120bpm stick.wav ride-09.wav,@realdavidfloat,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/423720_404624.wav.wav,Drums,Full Loop,140,,two researchers and title,punk-rock groove 140 bpm.wav,vincent sermonne,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/431874_8454413.wav.wav,Drums,Full Loop,106,,two researchers and title,106 BPM Drum Loop 1.wav,esares,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/491278_4882128.wav.wav,Drums,Full Loop,120,,two researchers and title,Taiko Drumloop 002 [With Ending] (120),Xinematix,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/137031_2514850.wav.wav,Drums,Full Loop,,,two researchers and title,SynTomBeat_113bpm,NenadSimic,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/146687_1306869.wav.wav,Drums,Full Loop,120,,two researchers and title,Valentine Tamale Drum Loop - 120bpm.wav,thatjeffcarter,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/151762_1809836.wav.wav,Drums,Full Loop,97,,two researchers and title,Motif drums loop 97bpm,DjDust,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/156080_443790.wav.wav,Drums,Full Loop,,,two researchers and title,96BPM-Hip-Hop Beat.wav,digitalvalues,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/199860_997039.wav.wav,Drums,Full Loop,90,,two researchers and title,Drumloop - Funky Drummer with swing,Bronxio,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/219113_1904290.wav.wav,Drums,Full Loop,120,,two researchers and title,Speed-Limit-Drum-Loop-cowbell.flac,copyc4t,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/24938_113878.wav.wav,Drums,Full Loop,,,two researchers and title,Rolling Break.wav,VEXST,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/348652_4508519.wav.wav,Drums,Full Loop,,,two researchers and title,True Ghost Break 2 (180 BPM).wav,staticpony1,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/402330_2155630.wav.wav,Drums,Full Loop,120,,two researchers and title,Brazilian_Percussion_Loop_Break_2bars_120bpm.wav,eardeer,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/117985.wav,Drums,Kick,,,checked label,In Bloom_BD_100.wav,jesterdyne,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/117986.wav,Drums,Kick,,,checked label,In Bloom_BD_127.wav,jesterdyne,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/131350.wav,Drums,Kick,,,checked label,Kick Subbass Wakdorf Q Reverb 3.wav,kaonaya,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/185022.wav,Drums,Kick,,,checked label,Rum (kick),casmarrav,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/237066.wav,Drums,Kick,,,checked label,"""deadmau5 style"" kick-drum alternate 3",waveplay,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/34395.wav,Drums,Kick,,,checked label,[Wrd] 002.aif,ErrorCell,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/351062.wav,Drums,Kick,,,checked label,072816 Rusty Box 808 style kick 2.wav,thaighaudio,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/431634.wav,Drums,Kick,,,checked label,DW Kick [2],YellowTree,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/85660.wav,Drums,Kick,,,checked label,Dodgy_C_Kick_Scratch.wav,Dodgy C,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/108056.wav,Drums,Kick,,,checked label,A_kick1.aif,alienbomb,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/151812.wav,Drums,Kick,,,checked label,Orch 002 boom.wav,Karma-Ron,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/19479.wav,Drums,Kick,,,checked label,glitchy breakbeat - wake.mp3,wakeproject,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/219610.wav,Drums,Kick,,,checked label,Hard DnB kick - dnbkick_1b,ani_music,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/3166.wav,Drums,Kick,,,checked label,DM_Ludwig22_close.wav,robbiesurp,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/330035.wav,Drums,Kick,,,checked label,Dre Kick 02.wav,AndreOnate,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/418041.wav,Drums,Kick,,,checked label,DJ_Lower_pitched_scratch.wav,ethanchase7744,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/82309.wav,Drums,Kick,,,checked label,kick.wav,KEVOY,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/96073.wav,Drums,Kick,,,checked label,Scratch_play.wav,Ultranova105,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/195300.wav,Drums,Percussion,141,,checked label,Rainmaker shaker rolling 3_4 10 bars 141 bpm.wav,Owl,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/195302.wav,Drums,Percussion,,,checked label,Rainmaker shaker 4_4 4 bars 106 bpm.wav,Owl,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/219250.wav,Drums,Percussion,,,checked label,Tambourine_Loop_105bpm.wav,radiopassiveboy,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/317098.wav,Drums,Percussion,,,checked label,shaker2 130.wav,shpira,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/317100.wav,Drums,Percussion,,,checked label,tambourine 85.wav,shpira,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/324343.wav,Drums,Percussion,,,checked label,Short Shot Shaker 12.wav,Puniho,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/324347.wav,Drums,Percussion,,,checked label,Short Shot Shaker 7.wav,Puniho,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/345581.wav,Drums,Percussion,,,checked label,Da_Test10.wav,subodh3012,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/75338.wav,Drums,Percussion,,,checked label,Cowbell.wav,Neotone,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/113622.wav,Drums,Percussion,120,,checked label,Guiro and egg shaker 120bpm.wav,juskiddink,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/113625.wav,Drums,Percussion,124,,checked label,Guiro and egg shaker 124bpm.wav,juskiddink,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/115672.wav,Drums,Percussion,,,checked label,phonejam.50909.1.RL3.wav,SpaceTigers,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/181605.wav,Drums,Percussion,,,checked label,cowbell_115bpm.flac,tembelkaptan,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/1978.wav,Drums,Percussion,,,checked label,rbh 126bpm Tabla 05.wav,RHumphries,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/1982.wav,Drums,Percussion,,,checked label,rbh 126bpm tabla 02.wav,RHumphries,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/380330.wav,Drums,Percussion,,,checked label,Kids Tambourine,redafs,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/432204.wav,Drums,Percussion,,,checked label,TAMBOURINE,pappyant,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/432206.wav,Drums,Percussion,,,checked label,EGG SHAKER,pappyant,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/117998.wav,Drums,Snare,,,checked label,InBloom_SD_2_127.wav,jesterdyne,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/118000.wav,Drums,Snare,,,checked label,InBloom_SD_2_40.wav,jesterdyne,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/125021.wav,Drums,Snare,,,checked label,Snare Hard Hit Brushes.wav,captain k man,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/198098.wav,Drums,Snare,,,checked label,Shotgun Snare 2,YellowTree,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/245259.wav,Drums,Snare,,,checked label,basic snare fill,waveplay,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/323621.wav,Drums,Snare,,,checked label,kriminal snare.wav,shpira,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/58604.wav,Drums,Snare,,,checked label,snr0008.wav,winstonsmith84,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/60557.wav,Drums,Snare,,,checked label,Dodgy_C_Snare_Scratch.wav,Dodgy C,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/9640.wav,Drums,Snare,,,checked label,open_6.aif,Heigh-hoo,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/104244.wav,Drums,Snare,,,checked label,SNARE Pearl Masters  14''x5'' PP.wav,minorr,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/131987.wav,Drums,Snare,,,checked label,Dub Snare v2.wav,Bertrof,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/138381.wav,Drums,Snare,,,checked label,Snare PP.wav,minorr,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/165326.wav,Drums,Snare,,,checked label,909 Snare + Clap,ani_music,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/215133.wav,Drums,Snare,,,checked label,Snare played forwards then reverse - Hip hop classic sound,shampoo12,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/3149.wav,Drums,Snare,,,checked label,trash_klan.wav,robbiesurp,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/3151.wav,Drums,Snare,,,checked label,wfl3.5_med.wav,robbiesurp,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/380074.wav,Drums,Snare,,,checked label,lupenblock.wav,plagasul,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/83907.wav,Drums,Snare,,,checked label,snare drum 5.wav,KEVOY,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/dev/106861.wav,Drums,Tom,,,title,hamr_BoxTom.wav,tec studios,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/dev/106862.wav,Drums,Tom,,,title,hamr_BoxTomLo.wav,tec studios,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/dev/100940.wav,Drums,Tom,,,title,Tom Low.wav,mo_damage,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/dev/45899.wav,Drums,Tom,,,title,Toms_1.wav,jesuswaffle,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/199889.wav,FX,Foley,,,checked label,hoja in skrip kljuke.wav,Gvido,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/202985.wav,FX,Foley,,,checked label,taking the elevator,Tomlija,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/256577.wav,FX,Foley,,,checked label,Door Slam.mp3,sjnewton,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/275134.wav,FX,Foley,,,checked label,Zipper (Reisverschluss) - Open and Close,rfmfilm,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/31768.wav,FX,Foley,,,checked label,Porte open close.wav,Slanesh,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/367066.wav,FX,Foley,,,checked label,KEYS.WAV,edzie777,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/424031.wav,FX,Foley,,,checked label,Car Door Slam,mandymatz,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/57801.wav,FX,Foley,,,checked label,wooden_walkway_creaking_shoes.wav,uair01,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/81115.wav,FX,Foley,,,checked label,15 ziper zip down TLM_15 -AIFF 48:24.aiff,Josh Herman,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/205104.wav,FX,Foley,,,checked label,Zipper.WAV,jadend2,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/22694.wav,FX,Foley,,,checked label,baby2.mp3,Erdie,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/331680.wav,FX,Foley,,,checked label,Airplane Seat belt Chime,Sirkoto51,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/378688.wav,FX,Foley,,,checked label,01_Brouseni_noze.wav,13FPanska_Novotny_Stepan,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/384065.wav,FX,Foley,,,checked label,door squeak,pigeonfriend,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/406595.wav,FX,Foley,,,checked label,Door Close 1_Harsh_Near_Mono,_stubb,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/428144.wav,FX,Foley,,,checked label,Cows Birds Spring.m4a,4barrelcarb,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/69386.wav,FX,Foley,,,checked label,doorbell_distant.wav,guitarguy1985,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/71136.wav,FX,Foley,,,checked label,HardEchoThud.aif,HolyGhostParty,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/127724.wav,FX,Impact,,,checked label,"A-10 Thunderbolt (""Warthog"") 30mm GAU cannon",nicStage,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/127729.wav,FX,Impact,,,checked label,"A-10 Thunderbolt (""Warthog"") 30mm GAU cannon 2",nicStage,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/195181.wav,FX,Impact,,,checked label,explosion.wav,insanity54,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/353421.wav,FX,Impact,,,checked label,Landing Bomb.wav,djfroyd,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/370219.wav,FX,Impact,,,checked label,Cannon Shot (Sci-Fi) (Mixed),EFlexTheSoundDesigner,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/385894.wav,FX,Impact,,,checked label,Explosion/Bomb/Cannon SFx,TKhelkar,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/399303.wav,FX,Impact,,,checked label,explosion_012.mp3,JeffSheep,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/55830.wav,FX,Impact,,,checked label,explosio.wav,Sergenious,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/77339.wav,FX,Impact,,,checked label,Explosion_17.wav,tcpp,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/108641.wav,FX,Impact,,,checked label,Nearby explosion with debris.wav,juskiddink,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/238027.wav,FX,Impact,,,checked label,Boom-and-Pad.flac,copyc4t,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/260627.wav,FX,Impact,,,checked label,boom-fireworks-car-alarm.mp3,SoundEffectsPodcast_com,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/332602.wav,FX,Impact,,,checked label,Smoke Bomb,vckhaze,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/368269.wav,FX,Impact,,,checked label,CivilWarCannonFire_02.WAV,daveincamas,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/372086.wav,FX,Impact,,,checked label,Distant Explosion.wav,Mr_KeybOred,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/376817.wav,FX,Impact,,,checked label,Impact Cinematic,original_sound,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/380444.wav,FX,Impact,,,checked label,Explosion (Ambient) 1.wav,FullMetalJedi,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/382943.wav,FX,Impact,,,checked label,Explosion (Ambient) 3.wav,FullMetalJedi,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/416310_3356610.wav.wav,FX,Riser,,,title or tags,Electro Riser,Teacoma,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/416311_3356610.wav.wav,FX,Riser,,,title or tags,Another raiser,Teacoma,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/416312_3356610.wav.wav,FX,Riser,,,title or tags,Weirdly specific riser,Teacoma,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/dev/376671.wav,FX,Riser,,,title or tags,Dissonant Choir Rise 001,RensvdMeijs,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/361907_5968459.wav.wav,FX,Riser,,,title or tags,Organ Style Rise 140 BPM,SSS_Samples,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/dev/208824.wav,FX,Riser,,,title or tags,Breath Riser,JoeyCorlett,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/117133.wav,FX,Riser,,,title or tags,High tension buildup.wav,juskiddink,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/39935.wav,FX,Riser,,,title or tags,buildup.wav,THE_bizniss,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/127196.wav,FX,Sweep,,,checked label,fast simple chop 1.aif,dave.des,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/1950.wav,FX,Sweep,,,checked label,rbhRopeRMX2percussive.wav,nicStage,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/243752.wav,FX,Sweep,,,checked label,Whooshes Whips and Swooshes,Tiger_v15,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/263595.wav,FX,Sweep,,,checked label,swoosh.wav,PorkMuncher,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/381856.wav,FX,Sweep,,,checked label,Fireblast full.wav,Cribbler,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/381862.wav,FX,Sweep,,,checked label,Fireblast lightly.wav,Cribbler,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/389771.wav,FX,Sweep,,,checked label,swishes.wav,buzbe20,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/391446.wav,FX,Sweep,,,checked label,Slotted Spoon whoosh.wav,saturdaysoundguy,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/391449.wav,FX,Sweep,,,checked label,Ukulele Whoosh 3.wav,saturdaysoundguy,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/1939.wav,FX,Sweep,,,checked label,rbh swish small stick x5 2.wav,RHumphries,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/223622.wav,FX,Sweep,,,checked label,Wooshes,CTCollab,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/249151.wav,FX,Sweep,,,checked label,swish.wav,blukotek,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/321129.wav,FX,Sweep,,,checked label,arrow hitting target.wav,dleigh,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/347550.wav,FX,Sweep,,,checked label,Swoosh sound 2,Masgame,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/394004.wav,FX,Sweep,,,checked label,Arrows Fly By.mp3,DigPro120,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/414422.wav,FX,Sweep,,,checked label,Whoosh.wav,Aysonny,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/420670.wav,FX,Sweep,,,checked label,Strong Melee Swing,SypherZent,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/65733.wav,FX,Sweep,,,checked label,bow01.wav,Erdie,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/165870.wav,FX,Texture,,,checked label,poprocks.aiff,franzzle,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/176021.wav,FX,Texture,,,checked label,10_lightning_kohchang.wav,LukeIRL,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/195504.wav,FX,Texture,,,checked label,Rain-loop.WAV,hantorio,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/196669.wav,FX,Texture,,,checked label,rain on plastic jacket.mp3,soundmary,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/196676.wav,FX,Texture,,,checked label,big wave splash.mp3,soundmary,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/217800.wav,FX,Texture,,,checked label,wind_chimes.wav,minian89,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/252789.wav,FX,Texture,,,checked label,church bell.WAV,DisasterServices,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/256172.wav,FX,Texture,,,checked label,Helsinkithunder3.WAV,ionisaattor,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/415201.wav,FX,Texture,,,checked label,Crackling Fire (Crushing Bark).mp3,Yin_Yang_Jake007,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/156943.wav,FX,Texture,,,checked label,ocells.wav,AAEPGranollers,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/168944.wav,FX,Texture,,,checked label,Beach Waves.aiff,LasciviousGork,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/207131.wav,FX,Texture,,,checked label,Seagulls_Circling.wav,ahill86,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/234075.wav,FX,Texture,,,checked label,Rain medium - falling on soft surface,Thalamus_Lab,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/26988.wav,FX,Texture,,,checked label,Thunder.wav,Percy Duke,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/316849.wav,FX,Texture,,,checked label,thunder2_surround_sound.wav,gezortenplotz,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/329771.wav,FX,Texture,,,checked label,Record Start Crackle.wav,mikala_oidua,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/400076.wav,FX,Texture,,,checked label,Thunder Clap,harrietniamh,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/56531.wav,FX,Texture,,,checked label,seagulls.....waves.....july 08...4of4..freesound..wav,juskiddink,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/146270.wav,Guitar,,,,checked label,Open Strings Guitar.wav,gracebirkita,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/187698.wav,Guitar,,,,checked label,Acoustic Guitar - Sleepy - end 4 - 127bpm Gm.wav,afrodrumming,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/271639.wav,Guitar,,,,checked label,Gewaltigerloop.aif,Rgoldkind,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/368313.wav,Guitar,,,,checked label,clean-guitar-lick.wav,buenchaval,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/47863.wav,Guitar,,,,checked label,D_min.wav,godlesswonder,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/54694.wav,Guitar,,,,checked label,Edom9.wav,Sean_K,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/60138.wav,Guitar,,,,checked label,Guitar chord 2.wav,uzerx,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/60139.wav,Guitar,,,,checked label,Guitar chord 3.wav,uzerx,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/74874.wav,Guitar,,,,checked label,funk guitar5.wav,oymaldonado,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/1283.wav,Guitar,,,,checked label,arpegio2.wav,plagasul,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/188037.wav,Guitar,,,,checked label,Guitar Strumming,AntumDeluge,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/21712.wav,Guitar,,,,checked label,guitar-edu-costa2.wav,matiasromero,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/273227.wav,Guitar,,,,checked label,Peaceful Acoustic 1.wav,TomchikRec,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/277592.wav,Guitar,,,,checked label,Lunagitar - E.wav,spidervis,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/330749.wav,Guitar,,,,checked label,FunkyStuff.wav,Satrianizado,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/381394.wav,Guitar,,,,checked label,Another Guitar Tune,uEffects,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/44366.wav,Guitar,,,,checked label,"Spanish Lick I, Acoustic- AB split stereo pair (Oktava).wav",debudding,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/53277.wav,Guitar,,,,checked label,acoustic riff.wav,THE_bizniss,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/121084.wav,Keys,,,,checked label,92 old times organ.wav,Thirsk,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/138491.wav,Keys,,,,checked label,Powerup 3,RandomationPictures,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/146271.wav,Keys,,,,checked label,Piano-Black Keys.wav,gracebirkita,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/148755.wav,Keys,,,,checked label,piano_string_hit_short 8,Daphne_in_Wonderland,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/148756.wav,Keys,,,,checked label,piano_string_hit_short 9,Daphne_in_Wonderland,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/177828.wav,Keys,,,,checked label,"In the wind (Melody, Longer end note).mp3",joabir,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/1907.wav,Keys,,,,checked label,pianoLoop1.wav,nicStage,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/1910.wav,Keys,,,,checked label,pianoLoopDrivingEr.wav,nicStage,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/96028.wav,Keys,,,,checked label,Sci Fi Organ.wav,samule44,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/112565.wav,Keys,,,,checked label,piano F Major chord.5th octave.wav,juskiddink,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/176925.wav,Keys,,,,checked label,Arpegio A-menor 90 BPM.wav,Spol,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/214416.wav,Keys,,,,checked label,C_minor_prog.aif,keinzweiter,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/277608.wav,Keys,,,,checked label,PiyanoGizem - C.wav,spidervis,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/277613.wav,Keys,,,,checked label,PiyanoGizem - E.wav,spidervis,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/333630.wav,Keys,,,,checked label,ORGAN - MID C,jgreer,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/380695.wav,Keys,,,,checked label,Baseball cavalry sting short sustain.wav,vckhaze,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/381293.wav,Keys,,,,checked label,Hyacinto-Magnificento 17.wav,visual,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/98208.wav,Keys,,,,checked label,ALLELUIA HALLELUJAH.wav,gelo_papas,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/119506.wav,Strings,,,,checked label,Nasty Violin 5.wav,ingudios,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/119507.wav,Strings,,,,checked label,Nasty Violin 6.wav,ingudios,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/120993.wav,Strings,,,,checked label,120 link strings 4.wav,Thirsk,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/121061.wav,Strings,,,,checked label,160 link strings 2.wav,Thirsk,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/237281.wav,Strings,,,,checked label,Frantic violin screech distant,devilfish101,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/251824.wav,Strings,,,,checked label,cello-double-string-C-G.wav,xserra,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/251828.wav,Strings,,,,checked label,cello-double-string-phrase-3.wav,xserra,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/337613.wav,Strings,,,,checked label,Dark contrabasses playing C minor 2nd variation,sig_ex,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/371059.wav,Strings,,,,checked label,Duduk With Orchestra.wav,joshuaempyre,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/146434.wav,Strings,,,,checked label,DunDunDunnn.wav,copyc4t,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/203806.wav,Strings,,,,checked label,BasBow_c02.wav,V4cuum,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/203816.wav,Strings,,,,checked label,BasBow_b07.wav,V4cuum,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/23113.wav,Strings,,,,checked label,v_riff3_by_iktinus.wav,iktinus,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/341869.wav,Strings,,,,checked label,cello slide.wav,edsward,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/347221.wav,Strings,,,,checked label,Cartoon Suspense #02,tyops,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/381279.wav,Strings,,,,checked label,Loas33-Orchest.wav,visual,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/400859.wav,Strings,,,,checked label,lament,ADnova,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/400917.wav,Strings,,,,checked label,Thriller tension,vitovsky1,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/330889_4159791.wav.wav,Synth,Lead,150,,title and tags,Hypo-Lead-150bpm.wav,edemson86,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/424392_7052167.wav.wav,Synth,Lead,,,title and tags,a c poppy tune fizzy lead 104bpm-04.wav,@realdavidfloat,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/424393_7052167.wav.wav,Synth,Lead,,,title and tags,a c poppy tune fizzy lead 104bpm-03.wav,@realdavidfloat,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/424394_7052167.wav.wav,Synth,Lead,,,title and tags,a c poppy tune fizzy lead 104bpm-02.wav,@realdavidfloat,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/440233_9046403.wav.wav,Synth,Lead,,,title and tags,Stringy Lead Loop,Dronoise,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/181879_3172867.wav.wav,Synth,Lead,,,title and tags,Drone Lead (120 BPM),Goup_1,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/188015_3172867.wav.wav,Synth,Lead,,,title and tags,Lead (130 BPM),Goup_1,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/189273_3172867.wav.wav,Synth,Lead,,,title and tags,Lead Key C 150 BPM,Goup_1,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/202078_3057376.wav.wav,Synth,Lead,,,title and tags,Synth Lead with Arp.wav,Rshai,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/259677_4754159.wav.wav,Synth,Lead,,,title and tags,synth lead key of D 140bpm,BrokenLadder,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/352835_5426702.wav.wav,Synth,Lead,,,title and tags,Synth Lead,mooncubedesign,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/177788_2387482.aiff.wav,Synth,Pad,,,title and tags,120 C synth pad.aif,Louderest,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/240102_1951924.wav.wav,Synth,Pad,,,title and tags,hg dark pad loop 100bpm 16bars 222992.flac,arseniiv,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/387367_3063784.wav.wav,Synth,Pad,,,title and tags,110 escape pads .wav,MuSiCjUnK,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/419413_9497060.wav.wav,Synth,Pad,,,title and tags,Dream Pad 1 (90bpm),Erokia,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/427292_3356610.wav.wav,Synth,Pad,,,title and tags,Another Atmospheric Pad,Teacoma,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/428333_6384533.wav.wav,Synth,Pad,,,title and tags,FM pad.wav,User391915396,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/464388_7372230.wav.wav,Synth,Pad,,,title and tags,Bpm90_Gm_Pad.wav,mgrin10@student.dkit.ie,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/484619_10392137.wav.wav,Synth,Pad,,,title and tags,LCA_172_Synth_G#_ApparitionPad.wav,Loop_Cult,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/484634_10392137.wav.wav,Synth,Pad,,,title and tags,LCC_124_Synth_01_D#_CarbnPad.wav,Loop_Cult,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/189271_3172867.wav.wav,Synth,Pad,,,title and tags,Evolving Phased Pad (Key C Major 170 BPM),Goup_1,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/275178_5229653.wav.wav,Synth,Pad,,,title and tags,VoicePad_140BPM.wav,Elmo_cookies,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/411594_7044176.wav.wav,Synth,Pad,,,title and tags,Pad Loop - Lurking Eyes 120 bpm Dm.flac,Stohgs,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/422569_4067257.wav.wav,Synth,Pad,,,title and tags,188 bpm_Synth Layered Pad (Loop),newagesoup,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/423535_8462944.wav.wav,Synth,Pad,,,title and tags,Soft Pad 2018-03-27 (KorgM3).wav,Doctor_Dreamchip,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/431186_3873969.wav.wav,Synth,Pad,,,title and tags,112-galaxy-pad.wav,chiptraxxx,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/45454_265334.wav.wav,Synth,Pad,,,title and tags,Pad.wav,jesuswaffle,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/45461_265334.wav.wav,Synth,Pad,,,title and tags,Pad.wav,jesuswaffle,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/467318_16058.wav.wav,Synth,Pad,,,title and tags,PAD_FieldChorus Dream Sound 128bpm.wav,Karma-Ron,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/273974_2297168.wav.wav,Synth,Pluck,,,title and tags,Stratus Plucks,Stereo Surgeon,http://creativecommons.org/publicdomain/zero/1.0/
+test,loops,audio/wav/484645_10392137.wav.wav,Synth,Pluck,,,title and tags,LCCPTL_140_Synth_Am_ThinPluck.wav,Loop_Cult,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/189349_3172867.wav.wav,Synth,Pluck,,,title and tags,Pluck,Goup_1,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/189350_3172867.wav.wav,Synth,Pluck,,,title and tags,Pluck 2,Goup_1,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/25919_308.wav.wav,Synth,Stab/Chord,,,title and tags,FunkySynth_Chord-wheel-wha_087bpm.wav,suonho,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/25920_308.wav.wav,Synth,Stab/Chord,,,title and tags,FunkySynth_Pizz-sequence-stabs_143bpm.wav,suonho,http://creativecommons.org/licenses/by/3.0/
+test,loops,audio/wav/275460_2297168.wav.wav,Synth,Stab/Chord,,E minor,title and tags,Interstate Synth Stabs,Stereo Surgeon,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/185942_3172867.wav.wav,Synth,Stab/Chord,,,title and tags,Unison C Chord (130 BPM),Goup_1,http://creativecommons.org/licenses/by/3.0/
+tune,loops,audio/wav/415115_7419311.wav.wav,Synth,Stab/Chord,,,title and tags,Stabs Loop 79 BPM.wav,woundwise,http://creativecommons.org/publicdomain/zero/1.0/
+tune,loops,audio/wav/45560_265334.wav.wav,Synth,Stab/Chord,,,title and tags,Chords.wav,jesuswaffle,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/dev/50924.wav,Vocals,Chop,,,title,Vocal Man Hit 'Ohhh'.aif,RutgerMuller,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/333620.wav,Vocals,Chop,,,title,Oh fck voice remix chop scratch,Cooltron,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/151180.wav,Vocals,Phrase,,,checked label,Singing Inside Water Bottle (Drunk and Funny).wav,afleetingspeck,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/162044.wav,Vocals,Phrase,,,checked label,beijing-opera-11.wav,xserra,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/186698.wav,Vocals,Phrase,,,checked label,Night Sounds in Orissa Village,Calcuttan,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/271593.wav,Vocals,Phrase,,,checked label,nn3.wav,montblanccandies,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/399129.wav,Vocals,Phrase,,,checked label,FireAndBurn01Mushino.wav,mushino,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/432187.wav,Vocals,Phrase,,,checked label,Johnny Fallout02.mp3,mushino,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/65283.wav,Vocals,Phrase,,,checked label,choir_organ_chord_i.wav,uair01,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/79733.wav,Vocals,Phrase,,,checked label,We'reScientistsM.mp3,Damsel89,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/88490.wav,Vocals,Phrase,,,checked label,Dine group vox 14.4.wav,davidou,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/108854.wav,Vocals,Phrase,,,checked label,Janie Joelle.It's a beat.wav,juskiddink,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/108856.wav,Vocals,Phrase,,,checked label,Janie Joelle.All night long.wav,juskiddink,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/179928.wav,Vocals,Phrase,,,checked label,Mockingbird.mp3,AlucardsBride,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/213258.wav,Vocals,Phrase,,,checked label,"Man Sings ""Looo""",maurolupo,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/216500.wav,Vocals,Phrase,,,checked label,Soprano Riff,tweedledee3,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/216503.wav,Vocals,Phrase,,,checked label,Soprano Riff Four,tweedledee3,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/365849.wav,Vocals,Phrase,,,checked label,Many Lovers.wav,Paranoye,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/383063.wav,Vocals,Phrase,,,checked label,ukulele loop with vocals by Rea.mp3,reasanka,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/424777.wav,Vocals,Phrase,,,checked label,Concert.m4a,barbara.raposo,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/205887.wav,Vocals,Spoken,,,checked label,Weather Advisory,bone666138,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/251907.wav,Vocals,Spoken,,,checked label,Another-Classic-Track_Apocalyptic-Radio_by_OnlyTheGhosts.wav,OnlyTheGhosts,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/25822.wav,Vocals,Spoken,,,checked label,peace_bell_hiroshima.wav,Heigh-hoo,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/276894.wav,Vocals,Spoken,,,checked label,announcements-10.aiff,OnlyTheGhosts,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/336756.wav,Vocals,Spoken,,,checked label,Bus engine inside 01.WAV,luminadii,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/338171.wav,Vocals,Spoken,,,checked label,Bus-conductor4_01.mp3,edranil,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/388857.wav,Vocals,Spoken,,,checked label,Hi 2.wav,djfroyd,http://creativecommons.org/licenses/by/3.0/
+test,fsd50k,clips/eval/416241.wav,Vocals,Spoken,,,checked label,Chirp.wav,balloonhead,http://creativecommons.org/publicdomain/zero/1.0/
+test,fsd50k,clips/eval/59599.wav,Vocals,Spoken,,,checked label,genkiyo.mp3,morgantj,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/110006.wav,Vocals,Spoken,,,checked label,all i can see is the end 2a.wav,thatjeffcarter,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/17093.wav,Vocals,Spoken,,,checked label,hand.wav,cognito perceptu,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/217740.wav,Vocals,Spoken,,,checked label,HORROR WHISPER VOICE: NEEDY,DigiZoo,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/320660.wav,Vocals,Spoken,,,checked label,Female Voice: Excellent,rhodesmas,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/395241.wav,Vocals,Spoken,,,checked label,Cat Purring.mp3,DigPro120,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/398001.wav,Vocals,Spoken,,,checked label,Many birds chirping 2.wav,Suvo,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/411014.wav,Vocals,Spoken,,,checked label,keyboard typing.mp3,krismar1230,http://creativecommons.org/publicdomain/zero/1.0/
+tune,fsd50k,clips/eval/43865.wav,Vocals,Spoken,,,checked label,Internet.mp3,SomeAudioGuy,http://creativecommons.org/licenses/by/3.0/
+tune,fsd50k,clips/eval/62333.wav,Vocals,Spoken,,,checked label,Shelby talk.wav,bsumusictech,http://creativecommons.org/publicdomain/zero/1.0/
