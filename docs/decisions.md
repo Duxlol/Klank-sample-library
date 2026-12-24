@@ -110,3 +110,7 @@ The goal was 80% on main categories from the held-out sounds. With 193 sounds th
 Two limits changed. A category now needs 45% confidence instead of 40%, which on the tuning half removed 8 wrong tags and 2 right ones. A loop's rhythm may fit its length a little less exactly, which found 3 more tempos there and no wrong ones. On the held-out half, that gave 2 more right tempos and 2 more wrong ones.
 
 Weak spots: key from audio is mostly left empty, pianos and organs are often missed, and bass guitar is often called an 808. Risers, plucks, stabs, 808s, toms and vocal chops had fewer than 10 sounds each, so their results prove nothing. Nobody listened to the labels.
+
+## 2026-12-24: Phase 7 without Archive.org, Freesound or an importer interface
+
+The sound collector already brings in tens of thousands of sounds with their licenses, and the app imports its folder like any other. An Archive.org importer would need a list of items reviewed by hand, and Freesound's API terms forbid building a similar database. With one importer, a shared interface has no second use.
