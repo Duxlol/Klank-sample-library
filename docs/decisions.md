@@ -67,3 +67,9 @@ Its worst mistakes were an organ note tagged Brass/Wind (99% sure), a guitar plu
 Limits: there were 3 or 4 sounds per type, so single-type scores are rough. The models were trained partly on Freesound, where FSD50K comes from, so real packs may score lower. Labels came from titles, tags and FSD50K's checked labels, and nobody listened to them. FSD50K had no usable synth leads, pads, plucks, stabs or risers, so 20 generated sounds stood in and were scored separately: both models got 20/20 main categories. Task 3.5 must include real ones.
 
 The test code is in commit 8b082a8, in pull request 2.
+
+## 2026-12-24: How Phase 4 search differs from the plan
+
+- The speed limits are measured with 80,000 sounds instead of 50,000, because the sound collector can fetch that many.
+- The numbers beside each filter load in their own request, with a 300 ms limit. The list itself keeps the plan's 100 ms.
+- Mood words such as "dusty" sort by closeness to the AI model's idea of the word. They are not yes/no tags, which would hide good sounds whenever the model is wrong.

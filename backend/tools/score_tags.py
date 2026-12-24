@@ -176,7 +176,9 @@ def analyze(sound: LabeledSound, folder: Path, model: "Model") -> Result:
     vector = model.embed(audio)
     shares = model.classifier.shares(vector)
     guess: Guess = choose(shares)
-    clues = read_clues(Path("sounds") / sound.title.replace("/", " "), Path("sounds"))
+    # The downloads have numbers for names. Another ending keeps this from looking for a .wav file.
+    name = Path(sound.title.replace("/", " ")).stem + ".title"
+    clues = read_clues(Path("sounds", name), Path("sounds"))
     from_audio = combine(Clues(), Clues(), guess, audio, vector)
     return Result(sound, shares, from_audio, combine(clues, clues, guess, audio, vector))
 

@@ -1,37 +1,58 @@
 import sqlite3
 from pathlib import Path
 
+from app.search.filters import (
+    BPM,
+    CATEGORY,
+    KEY,
+    SAMPLE_TYPE,
+    SOUNDS,
+    SOUNDS_BY_NAME,
+    SUB_CATEGORY,
+    Filters,
+    matching,
+    needs_analysis,
+)
+
 
 def search_samples(
-    connection: sqlite3.Connection, query: str, limit: int, offset: int
+    connection: sqlite3.Connection, filters: Filters, limit: int, offset: int
 ) -> tuple[int, list[sqlite3.Row]]:
-    """Return how many sounds match and one page of them. Every word must be in the file name."""
-    words = [f"%{_escape_like(word)}%" for word in query.split()]
-    # A sound without a location was replaced by an edited version of its file.
-    matches = " AND ".join(
-        ["id IN (SELECT sample_id FROM sample_locations)"]
-        + [r"filename LIKE ? ESCAPE '\'"] * len(words)
-    )
-    total: int = connection.execute(
-        f"SELECT count(*) FROM samples WHERE {matches}",  # noqa: S608
-        words,
-    ).fetchone()[0]
-    rows = connection.execute(
+    """Return how many sounds match and one page of them."""
+    condition, values = matching(filters)
+    # Walking the name index saves sorting, but looking up each sound's analysis in that order is
+    # slower than sorting the matches.
+    source = SOUNDS if needs_analysis(filters) else SOUNDS_BY_NAME
+    # Reading every matching id gives the total and any page in one go, however far down it is.
+    cursor = connection.cursor()
+    cursor.row_factory = None  # Plain tuples, because named rows add up over a whole library.
+    matches = cursor.execute(
         f"""
-        SELECT id, filename, duration_ms,
+        SELECT samples.id FROM {source} WHERE {condition}
+        ORDER BY filename COLLATE NOCASE, samples.id
+        """,  # noqa: S608
+        values,
+    ).fetchall()
+    page = [sample_id for (sample_id,) in matches[offset : offset + limit]]
+    return len(matches), read_samples(connection, page)
+
+
+def read_samples(connection: sqlite3.Connection, sample_ids: list[int]) -> list[sqlite3.Row]:
+    """Return what the list shows about these sounds, sorted by name."""
+    return connection.execute(
+        f"""
+        SELECT samples.id, filename, duration_ms,
+            {CATEGORY} AS category, {SUB_CATEGORY} AS sub_category, {SAMPLE_TYPE} AS sample_type,
+            {BPM} AS bpm, {KEY} AS key,
             (SELECT filepath FROM sample_locations WHERE sample_id = samples.id
              ORDER BY is_missing, id LIMIT 1) AS filepath,
             (SELECT min(is_missing) FROM sample_locations WHERE sample_id = samples.id)
              AS is_missing
-        FROM (
-            SELECT * FROM samples WHERE {matches}
-            ORDER BY filename COLLATE NOCASE, id LIMIT ? OFFSET ?
-        ) AS samples
-        ORDER BY filename COLLATE NOCASE, id
+        FROM {SOUNDS} WHERE samples.id IN ({", ".join("?" * len(sample_ids))})
+        ORDER BY filename COLLATE NOCASE, samples.id
         """,  # noqa: S608
-        [*words, limit, offset],
+        sample_ids,
     ).fetchall()
-    return total, rows
 
 
 def find_file(connection: sqlite3.Connection, sample_id: int) -> tuple[Path, str] | None:
@@ -48,7 +69,3 @@ def find_file(connection: sqlite3.Connection, sample_id: int) -> tuple[Path, str
         if path.is_file():
             return path, row["sha256"]
     return None
-
-
-def _escape_like(word: str) -> str:
-    return word.replace("\\", r"\\").replace("%", r"\%").replace("_", r"\_")

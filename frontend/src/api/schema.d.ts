@@ -38,6 +38,107 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/samples/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Counts
+         * @description How many sounds each option would show, given the other filters.
+         */
+        get: operations["read_counts_api_samples_counts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/samples/tag-counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Tag Counts
+         * @description The most common tags among the sounds that pass the other filters.
+         */
+        get: operations["read_tag_counts_api_samples_tag_counts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/samples/by-description": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List By Description
+         * @description Sounds sorted by how well they fit a description, such as "dusty vinyl snare".
+         */
+        get: operations["list_by_description_api_samples_by_description_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/samples/{sample_id}/similar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Similar
+         * @description Sounds sorted by how alike they are to this one, which is left out.
+         */
+        get: operations["list_similar_api_samples__sample_id__similar_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/samples/{sample_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Sample */
+        get: operations["read_sample_api_samples__sample_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Correct Sample
+         * @description Save the user's corrections. They win over the analysis, also when it runs again.
+         */
+        patch: operations["correct_sample_api_samples__sample_id__patch"];
+        trace?: never;
+    };
     "/api/samples/{sample_id}/audio": {
         parameters: {
             query?: never;
@@ -237,6 +338,54 @@ export interface components {
             /** Download Size */
             download_size: number | null;
         };
+        /** CategoryCount */
+        CategoryCount: {
+            /** Value */
+            value: string;
+            /** Count */
+            count: number;
+            /** Sub Categories */
+            sub_categories: components["schemas"]["OptionCount"][];
+        };
+        /**
+         * Correction
+         * @description Only the fields that are sent change. null means that the sound has no such value.
+         */
+        Correction: {
+            /** Category */
+            category?: string | null;
+            /** Sub Category */
+            sub_category?: string | null;
+            /**
+             * Sample Type
+             * @default unknown
+             * @enum {string}
+             */
+            sample_type: "one_shot" | "loop" | "unknown";
+            /** Bpm */
+            bpm?: number | null;
+            /**
+             * Key
+             * @description Such as "C# minor".
+             */
+            key?: string | null;
+            /**
+             * Automatic
+             * @description Fields to return to the automatic value. "category" includes sub_category.
+             * @default []
+             */
+            automatic: ("category" | "sample_type" | "bpm" | "key")[];
+            /**
+             * Add Tags
+             * @default []
+             */
+            add_tags: string[];
+            /**
+             * Remove Tags
+             * @default []
+             */
+            remove_tags: string[];
+        };
         /** Credit */
         Credit: {
             /** Title */
@@ -247,6 +396,17 @@ export interface components {
             source_url: string | null;
             /** License Id */
             license_id: string;
+        };
+        /** FilterCounts */
+        FilterCounts: {
+            /** Category */
+            category: components["schemas"]["CategoryCount"][];
+            /** Sample Type */
+            sample_type: components["schemas"]["OptionCount"][];
+            /** Key */
+            key: components["schemas"]["OptionCount"][];
+            /** License */
+            license: components["schemas"]["OptionCount"][];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -292,6 +452,25 @@ export interface components {
             /** Folder */
             folder: string;
         };
+        /** OptionCount */
+        OptionCount: {
+            /** Value */
+            value: string;
+            /** Count */
+            count: number;
+        };
+        /**
+         * RankedPage
+         * @description The closest sounds first. `total` counts the sounds that could be compared.
+         */
+        RankedPage: {
+            /** Total */
+            total: number;
+            /** Items */
+            items: components["schemas"]["Sample"][];
+            /** Not Analyzed */
+            not_analyzed: number;
+        };
         /** Sample */
         Sample: {
             /** Id */
@@ -304,6 +483,49 @@ export interface components {
             duration_ms: number;
             /** Is Missing */
             is_missing: boolean;
+            /** Category */
+            category: string | null;
+            /** Sub Category */
+            sub_category: string | null;
+            /**
+             * Sample Type
+             * @enum {string}
+             */
+            sample_type: "one_shot" | "loop" | "unknown";
+            /** Bpm */
+            bpm: number | null;
+            /** Key */
+            key: string | null;
+        };
+        /** SampleDetails */
+        SampleDetails: {
+            /** Id */
+            id: number;
+            /** Filename */
+            filename: string;
+            /** Filepath */
+            filepath: string;
+            /** Duration Ms */
+            duration_ms: number;
+            /** Is Missing */
+            is_missing: boolean;
+            /** Category */
+            category: string | null;
+            /** Sub Category */
+            sub_category: string | null;
+            /**
+             * Sample Type
+             * @enum {string}
+             */
+            sample_type: "one_shot" | "loop" | "unknown";
+            /** Bpm */
+            bpm: number | null;
+            /** Key */
+            key: string | null;
+            /** Tags */
+            tags: string[];
+            /** Corrected */
+            corrected: string[];
         };
         /** SamplePage */
         SamplePage: {
@@ -357,7 +579,18 @@ export interface operations {
     list_samples_api_samples_get: {
         parameters: {
             query?: {
+                /** @description Words from file names, tags and authors, matched from their start. */
                 q?: string;
+                category?: string[];
+                sub_category?: string[];
+                sample_type?: ("one_shot" | "loop" | "unknown")[];
+                bpm_min?: number | null;
+                bpm_max?: number | null;
+                /** @description Such as "C# minor". */
+                key?: string[];
+                tags?: string[];
+                /** @description A license id, or "unknown". */
+                license?: string[];
                 limit?: number;
                 offset?: number;
             };
@@ -374,6 +607,247 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SamplePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_counts_api_samples_counts_get: {
+        parameters: {
+            query?: {
+                /** @description Words from file names, tags and authors, matched from their start. */
+                q?: string;
+                category?: string[];
+                sub_category?: string[];
+                sample_type?: ("one_shot" | "loop" | "unknown")[];
+                bpm_min?: number | null;
+                bpm_max?: number | null;
+                /** @description Such as "C# minor". */
+                key?: string[];
+                tags?: string[];
+                /** @description A license id, or "unknown". */
+                license?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FilterCounts"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_tag_counts_api_samples_tag_counts_get: {
+        parameters: {
+            query?: {
+                /** @description Words from file names, tags and authors, matched from their start. */
+                q?: string;
+                category?: string[];
+                sub_category?: string[];
+                sample_type?: ("one_shot" | "loop" | "unknown")[];
+                bpm_min?: number | null;
+                bpm_max?: number | null;
+                /** @description Such as "C# minor". */
+                key?: string[];
+                tags?: string[];
+                /** @description A license id, or "unknown". */
+                license?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionCount"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_by_description_api_samples_by_description_get: {
+        parameters: {
+            query: {
+                /** @description Words from file names, tags and authors, matched from their start. */
+                q?: string;
+                category?: string[];
+                sub_category?: string[];
+                sample_type?: ("one_shot" | "loop" | "unknown")[];
+                bpm_min?: number | null;
+                bpm_max?: number | null;
+                /** @description Such as "C# minor". */
+                key?: string[];
+                tags?: string[];
+                /** @description A license id, or "unknown". */
+                license?: string[];
+                limit?: number;
+                offset?: number;
+                description: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RankedPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_similar_api_samples__sample_id__similar_get: {
+        parameters: {
+            query?: {
+                /** @description Words from file names, tags and authors, matched from their start. */
+                q?: string;
+                category?: string[];
+                sub_category?: string[];
+                sample_type?: ("one_shot" | "loop" | "unknown")[];
+                bpm_min?: number | null;
+                bpm_max?: number | null;
+                /** @description Such as "C# minor". */
+                key?: string[];
+                tags?: string[];
+                /** @description A license id, or "unknown". */
+                license?: string[];
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                sample_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RankedPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_sample_api_samples__sample_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sample_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SampleDetails"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    correct_sample_api_samples__sample_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sample_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Correction"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SampleDetails"];
                 };
             };
             /** @description Validation Error */
