@@ -1,4 +1,5 @@
 // Uses the built Windows app like a person would, then checks that it leaves nothing behind.
+// Needs WebView2's debugging port, see .github/workflows/windows-app.yml.
 // Run on a throwaway machine: node check.mjs <app folder> <folder of 3 sounds> <screenshot folder>
 import { execFileSync, spawn } from "node:child_process";
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -11,7 +12,6 @@ mkdirSync(screenshotFolder, { recursive: true });
 
 function startApp() {
   const started = spawn(path.join(appFolder, "Sample Library.exe"), {
-    env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--remote-debugging-port=9222" },
     stdio: ["ignore", "inherit", "inherit"],
   });
   started.on("exit", (code) => console.log("The app ended with code", code));
