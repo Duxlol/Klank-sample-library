@@ -1,8 +1,11 @@
 import type { FilterCounts } from "../api/client";
+import type { Filters } from "./filters";
 import { countKind, type Kind, KINDS, type PickedKind } from "./kinds";
 
 interface Props {
   counts: FilterCounts | null;
+  /** The numbers already follow this filter, except for the total. */
+  type: Filters["type"];
   picked: PickedKind | null;
   onPick: (picked: PickedKind | null) => void;
 }
@@ -11,9 +14,11 @@ const BUTTON =
   "flex w-full items-center rounded-xl px-3 text-left -outline-offset-2 hover:bg-raised";
 
 /** The kinds of sound in the sidebar. The picked one opens to show its smaller groups. */
-export function KindList({ counts, picked, onPick }: Props) {
+export function KindList({ counts, type, picked, onPick }: Props) {
   // Every sound is a one-shot, a loop or unknown, also when it has no kind yet.
-  const total = counts?.sample_type.reduce((sum, { count }) => sum + count, 0);
+  const total = counts?.sample_type
+    .filter(({ value }) => !type || value === type)
+    .reduce((sum, { count }) => sum + count, 0);
 
   return (
     <nav aria-label="Kinds of sound" className="min-h-0 flex-1 overflow-y-auto">

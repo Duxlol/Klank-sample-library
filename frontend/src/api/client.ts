@@ -5,6 +5,7 @@ export type SamplePage = components["schemas"]["SamplePage"];
 export type Credit = components["schemas"]["Credit"];
 export type Import = components["schemas"]["Import"];
 export type ImportFailure = components["schemas"]["ImportFailure"];
+export type OptionCount = components["schemas"]["OptionCount"];
 export type FilterCounts = components["schemas"]["FilterCounts"];
 export type AnalysisStatus = components["schemas"]["AnalysisStatus"];
 
@@ -24,12 +25,16 @@ export function fetchSamples(filters: string, limit: number, offset: number, sig
   const params = new URLSearchParams(filters);
   params.set("limit", String(limit));
   params.set("offset", String(offset));
-  return fetchJson<SamplePage>(`/api/samples?${params.toString()}`, { signal });
+  const path = params.has("description") ? "/api/samples/by-description" : "/api/samples";
+  return fetchJson<SamplePage>(`${path}?${params.toString()}`, { signal });
 }
 
-export function fetchCounts(search: string, signal: AbortSignal) {
-  const params = new URLSearchParams({ q: search });
-  return fetchJson<FilterCounts>(`/api/samples/counts?${params.toString()}`, { signal });
+export function fetchCounts(filters: string, signal: AbortSignal) {
+  return fetchJson<FilterCounts>(`/api/samples/counts?${filters}`, { signal });
+}
+
+export function fetchTagCounts(filters: string, signal: AbortSignal) {
+  return fetchJson<OptionCount[]>(`/api/samples/tag-counts?${filters}`, { signal });
 }
 
 export async function fetchWaveform(sampleId: number): Promise<Uint8Array> {

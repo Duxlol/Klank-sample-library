@@ -16,6 +16,10 @@
 }
 
 @layer base {
+  :root {
+    color-scheme: dark;
+  }
+
   body {
     @apply bg-window text-ink;
     scrollbar-width: thin;

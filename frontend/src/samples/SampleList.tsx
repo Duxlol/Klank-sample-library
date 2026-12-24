@@ -1,5 +1,5 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
 import { errorMessage } from "../api/client";
 import { dragFile } from "./dragFile";
 import { PlayerBar } from "./PlayerBar";
@@ -15,9 +15,11 @@ interface Props {
   filters: string;
   /** How many sounds have tags. The list loads its sounds again when this changes. */
   analyzed: number;
+  /** Shown when no sound passes the filters. */
+  children: ReactNode;
 }
 
-export function SampleList({ filters, analyzed }: Props) {
+export function SampleList({ filters, analyzed, children }: Props) {
   const { total, error, sampleAt, loadRange } = useSamplePages(filters, analyzed);
   const [selected, setSelected] = useState<number | null>(null);
   const [dragError, setDragError] = useState<string | null>(null);
@@ -59,7 +61,14 @@ export function SampleList({ filters, analyzed }: Props) {
   };
 
   const handleKey = useEffectEvent((event: KeyboardEvent) => {
-    if (event.ctrlKey || event.altKey || event.metaKey || !total) return;
+    if (event.ctrlKey || event.altKey || event.metaKey) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      scroller.current?.focus();
+      return;
+    }
+    // The arrow keys choose in a menu.
+    if (!total || event.target instanceof HTMLSelectElement) return;
     if (event.key === "ArrowDown") {
       select(selected === null ? 0 : Math.min(selected + 1, total - 1));
     } else if (event.key === "ArrowUp") {
@@ -97,6 +106,7 @@ export function SampleList({ filters, analyzed }: Props) {
         tabIndex={0}
         className="min-h-0 flex-1 overflow-y-auto outline-none"
       >
+        {total === 0 && filters && children}
         <div className="relative" style={{ height: virtualizer.getTotalSize() }}>
           {rows.map((row) => (
             <div
@@ -139,7 +149,8 @@ function isControl(target: EventTarget | null): boolean {
 
 function summary(total: number | null, filters: string): string {
   if (total === null) return "Loading…";
-  if (total === 0)
-    return filters ? "No sound matches your search and filters." : "Add a folder to begin.";
-  return total === 1 ? "1 sound" : `${total.toLocaleString("en")} sounds`;
+  if (total === 0 && !filters) return "Add a folder to begin.";
+  const sounds = total === 1 ? "1 sound" : `${total.toLocaleString("en")} sounds`;
+  const description = new URLSearchParams(filters).get("description");
+  return description ? `${sounds}, best matches for “${description}” first` : sounds;
 }

@@ -1,0 +1,57 @@
+import { kindFilters, type PickedKind } from "./kinds";
+
+export interface Filters {
+  /** Words from names, tags and authors. */
+  search: string;
+  /** Sorts by how well sounds fit this text, instead of searching for its words. */
+  description: string | null;
+  kind: PickedKind | null;
+  type: "" | "one_shot" | "loop";
+  key: string;
+  tag: string;
+  /** As typed, so these may not be numbers. */
+  bpmMin: string;
+  bpmMax: string;
+}
+
+export const NO_FILTERS: Filters = {
+  search: "",
+  description: null,
+  kind: null,
+  type: "",
+  key: "",
+  tag: "",
+  bpmMin: "",
+  bpmMax: "",
+};
+
+/** The filters as the API reads them. The same filters always give the same text. */
+export function toQuery(filters: Filters): string {
+  const { search, description, kind, type, key, tag, bpmMin, bpmMax } = filters;
+  const query = new URLSearchParams(kind ? kindFilters(kind) : []);
+  if (description !== null) query.set("description", description);
+  else if (search.trim()) query.set("q", search.trim());
+  if (type) query.set("sample_type", type);
+  if (key) query.set("key", key);
+  if (tag) query.set("tags", tag);
+  if (Number(bpmMin) > 0) query.set("bpm_min", bpmMin.trim());
+  if (Number(bpmMax) > 0) query.set("bpm_max", bpmMax.trim());
+  return query.toString();
+}
+
+/** Each filter in use, with the filters that are left when it is removed. */
+export function filtersInUse(filters: Filters): { label: string; rest: Filters }[] {
+  const { search, description, kind, type, key, tag, bpmMin, bpmMax } = filters;
+  const all: [string, Partial<Filters>][] = [
+    [`Search: ${description ?? search.trim()}`, { search: "", description: null }],
+    [`Kind: ${kind?.part ?? kind?.kind.name ?? ""}`, { kind: null }],
+    [type === "loop" ? "Loops" : "One-shots", { type: "" }],
+    [`Key: ${key}`, { key: "" }],
+    [`Tag: ${tag}`, { tag: "" }],
+    [`BPM: ${bpmMin || "any"} to ${bpmMax || "any"}`, { bpmMin: "", bpmMax: "" }],
+  ];
+  const now = toQuery(filters);
+  return all
+    .map(([label, removed]) => ({ label, rest: { ...filters, ...removed } }))
+    .filter(({ rest }) => toQuery(rest) !== now);
+}

@@ -1,0 +1,46 @@
+import { useEffect, useRef } from "react";
+import type { Filters } from "./filters";
+
+interface Props {
+  filters: Filters;
+  onChange: (changes: Partial<Filters>) => void;
+}
+
+export function SearchBox({ filters, onChange }: Props) {
+  const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const focus = (event: KeyboardEvent) => {
+      const typing = event.target instanceof HTMLInputElement;
+      const findKey = event.ctrlKey && event.key.toLowerCase() === "f";
+      if (!findKey && (event.key !== "/" || typing)) return;
+      event.preventDefault();
+      input.current?.focus();
+      input.current?.select();
+    };
+    window.addEventListener("keydown", focus);
+    return () => {
+      window.removeEventListener("keydown", focus);
+    };
+  }, []);
+
+  return (
+    <input
+      ref={input}
+      type="search"
+      aria-label="Search"
+      aria-keyshortcuts="Control+F /"
+      title="Ctrl+F or / to search, Esc to go to the sounds"
+      placeholder="Search a name, or describe a sound and press Enter"
+      value={filters.search}
+      onChange={(event) => {
+        onChange({ search: event.target.value, description: null });
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== "Enter") return;
+        onChange({ description: filters.search.trim() || null });
+      }}
+      className="h-11.5 w-full rounded-xl bg-field px-4 text-lg placeholder:text-dim"
+    />
+  );
+}

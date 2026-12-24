@@ -7,6 +7,7 @@ const openFolderWindow = vi.hoisted(() => vi.fn<() => Promise<string | null>>())
 vi.mock("@tauri-apps/plugin-dialog", () => ({ open: openFolderWindow }));
 
 const played: string[] = [];
+const requests: string[] = [];
 let samples: Sample[];
 let imports: Import[];
 let analysis: AnalysisStatus;
@@ -46,7 +47,8 @@ function folder(changes: Partial<Import>): Import {
 
 function respond(url: URL, init?: RequestInit): Response {
   const path = url.pathname;
-  if (path === "/api/samples") {
+  requests.push(path + url.search);
+  if (path === "/api/samples" || path === "/api/samples/by-description") {
     const query = url.searchParams.get("q") ?? "";
     const offset = Number(url.searchParams.get("offset"));
     const limit = Number(url.searchParams.get("limit"));
@@ -56,10 +58,14 @@ function respond(url: URL, init?: RequestInit): Response {
       (item) =>
         item.filename.includes(query) &&
         (categories.length === 0 || categories.includes(item.category ?? "")) &&
+        (!url.searchParams.has("key") || url.searchParams.get("key") === item.key) &&
+        (!url.searchParams.has("bpm_min") ||
+          (item.bpm ?? 0) >= Number(url.searchParams.get("bpm_min"))) &&
         (parts.length === 0 || parts.includes(item.sub_category ?? "")),
     );
     return Response.json({ total: found.length, items: found.slice(offset, offset + limit) });
   }
+  if (path === "/api/samples/tag-counts") return Response.json([{ value: "warm", count: 1 }]);
   if (path === "/api/samples/counts") return Response.json(counts);
   if (path.endsWith("/waveform")) return new Response(new Uint8Array(200));
   if (path === "/api/samples/1/credits") {
@@ -89,6 +95,7 @@ function respond(url: URL, init?: RequestInit): Response {
 
 beforeEach(() => {
   played.length = 0;
+  requests.length = 0;
   imports = [];
   analysis = {
     state: "idle",
@@ -131,7 +138,9 @@ function press(key: string, target: Element = document.body) {
 }
 
 function selectedName(): string | null | undefined {
-  return screen.queryByRole("option", { selected: true })?.querySelector("span")?.textContent;
+  return within(screen.getByLabelText("Sounds"))
+    .queryByRole("option", { selected: true })
+    ?.querySelector("span")?.textContent;
 }
 
 test("the arrow keys move through the list and play each sound", async () => {
@@ -165,7 +174,7 @@ test("only the rows near the screen are drawn in a long list", async () => {
 
   expect(await screen.findByText("5,000 sounds")).toBeTruthy();
   await screen.findByText("0.wav");
-  expect(screen.getAllByRole("option").length).toBeLessThan(40);
+  expect(within(screen.getByLabelText("Sounds")).getAllByRole("option").length).toBeLessThan(40);
 });
 
 test("searching shows the matching sounds", async () => {
@@ -197,7 +206,9 @@ test("picking a kind in the sidebar shows only its sounds", async () => {
     fireEvent.click(screen.getByRole("button", { name }));
   };
   const names = () =>
-    screen.getAllByRole("option").map((row) => row.querySelector("span")?.textContent);
+    within(screen.getByLabelText("Sounds"))
+      .getAllByRole("option")
+      .map((row) => row.querySelector("span")?.textContent);
   await screen.findByRole("button", { name: "Every kind 1,205" });
   await screen.findByText("5 sounds");
 
@@ -229,6 +240,90 @@ test("space replays after browsing, even when a kind was clicked before", async 
   press(" ", document.activeElement ?? every);
 
   expect(played).toHaveLength(2);
+});
+
+test("the filters in the sentence narrow the list until they are cleared", async () => {
+  samples = [
+    sample(1, "slow.wav", { key: "A minor", bpm: 80 }),
+    sample(2, "fast.wav", { key: "A minor", bpm: 140 }),
+    sample(3, "other.wav", { key: "C major", bpm: 140 }),
+  ];
+  counts.key = [{ value: "A minor", count: 2 }];
+  render(<App />);
+  await screen.findByRole("option", { name: "A minor" });
+
+  fireEvent.change(screen.getByLabelText("Key"), { target: { value: "A minor" } });
+  await screen.findByText("2 sounds");
+  fireEvent.change(screen.getByLabelText("Lowest BPM"), { target: { value: "120" } });
+  await screen.findByText("1 sound");
+  expect(screen.getByText("fast.wav")).toBeTruthy();
+
+  fireEvent.click(screen.getByRole("button", { name: "Clear all" }));
+  expect(await screen.findByText("3 sounds")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Clear all" })).toBeNull();
+});
+
+test("typing sends one search, after a pause", async () => {
+  render(<App />);
+  await screen.findByText("snare.wav");
+
+  for (const value of ["k", "ki", "kick"]) {
+    fireEvent.change(screen.getByLabelText("Search"), { target: { value } });
+  }
+  await screen.findByText("2 sounds");
+
+  const searches = requests.filter((request) => /^\/api\/samples\?.*q=/.test(request));
+  expect(searches).toEqual(["/api/samples?q=kick&limit=100&offset=0"]);
+});
+
+test("enter sorts by the description, and typing searches names again", async () => {
+  render(<App />);
+  const box = screen.getByLabelText("Search");
+  await screen.findByText("snare.wav");
+
+  fireEvent.change(box, { target: { value: "dusty snare" } });
+  press("Enter", box);
+  await screen.findByText("3 sounds, best matches for “dusty snare” first");
+  expect(requests).toContain(
+    "/api/samples/by-description?description=dusty+snare&limit=100&offset=0",
+  );
+
+  fireEvent.change(box, { target: { value: "snare" } });
+  expect(await screen.findByText("1 sound")).toBeTruthy();
+});
+
+test("when nothing matches, removing a filter that helps is suggested", async () => {
+  samples = [sample(1, "kick.wav", { key: "C major" })];
+  counts.key = [{ value: "A minor", count: 1 }];
+  render(<App />);
+  await screen.findByRole("option", { name: "A minor" });
+
+  fireEvent.change(screen.getByLabelText("Search"), { target: { value: "kick" } });
+  fireEvent.change(screen.getByLabelText("Key"), { target: { value: "A minor" } });
+  const suggestion = await screen.findByRole("button", {
+    name: "Key: A minor Remove, and see 1 sound",
+  });
+  // Without the search, the key alone still matches nothing.
+  expect(screen.queryByText("Search: kick")).toBeNull();
+
+  fireEvent.click(suggestion);
+  expect(await screen.findByText("kick.wav")).toBeTruthy();
+});
+
+test("the keyboard reaches the search box, the menus and the list", async () => {
+  render(<App />);
+  await screen.findByText("snare.wav");
+  const box = screen.getByLabelText("Search");
+
+  press("/");
+  expect(document.activeElement).toBe(box);
+  press("Escape", box);
+  expect(document.activeElement).toBe(screen.getByLabelText("Sounds"));
+  fireEvent.keyDown(document.body, { key: "f", ctrlKey: true });
+  expect(document.activeElement).toBe(box);
+
+  press("ArrowDown", screen.getByLabelText("Key"));
+  expect(played).toEqual([]);
 });
 
 test("dragging a sound in the desktop app drags its original file", async () => {
@@ -383,7 +478,9 @@ test("tags appear in the list while sounds are analyzed, and the selection stays
   });
   analysis = { ...analysis, waiting: 1150, analyzed: 49, failed: 1 };
 
-  const row = within(screen.getByRole("option", { selected: true }));
+  const row = within(
+    within(screen.getByLabelText("Sounds")).getByRole("option", { selected: true }),
+  );
   await row.findByText("Drums · Full Loop", {}, { timeout: 2000 });
   expect(row.getByText("Loop")).toBeTruthy();
   expect(row.getByText("87 BPM")).toBeTruthy();
