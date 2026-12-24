@@ -16,6 +16,7 @@ Read [the master plan](open_source_sample_library_master_plan.md) and [docs/deci
 - Do only the task that was named or approved. List other useful work under "Follow-ups" in the PR.
 - Show a short plan and wait for approval before coding. One approval can cover a whole phase.
 - One task, one branch, one PR of under about 400 changed lines, not counting lockfiles. Then stop. Never merge.
+- Branch from `dev` and open task PRs into `dev`, never into `main`. At the end of a phase, after the owner has tried the app, open one PR from `dev` into `main`.
 - Ask before changing the database schema, a public API, a dependency or anything about licensing.
 - Report what was not run or does not work.
 

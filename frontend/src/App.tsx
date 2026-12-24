@@ -1,36 +1,47 @@
-import { useEffect, useState } from "react";
-
-type BackendStatus = "checking" | "connected" | "unreachable";
-
-const STATUS_TEXT: Record<BackendStatus, string> = {
-  checking: "Connecting to the backend…",
-  connected: "Backend connected",
-  unreachable: "The backend is not running",
-};
+import { useDeferredValue, useState } from "react";
+import { ImportPanel } from "./imports/ImportPanel";
+import { useImports } from "./imports/useImports";
+import { SampleList } from "./samples/SampleList";
 
 export function App() {
-  const [status, setStatus] = useState<BackendStatus>("checking");
-
-  useEffect(() => {
-    const request = new AbortController();
-    fetch("/api/health", { signal: request.signal })
-      .then((response) => {
-        setStatus(response.ok ? "connected" : "unreachable");
-      })
-      .catch(() => {
-        if (!request.signal.aborted) setStatus("unreachable");
-      });
-    return () => {
-      request.abort();
-    };
-  }, []);
+  const [search, setSearch] = useState("");
+  const query = useDeferredValue(search.trim());
+  const { imports, running, error, refresh } = useImports();
+  const [importsStarted, setImportsStarted] = useState(0);
+  const hasNewSounds = imports.some((item) => item.status === "running" && item.files_added > 0);
+  // A new key starts a fresh list: for each search, when an import starts, when it has found its
+  // first sounds, and when it ends. Answers to an earlier search are then never shown.
+  const listKey = [query, importsStarted, running, hasNewSounds].join("/");
 
   return (
-    <main className="min-h-screen bg-neutral-900 p-8 text-neutral-100">
-      <h1 className="text-2xl font-semibold">Sample Library</h1>
-      <p role="status" className="mt-2 text-neutral-400">
-        {STATUS_TEXT[status]}
-      </p>
+    <main className="flex h-screen flex-col bg-neutral-900 text-neutral-100">
+      <header className="flex items-center gap-6 px-4 py-3">
+        <h1 className="text-lg font-semibold">Sample Library</h1>
+        <input
+          type="search"
+          aria-label="Search by file name"
+          placeholder="Search by file name"
+          value={search}
+          onChange={(event) => {
+            setSearch(event.target.value);
+          }}
+          className="min-w-0 flex-1 rounded bg-neutral-800 px-3 py-1.5"
+        />
+      </header>
+      {error && (
+        <p role="alert" className="px-4 pb-2 text-red-400">
+          {error}
+        </p>
+      )}
+      <ImportPanel
+        imports={imports}
+        running={running}
+        onChange={async () => {
+          await refresh();
+          setImportsStarted((count) => count + 1);
+        }}
+      />
+      <SampleList key={listKey} query={query} />
     </main>
   );
 }

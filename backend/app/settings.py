@@ -4,6 +4,14 @@ from pathlib import Path
 DEFAULT_DATA_DIR = Path(__file__).parents[2] / "data"
 
 
+def data_dir() -> Path:
+    configured = os.environ.get("SAMPLE_LIBRARY_DATA_DIR")
+    return Path(configured) if configured else DEFAULT_DATA_DIR
+
+
 def database_path() -> Path:
-    data_dir = os.environ.get("SAMPLE_LIBRARY_DATA_DIR")
-    return (Path(data_dir) if data_dir else DEFAULT_DATA_DIR) / "library.db"
+    return data_dir() / "library.db"
+
+
+def preview_cache_dir() -> Path:
+    return data_dir() / "previews"
