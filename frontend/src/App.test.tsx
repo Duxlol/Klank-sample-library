@@ -320,6 +320,50 @@ test("space replays, except while typing", async () => {
   expect(played).toHaveLength(2);
 });
 
+/** Clicks a waveform that is 200 pixels wide and starts at 100. */
+function clickWaveform(waveform: HTMLElement, x: number) {
+  vi.spyOn(waveform, "getBoundingClientRect").mockReturnValue(new DOMRect(100, 0, 200, 30));
+  fireEvent.mouseDown(waveform, { clientX: x });
+}
+
+test("clicking in a waveform plays the sound from there", async () => {
+  samples = [sample(1, "loop.wav", { duration_ms: 8000 }), sample(2, "kick.wav")];
+  // jsdom ignores the place in a sound.
+  const place = vi.spyOn(HTMLMediaElement.prototype, "currentTime", "set");
+  render(<App />);
+  const list = within(await screen.findByLabelText("Sounds"));
+
+  clickWaveform(await list.findByTestId("waveform 1"), 250);
+  expect(selectedName()).toBe("loop.wav");
+  expect(place.mock.lastCall).toEqual([6]);
+  const bar = within(screen.getByRole("contentinfo", { name: "Selected sound" }));
+  clickWaveform(bar.getByTestId("waveform 1"), 150);
+  expect(place.mock.lastCall).toEqual([2]);
+  expect(played).toEqual(["/api/samples/1/audio", "/api/samples/1/audio"]);
+
+  press(" ");
+  expect(place.mock.lastCall).toEqual([0]);
+  clickWaveform(list.getByTestId("waveform 1"), 200);
+  press("ArrowDown");
+  expect(selectedName()).toBe("kick.wav");
+  expect(place.mock.lastCall).toEqual([0]);
+  fireEvent.mouseDown(list.getByText("loop.wav"));
+  expect(place.mock.lastCall).toEqual([0]);
+});
+
+test("the small window's bar has a waveform to play from", async () => {
+  samples = [sample(1, "loop.wav", { duration_ms: 8000 })];
+  const place = vi.spyOn(HTMLMediaElement.prototype, "currentTime", "set");
+  render(<SmallWindow />);
+  await screen.findByText("loop.wav");
+  press("ArrowDown");
+
+  const bar = within(screen.getByRole("contentinfo", { name: "Selected sound" }));
+  clickWaveform(bar.getByTestId("waveform 1"), 200);
+
+  expect(place.mock.lastCall).toEqual([4]);
+});
+
 test("only the rows near the screen are drawn in a long list", async () => {
   samples = Array.from({ length: 5000 }, (_, index) => sample(index + 1, `${String(index)}.wav`));
   render(<App />);
@@ -490,7 +534,7 @@ test("longer sounds have wider waveforms, on one scale for the whole list", asyn
   render(<App />);
   const width = (name: string) => {
     const waveform = screen.getByText(name).closest("[role=option]")?.querySelector("canvas");
-    return parseFloat(waveform?.parentElement?.style.width ?? "");
+    return parseFloat(waveform?.closest<HTMLElement>("[style]")?.style.width ?? "");
   };
   await screen.findByText("200.wav");
 

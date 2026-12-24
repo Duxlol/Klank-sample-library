@@ -1,16 +1,16 @@
 import { isTauri } from "@tauri-apps/api/core";
 import type { Sample } from "../api/client";
+import { ClickableWaveform } from "./ClickableWaveform";
 import { FavoriteButton } from "./FavoriteButton";
 import { kindColor } from "./kinds";
-import { Playhead } from "./Playhead";
 import { percent, timePosition } from "./timeScale";
-import { Waveform } from "./Waveform";
 
 export interface RowProps {
   sample: Sample | undefined;
   selected: boolean;
   progress: () => number;
-  onSelect: () => void;
+  /** Also plays the sound, from this position (0 to 1) or from its start. */
+  onSelect: (position?: number) => void;
   onDrag: () => void;
   onFavorite: () => void;
 }
@@ -26,7 +26,9 @@ export function SampleRow({ sample, selected, progress, onSelect, onDrag, onFavo
     <div
       role="option"
       aria-selected={selected}
-      onMouseDown={onSelect}
+      onMouseDown={() => {
+        onSelect();
+      }}
       draggable={isTauri() && !sample.is_missing}
       onDragStart={(event) => {
         // The browser's own drag cannot carry a real file.
@@ -55,8 +57,12 @@ export function SampleRow({ sample, selected, progress, onSelect, onDrag, onFavo
         <span className="text-xs">File missing</span>
       ) : (
         <div className="relative h-8" style={{ width: percent(timePosition(sample.duration_ms)) }}>
-          <Waveform sampleId={sample.id} color={color} />
-          {selected && <Playhead progress={progress} />}
+          <ClickableWaveform
+            sampleId={sample.id}
+            color={color}
+            progress={selected ? progress : undefined}
+            onPlayFrom={onSelect}
+          />
         </div>
       )}
       <span className="text-right text-sm text-soft tabular-nums">

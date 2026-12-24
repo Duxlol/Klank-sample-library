@@ -84,7 +84,7 @@ export function SampleList({ filters, projectBpm, analyzed, children, onChanged,
     if (panel === "tags" && selected !== null) virtualizer.scrollToIndex(selected);
   }, [panel, selected, listHeight, virtualizer]);
 
-  const select = (index: number) => {
+  const select = (index: number, position = 0) => {
     const sample = sampleAt(index);
     // Still loading. The next key press tries again.
     if (!sample) return;
@@ -92,7 +92,7 @@ export function SampleList({ filters, projectBpm, analyzed, children, onChanged,
     setSelected(index);
     virtualizer.scrollToIndex(index);
     if (sample.is_missing) player.stop();
-    else player.play(sample);
+    else player.play(sample, position);
   };
 
   const drag = (index: number) => {
@@ -210,8 +210,8 @@ export function SampleList({ filters, projectBpm, analyzed, children, onChanged,
                 sample={sampleAt(row.index)}
                 selected={row.index === selected}
                 progress={player.progress}
-                onSelect={() => {
-                  select(row.index);
+                onSelect={(position) => {
+                  select(row.index, position);
                 }}
                 onDrag={() => {
                   drag(row.index);

@@ -1,11 +1,10 @@
 import { isTauri } from "@tauri-apps/api/core";
 import type { Sample } from "../api/client";
+import { ClickableWaveform } from "./ClickableWaveform";
 import { FavoriteButton } from "./FavoriteButton";
 import { kindColor } from "./kinds";
-import { Playhead } from "./Playhead";
 import { formatBpm, type RowProps } from "./SampleRow";
 import { formatDuration, percent, timePosition } from "./timeScale";
-import { Waveform } from "./Waveform";
 
 /** A sound in the small window, on two lines. */
 export function SmallRow({ sample, selected, progress, onSelect, onDrag, onFavorite }: RowProps) {
@@ -15,7 +14,9 @@ export function SmallRow({ sample, selected, progress, onSelect, onDrag, onFavor
     <div
       role="option"
       aria-selected={selected}
-      onMouseDown={onSelect}
+      onMouseDown={() => {
+        onSelect();
+      }}
       draggable={isTauri() && !sample.is_missing}
       onDragStart={(event) => {
         // The browser's own drag cannot carry a real file.
@@ -43,8 +44,12 @@ export function SmallRow({ sample, selected, progress, onSelect, onDrag, onFavor
         <span />
       ) : (
         <div className="relative h-7" style={{ width: percent(timePosition(sample.duration_ms)) }}>
-          <Waveform sampleId={sample.id} color={color} />
-          {selected && <Playhead progress={progress} />}
+          <ClickableWaveform
+            sampleId={sample.id}
+            color={color}
+            progress={selected ? progress : undefined}
+            onPlayFrom={onSelect}
+          />
         </div>
       )}
       <FavoriteButton sample={sample} selected={selected} onClick={onFavorite} />

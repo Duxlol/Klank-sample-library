@@ -1,5 +1,6 @@
 import { isTauri } from "@tauri-apps/api/core";
 import type { Sample } from "../api/client";
+import { ClickableWaveform } from "./ClickableWaveform";
 import { kindColor } from "./kinds";
 import { PlayButton } from "./PlayButton";
 import type { Player } from "./usePlayer";
@@ -21,26 +22,41 @@ export function SmallPlayerBar({ sample, projectBpm, player, onDrag }: Props) {
   return (
     <footer
       aria-label="Selected sound"
-      className="flex shrink-0 items-center gap-3 bg-bar px-3.5 py-3"
+      className="flex shrink-0 flex-col gap-2.5 bg-bar px-3.5 py-3"
     >
-      {!sample.is_missing && <PlayButton sample={sample} player={player} className="size-11" />}
-      <div className="min-w-0 flex-1">
-        <h2 className="truncate font-semibold">{sample.filename}</h2>
-        <p className={`text-xs ${player.failed ? "text-red-400" : "text-soft"}`}>{state}</p>
-      </div>
-      {isTauri() && !sample.is_missing && (
-        <div
-          draggable
-          onDragStart={(event) => {
-            event.preventDefault();
-            onDrag();
-          }}
-          className="flex h-11 shrink-0 cursor-grab items-center rounded-lg px-3.5 font-bold text-window"
-          style={{ backgroundColor: kindColor(sample.category) }}
-        >
-          Drag
+      {!sample.is_missing && (
+        <div className="relative h-9">
+          <ClickableWaveform
+            key={sample.id}
+            sampleId={sample.id}
+            color={kindColor(sample.category)}
+            progress={player.progress}
+            onPlayFrom={(position) => {
+              player.play(sample, position);
+            }}
+          />
         </div>
       )}
+      <div className="flex items-center gap-3">
+        {!sample.is_missing && <PlayButton sample={sample} player={player} className="size-11" />}
+        <div className="min-w-0 flex-1">
+          <h2 className="truncate font-semibold">{sample.filename}</h2>
+          <p className={`text-xs ${player.failed ? "text-red-400" : "text-soft"}`}>{state}</p>
+        </div>
+        {isTauri() && !sample.is_missing && (
+          <div
+            draggable
+            onDragStart={(event) => {
+              event.preventDefault();
+              onDrag();
+            }}
+            className="flex h-11 shrink-0 cursor-grab items-center rounded-lg px-3.5 font-bold text-window"
+            style={{ backgroundColor: kindColor(sample.category) }}
+          >
+            Drag
+          </div>
+        )}
+      </div>
     </footer>
   );
 }

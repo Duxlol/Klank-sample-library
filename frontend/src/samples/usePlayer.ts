@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { audioUrl, type Sample } from "../api/client";
 
 export interface Player {
-  /** Play a sound from its start. Whatever was playing stops at once. */
-  play: (sample: Sample) => void;
+  /** Play a sound from a position (0 to 1), or its start. Whatever was playing stops at once. */
+  play: (sample: Sample, position?: number) => void;
   stop: () => void;
   /** How much has been played, from 0 to 1. */
   progress: () => number;
@@ -46,8 +46,8 @@ export function usePlayer(projectBpm: number | null): Player {
   }, []);
 
   const play = useCallback(
-    (sample: Sample) => {
-      const { id, loudness } = sample;
+    (sample: Sample, position = 0) => {
+      const { id, loudness, duration_ms } = sample;
       current.current = sample;
       const audio = (element.current ??= new Audio());
       audio.onplay = () => {
@@ -60,11 +60,9 @@ export function usePlayer(projectBpm: number | null): Player {
       const url = audioUrl(id);
       setFailed(false);
       audio.volume = evenVolume(loudness);
-      if (audio.getAttribute("src") === url && !audio.error) {
-        audio.currentTime = 0;
-      } else {
-        audio.src = url;
-      }
+      if (audio.getAttribute("src") !== url || audio.error) audio.src = url;
+      // Also for 0: a sound that is still loading keeps the place that was set for the one before.
+      audio.currentTime = (position * duration_ms) / 1000;
       setSpeed(audio, matchingSpeed(sample, projectBpm));
       audio.play().catch((reason: unknown) => {
         // Moving to the next sound interrupts this one, which is not a failure.
