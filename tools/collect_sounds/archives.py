@@ -8,10 +8,9 @@ from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import BinaryIO
 
-from download import RemoteFile, RemoteReader
+from download import STEP, RemoteFile, RemoteReader
 
-WEB_READ_SIZE = 4 << 20
-BLOCK_SIZE = 50_000_000
+BLOCK_SIZE = 100_000_000
 
 
 class JoinedFiles(io.RawIOBase):
@@ -91,7 +90,7 @@ def open_zip(parts: Sequence[Path | RemoteFile]) -> zipfile.ZipFile:
 
 def _open_part(part: Path | RemoteFile) -> BinaryIO:
     if isinstance(part, RemoteFile):
-        return io.BufferedReader(RemoteReader(part), WEB_READ_SIZE)
+        return io.BufferedReader(RemoteReader(part), STEP)
     return part.open("rb")
 
 

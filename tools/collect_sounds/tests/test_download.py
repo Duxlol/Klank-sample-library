@@ -3,7 +3,7 @@ import io
 import threading
 import zipfile
 from collections.abc import Iterator
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
@@ -39,7 +39,7 @@ class Site(BaseHTTPRequestHandler):
 def url(monkeypatch: pytest.MonkeyPatch) -> Iterator[str]:
     monkeypatch.setattr(download, "RETRY_WAITS", (0, 0))
     Site.ranges, Site.cut_first_reply, Site.content = [], False, CONTENT
-    server = HTTPServer(("127.0.0.1", 0), Site)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Site)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{server.server_port}/file"
     server.shutdown()
@@ -56,7 +56,23 @@ def ignore(name: str, done: int, total: int) -> None:
 def test_continues_a_partial_file_from_an_earlier_run(url: str, tmp_path: Path) -> None:
     (tmp_path / "file.zip.part").write_bytes(CONTENT[:1234])
     assert fetch(remote(url), tmp_path, ignore).read_bytes() == CONTENT
-    assert Site.ranges == ["bytes=1234-"]
+    assert min(int(part[6:].split("-")[0]) for part in Site.ranges if part) == 1234
+
+
+def test_parts_arrive_in_order_when_downloaded_together(
+    url: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(download, "PART_SIZE", 10_000)
+    monkeypatch.setattr(download, "STEP", 40_000)
+    assert fetch(remote(url), tmp_path, ignore).read_bytes() == CONTENT
+    assert len(Site.ranges) == 52
+
+
+def test_zip_without_a_checksum_must_be_whole(url: str, tmp_path: Path) -> None:
+    with pytest.raises(DownloadError):
+        fetch(RemoteFile("file.zip", url, 0), tmp_path, ignore)
+    assert Site.ranges == [None]
+    assert list(tmp_path.iterdir()) == []
 
 
 def test_continues_after_the_connection_drops(url: str, tmp_path: Path) -> None:
@@ -74,7 +90,7 @@ def test_damaged_download_is_removed(url: str, tmp_path: Path) -> None:
 def test_reads_single_sounds_from_an_archive_on_the_web(
     url: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr("archives.WEB_READ_SIZE", 4096)
+    monkeypatch.setattr("archives.STEP", 4096)
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
         for number in range(50):
