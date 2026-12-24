@@ -7,8 +7,7 @@ export function ImportProgress({ item }: { item: Import }) {
     <section aria-label="Adding a folder" className="px-5 pt-3 text-sm text-soft">
       <p className="truncate text-base font-semibold text-ink">Adding {folder}</p>
       <p>
-        You can already use what is here. If you close the app, press Continue later to go on from
-        the same place.
+        You can already use what is here. If you close the app, it carries on from the same place.
       </p>
       <div className="mt-1.5 flex items-center gap-3">
         <span className="whitespace-nowrap tabular-nums">
