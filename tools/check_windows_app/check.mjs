@@ -277,7 +277,7 @@ try {
 } catch (error) {
   // Shows the reason on the job's page, not just in its log.
   console.log(`::error::${error.message.replaceAll("\n", "%0A")}`);
-  writeFileSync(path.join(screenshotFolder, "page.txt"), await window.evaluate("document.body.innerText"));
+  console.log("The window showed:", await window.evaluate("location.href + document.body.innerText"));
   await window.screenshot(path.join(screenshotFolder, "failed.png"));
   throw error;
 }

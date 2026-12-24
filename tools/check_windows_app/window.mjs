@@ -62,7 +62,10 @@ async function debuggerUrl(small) {
   for (let attempt = 0; attempt < 60; attempt++) {
     try {
       const pages = await (await fetch("http://127.0.0.1:9222/json")).json();
-      const page = pages.find(({ type, url }) => type === "page" && url.endsWith("#small") === small);
+      // A window that is still opening has no address yet, so it could be either one.
+      const page = pages.find(
+        ({ url }) => url.includes("tauri.localhost") && url.endsWith("#small") === small,
+      );
       if (page) return page.webSocketDebuggerUrl;
     } catch {
       // The window is not open yet.
