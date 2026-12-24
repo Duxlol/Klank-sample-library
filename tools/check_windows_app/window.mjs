@@ -54,7 +54,7 @@ export async function connect() {
 }
 
 async function debuggerUrl() {
-  for (let attempt = 0; attempt < 60; attempt++) {
+  for (let attempt = 0; attempt < 240; attempt++) {
     try {
       const pages = await (await fetch("http://127.0.0.1:9222/json")).json();
       const page = pages.find((item) => item.type === "page");
