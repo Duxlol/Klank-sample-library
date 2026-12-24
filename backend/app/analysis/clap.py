@@ -37,7 +37,6 @@ class ClapModel:
         self._text: onnxruntime.InferenceSession | None = None
         self._tokenizer = Tokenizer.from_file(str(folder / "tokenizer.json"))
         self._tokenizer.enable_truncation(MAX_WORDS)
-        self._tokenizer.enable_padding(pad_id=1, pad_token="<pad>")  # noqa: S106
 
     def embed_audio(self, audio: Audio) -> Vectors:
         """One vector of length 1 for the sound's first 10 seconds."""
@@ -50,12 +49,14 @@ class ClapModel:
         if self._text is None:
             # Four times the size of the audio part, and most sounds are analyzed without it.
             self._text = onnxruntime.InferenceSession(self._folder / "text_model.onnx")
-        encoded = self._tokenizer.encode_batch(list(texts))
-        inputs = {
-            "input_ids": np.array([text.ids for text in encoded], dtype=np.int64),
-            "attention_mask": np.array([text.attention_mask for text in encoded], dtype=np.int64),
-        }
-        return _normalize(self._text.run(["text_embeds"], inputs)[0])
+        # The converted model cannot tell padding from words, so texts of different lengths
+        # cannot share a batch.
+        encoded = [self._tokenizer.encode(text).ids for text in texts]
+        vectors = [
+            self._text.run(["text_embeds"], {"input_ids": np.array([ids], dtype=np.int64)})[0][0]
+            for ids in encoded
+        ]
+        return _normalize(np.stack(vectors))
 
 
 def prepare_audio(audio: Audio) -> Vectors:

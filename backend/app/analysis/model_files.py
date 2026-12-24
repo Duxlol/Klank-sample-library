@@ -25,6 +25,28 @@ class ModelFile:
     sha256: str
 
 
+CLAP_FILES = (
+    ModelFile(
+        "audio_model.onnx",
+        f"{BASE_URL}/onnx/audio_model.onnx",
+        117_528_416,
+        "a1c2b43c44f71e0fa841a4b86700886c199bf87699ea45632c4d831bc6c88957",
+    ),
+    ModelFile(
+        "text_model.onnx",
+        f"{BASE_URL}/onnx/text_model.onnx",
+        501_513_769,
+        "6df7c51f2d78e236a03f2b816e613d538c815639d13644fe7c2124f439da9648",
+    ),
+    ModelFile(
+        "tokenizer.json",
+        f"{BASE_URL}/tokenizer.json",
+        2_108_774,
+        "dc239041d98de27ffc3975473a1a23e3db4c937b23c138c38bbc66588bd247e5",
+    ),
+)
+
+
 def download_model(
     folder: Path, files: tuple[ModelFile, ...], report: Callable[[int, int], None]
 ) -> None:
