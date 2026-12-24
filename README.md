@@ -1,2 +1,26 @@
-# sample-library
-A simple open-source sample library like FL Cloud and Splice.
+# Sample Library
+
+A free, open-source desktop sample library for Windows and FL Studio, in the spirit of Splice and FL Cloud. It runs on your own computer, with your own folders and openly licensed sounds.
+
+**Status:** early development. There is no usable app yet.
+
+## Planned for the first version
+
+- Import sounds from your folders, and keep the author and license of each one.
+- Tag each sound automatically by type, tempo and key.
+- Find sounds by filter, keyword or description, and preview them from the keyboard.
+- Drag a sound straight into FL Studio.
+
+The [master plan](open_source_sample_library_master_plan.md) has the full design and the order of work. Decisions made along the way are in [docs/decisions.md](docs/decisions.md).
+
+## Layout
+
+| Folder | Contents |
+|---|---|
+| `backend/` | Python API, database and audio analysis |
+| `frontend/` | React interface, and later the Tauri desktop shell |
+| `docs/` | Decisions and sound source terms |
+
+## License
+
+The code is under the [MIT License](LICENSE). It does not cover sounds you import or download, which keep their own licenses.
