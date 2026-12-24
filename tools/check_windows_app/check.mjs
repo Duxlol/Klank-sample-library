@@ -182,6 +182,15 @@ try {
   console.log("ok: played every sound with the keyboard");
   await window.screenshot(path.join(screenshotFolder, "2-playing.png"));
 
+  // The line about tagging goes away when the tagging ends, which would move the rows during a drag.
+  await waitFor("the tagging to pause or end", () =>
+    window.evaluate(`(() => {
+      const line = document.querySelector("[aria-label=Tagging]");
+      const button = line?.querySelector("button");
+      if (button?.innerText === "Pause") button.click();
+      return !line || /^Tagging (paused|stopped)/.test(line.innerText);
+    })()`),
+  );
   // Before any row is measured, because the filters wrap in a narrower window and push the rows down.
   execFileSync("powershell", [...dragScript, "-AppId", app.pid, "-Place"], { stdio: "inherit" });
   await sleep(1000);
