@@ -5,15 +5,12 @@ from the audio alone. They never see file names.
 
 ## Run it
 
-1. Download this branch as a zip from the pull request and extract it.
-2. Open `spike\tagging` and double-click `run.bat`. If Windows shows a warning,
-   choose **More info > Run anyway**.
-3. Wait for "Done". The first run downloads about 2 GB, including the test
-   sounds. Nothing is uploaded.
+1. Extract the zip somewhere with a short path, such as `Downloads`.
+2. Double-click `run.bat`. If Windows shows a warning, choose
+   **More info > Run anyway**.
+3. Wait for "Done". The first run downloads about 2 GB. Nothing is uploaded.
 4. Send back `report.md` from the same folder.
-
-`run.bat` installs [uv](https://docs.astral.sh/uv/), which fetches Python and
-the packages.
+5. Delete the folder. Everything the test downloaded is inside it.
 
 ## The sounds
 
