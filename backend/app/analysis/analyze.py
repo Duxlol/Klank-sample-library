@@ -13,7 +13,7 @@ from app.analysis.rhythm import Rhythm, measure_rhythm
 from app.analysis.taxonomy import Label
 
 # Change this when results would change. Every sound is then analyzed again in the background.
-ANALYSIS_VERSION = "1"
+ANALYSIS_VERSION = "2"
 
 # Names were right about 96% of the time on real Freesound uploads (Task 3.2).
 NAME_CONFIDENCE = 0.96
