@@ -2,7 +2,7 @@
 // Needs WebView2's debugging port, see .github/workflows/windows-app.yml.
 // Run on a throwaway machine: node check.mjs <app folder> <folder of sounds> <screenshot folder>
 import { execFileSync, spawn } from "node:child_process";
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { connect } from "./window.mjs";
@@ -40,6 +40,23 @@ async function waitFor(what, check, seconds = 40) {
     await sleep(250);
   }
   throw new Error(`Timed out waiting for ${what}`);
+}
+
+/** Drags a row onto another window. Returns the path of the file that landed, or null. */
+async function dragRow(index, ...options) {
+  const { x, y } = await window.evaluate(`(() => {
+    const { left, top, height } = document.querySelectorAll("[role=option]")[${index}].getBoundingClientRect();
+    return { x: Math.round(left + 40), y: Math.round(top + height / 2) };
+  })()`);
+  const dropLog = path.join(screenshotFolder, "dropped.txt");
+  const script = path.join(import.meta.dirname, "drag.ps1");
+  execFileSync(
+    "powershell",
+    ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, "-AppId", app.pid, "-X", x, "-Y", y,
+      "-DropLog", dropLog, ...options],
+    { stdio: "inherit" },
+  );
+  return existsSync(dropLog) ? readFileSync(dropLog, "utf8").replace("\ufeff", "").trim() : null;
 }
 
 /** The folders where Windows programs usually leave their files. */
@@ -82,6 +99,15 @@ try {
   }
   console.log("ok: played every sound with the keyboard");
   await window.screenshot(path.join(screenshotFolder, "2-playing.png"));
+
+  for (const [index, name] of sounds.entries()) {
+    const landed = await dragRow(index);
+    if (landed !== path.join(soundFolder, name)) throw new Error(`Dragging ${name} gave ${landed}`);
+  }
+  console.log("ok: dragged every original file into another window:", sounds);
+  if ((await dragRow(0, "-Cancel")) !== null) throw new Error("Esc did not cancel the drag");
+  if ((await dragRow(0)) === null) throw new Error("Dragging after Esc did not work");
+  console.log("ok: Esc cancels a drag, and the next one works");
 
   execFileSync("taskkill", ["/PID", String(app.pid)]);
   await waitFor("the app to close", () => app.exitCode !== null);

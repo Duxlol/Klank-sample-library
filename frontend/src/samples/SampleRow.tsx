@@ -1,3 +1,4 @@
+import { isTauri } from "@tauri-apps/api/core";
 import type { Sample } from "../api/client";
 import { Playhead } from "./Playhead";
 import { Waveform } from "./Waveform";
@@ -7,15 +8,22 @@ interface Props {
   selected: boolean;
   progress: () => number;
   onSelect: () => void;
+  onDrag: () => void;
 }
 
-export function SampleRow({ sample, selected, progress, onSelect }: Props) {
+export function SampleRow({ sample, selected, progress, onSelect, onDrag }: Props) {
   if (!sample) return <div className="h-full border-b border-neutral-800" />;
   return (
     <div
       role="option"
       aria-selected={selected}
       onMouseDown={onSelect}
+      draggable={isTauri() && !sample.is_missing}
+      onDragStart={(event) => {
+        // The browser's own drag cannot carry a real file.
+        event.preventDefault();
+        onDrag();
+      }}
       className={`flex h-full items-center gap-4 border-b border-neutral-800 px-4 ${
         selected ? "bg-neutral-700" : "hover:bg-neutral-800"
       } ${sample.is_missing ? "opacity-50" : ""}`}

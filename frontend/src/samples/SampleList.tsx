@@ -1,5 +1,7 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { errorMessage } from "../api/client";
+import { dragFile } from "./dragFile";
 import { SampleDetails } from "./SampleDetails";
 import { SampleRow } from "./SampleRow";
 import { usePlayer } from "./usePlayer";
@@ -12,6 +14,7 @@ const LOAD_AHEAD = 50;
 export function SampleList({ query }: { query: string }) {
   const { total, error, sampleAt, loadRange } = useSamplePages(query);
   const [selected, setSelected] = useState<number | null>(null);
+  const [dragError, setDragError] = useState<string | null>(null);
   const player = usePlayer();
   const scroller = useRef<HTMLDivElement>(null);
   // eslint-disable-next-line react-hooks/incompatible-library -- the app does not use React Compiler
@@ -38,6 +41,15 @@ export function SampleList({ query }: { query: string }) {
     virtualizer.scrollToIndex(index);
     if (sample.is_missing) player.stop();
     else player.play(sample.id);
+  };
+
+  const drag = (index: number) => {
+    const sample = sampleAt(index);
+    if (!sample) return;
+    setDragError(null);
+    dragFile(sample).catch((reason: unknown) => {
+      setDragError(`The sound could not be dragged: ${errorMessage(reason)}`);
+    });
   };
 
   const handleKey = useEffectEvent((event: KeyboardEvent) => {
@@ -68,7 +80,7 @@ export function SampleList({ query }: { query: string }) {
   return (
     <>
       <p role="status" className="px-4 py-2 text-sm text-neutral-400">
-        {error ?? summary(total, query)}
+        {error ?? dragError ?? summary(total, query)}
       </p>
       <div
         ref={scroller}
@@ -90,6 +102,9 @@ export function SampleList({ query }: { query: string }) {
                 progress={player.progress}
                 onSelect={() => {
                   select(row.index);
+                }}
+                onDrag={() => {
+                  drag(row.index);
                 }}
               />
             </div>
