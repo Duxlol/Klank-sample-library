@@ -4,6 +4,13 @@ Local desktop sample library for Windows and FL Studio. Python + FastAPI backend
 
 Read [the master plan](open_source_sample_library_master_plan.md) and [docs/decisions.md](docs/decisions.md) before any work.
 
+## Commands
+
+- `just setup`: install the locked dependencies
+- `just dev`: run the backend and frontend together at http://127.0.0.1:5173
+- `just check`: run every check that CI runs. Do this before opening a PR.
+- `just format`: fix formatting and simple lint problems
+
 ## Workflow
 
 - Do only the task that was named or approved. List other useful work under "Follow-ups" in the PR.
