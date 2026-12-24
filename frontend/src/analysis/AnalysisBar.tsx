@@ -12,7 +12,8 @@ const RESUME_LABEL = { paused: "Resume", failed: "Try again" };
 export function AnalysisBar({ analysis, error, onChange }: Props) {
   if (!analysis) return null;
   const { state, waiting, failed } = analysis;
-  if (state === "idle" && waiting === 0 && failed === 0 && !error) return null;
+  const isActive = state === "running" || state === "failed";
+  if (!isActive && waiting === 0 && failed === 0 && !error) return null;
   return (
     <section
       aria-label="Tagging"
