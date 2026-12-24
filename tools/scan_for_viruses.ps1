@@ -4,8 +4,8 @@ param([string]$Folder)
 $defender = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"
 function Invoke-Scan([string]$Path) {
     # DisableRemediation also makes the scan ignore the folders that GitHub's machines exclude.
-    $output = & $defender -Scan -ScanType 3 -File $Path -DisableRemediation | Out-String
-    Write-Host $output
+    $script:output = & $defender -Scan -ScanType 3 -File $Path -DisableRemediation | Out-String
+    Write-Host $script:output
     return $LASTEXITCODE
 }
 
@@ -21,6 +21,10 @@ if ((Invoke-Scan $test) -eq 0) { throw 'Defender did not report its own test fil
 $zip = Join-Path $env:RUNNER_TEMP 'scan.zip'
 Compress-Archive $Folder $zip -Force
 foreach ($path in (Resolve-Path $Folder).Path, $zip) {
-    if ((Invoke-Scan $path) -ne 0) { throw "Defender reported $path" }
+    if ((Invoke-Scan $path) -ne 0) {
+        # Shows on the job's page whether this is a detection or a scan that broke off.
+        Write-Host "::error title=Defender::$($script:output.Trim() -replace '\r?\n', '%0A')"
+        throw "Defender reported $path"
+    }
 }
 Write-Host 'ok: Defender found nothing'
