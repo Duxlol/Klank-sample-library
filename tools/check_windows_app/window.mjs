@@ -27,7 +27,10 @@ export async function connect() {
     return result;
   };
   const evaluate = async (expression) => {
-    const { result, exceptionDetails } = await send("Runtime.evaluate", { expression });
+    const { result, exceptionDetails } = await send("Runtime.evaluate", {
+      expression,
+      returnByValue: true,
+    });
     if (exceptionDetails) throw new Error(exceptionDetails.exception.description);
     return result.value;
   };

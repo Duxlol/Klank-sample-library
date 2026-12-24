@@ -52,7 +52,7 @@ jobs:
           from pathlib import Path
           from tests.audio import write_tone
           folder = Path(os.environ['RUNNER_TEMP'], 'Test Sounds')
-          for number, name in enumerate(['a.wav', 'b.aif', 'c.mp3']):
+          for number, name in enumerate(['a.wav', 'b.aif', 'c.mp3', 'd Ünï 音.flac']):
               write_tone(folder / name, 200 + 100 * number, seconds=2)
           "
       - name: Use the app

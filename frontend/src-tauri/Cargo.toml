@@ -12,3 +12,5 @@ tauri-build = "2"
 # custom-protocol puts the built frontend inside the program.
 tauri = { version = "2", features = ["custom-protocol"] }
 tauri-plugin-dialog = "2"
+# The version tested with FL Studio in Task 0.1.
+tauri-plugin-drag = "=2.2.0"

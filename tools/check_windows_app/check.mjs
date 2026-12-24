@@ -1,7 +1,7 @@
 // Uses the built Windows app like a person would, then checks that it leaves nothing behind.
-// Run on a throwaway machine: node check.mjs <app folder> <folder of 3 sounds> <screenshot folder>
+// Run on a throwaway machine: node check.mjs <app folder> <folder of 4 sounds> <screenshot folder>
 import { execFileSync, spawn } from "node:child_process";
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { connect } from "./window.mjs";
@@ -33,6 +33,23 @@ async function waitFor(what, check, seconds = 30) {
   throw new Error(`Timed out waiting for ${what}`);
 }
 
+/** Drags a row onto another window. Returns the path of the file that landed, or null. */
+async function dragRow(index, ...options) {
+  const { x, y } = await window.evaluate(`(() => {
+    const { left, top, height } = document.querySelectorAll("[role=option]")[${index}].getBoundingClientRect();
+    return { x: Math.round(left + 40), y: Math.round(top + height / 2) };
+  })()`);
+  const dropLog = path.join(screenshotFolder, "dropped.txt");
+  const script = path.join(import.meta.dirname, "drag.ps1");
+  execFileSync(
+    "powershell",
+    ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, "-AppId", app.pid, "-X", x, "-Y", y,
+      "-DropLog", dropLog, ...options],
+    { stdio: "inherit" },
+  );
+  return existsSync(dropLog) ? readFileSync(dropLog, "utf8").replace("\ufeff", "").trim() : null;
+}
+
 /** The folders where Windows programs usually leave their files. */
 function userFolders() {
   const folders = [process.env.APPDATA, process.env.LOCALAPPDATA, process.env.TEMP];
@@ -54,10 +71,10 @@ try {
     [Windows.Forms.SendKeys]::SendWait('${soundFolder}')
     Start-Sleep 1
     [Windows.Forms.SendKeys]::SendWait('{ENTER}')`);
-  await waitFor("the imported sounds", () => window.shows("3 sounds"));
+  await waitFor("the imported sounds", () => window.shows("4 sounds"));
   console.log("ok: imported the folder chosen in the Windows folder window");
 
-  for (const position of [1, 2, 3]) {
+  for (const position of [1, 2, 3, 4]) {
     await window.press("ArrowDown");
     await waitFor(`sound ${position} to play`, () =>
       window.evaluate(`
@@ -69,6 +86,16 @@ try {
   console.log("ok: played every sound with the keyboard");
   await window.screenshot(path.join(screenshotFolder, "2-playing.png"));
 
+  const sounds = readdirSync(soundFolder).sort();
+  for (const [index, name] of sounds.entries()) {
+    const landed = await dragRow(index);
+    if (landed !== path.join(soundFolder, name)) throw new Error(`Dragging ${name} gave ${landed}`);
+  }
+  console.log("ok: dragged every original file into another window:", sounds);
+  if ((await dragRow(0, "-Cancel")) !== null) throw new Error("Esc did not cancel the drag");
+  if ((await dragRow(0)) === null) throw new Error("Dragging after Esc did not work");
+  console.log("ok: Esc cancels a drag, and the next one works");
+
   execFileSync("taskkill", ["/PID", String(app.pid)]);
   await waitFor("the app to close", () => app.exitCode !== null);
   await waitFor("the backend to close", () => !backendIsRunning(), 15);
@@ -76,7 +103,7 @@ try {
 
   app = startApp();
   window = await connect();
-  await waitFor("the saved library", () => window.shows("3 sounds"));
+  await waitFor("the saved library", () => window.shows("4 sounds"));
   console.log("ok: the library is still there after a restart");
 
   app.kill();
