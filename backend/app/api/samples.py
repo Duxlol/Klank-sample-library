@@ -37,12 +37,21 @@ class Sample(BaseModel):
     sample_type: SampleType
     bpm: float | None
     key: str | None
+    # A guess that may well be wrong. Never true for the user's own values.
+    category_unsure: bool
+    bpm_unsure: bool
+    key_unsure: bool
+    is_favorite: bool
+    loudness: float | None
+    """In LUFS. Empty until the sound is analyzed, and for a silent one."""
 
 
 class SampleDetails(Sample):
     tags: list[str]
     corrected: list[str]
     """Fields whose value comes from the user."""
+    collections: list[int]
+    """The ids of the collections that hold this sound."""
 
 
 class Credit(BaseModel):
@@ -145,6 +154,28 @@ def correct_sample(sample_id: int, correction: Correction, database: Database) -
     return _details_or_404(database, sample_id)
 
 
+@router.delete("/{sample_id}", status_code=204)
+def remove_missing_sample(sample_id: int, database: Database) -> None:
+    """Forget a sound whose file is gone, with its tags. Never touches a file."""
+    if not _details_or_404(database, sample_id).is_missing or find_file(database, sample_id):
+        raise HTTPException(409, "The file of this sound is still there.")
+    with database:
+        database.execute("DELETE FROM samples WHERE id = ?", (sample_id,))
+
+
+@router.put("/{sample_id}/favorite", status_code=204)
+def add_favorite(sample_id: int, database: Database) -> None:
+    _details_or_404(database, sample_id)
+    with database:
+        database.execute("INSERT INTO favorites VALUES (?) ON CONFLICT DO NOTHING", (sample_id,))
+
+
+@router.delete("/{sample_id}/favorite", status_code=204)
+def remove_favorite(sample_id: int, database: Database) -> None:
+    with database:
+        database.execute("DELETE FROM favorites WHERE sample_id = ?", (sample_id,))
+
+
 @router.get("/{sample_id}/audio", response_class=FileResponse)
 def read_audio(sample_id: int, database: Database) -> FileResponse:
     """The sound as the window can play it. Supports byte ranges."""
@@ -221,10 +252,15 @@ def _details_or_404(database: Database, sample_id: int) -> SampleDetails:
             "SELECT field FROM user_overrides WHERE sample_id = ?", (sample_id,)
         )
     }
+    collections = database.execute(
+        "SELECT collection_id FROM collection_samples WHERE sample_id = ? ORDER BY collection_id",
+        (sample_id,),
+    )
     return SampleDetails(
         **rows[0],
         tags=[row["name"] for row in tags],
         corrected=[name for name, stored in STORED_FIELDS.items() if corrected & set(stored)],
+        collections=[row["collection_id"] for row in collections],
     )
 
 

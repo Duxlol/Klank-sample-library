@@ -15,17 +15,22 @@ export function AnalysisBar({ analysis, error, onChange }: Props) {
   const isActive = state === "running" || state === "failed";
   if (!isActive && waiting === 0 && failed === 0 && !error) return null;
   return (
-    <section
-      aria-label="Tagging"
-      className="flex items-center gap-3 border-b border-neutral-700 px-4 py-2 text-sm"
-    >
+    <section aria-label="Tagging" className="flex items-center gap-3 px-5 pt-3 text-sm">
       <span
         className={`min-w-0 flex-1 truncate ${
-          error || state === "failed" ? "text-red-400" : "text-neutral-400"
+          error || state === "failed" ? "text-red-400" : "text-soft"
         }`}
       >
         {error ?? describe(analysis)}
       </span>
+      {state === "running" && analysis.downloaded_bytes === null && waiting > 0 && (
+        <progress
+          aria-label="Sounds tagged"
+          value={analysis.analyzed + failed}
+          max={analysis.analyzed + failed + waiting}
+          className="h-1.5 w-40"
+        />
+      )}
       {state === "running" && (
         <button className={BUTTON} onClick={() => void onChange(pauseAnalysis())}>
           Pause
@@ -40,7 +45,7 @@ export function AnalysisBar({ analysis, error, onChange }: Props) {
   );
 }
 
-const BUTTON = "rounded bg-neutral-700 px-3 py-1 hover:bg-neutral-600";
+const BUTTON = "rounded-lg bg-raised px-3 py-1 hover:bg-selected";
 
 function describe(analysis: AnalysisStatus): string {
   const { state, waiting, analyzed, failed, downloaded_bytes, download_size } = analysis;

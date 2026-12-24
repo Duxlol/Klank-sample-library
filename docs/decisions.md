@@ -74,6 +74,14 @@ The test code is in commit 8b082a8, in pull request 2.
 - The numbers beside each filter load in their own request, with a 300 ms limit. The list itself keeps the plan's 100 ms.
 - Mood words such as "dusty" sort by closeness to the AI model's idea of the word. They are not yes/no tags, which would hide good sounds whenever the model is wrong.
 
+## 2026-12-24: The app's look is "Afterhours ruler" with the "Shapes" sidebar
+
+The owner chose it from several drawings: https://claude.ai/artifact/HePRvHTuKCyCzT1tVfuycG (pages "Round 2" and "Look E, all screens"). It is dark purple, each main category has one color, and waveforms are drawn to length on a shared time scale. The sounds stay a list instead of tiles, because the right one has to be found quickly.
+
+Keys, Guitar, Strings and Brass/Wind share one color and one sidebar entry, "Instruments". The categories themselves do not change.
+
+The font, Instrument Sans, comes from the npm package `@fontsource-variable/instrument-sans` (SIL Open Font License 1.1), so the app needs no internet for it.
+
 ## 2026-12-24: Task 3.5 scored the tags, and the 80% goal is only just met
 
 `just eval` scores the tags on 461 openly licensed sounds from FSD50K and the Freesound Loop Dataset, listed in `backend/eval/sounds.csv`. The limits were chosen on one half. These are the results on the other half, which shares no uploader with it. A tag left empty counts as not right.

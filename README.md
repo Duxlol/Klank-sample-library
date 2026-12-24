@@ -45,7 +45,7 @@ just setup
 just dev
 ```
 
-Open http://127.0.0.1:5173. Paste the path of a folder to import it, then browse with Up and Down, and press Space to replay. `just setup` also downloads Python if you don't have the right version.
+Open http://127.0.0.1:5173. Paste the path of a folder to import it, then browse with Up and Down, and press Space to replay. Ctrl+F goes to the search box, Tab to the filters, and Esc back to the sounds. `just setup` also downloads Python if you don't have the right version.
 
 `just package` builds the Windows app. It also needs [Rust](https://www.rust-lang.org/tools/install).
 

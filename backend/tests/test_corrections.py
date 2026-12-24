@@ -149,3 +149,31 @@ def test_the_desktop_window_may_send_corrections(client: TestClient) -> None:
     )
 
     assert response.status_code == 200
+
+
+def test_weak_guesses_are_unsure_until_the_user_decides(
+    client: TestClient, library: sqlite3.Connection
+) -> None:
+    weak = add_sound(
+        library,
+        "weak.wav",
+        category="Guitar",
+        category_confidence=0.5,
+        bpm=120,
+        bpm_confidence=0.5,
+        key_root="A",
+        key_mode="minor",
+        key_confidence=0.72,
+    )
+    strong = add_sound(library, "strong.wav", category="Guitar", category_confidence=0.9)
+    unknown = add_sound(library, "unknown.wav", category_confidence=0.2)
+
+    def unsure(sample_id: int) -> list[bool]:
+        details = client.get(f"/api/samples/{sample_id}").json()
+        return [details[f"{field}_unsure"] for field in ("category", "bpm", "key")]
+
+    assert unsure(weak) == [True, True, True]
+    assert unsure(strong) == unsure(unknown) == [False, False, False]
+
+    correct(client, weak, category="Guitar", key=None)
+    assert unsure(weak) == [False, True, False]

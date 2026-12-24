@@ -15,5 +15,5 @@ export function Playhead({ progress }: { progress: () => number }) {
     };
   }, [progress]);
 
-  return <div ref={line} className="absolute inset-y-0 w-px bg-orange-400" />;
+  return <div ref={line} className="absolute inset-y-0 w-px bg-white" />;
 }

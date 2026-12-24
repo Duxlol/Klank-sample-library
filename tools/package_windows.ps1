@@ -19,6 +19,8 @@ cargo build --release --locked
 Pop-Location
 Pop-Location
 Copy-Item frontend/src-tauri/target/release/sample-library.exe "$app/Sample Library.exe"
+# The font's license has to travel with it.
+Copy-Item frontend/node_modules/@fontsource-variable/instrument-sans/LICENSE "$app/Font license.txt"
 
 $zip = Join-Path ([IO.Path]::GetTempPath()) "python-$pythonVersion.zip"
 Invoke-WebRequest "https://www.python.org/ftp/python/$pythonVersion/python-$pythonVersion-embed-amd64.zip" -OutFile $zip
