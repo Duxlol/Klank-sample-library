@@ -35,3 +35,9 @@ The plan's `samples` table held one path and one source, but it also says a dupl
 ## 2026-12-24: Plain SQL migrations
 
 Numbered SQL files and a short function that applies them replace a migration library. The app has one SQLite database, so a dependency adds little.
+
+## 2026-12-24: How Phase 4 search differs from the plan
+
+- The speed limits are measured with 80,000 sounds instead of 50,000, because the sound collector can fetch that many.
+- The numbers beside each filter load in their own request, with a 300 ms limit. The list itself keeps the plan's 100 ms.
+- Mood words such as "dusty" sort by closeness to the AI model's idea of the word. They are not yes/no tags, which would hide good sounds whenever the model is wrong.

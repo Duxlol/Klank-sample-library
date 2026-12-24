@@ -3,6 +3,8 @@ from typing import Any
 
 import pytest
 
+from app.db.samples import search_samples
+
 
 def add_sample(database: sqlite3.Connection, digit: str = "a") -> int:
     cursor = database.execute(
@@ -149,3 +151,14 @@ def test_removing_a_sample_removes_only_its_own_records(database: sqlite3.Connec
 
     for table in ("samples", "sample_sources", "collection_samples", "sources", "collections"):
         assert count(database, table) == 1
+
+
+def test_listing_by_name_does_not_sort_the_whole_library(database: sqlite3.Connection) -> None:
+    statements: list[str] = []
+    database.set_trace_callback(statements.append)
+    search_samples(database, "", limit=100, offset=0)
+    database.set_trace_callback(None)
+
+    [page] = [statement for statement in statements if "LIMIT" in statement]
+    plan = [row["detail"] for row in database.execute(f"EXPLAIN QUERY PLAN {page}")]
+    assert any("samples_filename" in step for step in plan)

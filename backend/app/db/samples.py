@@ -8,8 +8,9 @@ def search_samples(
     """Return how many sounds match and one page of them. Every word must be in the file name."""
     words = [f"%{_escape_like(word)}%" for word in query.split()]
     # A sound without a location was replaced by an edited version of its file.
+    # EXISTS lets SQLite walk the name index in order. With IN, it sorts every match instead.
     matches = " AND ".join(
-        ["id IN (SELECT sample_id FROM sample_locations)"]
+        ["EXISTS (SELECT 1 FROM sample_locations WHERE sample_id = samples.id)"]
         + [r"filename LIKE ? ESCAPE '\'"] * len(words)
     )
     total: int = connection.execute(
