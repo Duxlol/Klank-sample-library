@@ -17,12 +17,24 @@ The [master plan](open_source_sample_library_master_plan.md) has the full design
 
 You don't need any developer tools.
 
-1. Open the latest successful run of [Windows app](../../actions/workflows/windows-app.yml) while signed in to GitHub, and download `sample-library-windows`.
-2. Unzip it and open `Sample Library.exe`. The app itself is not signed yet, so Windows may show a warning for an unknown publisher.
+Open the latest successful run of [Windows app](../../actions/workflows/windows-app.yml) while signed in to GitHub, and download one of these:
+
+- **`sample-library-installer`** has `Sample Library Setup.exe`. It adds the app to the Start menu and needs no administrator. To update, run a newer one.
+- **`sample-library-windows`** is the app without an installer. Unzip it and open `Sample Library.exe`.
+
+Neither is signed, so Windows may show a warning for an unknown publisher.
 
 While the app is open, Ctrl+Shift+Space brings it in front of FL Studio, and pressing it again hides it.
 
-The app keeps its database and temporary files in a `data` folder next to the program. It also has a `Test Sounds` folder to try. Delete the unzipped folder to remove everything. Your sounds stay where they are.
+The app keeps its database and temporary files in a `data` folder next to the program. It also has a `Test Sounds` folder to try.
+
+### Move from the unzipped app to the installed one
+
+Close the app, run the installer, and choose the folder that has your `Sample Library.exe` and `data`. The app is updated there and your library stays, so nothing is tagged again. To have the app somewhere else, move that whole folder before you run the installer.
+
+### Remove the app
+
+Uninstall it in Windows' settings. Your library's database stays unless you tick **Delete the application data**. If you only unzipped the app, delete its folder. Your sounds and your FL Studio folder stay where they are.
 
 ### Backups
 

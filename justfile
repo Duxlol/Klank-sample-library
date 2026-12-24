@@ -41,6 +41,11 @@ export-openapi:
 package:
     pwsh -File tools/package_windows.ps1
 
+# Build the installer from the app that `just package` made
+[windows]
+installer:
+    pwsh -File tools/package_installer.ps1
+
 [working-directory: 'backend']
 setup-backend:
     uv sync --locked

@@ -36,6 +36,7 @@ jobs:
       - run: cargo fmt --check
         working-directory: frontend/src-tauri
       - run: just package
+      - run: just installer
       - run: cargo clippy --release --locked -- -D warnings
         working-directory: frontend/src-tauri
       - name: Scan the app with Microsoft Defender
@@ -64,7 +65,14 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sample-library-windows
-          path: dist
+          path: |
+            dist
+            !dist/installer
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sample-library-installer
+          path: dist/installer
           if-no-files-found: error
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
