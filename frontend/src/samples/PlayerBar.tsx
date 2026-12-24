@@ -42,7 +42,7 @@ export function PlayerBar({
         aria-label={player.playing ? "Stop" : "Play"}
         onClick={() => {
           if (player.playing) player.stop();
-          else player.play(sample.id);
+          else player.play(sample);
         }}
         className="grid size-14 shrink-0 place-items-center rounded-full text-window"
         style={{ backgroundColor: color }}

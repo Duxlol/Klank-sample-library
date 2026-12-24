@@ -47,6 +47,7 @@ function sample(id: number, filename: string, changes: Partial<Sample> = {}): Sa
     bpm_unsure: false,
     key_unsure: false,
     is_favorite: false,
+    loudness: null,
     ...changes,
   };
 }
@@ -543,6 +544,29 @@ test("a missing file is marked and not played", async () => {
 
   expect(selectedName()).toBe("gone.wav");
   expect(played).toEqual([]);
+});
+
+test("loud sounds are turned down, and quiet ones play as they are", async () => {
+  samples = [
+    sample(1, "loud.wav", { loudness: -8 }),
+    sample(2, "quiet.wav", { loudness: -30 }),
+    sample(3, "unknown.wav"),
+  ];
+  const volumes: number[] = [];
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function (
+    this: HTMLMediaElement,
+  ) {
+    volumes.push(Math.round(this.volume * 100));
+    return Promise.resolve();
+  });
+  render(<App />);
+  await screen.findByText("loud.wav");
+
+  press("ArrowDown");
+  press("ArrowDown");
+  press("ArrowDown");
+
+  expect(volumes).toEqual([32, 100, 50]);
 });
 
 test("missing sounds can be listed and found again in another folder", async () => {

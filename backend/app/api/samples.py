@@ -42,6 +42,8 @@ class Sample(BaseModel):
     bpm_unsure: bool
     key_unsure: bool
     is_favorite: bool
+    loudness: float | None
+    """In LUFS. Empty until the sound is analyzed, and for a silent one."""
 
 
 class SampleDetails(Sample):

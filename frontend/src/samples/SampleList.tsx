@@ -91,7 +91,7 @@ export function SampleList({
     setSelected(index);
     virtualizer.scrollToIndex(index);
     if (sample.is_missing) player.stop();
-    else player.play(sample.id);
+    else player.play(sample);
   };
 
   const drag = (index: number) => {

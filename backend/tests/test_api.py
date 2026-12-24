@@ -1,3 +1,4 @@
+import sqlite3
 import threading
 import time
 from collections.abc import Iterator
@@ -11,6 +12,7 @@ from app.ingest import local_folder
 from app.ingest.audio_file import AudioFile, read_audio_file
 from app.main import app
 from tests.audio import write_tone
+from tests.library import add_sound
 
 
 def import_folder(client: TestClient, folder: Path) -> dict[str, Any]:
@@ -100,6 +102,17 @@ def test_audio_can_be_read_in_parts(client: TestClient, tmp_path: Path) -> None:
 
     assert (whole.headers["content-type"], whole.content) == ("audio/wav", kick.read_bytes())
     assert (part.status_code, part.content) == (206, kick.read_bytes()[10:20])
+
+
+def test_the_loudness_is_known_once_a_sound_is_analyzed(
+    client: TestClient, library: sqlite3.Connection
+) -> None:
+    add_sound(library, "a.wav", loudness=-9.5)
+    add_sound(library, "b.wav")
+
+    items = client.get("/api/samples").json()["items"]
+
+    assert [item["loudness"] for item in items] == [-9.5, None]
 
 
 def test_aiff_is_sent_as_wav_and_has_a_waveform(client: TestClient, tmp_path: Path) -> None:

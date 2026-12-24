@@ -2447,6 +2447,17 @@
           "is_favorite": {
             "type": "boolean",
             "title": "Is Favorite"
+          },
+          "loudness": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Loudness"
           }
         },
         "type": "object",
@@ -2464,7 +2475,8 @@
           "category_unsure",
           "bpm_unsure",
           "key_unsure",
-          "is_favorite"
+          "is_favorite",
+          "loudness"
         ],
         "title": "Sample"
       },
@@ -2559,6 +2571,17 @@
             "type": "boolean",
             "title": "Is Favorite"
           },
+          "loudness": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Loudness"
+          },
           "tags": {
             "items": {
               "type": "string"
@@ -2597,6 +2620,7 @@
           "bpm_unsure",
           "key_unsure",
           "is_favorite",
+          "loudness",
           "tags",
           "corrected",
           "collections"

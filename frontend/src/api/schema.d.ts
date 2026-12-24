@@ -597,6 +597,8 @@ export interface components {
             key_unsure: boolean;
             /** Is Favorite */
             is_favorite: boolean;
+            /** Loudness */
+            loudness: number | null;
         };
         /** SampleDetails */
         SampleDetails: {
@@ -631,6 +633,8 @@ export interface components {
             key_unsure: boolean;
             /** Is Favorite */
             is_favorite: boolean;
+            /** Loudness */
+            loudness: number | null;
             /** Tags */
             tags: string[];
             /** Corrected */

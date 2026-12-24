@@ -44,7 +44,7 @@ def read_samples(connection: sqlite3.Connection, sample_ids: list[int]) -> list[
     """Return what the list shows about these sounds, sorted by name."""
     return connection.execute(
         f"""
-        SELECT samples.id, filename, duration_ms,
+        SELECT samples.id, filename, duration_ms, analysis.loudness,
             {CATEGORY} AS category, {SUB_CATEGORY} AS sub_category, {SAMPLE_TYPE} AS sample_type,
             {BPM} AS bpm, {KEY} AS key, {CATEGORY_UNSURE} AS category_unsure,
             {BPM_UNSURE} AS bpm_unsure, {KEY_UNSURE} AS key_unsure,
