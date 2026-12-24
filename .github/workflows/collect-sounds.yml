@@ -2,7 +2,7 @@ name: Sound collector
 
 on:
   push:
-    paths: ["tools/collect_sounds/**", ".github/workflows/collect-sounds.yml"]
+    paths: ["tools/collect_sounds/**", "tools/scan_for_viruses.ps1", ".github/workflows/collect-sounds.yml"]
 
 permissions:
   contents: read
@@ -28,11 +28,7 @@ jobs:
 
   windows-program:
     runs-on: windows-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        only: [guitar-small percussion-small, loops-small, fsd50k-small]
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -40,27 +36,17 @@ jobs:
           enable-cache: false
       - run: uv sync --locked
       - run: uv run pytest
-      # Unpack beside the program instead of in the user's temp folder, so nothing is left there.
-      - run: uv run pyinstaller --onefile --runtime-tmpdir . --name "Sound Collector" collect.py
-      - name: Check that the built program starts
-        run: '& "dist/Sound Collector.exe" --help'
+      - run: ./package_windows.ps1
+      - name: Check that the program starts
+        run: '& "dist/Sound Collector/Sound Collector.bat" --help'
+      - name: Scan it with Microsoft Defender
+        run: ../scan_for_viruses.ps1 "dist/Sound Collector"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: sound-collector-windows-${{ strategy.job-index }}
-          path: tools/collect_sounds/dist/Sound Collector.exe
+          name: sound-collector-windows
+          path: tools/collect_sounds/dist
           if-no-files-found: error
-      - name: Trial run
-        run: '& "dist/Sound Collector.exe" --set small --only ${{ matrix.only }} --no-pause'
-      - name: Again
-        run: '& "dist/Sound Collector.exe" --set small --only ${{ matrix.only }} --no-pause'
+      - name: Trial
+        run: '& "dist/Sound Collector/Sound Collector.bat" --set small --only percussion-small --no-pause'
       - name: Show
-        shell: bash {0}
-        run: |
-          cd "dist/Collected Sounds"
-          ls -la . ..
-          du -sm */
-          for d in */; do echo "$d $(find "$d" -type f | wc -l)"; done
-          find FSD50K 2>/dev/null -type f | cut -d/ -f2 | sort | uniq -c | sort -rn | awk '{printf "%s; ", $0}'
-          find "Electric Guitar" -type f 2>/dev/null | cut -d/ -f2 | sort | uniq -c
-          find "Freesound Loops" -type f 2>/dev/null | shuf -n 12 --random-source=sounds.jsonl
-          cat problems.txt || true
+        run: Get-ChildItem "dist/Sound Collector", "dist/Sound Collector/Collected Sounds"

@@ -30,7 +30,7 @@ SETS = {"small": SMALL_SOURCES, "full": SOURCES}
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--folder", type=Path, default=_program_folder() / "Collected Sounds")
+    parser.add_argument("--folder", type=Path, default=Path(__file__).resolve().parent / "Collected Sounds")
     parser.add_argument("--set", choices=SETS, help="which collection to get, without asking")
     parser.add_argument("--only", nargs="+", metavar="SOURCE", help="ids from sources.py")
     parser.add_argument("--no-pause", action="store_true", help="close without waiting for Enter")
@@ -174,11 +174,6 @@ class _Progress:
         if self._shown:
             print()
         self._shown = False
-
-
-def _program_folder() -> Path:
-    program = sys.executable if getattr(sys, "frozen", False) else __file__
-    return Path(program).resolve().parent
 
 
 def _trust_known_certificates() -> None:

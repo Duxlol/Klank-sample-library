@@ -9,7 +9,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["mypy", "pyinstaller", "pytest", "ruff"]
+dev = ["mypy", "pytest", "ruff"]
 
 [tool.uv]
 package = false
