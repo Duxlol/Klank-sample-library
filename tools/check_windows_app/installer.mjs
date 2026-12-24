@@ -5,8 +5,7 @@
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { createInterface } from "node:readline";
-import { setTimeout as sleep } from "node:timers/promises";
+import { check, importSounds, waitFor } from "./steps.mjs";
 import { connect } from "./window.mjs";
 
 const [installer, unzippedApp, soundFolder, screenshotFolder] = process.argv
@@ -22,20 +21,6 @@ mkdirSync(screenshotFolder, { recursive: true });
 
 function powershell(script) {
   return execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" }).trim();
-}
-
-function check(what, passed) {
-  if (!passed) throw new Error(`Not true: ${what}`);
-  console.log("ok:", what);
-}
-
-async function waitFor(what, done, seconds = 60) {
-  const deadline = Date.now() + seconds * 1000;
-  while (Date.now() < deadline) {
-    if (await done()) return;
-    await sleep(250);
-  }
-  throw new Error(`Timed out waiting for ${what}`);
 }
 
 function install(folder) {
@@ -87,23 +72,7 @@ async function makeOldLibrary() {
   const migrations = path.join(backend, "app/db/migrations");
   rmSync(path.join(migrations, readdirSync(migrations).sort().at(-1)));
   const data = path.join(unzippedApp, "data");
-  mkdirSync(data);
-  const server = spawn(path.join(backend, "python.exe"), ["-m", "app.desktop"], {
-    env: { ...process.env, SAMPLE_LIBRARY_DATA_DIR: data },
-    stdio: ["pipe", "pipe", "inherit"],
-  });
-  const port = await new Promise((resolve) =>
-    createInterface({ input: server.stdout }).once("line", (line) => resolve(line.trim())),
-  );
-  const imports = `http://127.0.0.1:${port}/api/imports`;
-  await fetch(imports, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ folder: soundFolder }),
-  });
-  await waitFor("the import", async () => (await (await fetch(imports)).json())[0].status === "finished");
-  server.stdin.end();
-  await waitFor("the backend to close", () => server.exitCode !== null);
+  await importSounds(backend, data, soundFolder);
 }
 
 /** Cuts the app's own programs off from the internet. Windows leaves 127.0.0.1 alone. */
