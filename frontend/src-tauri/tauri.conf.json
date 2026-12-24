@@ -1,0 +1,13 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Sample Library",
+  "version": "0.1.0",
+  "identifier": "local.samplelibrary.app",
+  "build": { "frontendDist": "../dist" },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": "default-src 'self'; connect-src http://127.0.0.1:* ipc: http://ipc.localhost; media-src http://127.0.0.1:*"
+    }
+  }
+}

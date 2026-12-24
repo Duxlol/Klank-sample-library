@@ -6,6 +6,8 @@ license = "MIT"
 requires-python = ">=3.13"
 dependencies = [
     "fastapi>=0.168.4",
+    "numpy>=2.5.5",
+    "soundfile>=0.14.0",
     "uvicorn>=0.58.0",
 ]
 
@@ -24,6 +26,10 @@ select = ["E", "F", "I", "B", "UP", "S", "PTH", "SIM", "ANN"]
 [tool.mypy]
 strict = true
 files = ["app", "tests", "tools"]
+
+[[tool.mypy.overrides]]
+module = "soundfile"
+ignore_missing_imports = true
 
 [tool.pytest]
 testpaths = ["tests"]
