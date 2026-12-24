@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { Import, Sample } from "./api/client";
+import type { AnalysisStatus, Import, Sample } from "./api/client";
 import { App } from "./App";
 
 const openFolderWindow = vi.hoisted(() => vi.fn<() => Promise<string | null>>());
@@ -9,6 +9,7 @@ vi.mock("@tauri-apps/plugin-dialog", () => ({ open: openFolderWindow }));
 const played: string[] = [];
 let samples: Sample[];
 let imports: Import[];
+let analysis: AnalysisStatus;
 let play: () => Promise<void>;
 
 function sample(id: number, filename: string, changes: Partial<Sample> = {}): Sample {
@@ -72,12 +73,24 @@ function respond(url: URL, init?: RequestInit): Response {
     return Response.json(imports[0]);
   }
   if (path === "/api/imports") return Response.json(imports);
+  if (path === "/api/analysis/pause") analysis = { ...analysis, state: "paused" };
+  if (path === "/api/analysis/resume") analysis = { ...analysis, state: "running", error: null };
+  if (path.startsWith("/api/analysis")) return Response.json(analysis);
   throw new Error(`Unexpected request: ${path}`);
 }
 
 beforeEach(() => {
   played.length = 0;
   imports = [];
+  analysis = {
+    state: "idle",
+    error: null,
+    waiting: 0,
+    analyzed: 0,
+    failed: 0,
+    downloaded_bytes: null,
+    download_size: null,
+  };
   samples = ["kick a.wav", "kick b.wav", "snare.wav"].map((name, index) => sample(index + 1, name));
   play = () => Promise.resolve();
   vi.stubGlobal("fetch", (url: string, init?: RequestInit) =>
@@ -133,7 +146,7 @@ test("space replays, except while typing", async () => {
 
   press(" ");
   expect(played).toHaveLength(2);
-  press(" ", screen.getByLabelText("Search by file name"));
+  press(" ", screen.getByLabelText("Search"));
   expect(played).toHaveLength(2);
 });
 
@@ -150,7 +163,7 @@ test("searching shows the matching sounds", async () => {
   render(<App />);
   await screen.findByText("snare.wav");
 
-  fireEvent.change(screen.getByLabelText("Search by file name"), { target: { value: "kick" } });
+  fireEvent.change(screen.getByLabelText("Search"), { target: { value: "kick" } });
 
   expect(await screen.findByText("2 sounds")).toBeTruthy();
   expect(screen.queryByText("snare.wav")).toBeNull();
@@ -214,16 +227,38 @@ test("says when a sound cannot be played, but not when the next one interrupts i
   expect(await screen.findByText("This sound could not be played.")).toBeTruthy();
 });
 
+test("the button in the bar plays the selected sound, and stops it", async () => {
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function (
+    this: HTMLMediaElement,
+  ) {
+    this.dispatchEvent(new Event("play"));
+    return Promise.resolve();
+  });
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(function (
+    this: HTMLMediaElement,
+  ) {
+    this.dispatchEvent(new Event("pause"));
+  });
+  render(<App />);
+  await screen.findByText("kick a.wav");
+
+  press("ArrowDown");
+  fireEvent.click(await screen.findByRole("button", { name: "Stop" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Play" }));
+
+  expect(await screen.findByRole("button", { name: "Stop" })).toBeTruthy();
+});
+
 test("importing a pasted path shows its new sounds and its problems", async () => {
   render(<App />);
   await screen.findByText("kick a.wav");
 
   fireEvent.change(screen.getByLabelText("Folder to import"), { target: { value: '"D:\\New"' } });
-  fireEvent.click(screen.getByRole("button", { name: "Import" }));
+  fireEvent.click(screen.getByRole("button", { name: "Add" }));
 
   expect(await screen.findByText("new kick.wav")).toBeTruthy();
   const panel = within(screen.getByLabelText("Folders"));
-  expect(panel.getByText("D:\\New")).toBeTruthy();
+  expect(panel.getByTitle("D:\\New")).toBeTruthy();
   const problems = panel.getByText("1 problem").closest("details");
   if (problems) problems.open = true;
   expect(await panel.findByText("D:\\Pack\\broken.wav: Not audio")).toBeTruthy();
@@ -233,7 +268,7 @@ test("the desktop app imports the folder chosen in the Windows folder window", a
   vi.stubGlobal("isTauri", true);
   render(<App />);
   await screen.findByText("kick a.wav");
-  const button = screen.getByRole("button", { name: "Import a folder…" });
+  const button = screen.getByRole("button", { name: "Add a folder" });
 
   openFolderWindow.mockResolvedValueOnce(null);
   fireEvent.click(button);
@@ -245,7 +280,7 @@ test("the desktop app imports the folder chosen in the Windows folder window", a
   openFolderWindow.mockResolvedValueOnce("D:\\Drums");
   fireEvent.click(button);
   expect(await screen.findByText("new kick.wav")).toBeTruthy();
-  expect(screen.getByText("D:\\Drums")).toBeTruthy();
+  expect(screen.getByTitle("D:\\Drums")).toBeTruthy();
 });
 
 test("a folder that does not exist shows why it was refused", async () => {
@@ -253,7 +288,7 @@ test("a folder that does not exist shows why it was refused", async () => {
   await screen.findByText("kick a.wav");
 
   fireEvent.change(screen.getByLabelText("Folder to import"), { target: { value: "D:\\Nowhere" } });
-  fireEvent.click(screen.getByRole("button", { name: "Import" }));
+  fireEvent.click(screen.getByRole("button", { name: "Add" }));
 
   expect((await screen.findByRole("alert")).textContent).toBe("Choose a folder that exists.");
 });
@@ -268,6 +303,67 @@ test("progress updates until the import ends, and a stopped one can continue", a
 
   await waitFor(() => screen.getByText("Stopped at 6 of 10 files"), { timeout: 2000 });
   expect(screen.getByRole("button", { name: "Continue" })).toBeTruthy();
+});
+
+test("tags appear in the list while sounds are analyzed, and the selection stays", async () => {
+  analysis = { ...analysis, state: "running", waiting: 1200 };
+  render(<App />);
+  await screen.findByText("Tagging sounds: 0 of 1,200 sounds");
+  await screen.findByText("kick a.wav");
+  press("ArrowDown");
+
+  samples[0] = sample(1, "kick a.wav", {
+    category: "Drums",
+    sub_category: "Full Loop",
+    sample_type: "loop",
+    bpm: 87.04,
+    key: "A minor",
+  });
+  analysis = { ...analysis, waiting: 1150, analyzed: 49, failed: 1 };
+
+  const row = within(screen.getByRole("option", { selected: true }));
+  await row.findByText("Drums · Full Loop", {}, { timeout: 2000 });
+  expect(row.getByText("Loop")).toBeTruthy();
+  expect(row.getByText("87 BPM")).toBeTruthy();
+  expect(row.getByText("A min")).toBeTruthy();
+  expect(selectedName()).toBe("kick a.wav");
+  expect(played).toHaveLength(1);
+  expect(screen.getByText("Tagging sounds: 50 of 1,200 sounds, 1 could not be read")).toBeTruthy();
+});
+
+test("tagging can be paused and resumed", async () => {
+  analysis = { ...analysis, state: "running", waiting: 5, analyzed: 5 };
+  render(<App />);
+
+  fireEvent.click(await screen.findByRole("button", { name: "Pause" }));
+  await screen.findByText("Tagging paused at 5 of 10 sounds");
+  fireEvent.click(screen.getByRole("button", { name: "Resume" }));
+
+  expect(await screen.findByRole("button", { name: "Pause" })).toBeTruthy();
+});
+
+test("shows the model download, and why tagging stopped", async () => {
+  analysis = {
+    ...analysis,
+    state: "running",
+    waiting: 5,
+    downloaded_bytes: 12_000_000,
+    download_size: 600_000_000,
+  };
+  render(<App />);
+  await screen.findByText("Downloading the AI model, only this once: 12 of 600 MB");
+
+  analysis = { ...analysis, state: "failed", error: "No internet.", downloaded_bytes: null };
+
+  await screen.findByText("Tagging stopped: No internet.", {}, { timeout: 2000 });
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+  expect(await screen.findByText("Tagging sounds: 0 of 5 sounds")).toBeTruthy();
+});
+
+test("the tagging line is hidden when there is nothing to tag", async () => {
+  render(<App />);
+  await screen.findByText("kick a.wav");
+  expect(screen.queryByLabelText("Tagging")).toBeNull();
 });
 
 test("says so when the backend cannot be reached", async () => {

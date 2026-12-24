@@ -7,11 +7,13 @@ export interface Player {
   stop: () => void;
   /** How much has been played, from 0 to 1. */
   progress: () => number;
+  playing: boolean;
   failed: boolean;
 }
 
 export function usePlayer(): Player {
   const element = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
 
   const stop = useCallback(() => {
@@ -20,6 +22,13 @@ export function usePlayer(): Player {
 
   const play = useCallback((sampleId: number) => {
     const audio = (element.current ??= new Audio());
+    audio.onplay = () => {
+      setPlaying(true);
+    };
+    // Also fires when the sound ends.
+    audio.onpause = () => {
+      setPlaying(false);
+    };
     const url = audioUrl(sampleId);
     setFailed(false);
     if (audio.getAttribute("src") === url && !audio.error) {
@@ -30,7 +39,9 @@ export function usePlayer(): Player {
     audio.play().catch((reason: unknown) => {
       // Moving to the next sound interrupts this one, which is not a failure.
       const interrupted = reason instanceof DOMException && reason.name === "AbortError";
-      if (!interrupted) setFailed(true);
+      if (interrupted) return;
+      setPlaying(false);
+      setFailed(true);
     });
   }, []);
 
@@ -41,5 +52,5 @@ export function usePlayer(): Player {
 
   useEffect(() => stop, [stop]);
 
-  return { play, stop, progress, failed };
+  return { play, stop, progress, playing, failed };
 }

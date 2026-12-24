@@ -22,7 +22,7 @@ export function FolderChooser({ className, disabled, onChoose }: Props) {
           onChoose(open({ directory: true, title: "Choose a folder of sounds" }));
         }}
       >
-        Import a folder…
+        Add a folder
       </button>
     );
   }
@@ -33,18 +33,18 @@ export function FolderChooser({ className, disabled, onChoose }: Props) {
     onChoose(Promise.resolve(path.trim().replace(/^"(.*)"$/, "$1")));
   };
   return (
-    <form onSubmit={submit} className="flex gap-2">
+    <form onSubmit={submit} className="flex flex-col gap-2">
       <input
         aria-label="Folder to import"
-        placeholder="Full path of a folder, such as D:\Samples"
+        placeholder="D:\Samples"
         value={path}
         onChange={(event) => {
           setPath(event.target.value);
         }}
-        className="min-w-0 flex-1 rounded bg-neutral-800 px-3 py-1"
+        className="rounded-lg bg-field px-3 py-2 placeholder:text-dim"
       />
       <button className={className} disabled={disabled || !path.trim()}>
-        Import
+        Add
       </button>
     </form>
   );

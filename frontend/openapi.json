@@ -1711,10 +1711,136 @@
           }
         }
       }
+    },
+    "/api/analysis": {
+      "get": {
+        "summary": "Read Status",
+        "description": "How far the background analysis is. The download fields are only set during a download.",
+        "operationId": "read_status_api_analysis_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analysis/pause": {
+      "post": {
+        "summary": "Pause",
+        "operationId": "pause_api_analysis_pause_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analysis/resume": {
+      "post": {
+        "summary": "Resume",
+        "description": "Continue after a pause, or try again after a failure.",
+        "operationId": "resume_api_analysis_resume_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisStatus"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AnalysisStatus": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "idle",
+              "running",
+              "paused",
+              "failed"
+            ],
+            "title": "State"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "waiting": {
+            "type": "integer",
+            "title": "Waiting"
+          },
+          "analyzed": {
+            "type": "integer",
+            "title": "Analyzed"
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed"
+          },
+          "downloaded_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Downloaded Bytes"
+          },
+          "download_size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Download Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state",
+          "error",
+          "waiting",
+          "analyzed",
+          "failed",
+          "downloaded_bytes",
+          "download_size"
+        ],
+        "title": "AnalysisStatus"
+      },
       "CategoryCount": {
         "properties": {
           "value": {
