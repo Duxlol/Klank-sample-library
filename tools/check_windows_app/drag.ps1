@@ -51,7 +51,14 @@ $start = New-Object Native+Point -Property @{ X = $X; Y = $Y }
 [void][Native]::ClientToScreen($window, [ref]$start)
 $target = Start-Process powershell -PassThru -NoNewWindow -ArgumentList '-STA', '-ExecutionPolicy', 'Bypass', '-File', $PSCommandPath, '-DropLog', "`"$DropLog`"", '-DropTarget'
 try {
-    Start-Sleep -Seconds 4
+    # The first PowerShell window on a fresh machine can take many seconds to open.
+    $deadline = (Get-Date).AddSeconds(40)
+    while (-not $target.MainWindowHandle) {
+        if ((Get-Date) -gt $deadline) { throw 'The drop target did not open' }
+        Start-Sleep -Milliseconds 250
+        $target.Refresh()
+    }
+    Start-Sleep -Seconds 1
     Move-Mouse $start.X $start.Y
     [Native]::mouse_event(0x0002, 0, 0, 0, [UIntPtr]::Zero)
     Move-Mouse 850 200

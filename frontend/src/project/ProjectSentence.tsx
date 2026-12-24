@@ -9,20 +9,24 @@ interface Props {
   /** Whether only the sounds that fit the project are shown. */
   fits: boolean;
   onFits: (fits: boolean) => void;
+  /** Leaves out the words that do not fit in the small window. */
+  small?: boolean;
 }
 
-const BUTTON = "h-9 rounded-lg px-3";
-
 /** The project to match: "My project is at 92 BPM in A minor". */
-export function ProjectSentence({ project, onChange, fits, onFits }: Props) {
+export function ProjectSentence({ project, onChange, fits, onFits, small = false }: Props) {
   const tap = useTapTempo((bpm) => {
     onChange({ bpm: String(bpm) });
   });
   const isEmpty = projectBpm(project) === null && !project.key;
 
+  const button = `h-9 rounded-lg ${small ? "px-2" : "px-3"}`;
+
   return (
-    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-soft">
-      My project is at
+    <div
+      className={`flex flex-wrap items-center gap-y-1 text-soft ${small ? "gap-x-1" : "gap-x-1.5"}`}
+    >
+      {!small && "My project is at"}
       <Tempo
         label="Project BPM"
         value={project.bpm}
@@ -34,11 +38,11 @@ export function ProjectSentence({ project, onChange, fits, onFits }: Props) {
       <button
         title="Click along with the beat"
         onClick={tap}
-        className={`${BUTTON} bg-raised text-ink hover:bg-selected`}
+        className={`${button} bg-raised text-ink hover:bg-selected`}
       >
         Tap
       </button>
-      in
+      {!small && "in"}
       <Choice
         label="Project key"
         value={project.key}
@@ -58,7 +62,7 @@ export function ProjectSentence({ project, onChange, fits, onFits }: Props) {
         onClick={() => {
           onFits(!fits);
         }}
-        className={`${BUTTON} ml-2 disabled:opacity-50 ${
+        className={`${button} disabled:opacity-50 ${small ? "ml-auto" : "ml-2"} ${
           fits && !isEmpty ? "bg-ink font-semibold text-window" : "bg-raised text-ink"
         }`}
       >

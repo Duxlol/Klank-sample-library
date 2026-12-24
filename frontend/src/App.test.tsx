@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { AnalysisStatus, Collection, FilterCounts, Import, Sample } from "./api/client";
 import { App } from "./App";
+import { SmallWindow } from "./SmallWindow";
 
 const openFolderWindow = vi.hoisted(() => vi.fn<() => Promise<string | null>>());
 interface DropEvent {
@@ -17,8 +18,19 @@ vi.mock("@tauri-apps/api/webview", () => ({
   }),
 }));
 
+let showSmallWindow: () => void;
+vi.mock("@tauri-apps/api/window", () => ({
+  getCurrentWindow: () => ({
+    listen: (_: string, listener: typeof showSmallWindow) => {
+      showSmallWindow = listener;
+      return Promise.resolve(vi.fn());
+    },
+  }),
+}));
+
 vi.mock("@tauri-apps/plugin-dialog", () => ({ open: openFolderWindow }));
 
+const HOTKEY = ["Ctrl+Shift+Space", true];
 const played: string[] = [];
 const requests: string[] = [];
 const corrections: unknown[] = [];
@@ -26,6 +38,7 @@ let samples: Sample[];
 let collections: Collection[];
 let collected: number[];
 let flFolder: string | null;
+let used: number[];
 let imports: Import[];
 let analysis: AnalysisStatus;
 let counts: FilterCounts;
@@ -86,6 +99,7 @@ function respond(url: URL, init?: RequestInit): Response {
           (item.bpm ?? 0) >= Number(url.searchParams.get("bpm_min"))) &&
         (!url.searchParams.has("missing") || item.is_missing) &&
         (!url.searchParams.has("favorite") || item.is_favorite) &&
+        (!url.searchParams.has("recently_used") || used.includes(item.id)) &&
         (!url.searchParams.has("collection") || collected.includes(item.id)) &&
         (parts.length === 0 || parts.includes(item.sub_category ?? "")),
     );
@@ -230,6 +244,7 @@ beforeEach(() => {
   collections = [];
   collected = [];
   flFolder = null;
+  used = [];
   analysis = {
     state: "idle",
     error: null,
@@ -242,6 +257,7 @@ beforeEach(() => {
   counts = { category: [], sample_type: [], key: [], license: [] };
   samples = ["kick a.wav", "kick b.wav", "snare.wav"].map((name, index) => sample(index + 1, name));
   play = () => Promise.resolve();
+  vi.stubGlobal("__TAURI_INTERNALS__", { invoke: () => Promise.resolve(HOTKEY) });
   localStorage.clear();
   vi.stubGlobal("fetch", (url: string, init?: RequestInit) =>
     Promise.resolve(respond(new URL(url, "http://127.0.0.1"), init)),
@@ -432,9 +448,14 @@ test("when nothing matches, removing a filter that helps is suggested", async ()
   samples = [sample(1, "kick.wav", { key: "C major" })];
   counts.key = [{ value: "A minor", count: 1 }];
   render(<App />);
-  await screen.findByRole("option", { name: "A minor" });
+  // The project's key has the same option before the counts are here.
+  await within(await screen.findByLabelText("Key")).findByRole("option", { name: "A minor" });
 
   fireEvent.change(screen.getByLabelText("Search"), { target: { value: "kick" } });
+  // The search starts after a pause, and would replace a suggestion that is already here.
+  await waitFor(() => {
+    expect(requests.some((request) => request.includes("q=kick"))).toBe(true);
+  });
   fireEvent.change(screen.getByLabelText("Key"), { target: { value: "A minor" } });
   const suggestion = await screen.findByRole("button", {
     name: "Key: A minor Remove, and see 1 sound",
@@ -535,7 +556,8 @@ test("an unsure kind is marked until the user confirms it", async () => {
 });
 
 test("dragging a sound in the desktop app drags its original file", async () => {
-  const invoke = vi.fn<(command: string, args: { item: string[] }) => Promise<void>>();
+  const invoke = vi.fn<(command: string, args: { item: string[] }) => Promise<unknown>>();
+  invoke.mockResolvedValue(HOTKEY);
   let sendToChannel: (message: unknown) => void = vi.fn();
   vi.stubGlobal("isTauri", true);
   vi.stubGlobal("__TAURI_INTERNALS__", {
@@ -556,22 +578,22 @@ test("dragging a sound in the desktop app drags its original file", async () => 
   const row = (await screen.findByText("kick.wav")).closest("[role=option]");
   if (!row) throw new Error("The sound has no row");
 
-  invoke.mockResolvedValueOnce();
+  invoke.mockResolvedValueOnce(undefined);
   const browserDragContinued = fireEvent.dragStart(row);
   expect(browserDragContinued).toBe(false);
-  expect(invoke.mock.calls[0]?.[0]).toBe("plugin:drag|start_drag");
-  expect(invoke.mock.calls[0]?.[1].item).toEqual(["D:\\Pack\\kick.wav"]);
+  expect(invoke.mock.lastCall?.[0]).toBe("plugin:drag|start_drag");
+  expect(invoke.mock.lastCall?.[1].item).toEqual(["D:\\Pack\\kick.wav"]);
 
   endDrag("Dropped");
   expect(remembered()).toEqual(["/api/samples/1/drags"]);
 
-  invoke.mockResolvedValueOnce();
+  invoke.mockResolvedValueOnce(undefined);
   fireEvent.dragStart(row);
   endDrag("Cancel");
   expect(remembered()).toHaveLength(1);
 
   // Letting go over this window is not a request to import the sound, and does not use it.
-  invoke.mockResolvedValueOnce();
+  invoke.mockResolvedValueOnce(undefined);
   fireEvent.dragStart(row);
   act(() => {
     dropOnWindow({ payload: { type: "enter", paths: ["D:\\Pack\\kick.wav"] } });
@@ -1100,9 +1122,12 @@ test("the sounds that fit the project can be shown alone, and the project is rem
 });
 
 test("a collection can be copied to the FL Studio folder and shown in File Explorer", async () => {
-  const invoke = vi.fn<(command: string, args: { path: string }) => Promise<unknown>>((command) =>
-    Promise.resolve(command === "plugin:path|join" ? "C:\\Docs\\Sample Library" : "C:\\Docs"),
-  );
+  const invoke = vi.fn<(command: string, args: { path: string }) => Promise<unknown>>((command) => {
+    if (command === "hotkey") return Promise.resolve(HOTKEY);
+    return Promise.resolve(
+      command === "plugin:path|join" ? "C:\\Docs\\Sample Library" : "C:\\Docs",
+    );
+  });
   vi.stubGlobal("isTauri", true);
   vi.stubGlobal("__TAURI_INTERNALS__", { invoke });
   collections = [{ id: 1, name: "Night", count: 4 }];
@@ -1156,4 +1181,109 @@ test("credits are saved in a chosen folder, and older ones are replaced only aft
   expect(status).toContain("D:\\Song\\Night credits.xlsx");
   expect(status).toContain("2 sounds have an unknown or limited license.");
   expect(panel.queryByRole("alert")).toBeNull();
+});
+
+test("recently used sounds have their own list, and can be collected from it", async () => {
+  collections = [{ id: 1, name: "Night", count: 0 }];
+  render(<App />);
+  await screen.findByText("snare.wav");
+
+  fireEvent.click(screen.getByRole("button", { name: "Recently used" }));
+  expect(await screen.findByText(/^Nothing used yet/)).toBeTruthy();
+
+  used = [3];
+  fireEvent.click(screen.getByRole("button", { name: "All sounds" }));
+  await screen.findByText("kick a.wav");
+  fireEvent.click(screen.getByRole("button", { name: "Recently used" }));
+  await screen.findByText("1 sound");
+  press("ArrowDown");
+  expect(selectedName()).toBe("snare.wav");
+
+  fireEvent.click(screen.getByRole("button", { name: "Collect" }));
+  fireEvent.click(await screen.findByLabelText("Night"));
+  await waitFor(() => {
+    expect(collected).toEqual([3]);
+  });
+});
+
+test("the hotkey can be changed, and an unusable one is refused", async () => {
+  let keys = "Ctrl+Shift+Space";
+  vi.stubGlobal("isTauri", true);
+  vi.stubGlobal("__TAURI_INTERNALS__", {
+    invoke: (command: string, args: { keys: string }) => {
+      if (command === "hotkey") return Promise.resolve([keys, false]);
+      // Tauri rejects with the command's text, not with an error object.
+      // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
+      if (args.keys === "Ctrl+Alt+Delete") return Promise.reject("Not these.");
+      keys = args.keys;
+      return Promise.resolve();
+    },
+  });
+  render(<App />);
+  const button = await screen.findByRole("button", { name: "Hotkey Ctrl+Shift+Space, change" });
+  expect(screen.getByText(/^Another program uses these keys/)).toBeTruthy();
+
+  fireEvent.click(button);
+  const held = { ctrlKey: true, altKey: true };
+  fireEvent.keyDown(button, { key: "Alt", code: "AltLeft", ...held });
+  fireEvent.keyDown(button, { key: "s", code: "KeyS", ctrlKey: true });
+  expect(keys).toBe("Ctrl+Shift+Space");
+  fireEvent.keyDown(button, { key: "l", code: "KeyL", ...held });
+  expect(await screen.findByText("Hotkey: Ctrl+Alt+L")).toBeTruthy();
+  expect(screen.queryByText(/^Another program uses these keys/)).toBeNull();
+
+  fireEvent.click(button);
+  fireEvent.keyDown(button, { key: "Delete", code: "Delete", ...held });
+  expect((await screen.findByRole("alert")).textContent).toBe("Not these.");
+  expect(screen.getByText("Hotkey: Ctrl+Alt+L")).toBeTruthy();
+});
+
+test("the small window finds, plays and drags sounds", async () => {
+  samples = [
+    sample(1, "loop.wav", { sample_type: "loop", bpm: 100, key: "A minor", duration_ms: 4800 }),
+    sample(2, "kick.wav", { sample_type: "one_shot" }),
+  ];
+  const invoke = vi.fn<(command: string, args: { item: string[] }) => Promise<void>>();
+  invoke.mockResolvedValue();
+  vi.stubGlobal("isTauri", true);
+  vi.stubGlobal("__TAURI_INTERNALS__", { invoke, transformCallback: () => 1 });
+  localStorage.setItem("project BPM", "110");
+  render(<SmallWindow />);
+  await screen.findByText("4.80 s · 100 BPM · Am");
+  expect(document.activeElement).toBe(screen.getByLabelText("Search"));
+
+  press("ArrowDown", screen.getByLabelText("Search"));
+  expect(speedOfLastSound()).toBeCloseTo(1.1);
+  const bar = within(screen.getByRole("contentinfo", { name: "Selected sound" }));
+  expect(bar.getByText("Previewing at 110 BPM")).toBeTruthy();
+  fireEvent.dragStart(bar.getByText("Drag"));
+  expect(invoke.mock.lastCall?.[0]).toBe("plugin:drag|start_drag");
+  expect(invoke.mock.lastCall?.[1].item).toEqual(["D:\\Pack\\loop.wav"]);
+
+  fireEvent.change(screen.getByLabelText("Search"), { target: { value: "kick" } });
+  expect(await screen.findByText("1 sound")).toBeTruthy();
+});
+
+test("the small window looks for new sounds each time it is shown", async () => {
+  render(<SmallWindow />);
+  await screen.findByText("snare.wav");
+  press("ArrowDown");
+
+  samples = [...samples, sample(4, "tom.wav")];
+  act(() => {
+    showSmallWindow();
+  });
+  expect(await screen.findByText("tom.wav")).toBeTruthy();
+  expect(selectedName()).toBe("kick a.wav");
+});
+
+test("the project is shared between the two windows", async () => {
+  render(<SmallWindow />);
+  await screen.findByText("snare.wav");
+
+  localStorage.setItem("project BPM", "128");
+  act(() => {
+    window.dispatchEvent(new StorageEvent("storage"));
+  });
+  expect(screen.getByLabelText<HTMLInputElement>("Project BPM").value).toBe("128");
 });
