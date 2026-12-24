@@ -11,7 +11,7 @@ export function ListHeader() {
     >
       <span>Kind</span>
       <span>Name</span>
-      <div className="relative h-4.5">
+      <div className="relative h-4.5 max-[900px]:invisible">
         {TICK_SECONDS.map((seconds) => (
           <span
             key={seconds}
