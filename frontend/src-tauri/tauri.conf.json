@@ -9,5 +9,14 @@
     "security": {
       "csp": "default-src 'self'; connect-src http://127.0.0.1:* ipc: http://ipc.localhost; media-src http://127.0.0.1:*"
     }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://github.com/Tvspower/sample-library/releases/latest/download/latest.json"
+      ],
+      "pubkey": "",
+      "requireSignedVersion": true
+    }
   }
 }

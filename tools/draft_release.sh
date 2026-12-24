@@ -20,6 +20,19 @@ cp "$built/sample-library-installer/Sample Library Setup.exe" "$files/Sample-Lib
 # TAURI_SIGNING_ variables.
 setup="Sample-Library-Setup-$version.exe"
 npm --prefix frontend exec -- tauri signer sign --app-version "$version" "$files/$setup" >/dev/null
+python3 - "$files/$setup.sig" frontend/src-tauri/tauri.conf.json <<END
+import base64, json, sys
+from pathlib import Path
+
+def key_number(text):
+    # Public keys and signatures have it in the same place, after two letters for their kind.
+    lines = base64.b64decode(text).splitlines()
+    return base64.b64decode(lines[1])[2:10] if lines else None
+
+public_key = json.loads(Path(sys.argv[2]).read_text())["plugins"]["updater"]["pubkey"]
+if key_number(Path(sys.argv[1]).read_text()) != key_number(public_key):
+    sys.exit("::error::The secret key does not belong to the public key in tauri.conf.json. No app would accept this update.")
+END
 # The app reads this file to find its newest version. With the analysis version, it can say
 # beforehand that an update tags every sound again.
 analysis=$(sed -n 's/^ANALYSIS_VERSION = "\(.*\)"/\1/p' backend/app/analysis/analyze.py)
