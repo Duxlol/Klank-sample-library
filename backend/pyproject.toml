@@ -30,13 +30,15 @@ strict = true
 files = ["app", "tests", "tools"]
 
 [[tool.mypy.overrides]]
-module = ["pyloudnorm", "soundfile"]
+module = ["onnxruntime", "pyloudnorm", "soundfile", "tokenizers"]
 ignore_missing_imports = true
 
 [tool.pytest]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = ["--strict-markers"]
+# CI has no model files, so it leaves out the tests that need them.
+addopts = ["--strict-markers", "-m", "not local"]
+markers = ["local: needs the real AI model, run with `just test-local`"]
 
 [dependency-groups]
 dev = [
@@ -45,4 +47,9 @@ dev = [
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.8",
+]
+models = [
+    "onnxruntime>=1.32.0",
+    # Version 1 came out this month with a new interface that transformers does not support yet.
+    "tokenizers>=0.23.1,<1",
 ]

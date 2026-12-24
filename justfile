@@ -70,6 +70,11 @@ check-frontend:
     npm test
     npm run build
 
+# Test the real AI model. Downloads 620 MB into the data folder the first time
+[working-directory: 'backend']
+test-local:
+    uv run --group models pytest -m local
+
 [private]
 [working-directory: 'frontend']
 format-frontend:
