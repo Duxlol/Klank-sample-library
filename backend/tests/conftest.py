@@ -21,6 +21,7 @@ def database(tmp_path: Path) -> Iterator[sqlite3.Connection]:
 @pytest.fixture
 def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
     monkeypatch.setenv("SAMPLE_LIBRARY_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("SAMPLE_LIBRARY_ANALYSIS", "off")
     with TestClient(app, base_url="http://127.0.0.1") as test_client:
         yield test_client
 

@@ -50,6 +50,8 @@ jobs:
           Set-ItemProperty $key -Name 'Sample Library.exe' -Value '--remote-debugging-port=9222'
       - name: Use a copy of the app
         shell: pwsh
+        env:
+          SAMPLE_LIBRARY_ANALYSIS: "off"
         run: |
           $copy = "$env:RUNNER_TEMP\Sample Library"
           Copy-Item -Recurse "dist\Sample Library" $copy
