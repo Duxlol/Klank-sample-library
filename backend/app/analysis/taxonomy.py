@@ -56,12 +56,10 @@ VAGUE_WORDS: dict[Label, str] = {
     ("Drums", "Percussion"): "snap, rim",
     ("Bass", "808/Sub"): "808, sub",
     ("Bass", "Synth Bass"): "reese",
-    ("Synth", None): "arp",
     ("Synth", "Lead"): "lead",
     ("Synth", "Pad"): "pad",
     ("Synth", "Pluck"): "pluck",
     ("Synth", "Stab/Chord"): "stab, chord",
-    ("Keys", None): "keys",
     ("Brass/Wind", None): "horn",
     ("FX", None): "fx, sfx",
     ("FX", "Impact"): "impact, explosion",
@@ -69,7 +67,8 @@ VAGUE_WORDS: dict[Label, str] = {
     ("FX", "Texture"): "texture, ambience, atmosphere, drone",
 }
 
-# Genres and gear that contain an instrument's name.
+# Genres, gear and noises that contain an instrument's name.
 MISLEADING_WORDS = (
-    "drum and bass, drum n bass, drum bass, future bass, bass house, bass music, tr 808"
+    "drum and bass, drum n bass, drum bass, future bass, bass house, bass music, tr 808, mc 808, "
+    "car horn, air horn, train horn, fog horn, car crash"
 )

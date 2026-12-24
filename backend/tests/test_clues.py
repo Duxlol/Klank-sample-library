@@ -63,6 +63,8 @@ def test_category_from_the_file_name(name: str, category: str, sub_category: str
         "Leader.flac",
         "Drum and Bass 04.flac",
         "Key of Life.flac",
+        "Rattling Keys.flac",
+        "Car Horns in a Village.flac",
         "Piano and Violin.flac",
         "Impact Pad.flac",
         "untitled.flac",
