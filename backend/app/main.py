@@ -1,3 +1,6 @@
+import logging
+import sqlite3
+import threading
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, closing
 
@@ -5,6 +8,7 @@ from fastapi import FastAPI
 from starlette.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from app.analysis.by_name import sort_by_name
 from app.analysis.runner import AnalysisRunner, worker_command
 from app.api import analysis, collections, fl_studio, health, imports, samples, shared_library
 from app.db.database import connect, migrate
@@ -25,6 +29,8 @@ from app.shared.files import SharedFiles
 from app.shared.library import SharedLibrary
 from app.shared.web import Web
 
+logger = logging.getLogger(__name__)
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -33,10 +39,23 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     analyzer = AnalysisRunner(database_path(), worker_command(database_path(), model_dir()))
     if not analysis_enabled():
         analyzer.pause()
-    importer = ImportRunner(database_path(), on_end=analyzer.sounds_added)
-    analyzer.sounds_added()
+    closing_down = threading.Event()
+
+    def sounds_added() -> None:
+        analyzer.sounds_added()
+        try:
+            with closing(connect(database_path())) as connection:
+                sort_by_name(connection, closing_down.is_set)
+        except sqlite3.Error:
+            # The next time takes the ones that are left.
+            logger.exception("The sounds could not be sorted by their names")
+
+    importer = ImportRunner(database_path(), on_end=sounds_added)
+    # An update of the app must not wait for this.
+    first_look = threading.Thread(target=sounds_added, daemon=True)
+    first_look.start()
     importer.resume_interrupted()
-    watch = FolderWatch(database_path(), importer, on_new_sounds=analyzer.sounds_added)
+    watch = FolderWatch(database_path(), importer, on_new_sounds=sounds_added)
     watch.start()
     web = Web()
     files = SharedFiles(web, preview_cache_dir() / "shared", shared_originals_dir())
@@ -51,6 +70,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.sound_vectors = SoundVectors()
     app.state.description_reader = DescriptionReader(model_dir())
     yield
+    closing_down.set()
+    first_look.join()
     shared.close()
     # These go first, because their end would start the analysis again.
     watch.close()
