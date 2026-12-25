@@ -1936,3 +1936,69 @@ test("the small window's folded filters are shown as labels that take them away"
   click("Remove A minor");
   expect(screen.queryByRole("group", { name: "Filters in use" })).toBeNull();
 });
+
+describe("the order of the list", () => {
+  const orders = () =>
+    requests
+      .filter((request) => request.startsWith("/api/samples?"))
+      .map((request) => new URLSearchParams(request.split("?")[1]).get("sort"));
+
+  test("is chosen in the sentence, and stays when the filters are cleared", async () => {
+    render(<App />);
+    await screen.findByText("snare.wav");
+    const counted = () => requests.filter((request) => request.includes("counts")).length;
+    const before = counted();
+
+    fireEvent.change(screen.getByLabelText("Sort"), { target: { value: "newest" } });
+    await screen.findByText("snare.wav");
+    expect(orders().at(-1)).toBe("newest");
+    expect(counted()).toBe(before);
+
+    fireEvent.change(screen.getByLabelText("One-shots or loops"), { target: { value: "loop" } });
+    fireEvent.click(screen.getByRole("button", { name: "Clear all" }));
+    await screen.findByText("snare.wav");
+    expect(orders().at(-1)).toBe("newest");
+  });
+
+  test("changes each time the sounds are shuffled", async () => {
+    vi.spyOn(Math, "random").mockReturnValueOnce(0.25).mockReturnValueOnce(0.5);
+    render(<App />);
+    await screen.findByText("snare.wav");
+
+    fireEvent.change(screen.getByLabelText("Sort"), { target: { value: "random" } });
+    await screen.findByText("snare.wav");
+    fireEvent.click(screen.getByRole("button", { name: "Shuffle again" }));
+    await screen.findByText("snare.wav");
+
+    const seeds = requests.flatMap((request) => /sort=random&seed=(\d+)/.exec(request)?.[1] ?? []);
+    expect(seeds).toEqual([String(2 ** 29), String(2 ** 30)]);
+  });
+
+  test("cannot be chosen while the closest sounds come first", async () => {
+    render(<App />);
+    await screen.findByText("snare.wav");
+    fireEvent.change(screen.getByLabelText("Sort"), { target: { value: "bpm" } });
+    await screen.findByText("snare.wav");
+    press("ArrowDown");
+
+    fireEvent.click(screen.getByRole("button", { name: "Find similar" }));
+    await screen.findByText(/the closest first/);
+
+    expect(screen.queryByLabelText("Sort")).toBeNull();
+    expect(requests.some((request) => /similar\?.*sort=/.test(request))).toBe(false);
+  });
+
+  test("is folded away in the small window, with a label", async () => {
+    render(<SmallWindow />);
+    await screen.findByText("snare.wav");
+    expect(screen.queryByLabelText("Sort")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Filters" }));
+    fireEvent.change(screen.getByLabelText("Sort"), { target: { value: "newest" } });
+    fireEvent.click(screen.getByRole("button", { name: "Filters" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove Newest first" }));
+    await screen.findByText("snare.wav");
+
+    expect(orders()).toEqual([null, "newest", null]);
+  });
+});

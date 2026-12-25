@@ -288,6 +288,43 @@
               "default": 0,
               "title": "Offset"
             }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "newest",
+                    "bpm",
+                    "random"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sorted by name without this, or recently used sounds by when they were used. \"newest\" was added to the library last.",
+              "title": "Sort"
+            },
+            "description": "Sorted by name without this, or recently used sounds by when they were used. \"newest\" was added to the library last."
+          },
+          {
+            "name": "seed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMaximum": 2147483648,
+              "description": "Each gives another random order.",
+              "default": 0,
+              "title": "Seed"
+            },
+            "description": "Each gives another random order."
           }
         ],
         "responses": {

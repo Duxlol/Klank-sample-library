@@ -14,7 +14,7 @@ import { MissingNotice } from "./missing/MissingNotice";
 import { useMissingCount } from "./missing/useMissingCount";
 import { ProjectSentence } from "./project/ProjectSentence";
 import { projectBpm } from "./project/useProject";
-import { filtersInUse, NO_FILTERS, toQuery } from "./samples/filters";
+import { filtersInUse, isRanked, NO_FILTERS, toQuery } from "./samples/filters";
 import { FilterSentence } from "./samples/FilterSentence";
 import { KindList } from "./samples/KindList";
 import { NoMatches } from "./samples/NoMatches";
@@ -22,6 +22,7 @@ import { PlacePicker } from "./samples/PlacePicker";
 import { SampleList } from "./samples/SampleList";
 import { SimilarTo } from "./samples/SimilarTo";
 import { SearchBox } from "./samples/SearchBox";
+import { SortChoice } from "./samples/SortChoice";
 import { useCounts } from "./samples/useCounts";
 import { useFilters } from "./samples/useFilters";
 import { EmptyLibrary, NotOpened, Opening } from "./Screens";
@@ -91,6 +92,7 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
       kind: null,
       description: null,
       similar: null,
+      sort: "",
       search: settled.description ? "" : settled.search,
     }),
     `${libraryVersion}/${soundsVersion}/${String(changes)}`,
@@ -188,11 +190,13 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
             />
           )}
           <div className="flex items-center gap-3">
-            <FilterSentence filters={filters} counts={counts} tags={tags} onChange={change} />
+            <FilterSentence filters={filters} counts={counts} tags={tags} onChange={change}>
+              {!isRanked(filters) && <SortChoice filters={filters} onChange={change} />}
+            </FilterSentence>
             {filtersInUse(filters).length > 0 && (
               <button
                 onClick={() => {
-                  setFilters({ ...NO_FILTERS, place });
+                  setFilters({ ...NO_FILTERS, place, sort: filters.sort, seed: filters.seed });
                 }}
                 className="shrink-0 underline"
               >
