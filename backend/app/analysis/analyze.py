@@ -6,14 +6,17 @@ from pathlib import Path
 
 from app.analysis.audio import Audio, load_audio
 from app.analysis.classify import Guess, Vectors
-from app.analysis.clues import Clues, read_clues
+from app.analysis.clues import Clues, read_clues, read_names
 from app.analysis.key import Key, find_key
 from app.analysis.levels import Levels, measure_levels
 from app.analysis.rhythm import Rhythm, measure_rhythm
 from app.analysis.taxonomy import Label
 
 # Change this when results would change. Every sound is then analyzed again in the background.
-ANALYSIS_VERSION = "2"
+ANALYSIS_VERSION = "3"
+# Results of this version only need new tags, which is far faster than reading the audio again.
+# Leave it empty when a new version also changes what is measured in the audio.
+SAME_AUDIO_VERSION = "2"
 
 # Names were right about 96% of the time on real Freesound uploads (Task 3.2).
 NAME_CONFIDENCE = 0.96
@@ -21,6 +24,14 @@ NAME_CONFIDENCE = 0.96
 CATEGORIES_WITHOUT_KEY = {"Drums", "FX"}
 
 Tagger = Callable[[Audio], tuple[Vectors, Guess]]
+
+
+@dataclass(frozen=True)
+class Tags:
+    category: str | None
+    sub_category: str | None
+    category_confidence: float
+    key: Key | None
 
 
 @dataclass(frozen=True)
@@ -41,6 +52,20 @@ def analyze_sound(path: Path, folder: Path, tags: Sequence[str], tag: Tagger) ->
     vector, guess = tag(audio)
     names = read_clues(path, folder)
     return combine(names, read_clues(path, folder, tags), guess, audio, vector)
+
+
+def tag_again(
+    path: Path, folder: Path, tags: Sequence[str], guess: Guess, old: Tags
+) -> Tags | None:
+    """New tags from an earlier analysis. None if the audio is needed to find a key."""
+    names, names_and_tags = read_names(path, folder), read_names(path, folder, tags)
+    (category, sub_category), confidence = _choose_category(names, names_and_tags, guess)
+    key = Key(*names_and_tags.key, NAME_CONFIDENCE) if names_and_tags.key else None
+    if key is None and category not in CATEGORIES_WITHOUT_KEY:
+        if old.category in CATEGORIES_WITHOUT_KEY:
+            return None
+        key = old.key
+    return Tags(category, sub_category, confidence, key)
 
 
 def combine(

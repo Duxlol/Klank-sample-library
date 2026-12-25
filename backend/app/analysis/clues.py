@@ -2,7 +2,7 @@
 
 import re
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Literal
 
@@ -59,19 +59,21 @@ LONGEST_PHRASE = max(len(phrase) for phrase in MEANINGS)
 
 
 def read_clues(path: Path, imported_folder: Path, tags: Iterable[str] = ()) -> Clues:
+    """Read the names, and the tempo that some programs save inside WAV files."""
+    clues = read_names(path, imported_folder, tags)
+    if path.suffix.lower() == ".wav" and _read_bpm([path.stem]) is None:
+        bpm = read_wav_tempo(path)
+        if bpm is not None and MIN_BPM <= bpm <= MAX_BPM:
+            return replace(clues, bpm=bpm)
+    return clues
+
+
+def read_names(path: Path, imported_folder: Path, tags: Iterable[str] = ()) -> Clues:
     """Read the file name first, then its folders from the inside out, then the tags."""
     # Folders above the imported one say nothing about the sound, such as "C:/Users/Tom".
     folders = [folder.name for folder in path.relative_to(imported_folder).parents if folder.name]
     names = [[path.stem], *([folder] for folder in folders)]
     levels = [*names, list(tags)]
-
-    bpm = _read_bpm([path.stem])
-    if bpm is None and path.suffix.lower() == ".wav":
-        bpm = read_wav_tempo(path)
-        if bpm is not None and not MIN_BPM <= bpm <= MAX_BPM:
-            bpm = None
-    if bpm is None:
-        bpm = _first(_read_bpm(texts) for texts in levels[1:])
 
     sample_type = _first(_read_sample_type(texts) for texts in levels)
     category, sub_category = _read_category(names, sample_type) or (
@@ -81,7 +83,7 @@ def read_clues(path: Path, imported_folder: Path, tags: Iterable[str] = ()) -> C
         category=category,
         sub_category=sub_category,
         sample_type=sample_type,
-        bpm=bpm,
+        bpm=_first(_read_bpm(texts) for texts in levels),
         key=_first(_read_key(texts) for texts in levels),
     )
 
