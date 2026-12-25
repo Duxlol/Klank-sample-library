@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from "react";
+import { AppName } from "./AppName";
 import { FolderChooser } from "./imports/FolderChooser";
 import { UpdateNotice } from "./UpdateNotice";
 
@@ -6,7 +7,7 @@ function Screen({ children }: { children: ReactNode }) {
   return (
     <div className="flex h-screen">
       <aside className="w-56 shrink-0 bg-sidebar px-2.5">
-        <h1 className="px-3 pt-5.5 text-lg font-bold">Sample Library</h1>
+        <AppName />
       </aside>
       <main className="flex min-w-0 flex-1 flex-col items-start justify-center gap-4 px-14">
         {children}

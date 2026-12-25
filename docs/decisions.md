@@ -126,3 +126,31 @@ The app only accepts an installer signed with the owner's key, for exactly the v
 The worker analyzes one sound per processor core, up to 6, and each sound uses one core. On the 461 scored sounds (10 seconds on average) and a 4-core GitHub machine, that took 63 seconds instead of 110 to 131 on Windows, and 43 instead of 104 to 106 on Linux. All 461 results stayed the same, so `ANALYSIS_VERSION` did not change and nothing is tagged again.
 
 Separate processes were about 20% faster in a test without the AI model, but each would load its own copy of the model. On Windows they could also keep running after a pause, because ending a process there does not end the ones it started.
+
+## 2026-12-25: More vocals are found, and new tags no longer need the audio
+
+The owner found most vocals untagged. Two causes were likely: the tagging run had not reached them, and the tagger knew few kinds of voices. The list of labeled sounds had only 38 vocals, so 88 more from FSD50K were added. It now has 549 sounds.
+
+Vocals now have several descriptions, such as a choir, a shout or a whisper, and the closest one counts. They need 35% confidence instead of 45%. Names with words such as "adlib", "vocalchop" or "laugh" count as vocals. "Hook", "verse" and "rap" do not, because other sounds in a pack have them too. All of this was chosen on the tuning half. These are the results on the other half:
+
+| Held-out half | Before | After |
+|---|---|---|
+| Vocals found, audio alone | 38/70 (54%) | 58/70 (83%) |
+| Vocals found, audio and names | 42/70 (60%) | 61/70 (87%) |
+| Tagged as Vocals and right, audio alone | 38/39 (97%) | 58/61 (95%) |
+| Main category, all sounds, audio alone | 181/244 (74%) | 201/244 (82%) |
+| Main category, the 193 sounds from Task 3.5 | 155/193 (80%) | 157/193 (81%) |
+
+The goal was to find 85% of the vocals, so the audio alone just misses it. Sounds that are now wrongly called vocals include a church bell and wind chimes. The exact type is still weak, and there are only 6 vocal chops. Nobody listened to the labels.
+
+`ANALYSIS_VERSION` is now 3, so every sound gets new tags. `SAME_AUDIO_VERSION` lets the worker reuse the saved AI result and measurements of version 2. Only sounds that were drums or effects and now are not are read again, because their key was never looked for.
+
+## 2026-12-25: The app is called Klank
+
+The owner chose the name. It means "sound" in Dutch and is easy to say in English. A drum plugin, a bass plugin and an amplifier maker also use it, which the owner knew. The repository becomes `Klank-sample-library`, so that people can find it.
+
+Version 0.1.0 was published as Sample Library. Windows takes a new name for another app, so the installer moves the old shortcuts and removes the old program and list entry. It leaves the library in its folder. Names that only the code sees, such as `SAMPLE_LIBRARY_DATA_DIR` and the identifier `local.samplelibrary.app`, stay.
+
+## 2026-12-25: The logo is the original one in the app's colors
+
+The owner compared it with several new drawings. `frontend/public/logo.svg` is the drawing, and `icons/icon.ico` has the same picture in the sizes that Windows uses. The original icon is kept as `docs/logo/original.ico`.

@@ -14,7 +14,7 @@ const [oldApp, update, , soundFolder, screenshotFolder] = process.argv
   .slice(2)
   .map((argument) => path.resolve(argument));
 const port = Number(process.argv[4]);
-const program = path.join(oldApp, "Sample Library.exe");
+const program = path.join(oldApp, "Klank.exe");
 const backend = path.join(oldApp, "backend");
 const data = path.join(oldApp, "data");
 const allSounds = `${readdirSync(soundFolder).length} sounds`;
@@ -56,6 +56,14 @@ try {
   await waitFor("the update to be offered", () => window.shows("Update available"));
   await window.screenshot(path.join(screenshotFolder, "update-1-offered.png"));
   await waitFor("unfinished tagging", () => window.shows(`${TAGGED} of ${allSounds}`));
+
+  await window.click("Settings");
+  await waitFor("the settings", () => window.shows("What changed"));
+  await window.click("What changed");
+  await waitFor("the update's patch notes", () => window.shows("A test of the patch notes."));
+  await window.screenshot(path.join(screenshotFolder, "update-1-patch-notes.png"));
+  // The first such button closes the settings, and the notes with them.
+  await window.click("Close");
 
   await window.click("Update available");
   await waitFor("the damaged update to be refused", () => window.shows("This update is damaged"));

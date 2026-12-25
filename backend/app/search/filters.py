@@ -65,6 +65,7 @@ class Filters(BaseModel):
     )
     category: list[str] = []
     sub_category: list[str] = []
+    untagged: bool = Field(default=False, description="Only show sounds without a category.")
     sample_type: list[SampleType] = []
     bpm_min: float | None = Field(default=None, gt=0)
     bpm_max: float | None = Field(default=None, gt=0)
@@ -116,6 +117,8 @@ def matching(filters: Filters) -> Condition:
         conditions.append(_one_of(CATEGORY, filters.category))
     if filters.sub_category:
         conditions.append(_one_of(SUB_CATEGORY, filters.sub_category))
+    if filters.untagged:
+        conditions.append((f"({CATEGORY}) IS NULL", []))
     if filters.sample_type:
         conditions.append(_one_of(SAMPLE_TYPE, filters.sample_type))
     if filters.bpm_min is not None:
@@ -169,6 +172,7 @@ def needs_analysis(filters: Filters) -> bool:
     return bool(
         filters.category
         or filters.sub_category
+        or filters.untagged
         or filters.sample_type
         or filters.key
         or filters.bpm_min is not None

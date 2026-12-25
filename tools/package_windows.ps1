@@ -1,4 +1,4 @@
-# Puts the Windows app together in "dist/Sample Library". Run it with `just package`.
+# Puts the Windows app together in "dist/Klank". Run it with `just package`.
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 Set-Location "$PSScriptRoot/.."
@@ -6,7 +6,7 @@ Set-Location "$PSScriptRoot/.."
 # Virus scanners often distrust programs that pack Python into their own .exe. The official, signed
 # Python next to plain source files avoids that.
 $pythonVersion = '3.13.11'
-$app = 'dist/Sample Library'
+$app = 'dist/Klank'
 $backend = "$app/backend"
 
 if (Test-Path $app) { Remove-Item -Recurse $app }
@@ -18,7 +18,7 @@ Push-Location src-tauri
 cargo build --release --locked
 Pop-Location
 Pop-Location
-Copy-Item frontend/src-tauri/target/release/sample-library.exe "$app/Sample Library.exe"
+Copy-Item frontend/src-tauri/target/release/sample-library.exe "$app/Klank.exe"
 
 $zip = Join-Path ([IO.Path]::GetTempPath()) "python-$pythonVersion.zip"
 Invoke-WebRequest "https://www.python.org/ftp/python/$pythonVersion/python-$pythonVersion-embed-amd64.zip" -OutFile $zip

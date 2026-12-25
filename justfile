@@ -36,7 +36,7 @@ types: export-openapi
 export-openapi:
     uv run python -m tools.export_openapi
 
-# Build the Windows app in dist/Sample Library. Needs Windows, Rust and PowerShell 7.
+# Build the Windows app in dist/Klank. Needs Windows, Rust and PowerShell 7.
 [windows]
 package:
     pwsh -File tools/package_windows.ps1
@@ -85,7 +85,7 @@ check-frontend:
 test-local:
     uv run --group models pytest -m local
 
-# Score the automatic tags on 461 labeled sounds. Downloads about 1 GB into the data folder once
+# Score the automatic tags on 549 labeled sounds. Downloads about 1 GB into the data folder once
 [working-directory: 'backend']
 eval *arguments:
     uv run --group models python -m tools.score_tags {{ arguments }}

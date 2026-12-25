@@ -1,12 +1,13 @@
 import type { FilterCounts } from "../api/client";
 import type { Filters } from "./filters";
-import { countKind, type Kind, KINDS, type PickedKind } from "./kinds";
+import { countKind, type Kind, KINDS, type PickedKind, UNTAGGED } from "./kinds";
 
 interface Props {
   counts: FilterCounts | null;
   /** The numbers already follow this filter, except for the total. */
   type: Filters["type"];
-  picked: PickedKind | null;
+  /** Null picks every kind. Undefined marks nothing as picked. */
+  picked: PickedKind | null | undefined;
   onPick: (picked: PickedKind | null) => void;
 }
 
@@ -31,7 +32,7 @@ export function KindList({ counts, type, picked, onPick }: Props) {
       >
         <span className="flex-1">Every kind</span> <Count value={total} />
       </button>
-      {KINDS.map((kind) => {
+      {[...KINDS, UNTAGGED].map((kind) => {
         const open = picked?.kind === kind;
         return (
           <div key={kind.name}>
@@ -47,7 +48,7 @@ export function KindList({ counts, type, picked, onPick }: Props) {
               <span className="flex-1">{kind.name}</span>{" "}
               <Count value={counts && countKind(counts, { kind, part: null })} />
             </button>
-            {open && (
+            {open && kind.parts.length > 0 && (
               <div className="py-1 pl-12">
                 {kind.parts.map((part) => (
                   <button
@@ -78,7 +79,7 @@ function Count({ value }: { value: number | null | undefined }) {
   );
 }
 
-function Shape({ kind }: { kind: Kind }) {
+export function Shape({ kind }: { kind: Kind }) {
   return (
     <svg
       viewBox="0 0 63 100"

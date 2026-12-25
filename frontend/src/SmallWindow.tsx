@@ -4,9 +4,11 @@ import { useFolderDrop } from "./imports/useFolderDrop";
 import { ProjectSentence } from "./project/ProjectSentence";
 import { projectBpm } from "./project/useProject";
 import { toQuery } from "./samples/filters";
+import { KindPicker } from "./samples/KindPicker";
 import { NoMatches } from "./samples/NoMatches";
 import { SampleList } from "./samples/SampleList";
 import { SearchBox } from "./samples/SearchBox";
+import { SmallFilters } from "./samples/SmallFilters";
 import { useFilters } from "./samples/useFilters";
 
 /** Stays on top of FL Studio, for finding, playing and dragging a sound. */
@@ -34,6 +36,13 @@ export function SmallWindow() {
             change({ fitsProject });
           }}
         />
+        <KindPicker
+          picked={filters.kind}
+          onPick={(kind) => {
+            change({ kind });
+          }}
+        />
+        <SmallFilters filters={filters} onChange={change} />
       </header>
       {/* The full window may have added or changed sounds since the last time. */}
       <SampleList

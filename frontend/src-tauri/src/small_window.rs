@@ -17,9 +17,9 @@ struct Place(PathBuf);
 /// opening a new one takes too long for a hotkey.
 pub fn set_up(app: &App, data: &Path) -> tauri::Result<()> {
     let window = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App("index.html#small".into()))
-        .title("Sample Library (stays on top)")
+        .title("Klank")
         .inner_size(400.0, 640.0)
-        .min_inner_size(340.0, 360.0)
+        .min_inner_size(340.0, 480.0)
         .always_on_top(true)
         .maximizable(false)
         .minimizable(false)

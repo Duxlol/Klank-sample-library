@@ -2,7 +2,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import type { Sample } from "../api/client";
 import { ClickableWaveform } from "./ClickableWaveform";
 import { FavoriteButton } from "./FavoriteButton";
-import { kindColor } from "./kinds";
+import { kindColor, untaggedLabel } from "./kinds";
 import { formatBpm, type RowProps } from "./SampleRow";
 import { formatDuration, percent, timePosition } from "./timeScale";
 
@@ -23,22 +23,26 @@ export function SmallRow({ sample, selected, progress, onSelect, onDrag, onFavor
         event.preventDefault();
         onDrag();
       }}
-      className={`grid h-full grid-cols-[4.625rem_minmax(0,1fr)_5.25rem_1.75rem] items-center gap-2.5 border-b border-line pr-2 ${
+      className={`grid h-full grid-cols-[minmax(0,1fr)_5.25rem_1.75rem] items-center gap-2.5 border-b border-line pr-2 pl-3.5 ${
         selected ? "bg-selected" : "hover:bg-raised"
       } ${sample.is_missing ? "opacity-50" : ""}`}
     >
-      <span
-        className="truncate px-2 text-xs leading-[47px] font-semibold text-window"
-        style={sample.category ? { backgroundColor: color } : undefined}
-      >
-        {sample.sub_category ?? sample.category}
-        {sample.category_unsure && "?"}
-      </span>
       <div className="min-w-0">
         <p className="truncate font-semibold" title={sample.filepath}>
           {sample.filename}
         </p>
-        <p className="truncate text-xs text-soft">{facts(sample)}</p>
+        <p className="mt-0.5 flex items-center gap-2 text-xs text-soft">
+          {sample.category && (
+            <span
+              className="shrink-0 rounded-md px-1.5 py-px font-semibold text-window"
+              style={{ backgroundColor: color }}
+            >
+              {sample.sub_category ?? sample.category}
+              {sample.category_unsure && "?"}
+            </span>
+          )}
+          <span className="truncate">{facts(sample)}</span>
+        </p>
       </div>
       {sample.is_missing ? (
         <span />
@@ -57,9 +61,10 @@ export function SmallRow({ sample, selected, progress, onSelect, onDrag, onFavor
   );
 }
 
-/** Such as "10.43 s · 92 BPM · Am". */
+/** Such as "10.43 s · 92 BPM · Am", or "Waiting · 10.43 s" for a sound without a kind. */
 function facts(sample: Sample): string {
   const facts = [sample.is_missing ? "File missing" : formatDuration(sample.duration_ms)];
+  if (!sample.category) facts.unshift(untaggedLabel(sample));
   if (sample.bpm) facts.push(`${formatBpm(sample.bpm)}${sample.bpm_unsure ? "?" : ""} BPM`);
   if (sample.key) {
     const key = sample.key.replace(" minor", "m").replace(" major", "");

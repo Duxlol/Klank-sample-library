@@ -7,8 +7,8 @@ interface Offer {
   tags_again: boolean;
 }
 
-/** Offers a newer version of the app, if there is one. */
-export function UpdateNotice() {
+/** Offers a newer version of the app, if there is one. Looks again when `checks` changes. */
+export function UpdateNotice({ checks = 0 }: { checks?: number }) {
   const [offer, setOffer] = useState<Offer | null>(null);
   const [percent, setPercent] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -21,7 +21,7 @@ export function UpdateNotice() {
         // Usually the PC is offline, which is no reason to bother anyone.
         console.warn("Could not look for updates:", reason);
       });
-  }, []);
+  }, [checks]);
 
   if (!offer) return null;
 
@@ -38,7 +38,7 @@ export function UpdateNotice() {
   };
 
   return (
-    <section aria-label="Update" className="px-3 text-sm text-soft">
+    <section aria-label="Update" className="text-sm text-soft">
       <button
         onClick={() => void install()}
         disabled={percent !== null}
@@ -46,13 +46,13 @@ export function UpdateNotice() {
       >
         {percent === null ? "Update available" : describe(percent)}
       </button>
-      <p>
+      <p className="px-3">
         {offer.tags_again
-          ? `Version ${offer.version} tags all your sounds again, which can take hours. Your own corrections stay.`
+          ? `Version ${offer.version} updates the tags of all your sounds, which can take a while. Your own corrections stay.`
           : `Version ${offer.version}. The app closes, updates and opens again.`}
       </p>
       {error && (
-        <p role="alert" className="text-red-400">
+        <p role="alert" className="px-3 text-red-400">
           {error}
         </p>
       )}

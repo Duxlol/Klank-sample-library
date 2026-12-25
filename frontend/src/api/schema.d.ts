@@ -611,6 +611,8 @@ export interface components {
         FilterCounts: {
             /** Category */
             category: components["schemas"]["CategoryCount"][];
+            /** Untagged */
+            untagged: number;
             /** Sample Type */
             sample_type: components["schemas"]["OptionCount"][];
             /** Key */
@@ -693,6 +695,11 @@ export interface components {
             duration_ms: number;
             /** Is Missing */
             is_missing: boolean;
+            /**
+             * Analysis Status
+             * @enum {string}
+             */
+            analysis_status: "pending" | "analyzed" | "failed";
             /** Category */
             category: string | null;
             /** Sub Category */
@@ -729,6 +736,11 @@ export interface components {
             duration_ms: number;
             /** Is Missing */
             is_missing: boolean;
+            /**
+             * Analysis Status
+             * @enum {string}
+             */
+            analysis_status: "pending" | "analyzed" | "failed";
             /** Category */
             category: string | null;
             /** Sub Category */
@@ -824,6 +836,8 @@ export interface operations {
                 q?: string;
                 category?: string[];
                 sub_category?: string[];
+                /** @description Only show sounds without a category. */
+                untagged?: boolean;
                 sample_type?: ("one_shot" | "loop" | "unknown")[];
                 bpm_min?: number | null;
                 bpm_max?: number | null;
@@ -880,6 +894,8 @@ export interface operations {
                 q?: string;
                 category?: string[];
                 sub_category?: string[];
+                /** @description Only show sounds without a category. */
+                untagged?: boolean;
                 sample_type?: ("one_shot" | "loop" | "unknown")[];
                 bpm_min?: number | null;
                 bpm_max?: number | null;
@@ -934,6 +950,8 @@ export interface operations {
                 q?: string;
                 category?: string[];
                 sub_category?: string[];
+                /** @description Only show sounds without a category. */
+                untagged?: boolean;
                 sample_type?: ("one_shot" | "loop" | "unknown")[];
                 bpm_min?: number | null;
                 bpm_max?: number | null;
@@ -988,6 +1006,8 @@ export interface operations {
                 q?: string;
                 category?: string[];
                 sub_category?: string[];
+                /** @description Only show sounds without a category. */
+                untagged?: boolean;
                 sample_type?: ("one_shot" | "loop" | "unknown")[];
                 bpm_min?: number | null;
                 bpm_max?: number | null;
@@ -1045,6 +1065,8 @@ export interface operations {
                 q?: string;
                 category?: string[];
                 sub_category?: string[];
+                /** @description Only show sounds without a category. */
+                untagged?: boolean;
                 sample_type?: ("one_shot" | "loop" | "unknown")[];
                 bpm_min?: number | null;
                 bpm_max?: number | null;

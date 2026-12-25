@@ -32,7 +32,7 @@ function addLongPaths() {
 }
 
 function startApp() {
-  const started = spawn(path.join(appFolder, "Sample Library.exe"), {
+  const started = spawn(path.join(appFolder, "Klank.exe"), {
     stdio: ["ignore", "inherit", "inherit"],
   });
   started.on("exit", (code) => console.log("The app ended with code", code));
@@ -70,7 +70,7 @@ function titleInFront() {
 function backendIsRunning() {
   const script = "(Get-Process python -ErrorAction SilentlyContinue).Path";
   const paths = execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" });
-  return paths.includes(path.join("Sample Library", "backend"));
+  return paths.includes(path.join("Klank", "backend"));
 }
 
 async function waitFor(what, check, seconds = 40) {
@@ -115,7 +115,6 @@ async function clickWhenShown(text) {
 
 /** Copies the selected sound to the FL Studio folder, through a new collection. */
 async function copyThroughCollection() {
-  await window.click("Collect");
   await waitFor("the collections", () =>
     window.evaluate(`document.querySelector("[aria-label='New collection']")?.focus();
       document.activeElement.ariaLabel === "New collection"`),
@@ -163,13 +162,16 @@ try {
     await sleep(2000);
     return false;
   });
-  // The list starts again when the import ends, which drops the selection.
-  await waitFor("the import to end", () => window.shows("Update"));
-  await sleep(1000);
+  await window.click("Settings");
+  // Only a finished import can be updated.
+  await waitFor("the import to end", () => window.shows("Update\n"));
   console.log("ok: imported the folder chosen in the Windows folder window");
   await window.evaluate('document.querySelector("details").open = true');
   await waitFor("the reason a sound was skipped", () => window.shows("longer than 259 characters"));
-  await window.evaluate('document.querySelector("details").open = false');
+  await window.screenshot(path.join(screenshotFolder, "5-settings.png"));
+  await window.click("Close");
+  await waitFor("the sounds after closing the settings", () => window.shows(allSounds));
+  await waitFor("the rows", () => window.evaluate(`document.querySelector("[role=option] [title]") !== null`));
   console.log("ok: a path that is too long is listed with the reason");
 
   for (const position of sounds.keys()) {
@@ -253,6 +255,11 @@ try {
   const smallWindow = window;
   const landed = await dragRow(0);
   if (landed !== sounds[0]) throw new Error(`Dragging from the small window gave ${landed}`);
+  if (!(await window.evaluate(`document.body.dataset.stopped === "yes"`))) {
+    throw new Error("Dragging did not stop the sound");
+  }
+  // Hiding the window has to stop it too, which is checked next.
+  await window.evaluate("delete document.body.dataset.stopped");
   window = fullWindow;
   console.log("ok: the small window finds, plays and drags sounds");
   if (!appIsInFront()) sendKeys("^+ ");
@@ -269,11 +276,12 @@ try {
   await waitFor("the hotkey to show the small window again", appIsInFront);
   console.log("ok: Ctrl+Shift+Space shows and hides the small window");
 
-  await window.click("Hotkey: Ctrl+Shift+Space");
+  await window.click("Settings");
+  await clickWhenShown("Ctrl+Shift+Space");
   await window.evaluate(`[...document.querySelectorAll("button")]
     .find((button) => button.innerText.startsWith("Press new keys")).focus()`);
   await window.press("KeyL", { ctrlAlt: true });
-  await waitFor("the new hotkey", () => window.shows("Hotkey: Ctrl+Alt+L"));
+  await waitFor("the new hotkey", () => window.shows("Ctrl+Alt+L"));
   sendKeys("^%l");
   await waitFor("the new hotkey to hide the small window", () => !appIsInFront());
   sendKeys("^+ ");
@@ -284,6 +292,10 @@ try {
   otherProgram.kill();
   console.log("ok: the hotkey can be changed");
 
+  await window.click("Close");
+  await waitFor("the rows", () => window.evaluate(`document.querySelector("[role=option] [title]") !== null`));
+  await window.press("ArrowDown");
+  await clickWhenShown("Collect");
   const flFolder = await copyThroughCollection();
   const copies = readdirSync(path.join(flFolder, "Night drive"));
   if (copies.length !== 1) throw new Error(`The FL Studio folder holds ${copies}`);
@@ -304,7 +316,8 @@ try {
   app = startApp();
   window = await connect();
   await waitFor("the saved library", () => window.shows(allSounds));
-  await waitFor("the saved hotkey", () => window.shows("Hotkey: Ctrl+Alt+L"));
+  await window.click("Settings");
+  await waitFor("the saved hotkey", () => window.shows("Ctrl+Alt+L"));
   console.log("ok: the library is still there after a restart");
 
   app.kill();

@@ -23,7 +23,7 @@ import { usePlayer } from "./usePlayer";
 import { useSamplePages } from "./useSamplePages";
 
 const ROW_HEIGHT = 42;
-const SMALL_ROW_HEIGHT = 48;
+const SMALL_ROW_HEIGHT = 54;
 // Enough rows that holding an arrow key does not outrun the loading.
 const LOAD_AHEAD = 50;
 
@@ -99,6 +99,8 @@ export function SampleList({ filters, projectBpm, analyzed, children, onChanged,
     const sample = sampleAt(index);
     if (!sample) return;
     setProblem(null);
+    // The press that starts a drag also plays the sound.
+    player.stop();
     const remember = () => {
       recordDrag(sample.id).catch((reason: unknown) => {
         setProblem(`The sound could not be added to recently used: ${errorMessage(reason)}`);

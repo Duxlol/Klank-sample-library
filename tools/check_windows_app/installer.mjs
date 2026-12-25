@@ -5,32 +5,22 @@
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { check, importSounds, waitFor } from "./steps.mjs";
+import { check, importSounds, powershell, runInstaller, waitFor } from "./steps.mjs";
 import { connect } from "./window.mjs";
 
 const [installer, unzippedApp, soundFolder, screenshotFolder] = process.argv
   .slice(2)
   .map((argument) => path.resolve(argument));
-const PROGRAM = "Sample Library.exe";
-const defaultFolder = path.join(process.env.LOCALAPPDATA, "Sample Library");
+const PROGRAM = "Klank.exe";
+const defaultFolder = path.join(process.env.LOCALAPPDATA, "Klank");
 const shortcut = path.join(
-  process.env.APPDATA, "Microsoft/Windows/Start Menu/Programs/Sample Library.lnk",
+  process.env.APPDATA, "Microsoft/Windows/Start Menu/Programs/Klank.lnk",
 );
 const allSounds = `${readdirSync(soundFolder).length} sounds`;
 mkdirSync(screenshotFolder, { recursive: true });
 
-function powershell(script) {
-  return execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" }).trim();
-}
-
 function install(folder) {
-  // The installer wants its folder last and without quotes, even when it has spaces.
-  const options = folder ? ["/S", `/D=${folder}`] : ["/S"];
-  execFileSync(installer, options, {
-    argv0: `"${installer}"`,
-    windowsVerbatimArguments: true,
-    stdio: "inherit",
-  });
+  runInstaller(installer, folder ? ["/S", `/D=${folder}`] : ["/S"]);
 }
 
 async function uninstall(folder, ...options) {
@@ -41,12 +31,12 @@ async function uninstall(folder, ...options) {
 
 /** Whether Windows' settings list the app. */
 function isListed() {
-  const key = "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Sample Library";
+  const key = "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Klank";
   return powershell(`Test-Path '${key}'`) === "True";
 }
 
 function runningFrom(folder) {
-  const paths = powershell("(Get-Process python, 'Sample Library' -ErrorAction SilentlyContinue).Path");
+  const paths = powershell("(Get-Process python, 'Klank' -ErrorAction SilentlyContinue).Path");
   return paths.toLowerCase().includes(folder.toLowerCase());
 }
 
@@ -133,7 +123,7 @@ const added = listFiles().filter((entry) => !before.has(entry));
 console.log("New in the person's folders:", added);
 check(
   "deleting the application data leaves nothing",
-  !added.some((entry) => /sample.?library/i.test(entry)) &&
-    powershell("Test-Path HKCU:\\Software\\samplelibrary, 'HKCU:\\Software\\Sample Library'").match(/True/) === null,
+  !added.some((entry) => /klank|sample.?library/i.test(entry)) &&
+    powershell("Test-Path HKCU:\\Software\\samplelibrary, HKCU:\\Software\\Klank").match(/True/) === null,
 );
 check("the sounds are untouched", `${readdirSync(soundFolder).length} sounds` === allSounds);

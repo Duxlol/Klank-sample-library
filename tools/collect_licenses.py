@@ -78,7 +78,7 @@ def write(components: list[Component], output: Path) -> None:
     components = sorted(components, key=lambda component: component.name.lower())
     parts = [
         (
-            "Sample Library contains this free software. The licenses follow after the list.\n"
+            "Klank contains this free software. The licenses follow after the list.\n"
             "Python's own license is in backend/LICENSE.txt. The source code of each package is on\n"
             "pypi.org, crates.io or npmjs.com, under the same name and version."
         ),

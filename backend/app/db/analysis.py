@@ -1,8 +1,13 @@
 import sqlite3
 from dataclasses import dataclass
 from pathlib import Path
+from typing import NamedTuple
 
-from app.analysis.analyze import ANALYSIS_VERSION, Analysis
+import numpy as np
+
+from app.analysis.analyze import ANALYSIS_VERSION, SAME_AUDIO_VERSION, Analysis, Tags
+from app.analysis.classify import Vectors
+from app.analysis.key import Key
 from app.analysis.model_files import MODEL_ID
 
 # A sound whose files are all missing waits until one of them returns.
@@ -95,6 +100,50 @@ def save_analysis(connection: sqlite3.Connection, sample_id: int, result: Analys
     )
     connection.execute(
         "UPDATE samples SET status = 'analyzed', error = NULL WHERE id = ?", (sample_id,)
+    )
+
+
+class EarlierAnalysis(NamedTuple):
+    vector: Vectors
+    tags: Tags
+
+
+def find_earlier_analysis(connection: sqlite3.Connection, sample_id: int) -> EarlierAnalysis | None:
+    """An analysis that only needs new tags, because its measurements are still right."""
+    row = connection.execute(
+        """
+        SELECT vector, category, sub_category, category_confidence,
+            key_root, key_mode, key_confidence
+        FROM analysis JOIN embeddings USING (sample_id)
+        WHERE sample_id = ? AND analysis_version = ? AND model_id = ?
+        """,
+        (sample_id, SAME_AUDIO_VERSION, MODEL_ID),
+    ).fetchone()
+    if row is None:
+        return None
+    key = Key(row["key_root"], row["key_mode"], row["key_confidence"]) if row["key_root"] else None
+    tags = Tags(row["category"], row["sub_category"], row["category_confidence"], key)
+    return EarlierAnalysis(np.frombuffer(row["vector"], "<f4"), tags)
+
+
+def save_tags(connection: sqlite3.Connection, sample_id: int, tags: Tags) -> None:
+    key = tags.key
+    connection.execute(
+        """
+        UPDATE analysis SET category = ?, sub_category = ?, category_confidence = ?,
+            key_root = ?, key_mode = ?, key_confidence = ?, analysis_version = ?
+        WHERE sample_id = ?
+        """,
+        (
+            tags.category,
+            tags.sub_category,
+            tags.category_confidence,
+            key and key.root,
+            key and key.mode,
+            key and key.confidence,
+            ANALYSIS_VERSION,
+            sample_id,
+        ),
     )
 
 

@@ -10,7 +10,7 @@ from app.analysis.analyze import Analysis
 from app.analysis.classify import Vectors
 from app.analysis.key import Key
 from app.analysis.levels import Levels
-from app.analysis.taxonomy import DESCRIPTIONS
+from app.analysis.taxonomy import TAXONOMY
 from tools.labeled_sounds import LabeledSound, WebFile, read_list
 from tools.score_tags import Result, Tally, score, score_categories
 
@@ -76,9 +76,12 @@ def test_the_list_has_enough_sounds_and_known_labels() -> None:
     assert len(sounds) >= 200
     assert len({(sound.collection, sound.file) for sound in sounds}) == len(sounds)
     for sound in sounds:
-        assert sound.category is None or ((sound.category, sound.sub_category) in DESCRIPTIONS), (
-            sound
-        )
+        if sound.category is None:
+            assert sound.sub_category is None, sound
+        else:
+            # A shout is a vocal, but none of its types.
+            types = TAXONOMY[sound.category]
+            assert sound.sub_category in (*types, None), sound
 
 
 def test_reads_one_file_from_an_archive_on_the_web(tmp_path: Path) -> None:

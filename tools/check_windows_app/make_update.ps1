@@ -9,7 +9,7 @@ Push-Location "$PSScriptRoot/../../frontend"
 
 $version = (Get-Content -Raw src-tauri/tauri.conf.json | ConvertFrom-Json).version
 New-Item -ItemType Directory $Update | Out-Null
-Copy-Item '../dist/installer/Sample Library Setup.exe' "$Update/setup.exe"
+Copy-Item '../dist/installer/Klank Setup.exe' "$Update/setup.exe"
 $key = "$Update/throwaway.key"
 npx tauri signer generate --ci --password check --write-keys $key
 npx tauri signer sign --private-key-path $key --password check --app-version $version "$Update/setup.exe"
@@ -17,6 +17,7 @@ npx tauri signer sign --private-key-path $key --password check --app-version $ve
 $analysis = (Select-String '^ANALYSIS_VERSION = "(.*)"' ../backend/app/analysis/analyze.py).Matches[0].Groups[1].Value
 @{
     version = $version
+    notes = "`n- A test of the patch notes."
     analysis_version = $analysis
     platforms = @{
         'windows-x86_64' = @{
@@ -38,6 +39,6 @@ $env:TAURI_CONFIG = @{
     }
 } | ConvertTo-Json -Depth 5 -Compress
 cargo build --release --locked --manifest-path src-tauri/Cargo.toml
-Copy-Item -Recurse '../dist/Sample Library' $OldApp
-Copy-Item src-tauri/target/release/sample-library.exe "$OldApp/Sample Library.exe"
+Copy-Item -Recurse '../dist/Klank' $OldApp
+Copy-Item src-tauri/target/release/sample-library.exe "$OldApp/Klank.exe"
 Pop-Location
