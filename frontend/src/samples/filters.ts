@@ -11,6 +11,9 @@ export type Place =
   // Without a collection to show, the id is null.
   | { view: "collections"; id: number | null };
 
+/** Empty for the usual order of the place. */
+export type Sort = "" | "newest" | "bpm" | "random";
+
 export interface Filters {
   place: Place;
   /** Words from names, tags and authors. */
@@ -29,6 +32,9 @@ export interface Filters {
   /** Leaves out sounds that do not go with the project. */
   fitsProject: boolean;
   project: Project;
+  sort: Sort;
+  /** Each number shuffles the sounds in another way. */
+  seed: number;
 }
 
 export const NO_FILTERS: Filters = {
@@ -44,7 +50,14 @@ export const NO_FILTERS: Filters = {
   bpmMax: "",
   fitsProject: false,
   project: { bpm: "", key: "" },
+  sort: "",
+  seed: 0,
 };
+
+/** The closest sounds come first, so there is no order to choose. */
+export function isRanked({ similar, description }: Filters): boolean {
+  return similar !== null || description !== null;
+}
 
 /** The filters as the API reads them. The same filters always give the same text. */
 export function toQuery(filters: Filters): string {
@@ -68,6 +81,10 @@ export function toQuery(filters: Filters): string {
     const { project } = filters;
     if (projectBpm(project) !== null) query.set("project_bpm", project.bpm.trim());
     if (project.key) query.set("project_key", project.key);
+  }
+  if (filters.sort && !isRanked(filters)) {
+    query.set("sort", filters.sort);
+    if (filters.sort === "random") query.set("seed", String(filters.seed));
   }
   return query.toString();
 }
