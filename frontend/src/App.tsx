@@ -106,7 +106,8 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
       <KindList
         counts={counts}
         type={settled.type}
-        picked={filters.kind}
+        // The settings are open instead of a kind.
+        picked={settingsOpen ? undefined : filters.kind}
         onPick={(kind) => {
           change({ kind });
           setSettingsOpen(false);
@@ -121,9 +122,7 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
           onClick={() => {
             setSettingsOpen(!settingsOpen);
           }}
-          className={`h-11 rounded-xl px-3 text-left font-semibold ${
-            settingsOpen ? "bg-selected" : "bg-field hover:bg-raised"
-          }`}
+          className={`h-9 rounded-lg hover:bg-selected ${settingsOpen ? "bg-selected" : "bg-raised"}`}
         >
           Settings
         </button>

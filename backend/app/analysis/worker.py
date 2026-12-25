@@ -8,21 +8,23 @@ import logging
 import os
 import sqlite3
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import closing
 from pathlib import Path
 from urllib.error import URLError
 
-from app.analysis.analyze import Analysis, Tagger, analyze_sound
+from app.analysis.analyze import Analysis, Tagger, Tags, analyze_sound, tag_again
 from app.analysis.audio import Audio
 from app.analysis.classify import Classifier, Guess, Vectors
 from app.analysis.model_files import CLAP_FILES, download_model
 from app.db.analysis import (
+    find_earlier_analysis,
     imported_folder,
     next_waiting,
     save_analysis,
     save_failure,
+    save_tags,
     source_tags,
 )
 from app.db.database import connect
@@ -31,6 +33,8 @@ from app.db.samples import find_file
 BATCH_SIZE = 50
 # Each one may hold five minutes of audio in memory, so more processor cores do not add more.
 SOUNDS_AT_ONCE = min(os.cpu_count() or 1, 6)
+
+Classify = Callable[[Vectors], Guess]
 
 logger = logging.getLogger(__name__)
 
@@ -49,20 +53,22 @@ def main(database: Path, models: Path) -> None:
             "The AI model could not be downloaded. Check your internet connection."
         ) from error
     with closing(connect(database)) as connection:
-        analyze_waiting(connection, _load_tagger(models))
+        analyze_waiting(connection, *_load_tagger(models))
 
 
-def analyze_waiting(connection: sqlite3.Connection, tag: Tagger) -> None:
+def analyze_waiting(connection: sqlite3.Connection, tag: Tagger, classify: Classify) -> None:
     pool = ThreadPoolExecutor(SOUNDS_AT_ONCE)
     try:
         last_id = 0
         while batch := next_waiting(connection, last_id, BATCH_SIZE):
-            results = _analyze_batch(connection, batch, tag, pool)
+            results = _analyze_batch(connection, batch, tag, classify, pool)
             # Saved together after the slow part, so the database is never locked for long.
             with connection:
                 for sample_id, result in results.items():
                     if isinstance(result, Analysis):
                         save_analysis(connection, sample_id, result)
+                    elif isinstance(result, Tags):
+                        save_tags(connection, sample_id, result)
                     else:
                         save_failure(connection, sample_id, result)
             last_id = batch[-1]
@@ -72,9 +78,14 @@ def analyze_waiting(connection: sqlite3.Connection, tag: Tagger) -> None:
 
 
 def _analyze_batch(
-    connection: sqlite3.Connection, batch: list[int], tag: Tagger, pool: ThreadPoolExecutor
-) -> dict[int, Analysis | str]:
+    connection: sqlite3.Connection,
+    batch: list[int],
+    tag: Tagger,
+    classify: Classify,
+    pool: ThreadPoolExecutor,
+) -> dict[int, Analysis | Tags | str]:
     """Return each sound's result or what went wrong. Leaves out sounds whose file is not there."""
+    results: dict[int, Analysis | Tags | str] = {}
     jobs = {}
     for sample_id in batch:
         # The database is only used here, because a connection cannot serve several threads.
@@ -82,8 +93,12 @@ def _analyze_batch(
             path, _ = found
             folder = imported_folder(connection, path)
             tags = source_tags(connection, sample_id)
+            if earlier := find_earlier_analysis(connection, sample_id):
+                guess = classify(earlier.vector)
+                if new_tags := tag_again(path, folder, tags, guess, earlier.tags):
+                    results[sample_id] = new_tags
+                    continue
             jobs[pool.submit(_analyze, path, folder, tags, tag)] = sample_id
-    results = {}
     for job in as_completed(jobs):
         _report()
         result = job.result()
@@ -103,7 +118,7 @@ def _analyze(path: Path, folder: Path, tags: Sequence[str], tag: Tagger) -> Anal
         return str(error) or type(error).__name__
 
 
-def _load_tagger(models: Path) -> Tagger:
+def _load_tagger(models: Path) -> tuple[Tagger, Classify]:
     # The rest of this file has to work without the optional model packages.
     from app.analysis.clap import ClapModel
 
@@ -115,7 +130,7 @@ def _load_tagger(models: Path) -> Tagger:
         vector = model.embed_audio(audio)
         return vector, classifier.classify(vector)
 
-    return tag
+    return tag, classifier.classify
 
 
 def _report(**values: int | str) -> None:

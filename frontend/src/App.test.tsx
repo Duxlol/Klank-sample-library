@@ -1432,7 +1432,9 @@ test("the arrow keys play nothing while the settings are open, and picking a kin
   press("ArrowDown");
   expect(played).toEqual([]);
 
-  fireEvent.click(screen.getByRole("button", { name: /^Every kind/ }));
+  const everyKind = screen.getByRole("button", { name: /^Every kind/ });
+  expect(everyKind.getAttribute("aria-pressed")).toBe("false");
+  fireEvent.click(everyKind);
   expect(await screen.findByText("kick a.wav")).toBeTruthy();
   expect(screen.queryByRole("heading", { name: "Settings" })).toBeNull();
 });
@@ -1607,7 +1609,7 @@ test("the small window finds, plays and drags sounds", async () => {
   vi.stubGlobal("__TAURI_INTERNALS__", { invoke, transformCallback: () => 1 });
   localStorage.setItem("project BPM", "110");
   render(<SmallWindow />);
-  await screen.findByText("4.80 s · 100 BPM · Am");
+  await screen.findByText("Unsure · 4.80 s · 100 BPM · Am");
   expect(document.activeElement).toBe(screen.getByLabelText("Search"));
 
   press("ArrowDown", screen.getByLabelText("Search"));
@@ -1707,6 +1709,7 @@ test("the small window shows each sound's kind, and marks an unsure one", async 
   samples = [
     sample(1, "kick.wav", { category: "Drums", sub_category: "Kick" }),
     sample(2, "rhodes.wav", { category: "Keys", category_unsure: true }),
+    sample(3, "new.wav", { analysis_status: "pending" }),
   ];
   render(<SmallWindow />);
   await screen.findByText("kick.wav");
@@ -1716,6 +1719,7 @@ test("the small window shows each sound's kind, and marks an unsure one", async 
     .map((row) => within(row));
   expect(rows[0]?.getByText("Kick")).toBeTruthy();
   expect(rows[1]?.getByText("Keys?")).toBeTruthy();
+  expect(rows[2]?.getByText("Waiting · 0.50 s")).toBeTruthy();
 });
 
 test("the project is shared between the two windows", async () => {
