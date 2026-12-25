@@ -6,6 +6,7 @@ import { execFileSync, spawn } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import path from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import { check, importSounds, waitFor } from "./steps.mjs";
 import { connect } from "./window.mjs";
 
@@ -75,7 +76,9 @@ try {
   check("finished tags are kept, and need no second run", kept >= TAGGED);
 } catch (error) {
   console.log("The backend's log:", readFileSync(path.join(data, "backend.log"), "utf8"));
-  console.log("The window showed:", await window.evaluate("document.body.innerText").catch(String));
+  // A window that has closed never answers.
+  const text = await Promise.race([window.evaluate("document.body.innerText"), sleep(5000, "nothing")]);
+  console.log("The window showed:", text);
   throw error;
 }
 // The server and the app's window would keep this script running.
