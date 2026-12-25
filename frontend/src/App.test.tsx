@@ -273,6 +273,8 @@ beforeEach(() => {
   used = [];
   analysis = {
     state: "idle",
+    has_tagger: true,
+    tagger_size: 739_000_000,
     error: null,
     waiting: 0,
     analyzed: 0,
@@ -1043,7 +1045,7 @@ test("shows the model download, and why tagging stopped", async () => {
     download_size: 600_000_000,
   };
   render(<App />);
-  await screen.findByText("Downloading the AI model, only this once: 12 of 600 MB");
+  await screen.findByText("Downloading the tagger, only this once: 12 of 600 MB");
 
   analysis = { ...analysis, state: "failed", error: "No internet.", downloaded_bytes: null };
 
@@ -2036,5 +2038,24 @@ test("an online sound is downloaded when it is dragged", async () => {
   fireEvent.dragStart(screen.getByText("2.wav"));
   await waitFor(() => {
     expect(drags()).toHaveLength(2);
+  });
+});
+
+test("the tagger is only downloaded when the user wants it", async () => {
+  analysis = { ...analysis, state: "needs_download", has_tagger: false, waiting: 1200 };
+  const view = render(<App />);
+  const bar = within(await screen.findByRole("region", { name: "Tagging" }));
+  expect(bar.getByText(/^1,200 sounds are only sorted by their names\..*739 MB/)).toBeTruthy();
+  fireEvent.click(bar.getByRole("button", { name: "Not now" }));
+  expect(screen.queryByRole("region", { name: "Tagging" })).toBeNull();
+  view.unmount();
+
+  render(<App />);
+  await screen.findByText("kick a.wav");
+  expect(screen.queryByRole("region", { name: "Tagging" })).toBeNull();
+  openSettings();
+  fireEvent.click(await screen.findByRole("button", { name: "Download 739 MB" }));
+  await waitFor(() => {
+    expect(requests).toContain("/api/analysis/resume");
   });
 });

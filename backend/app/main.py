@@ -10,6 +10,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.analysis.by_name import sort_by_name
 from app.analysis.runner import AnalysisRunner, worker_command
+from app.analysis.tagger import TaggerFiles
 from app.api import analysis, collections, fl_studio, health, imports, samples, shared_library
 from app.db.database import connect, migrate
 from app.ingest.folder_watch import FolderWatch
@@ -36,7 +37,8 @@ logger = logging.getLogger(__name__)
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     with closing(connect(database_path())) as connection:
         migrate(connection)
-    analyzer = AnalysisRunner(database_path(), worker_command(database_path(), model_dir()))
+    tagger = TaggerFiles(model_dir())
+    analyzer = AnalysisRunner(database_path(), worker_command(database_path(), model_dir()), tagger)
     if not analysis_enabled():
         analyzer.pause()
     closing_down = threading.Event()
@@ -68,7 +70,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.analysis_runner = analyzer
     app.state.import_runner = importer
     app.state.sound_vectors = SoundVectors()
-    app.state.description_reader = DescriptionReader(model_dir())
+    app.state.description_reader = DescriptionReader(model_dir(), tagger)
     yield
     closing_down.set()
     first_look.join()

@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 
 from app.analysis.classify import Vectors
 from app.analysis.model_files import MODEL_ID
+from app.analysis.tagger import TaggerFiles
 from app.search import descriptions, idle
 from app.search.descriptions import DescriptionReader, ModelMissingError
 from app.search.filters import Filters
@@ -153,7 +154,7 @@ def test_the_model_is_freed_when_unused_and_loaded_again(
 
     monkeypatch.setattr(idle, "IDLE_SECONDS", 0.2)
     monkeypatch.setattr(DescriptionReader, "_load", load)
-    reader = DescriptionReader(tmp_path)
+    reader = DescriptionReader(tmp_path, TaggerFiles(tmp_path))
     reader.read("dusty")
     reader.read("bright")
     assert len(loaded) == 1
@@ -196,7 +197,7 @@ def test_only_the_latest_descriptions_are_remembered(
     model = StandInModel()
     monkeypatch.setattr(DescriptionReader, "_load", lambda _: model)
     monkeypatch.setattr(descriptions, "REMEMBERED_DESCRIPTIONS", 1)
-    reader = DescriptionReader(tmp_path)
+    reader = DescriptionReader(tmp_path, TaggerFiles(tmp_path))
 
     for text in ("dusty", "bright", "bright", "dusty"):
         reader.read(text)
@@ -208,4 +209,4 @@ def test_a_half_downloaded_model_counts_as_missing(tmp_path: Path) -> None:
     (tmp_path / "tokenizer.json").write_text("{}")
 
     with pytest.raises(ModelMissingError):
-        DescriptionReader(tmp_path).read("dusty")
+        DescriptionReader(tmp_path, TaggerFiles(tmp_path)).read("dusty")

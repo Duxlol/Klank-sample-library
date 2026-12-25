@@ -1,5 +1,7 @@
 import { isTauri } from "@tauri-apps/api/core";
 import { useEffect, useEffectEvent } from "react";
+import { TaggerSetting } from "../analysis/TaggerSetting";
+import type { useAnalysis } from "../analysis/useAnalysis";
 import type { Import } from "../api/client";
 import { ImportPanel } from "../imports/ImportPanel";
 import { SharedLibrarySetting } from "../shared/SharedLibrarySetting";
@@ -14,6 +16,7 @@ import { VersionSetting } from "./VersionSetting";
 interface Props {
   imports: Import[];
   shared: SharedLibrary;
+  tagging: ReturnType<typeof useAnalysis>;
   running: boolean;
   problem: string | null;
   onRun: (action: () => Promise<Import | null>) => Promise<void>;
@@ -25,6 +28,7 @@ interface Props {
 export function Settings({
   imports,
   shared,
+  tagging,
   running,
   problem,
   onRun,
@@ -57,6 +61,11 @@ export function Settings({
       </SettingGroup>
       <SettingGroup title="Sound folders">
         <ImportPanel imports={imports} running={running} problem={problem} onRun={onRun} />
+        <TaggerSetting
+          analysis={tagging.analysis}
+          error={tagging.error}
+          onChange={tagging.update}
+        />
       </SettingGroup>
       <SettingGroup title="Playing sounds">
         <PlaybackSettings />

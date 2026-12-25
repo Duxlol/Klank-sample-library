@@ -1,14 +1,14 @@
 """Reads files of Klank's shared library from the internet, whole or in part."""
 
-import ssl
 import threading
 import time
 from collections.abc import Iterator
 from http import HTTPStatus
 from urllib.parse import urljoin, urlsplit
 
-import certifi
 import urllib3
+
+from app.certificates import trusted_certificates
 
 TIMEOUT = urllib3.Timeout(connect=10, read=20)
 CHUNK_BYTES = 1 << 18
@@ -25,11 +25,11 @@ class Web:
     """Keeps its connections open, because making a new one takes longer than a preview."""
 
     def __init__(self) -> None:
-        # Windows only adds some certificates after a browser has met them.
-        context = ssl.create_default_context()
-        context.load_verify_locations(certifi.where())
         self._pool = urllib3.PoolManager(
-            maxsize=8, ssl_context=context, timeout=TIMEOUT, retries=urllib3.Retry(2, redirect=0)
+            maxsize=8,
+            ssl_context=trusted_certificates(),
+            timeout=TIMEOUT,
+            retries=urllib3.Retry(2, redirect=0),
         )
         self._lock = threading.Lock()
         self._addresses: dict[str, tuple[str, float]] = {}

@@ -446,7 +446,7 @@ export interface paths {
         put?: never;
         /**
          * Resume
-         * @description Continue after a pause, or try again after a failure.
+         * @description Continue after a pause, try again after a failure, or download the tagger.
          */
         post: operations["resume_api_analysis_resume_post"];
         delete?: never;
@@ -527,7 +527,11 @@ export interface components {
              * State
              * @enum {string}
              */
-            state: "idle" | "running" | "paused" | "failed";
+            state: "idle" | "running" | "paused" | "failed" | "needs_download";
+            /** Has Tagger */
+            has_tagger: boolean;
+            /** Tagger Size */
+            tagger_size: number;
             /** Error */
             error: string | null;
             /** Waiting */

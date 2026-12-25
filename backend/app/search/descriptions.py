@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from app.analysis.classify import Vectors
-from app.analysis.model_files import CLAP_FILES
+from app.analysis.tagger import TaggerFiles
 from app.search.idle import IdleTimer
 
 if TYPE_CHECKING:
@@ -25,7 +25,8 @@ class DescriptionReader:
     It takes about 500 MB, and most sessions may never need it.
     """
 
-    def __init__(self, model_folder: Path) -> None:
+    def __init__(self, model_folder: Path, tagger: TaggerFiles) -> None:
+        self._tagger = tagger
         self._folder = model_folder
         self._lock = threading.Lock()
         self._model: ClapTextModel | None = None
@@ -48,12 +49,11 @@ class DescriptionReader:
 
     def _load(self) -> "ClapTextModel":
         if self._model is None:
-            has_packages = all(
-                importlib.util.find_spec(name) for name in ("onnxruntime", "tokenizers")
-            )
-            if not has_packages or not all(
-                (self._folder / file.name).exists() for file in CLAP_FILES
-            ):
+            if not self._tagger.is_complete():
+                raise ModelMissingError
+            self._tagger.activate()
+            # While developing, these are optional.
+            if not all(importlib.util.find_spec(name) for name in ("onnxruntime", "tokenizers")):
                 raise ModelMissingError
             from app.analysis.clap import ClapTextModel
 

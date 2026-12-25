@@ -167,6 +167,7 @@ function Library({ imports, shared, running, error, problem, run, started }: Lib
         <Settings
           imports={imports}
           shared={shared}
+          tagging={tagging}
           running={running}
           problem={error ?? problem}
           onRun={run}
