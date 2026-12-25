@@ -213,6 +213,9 @@ function respond(url: URL, init?: RequestInit): Response {
     });
   }
   if (path === "/api/samples/tag-counts") return Response.json([{ value: "warm", count: 1 }]);
+  if (path === "/api/kits/new") {
+    return Response.json({ pieces: [{ slot: "Kick", sample: samples[0] }] });
+  }
   if (path === "/api/samples/counts") return Response.json(counts);
   if (path.endsWith("/waveform")) return new Response(new Uint8Array(200));
   if (path === "/api/samples/1/credits") {
@@ -1935,4 +1938,22 @@ test("the small window's folded filters are shown as labels that take them away"
   // Without a project, there is nothing that sounds could fit.
   click("Remove A minor");
   expect(screen.queryByRole("group", { name: "Filters in use" })).toBeNull();
+});
+
+test("the kit maker opens from the sidebar and keeps its kit", async () => {
+  render(<App />);
+  await screen.findByText("snare.wav");
+  const open = screen.getByRole("button", { name: "Kit maker" });
+
+  fireEvent.click(open);
+  await screen.findByText("kick a.wav");
+  expect(screen.queryByText("snare.wav")).toBeNull();
+  openSettings();
+  fireEvent.click(open);
+  fireEvent.click(open);
+  await screen.findByText("snare.wav");
+  fireEvent.click(open);
+
+  expect(screen.getByText("kick a.wav")).toBeTruthy();
+  expect(requests.filter((request) => request.startsWith("/api/kits/new"))).toHaveLength(1);
 });
