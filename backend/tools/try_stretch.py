@@ -4,6 +4,7 @@ faulthandler.enable()
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import librosa, numpy as np
+from scipy.signal import find_peaks
 from app.analysis.audio import Audio, load_audio
 from app.matching import Match, stretch
 from tools.labeled_sounds import fetch_sounds, read_list
@@ -12,8 +13,9 @@ HOP = 64
 
 def hits(x, sr):
     s = librosa.onset.onset_strength(y=x, sr=sr, hop_length=HOP, n_fft=512, n_mels=40)
-    on = librosa.onset.onset_detect(onset_envelope=s, sr=sr, hop_length=HOP, units="frames")
-    return on[s[on] > s.max() * 0.25], s
+    # librosa's own peak picking crashes with a hop this small, before anything is stretched.
+    on, _ = find_peaks(s, height=s.max() * 0.25, distance=max(1, round(0.06 * sr / HOP)))
+    return on, s
 
 def attack(x, sr, at):
     """dB by which the level before a hit is lower than after it."""
