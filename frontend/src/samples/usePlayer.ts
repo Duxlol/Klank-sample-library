@@ -2,6 +2,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { audioUrl, type Sample } from "../api/client";
+import { matchingSpeed } from "../project/match";
 import { type Playback, usePlayback } from "./usePlayback";
 
 export interface Player {
@@ -23,13 +24,6 @@ const UNKNOWN_LOUDNESS = -12;
 function evenVolume(loudness: number | null): number {
   const tooLoud = (loudness ?? UNKNOWN_LOUDNESS) - TARGET_LOUDNESS;
   return Math.min(1, 10 ** (-tooLoud / 20));
-}
-
-/** The speed at which a loop goes with the project. A loop at half or double its BPM goes too. */
-function matchingSpeed({ sample_type, bpm }: Sample, projectBpm: number | null): number {
-  if (sample_type !== "loop" || !bpm || projectBpm === null) return 1;
-  const speed = projectBpm / bpm;
-  return speed / 2 ** Math.round(Math.log2(speed));
 }
 
 function setSpeed(audio: HTMLAudioElement, speed: number) {

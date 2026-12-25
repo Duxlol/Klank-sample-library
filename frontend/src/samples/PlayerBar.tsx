@@ -1,7 +1,8 @@
-import { isTauri } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import { type Credit, fetchCredits, type Sample } from "../api/client";
+import { describeMatch, type Match } from "../project/match";
 import { ClickableWaveform } from "./ClickableWaveform";
+import { DragButton } from "./DragButton";
 import { kindColor } from "./kinds";
 import { PlayButton } from "./PlayButton";
 import { formatDuration } from "./timeScale";
@@ -11,7 +12,9 @@ interface Props {
   sample: Sample;
   projectBpm: number | null;
   player: Player;
-  onDrag: () => void;
+  /** What changes when the loop is dragged. Null drags the original. */
+  match: Match | null;
+  onDrag: (original: boolean) => void;
   onFindSimilar: () => void;
   onEdit: () => void;
   onCollect: () => void;
@@ -33,6 +36,7 @@ export function PlayerBar({
   sample,
   projectBpm,
   player,
+  match,
   onDrag,
   onFindSimilar,
   onEdit,
@@ -89,19 +93,29 @@ export function PlayerBar({
           }}
         />
       </div>
-      {isTauri() && (
-        <div
-          draggable
-          onDragStart={(event) => {
-            event.preventDefault();
-            onDrag();
+      {match && (
+        <DragButton
+          title="Your own file, without any change"
+          onDrag={() => {
+            onDrag(true);
           }}
-          className="flex h-14 shrink-0 cursor-grab items-center rounded-xl px-5 font-bold text-window"
-          style={{ backgroundColor: color }}
+          className="h-14 rounded-xl bg-raised px-4 hover:bg-selected"
         >
-          Drag into your project
-        </div>
+          Original
+        </DragButton>
       )}
+      <DragButton
+        onDrag={() => {
+          onDrag(false);
+        }}
+        className="h-14 flex-col rounded-xl px-5 font-bold text-window"
+        color={color}
+      >
+        Drag into your project
+        {match && (
+          <span className="text-xs font-semibold">at {describeMatch(match, projectBpm)}</span>
+        )}
+      </DragButton>
     </footer>
   );
 }

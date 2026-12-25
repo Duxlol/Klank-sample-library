@@ -180,6 +180,47 @@ async function clickWhenShown(text) {
   await window.click(text);
 }
 
+/** Sets the project that loops are matched to, as another window of the app would. */
+function setProject(bpm, key) {
+  return window.evaluate(`localStorage.setItem("project BPM", "${bpm}");
+    localStorage.setItem("project key", "${key}");
+    window.dispatchEvent(new StorageEvent("storage"))`);
+}
+
+/** Drags the first sound as a loop of 120 BPM in A minor, into a project with another tempo and key. */
+async function dragMatchedLoop() {
+  const original = readFileSync(sounds[0]);
+  await window.evaluate(`(async () => {
+    const { origin } = new URL(performance.getEntriesByType("resource").find(({ name }) => name.includes("/api/samples")).name);
+    const { items } = await (await fetch(origin + "/api/samples")).json();
+    const { id } = items.find(({ filename }) => filename === ${JSON.stringify(path.basename(sounds[0]))});
+    await fetch(origin + "/api/samples/" + id, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sample_type: "loop", bpm: 120, key: "A minor" }),
+    });
+  })()`);
+  await setProject("140", "C minor");
+  // Loads the changed sound.
+  await window.click("Recently used");
+  await window.click("All sounds");
+  await waitFor("the loop's new tags", () =>
+    window.evaluate(`document.querySelector("[role=option]")?.innerText.includes("A min")`),
+  );
+  const copy = await dragRow(0);
+  const name = `${path.parse(sounds[0]).name} - 140 BPM - Cm.wav`;
+  if (!copy?.includes("Matched by Klank") || path.basename(copy) !== name) {
+    throw new Error(`Dragging a loop into a project gave ${copy}`);
+  }
+  if (readFileSync(copy, "latin1").slice(0, 4) !== "RIFF") throw new Error("The copy is not a WAV file");
+  if (!readFileSync(sounds[0]).equals(original)) throw new Error("The original changed");
+  await window.press("ArrowDown");
+  await waitFor("the button for the original", () => window.shows("at 140 BPM, +3 semitones"));
+  await window.screenshot(path.join(screenshotFolder, "7-matched.png"));
+  await setProject("", "");
+  return copy;
+}
+
 /** Copies the selected sound to the FL Studio folder, through a new collection. */
 async function copyThroughCollection() {
   await waitFor("the collections", () =>
@@ -294,6 +335,7 @@ try {
   );
   await window.press("ArrowDown");
   console.log("ok: finished drags are remembered as recently used");
+  console.log("ok: dragged a copy that fits the project:", await dragMatchedLoop());
 
   const otherProgram = spawn("notepad.exe");
   await waitFor("another program to come in front", () => !appIsInFront());

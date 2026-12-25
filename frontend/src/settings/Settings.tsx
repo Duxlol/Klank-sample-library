@@ -5,6 +5,7 @@ import { ImportPanel } from "../imports/ImportPanel";
 import { BackgroundSettings } from "./BackgroundSettings";
 import { FlStudioFolderSetting } from "./FlStudioFolderSetting";
 import { HotkeySetting } from "./HotkeySetting";
+import { MatchSetting } from "./MatchSetting";
 import { PlaybackSettings } from "./PlaybackSettings";
 import { BUTTON, SettingGroup } from "./Setting";
 import { VersionSetting } from "./VersionSetting";
@@ -52,6 +53,7 @@ export function Settings({ imports, running, problem, onRun, onUpdateFound, onCl
           <SettingGroup title="DAW">
             <HotkeySetting />
             <FlStudioFolderSetting />
+            <MatchSetting />
           </SettingGroup>
           <SettingGroup title="App">
             <BackgroundSettings />

@@ -19,7 +19,8 @@ import {
 } from "../api/client";
 import { CollectMenu } from "../collections/CollectMenu";
 import { MissingSound } from "../missing/MissingSound";
-import { dragFile } from "./dragFile";
+import { matchOf } from "../project/match";
+import { dragFile, dragMatched } from "./dragFile";
 import { KindMenu, type KindOfSample } from "./KindMenu";
 import { ListHeader } from "./ListHeader";
 import { PlayerBar } from "./PlayerBar";
@@ -27,6 +28,7 @@ import { SampleRow } from "./SampleRow";
 import { SmallPlayerBar } from "./SmallPlayerBar";
 import { SmallRow } from "./SmallRow";
 import { TagEditor } from "./TagEditor";
+import { usePlayback } from "./usePlayback";
 import { usePlayer } from "./usePlayer";
 import { useSamplePages } from "./useSamplePages";
 
@@ -39,6 +41,8 @@ interface Props {
   filters: string;
   /** Loops are played at this BPM. */
   projectBpm: number | null;
+  /** Loops are dragged in this key. Empty for any key. */
+  projectKey: string;
   /** The list loads its sounds again when this changes, and keeps its place. */
   version: number | string;
   /** Shown when no sound passes the filters. */
@@ -63,6 +67,7 @@ interface Editing {
 export function SampleList({
   filters,
   projectBpm,
+  projectKey,
   version,
   children,
   onChanged,
@@ -75,6 +80,7 @@ export function SampleList({
   const [problem, setProblem] = useState<string | null>(null);
   const [panel, setPanel] = useState<"tags" | "collect" | null>(null);
   const player = usePlayer(projectBpm);
+  const [{ matchLoops }] = usePlayback();
   const scroller = useRef<HTMLDivElement>(null);
   const rowHeight = editing ? ROW_HEIGHT : SMALL_ROW_HEIGHT;
 
@@ -142,7 +148,10 @@ export function SampleList({
     else player.play(sample, position);
   };
 
-  const drag = (index: number) => {
+  const matchFor = (sample: Sample) =>
+    matchLoops ? matchOf(sample, projectBpm, projectKey) : null;
+
+  const drag = (index: number, original = false) => {
     const sample = sampleAt(index);
     if (!sample) return;
     setProblem(null);
@@ -153,7 +162,9 @@ export function SampleList({
         setProblem(`The sound could not be added to recently used: ${errorMessage(reason)}`);
       });
     };
-    dragFile(sample, remember).catch((reason: unknown) => {
+    const match = original ? null : matchFor(sample);
+    const dragged = match ? dragMatched(sample, match, remember) : dragFile(sample, remember);
+    dragged.catch((reason: unknown) => {
       setProblem(`The sound could not be dragged: ${errorMessage(reason)}`);
     });
   };
@@ -291,8 +302,9 @@ export function SampleList({
             sample={selectedSample}
             projectBpm={projectBpm}
             player={player}
-            onDrag={() => {
-              if (selected !== null) drag(selected);
+            match={matchFor(selectedSample)}
+            onDrag={(original) => {
+              if (selected !== null) drag(selected, original);
             }}
             onFindSimilar={() => {
               findSimilar(selectedSample);
@@ -338,8 +350,9 @@ export function SampleList({
             sample={selectedSample}
             projectBpm={projectBpm}
             player={player}
-            onDrag={() => {
-              if (selected !== null) drag(selected);
+            match={matchFor(selectedSample)}
+            onDrag={(original) => {
+              if (selected !== null) drag(selected, original);
             }}
             onFindSimilar={() => {
               findSimilar(selectedSample);

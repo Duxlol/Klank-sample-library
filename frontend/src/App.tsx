@@ -251,6 +251,7 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
             key={`${libraryVersion}/${query}`}
             filters={query}
             projectBpm={projectBpm(filters.project)}
+            projectKey={filters.project.key}
             version={soundsVersion}
             onChanged={() => {
               setChanges((count) => count + 1);

@@ -79,6 +79,22 @@ export async function recordDrag(sampleId: number) {
   await request(`/api/samples/${String(sampleId)}/drags`, { method: "POST" });
 }
 
+/** Gives the path of a copy with another tempo or pitch, for a project to keep. */
+export async function makeMatchedCopy(
+  sampleId: number,
+  speed: number,
+  semitones: number,
+  folder: string,
+): Promise<string> {
+  const path = `/api/samples/${String(sampleId)}/matched`;
+  const { filepath } = await fetchJson<{ filepath: string }>(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ speed, semitones, folder }),
+  });
+  return filepath;
+}
+
 export function fetchCollections() {
   return fetchJson<Collection[]>("/api/collections");
 }
