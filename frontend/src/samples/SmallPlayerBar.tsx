@@ -1,6 +1,4 @@
 import { isTauri } from "@tauri-apps/api/core";
-import { getCurrentWindow } from "@tauri-apps/api/window";
-import { useEffect } from "react";
 import type { Sample } from "../api/client";
 import { ClickableWaveform } from "./ClickableWaveform";
 import { kindColor } from "./kinds";
@@ -28,17 +26,6 @@ export function SmallPlayerBar({
   pickingKind,
   onPickKind,
 }: Props) {
-  const { stop } = player;
-  useEffect(() => {
-    // A hidden window would go on playing, out of reach of the keyboard.
-    const listening = getCurrentWindow().listen("hidden", stop);
-    return () => {
-      void listening.then((stopListening) => {
-        stopListening();
-      });
-    };
-  }, [stop]);
-
   const color = kindColor(sample.category);
   const kind = sample.sub_category ?? sample.category;
   let state: string | null = null;

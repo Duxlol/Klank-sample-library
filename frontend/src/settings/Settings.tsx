@@ -2,6 +2,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import { useEffect, useEffectEvent } from "react";
 import type { Import } from "../api/client";
 import { ImportPanel } from "../imports/ImportPanel";
+import { BackgroundSettings } from "./BackgroundSettings";
 import { FlStudioFolderSetting } from "./FlStudioFolderSetting";
 import { HotkeySetting } from "./HotkeySetting";
 import { PlaybackSettings } from "./PlaybackSettings";
@@ -53,6 +54,7 @@ export function Settings({ imports, running, problem, onRun, onUpdateFound, onCl
             <FlStudioFolderSetting />
           </SettingGroup>
           <SettingGroup title="App">
+            <BackgroundSettings />
             <VersionSetting onUpdateFound={onUpdateFound} />
           </SettingGroup>
         </>
