@@ -10,6 +10,7 @@ import json
 import re
 import sys
 import threading
+import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -24,6 +25,7 @@ class FakeOnline:
         self.address = address
         self.requests: list[str] = []
         self.is_down = False
+        self.seconds_per_original = 0.0
 
     @property
     def manifest(self) -> str:
@@ -61,6 +63,8 @@ def fake_online(folder: Path) -> Iterator[FakeOnline]:
                 self._answer(302, location=f"/files/{name}")
             elif asked := re.fullmatch(r"bytes=(\d+)-(\d+)", self.headers.get("Range", "")):
                 first, last = int(asked[1]), int(asked[2])
+                if name == "originals.pack":
+                    time.sleep(online.seconds_per_original)
                 self._answer(206, file.read_bytes()[first : last + 1])
             else:
                 self._answer(200, file.read_bytes())
@@ -94,5 +98,7 @@ if __name__ == "__main__":
                 SharedSound("Online pad", "Synth", "Cy", ("warm", "soft"), (100, 60)),
             ]
         )
+        # About as long as a real download takes.
+        shared.seconds_per_original = 0.4
         print(shared.manifest, flush=True)
         sys.stdin.read()
