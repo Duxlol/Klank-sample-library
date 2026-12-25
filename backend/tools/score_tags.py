@@ -186,10 +186,10 @@ def analyze(sound: LabeledSound, folder: Path, model: "Model") -> Result:
 class Model:
     def __init__(self, folder: Path) -> None:
         # The rest of this file has to work without the optional model packages.
-        from app.analysis.clap import ClapModel
+        from app.analysis.clap import ClapAudioModel, ClapTextModel
 
-        self.classifier = Classifier(ClapModel(folder).embed_texts)
-        self._clap = ClapModel(folder)
+        self.classifier = Classifier(ClapTextModel(folder).embed_texts)
+        self._clap = ClapAudioModel(folder)
 
     def embed(self, audio: Audio) -> Vectors:
         return self._clap.embed_audio(audio)

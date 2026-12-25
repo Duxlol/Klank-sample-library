@@ -120,11 +120,11 @@ def _analyze(path: Path, folder: Path, tags: Sequence[str], tag: Tagger) -> Anal
 
 def _load_tagger(models: Path) -> tuple[Tagger, Classify]:
     # The rest of this file has to work without the optional model packages.
-    from app.analysis.clap import ClapModel
+    from app.analysis.clap import ClapAudioModel, ClapTextModel
 
     # The part that reads text is large and only needed here, so its memory is freed right away.
-    classifier = Classifier(ClapModel(models).embed_texts)
-    model = ClapModel(models, threads=1)
+    classifier = Classifier(ClapTextModel(models).embed_texts)
+    model = ClapAudioModel(models, threads=1)
 
     def tag(audio: Audio) -> tuple[Vectors, Guess]:
         vector = model.embed_audio(audio)
