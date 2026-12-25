@@ -16,6 +16,7 @@ from app.ingest.audio_file import (
     read_audio_file,
 )
 from app.ingest.credits import CREDITS_FILE, import_credits
+from app.matching import MATCHED_FOLDER
 from app.search.words import index_outdated
 
 BATCH_SIZE = 50
@@ -228,6 +229,8 @@ def find_audio_files(folder: Path) -> tuple[list[Path], list[Failure]]:
     paths = [
         Path(directory, name)
         for directory, _, names in os.walk(folder, onerror=record)
+        # The app's own copies would show up as new sounds.
+        if MATCHED_FOLDER not in Path(directory).parts
         for name in names
         # Zips made on a Mac hold a "._" companion for each file, which is not audio.
         if Path(name).suffix.lower() in AUDIO_SUFFIXES and not name.startswith("._")
