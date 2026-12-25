@@ -3,6 +3,7 @@
 mod backend;
 mod background;
 mod hotkey;
+mod sleep;
 mod small_window;
 mod updates;
 
@@ -74,6 +75,9 @@ fn set_up(app: &mut tauri::App) -> Result<(), Box<dyn Error>> {
         .data_directory(data.join("window"))
         .build()?;
     background::follow(&window);
+    if hidden {
+        sleep::sleep_soon(&window);
+    }
     // After the main window, which the person is waiting for.
     small_window::set_up(app, &data)?;
     Ok(())

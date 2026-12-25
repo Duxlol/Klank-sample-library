@@ -14,7 +14,7 @@ use tauri::{
 use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_dialog::DialogExt;
 
-use crate::small_window;
+use crate::{sleep, small_window};
 
 /// The app starts with this when Windows starts it.
 pub const HIDDEN: &str = "--hidden";
@@ -86,6 +86,7 @@ pub fn follow(window: &WebviewWindow) {
             // The page stops its sound. Both only fail when the app is closing anyway.
             let _ = main.emit_to(main.label(), "hidden", ());
             let _ = main.hide();
+            sleep::sleep_soon(&main);
             if background.keep_running.is_none() {
                 // Without the file, the note only comes once more.
                 let _ = background.save(true);
@@ -112,6 +113,7 @@ fn explain(app: &AppHandle) {
 /// Brings the main window to the front, wherever it is.
 pub fn show(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
+        sleep::wake(&window);
         // These only fail when the app is closing.
         let _ = window.show();
         let _ = window.unminimize();
