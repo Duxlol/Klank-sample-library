@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 
 from app.analysis import worker
+from app.analysis.analyze import SAME_AUDIO_VERSION
 from app.analysis.audio import Audio
 from app.analysis.classify import Guess, Vectors
 from app.analysis.model_files import MODEL_ID
@@ -21,6 +22,10 @@ def tag(audio: Audio) -> tuple[Vectors, Guess]:
     return VECTOR, Guess("Synth", "Pad", 0.8)
 
 
+def classify(vector: Vectors) -> Guess:
+    return Guess("Vocals", "Chop", 0.7)
+
+
 def import_sounds(database: sqlite3.Connection, folder: Path, names: list[str]) -> None:
     for number, name in enumerate(names):
         write_tone(folder / name, 200 + 10 * number)
@@ -31,7 +36,7 @@ def test_every_waiting_sound_is_analyzed_and_saved(
     database: sqlite3.Connection, tmp_path: Path
 ) -> None:
     import_sounds(database, tmp_path / "pack", ["Kicks/one.wav", "two.wav"])
-    worker.analyze_waiting(database, tag)
+    worker.analyze_waiting(database, tag, classify)
 
     rows = database.execute(
         """
@@ -57,7 +62,7 @@ def test_a_damaged_file_does_not_stop_the_others(
 ) -> None:
     import_sounds(database, tmp_path / "pack", ["a.wav", "b.wav", "c.wav"])
     (tmp_path / "pack" / "b.wav").write_bytes(b"damaged after the import")
-    worker.analyze_waiting(database, tag)
+    worker.analyze_waiting(database, tag, classify)
     assert read_progress(database) == Progress(waiting=0, analyzed=2, failed=1)
     failed = database.execute("SELECT filename, error FROM samples WHERE status = 'failed'")
     [(name, error)] = failed.fetchall()
@@ -80,9 +85,9 @@ def test_stopping_loses_at_most_one_batch(
         return tag(audio)
 
     with pytest.raises(KeyboardInterrupt):
-        worker.analyze_waiting(database, stop_at_the_fourth)
+        worker.analyze_waiting(database, stop_at_the_fourth, classify)
     assert read_progress(database) == Progress(waiting=3, analyzed=2, failed=0)
-    worker.analyze_waiting(database, tag)
+    worker.analyze_waiting(database, tag, classify)
     assert read_progress(database) == Progress(waiting=0, analyzed=5, failed=0)
 
 
@@ -90,10 +95,10 @@ def test_a_sound_without_its_file_waits(database: sqlite3.Connection, tmp_path: 
     folder = tmp_path / "pack"
     import_sounds(database, folder, ["a.wav", "b.wav"])
     (folder / "a.wav").rename(tmp_path / "a.wav")
-    worker.analyze_waiting(database, tag)
+    worker.analyze_waiting(database, tag, classify)
     assert read_progress(database) == Progress(waiting=1, analyzed=1, failed=0)
     (tmp_path / "a.wav").rename(folder / "a.wav")
-    worker.analyze_waiting(database, tag)
+    worker.analyze_waiting(database, tag, classify)
     assert read_progress(database) == Progress(waiting=0, analyzed=2, failed=0)
 
 
@@ -113,7 +118,7 @@ def test_several_sounds_are_analyzed_at_once_and_keep_their_own_results(
         together.wait()
         return np.full(512, round(audio.seconds * 10), dtype=np.float32), Guess(None, None, 0)
 
-    worker.analyze_waiting(database, tag_with_length)
+    worker.analyze_waiting(database, tag_with_length, classify)
     assert read_progress(database) == Progress(waiting=0, analyzed=6, failed=0)
     rows = database.execute(
         "SELECT filename, vector FROM samples JOIN embeddings ON sample_id = id"
@@ -133,7 +138,7 @@ def test_a_file_that_disappears_during_its_batch_waits(
         (folder / "a.wav").unlink()
         raise OSError("The device is not ready.")
 
-    worker.analyze_waiting(database, unplug)
+    worker.analyze_waiting(database, unplug, classify)
     assert read_progress(database) == Progress(waiting=1, analyzed=0, failed=0)
 
 
@@ -141,14 +146,61 @@ def test_a_new_version_analyzes_again_and_keeps_corrections(
     database: sqlite3.Connection, tmp_path: Path
 ) -> None:
     import_sounds(database, tmp_path / "pack", ["a.wav"])
-    worker.analyze_waiting(database, tag)
+    worker.analyze_waiting(database, tag, classify)
     with database:
         database.execute("INSERT INTO user_overrides VALUES (1, 'category', 'Keys')")
         database.execute("UPDATE analysis SET analysis_version = 'old', category = 'FX'")
     assert read_progress(database) == Progress(waiting=1, analyzed=0, failed=0)
-    worker.analyze_waiting(database, tag)
+    worker.analyze_waiting(database, tag, classify)
     assert database.execute("SELECT category FROM analysis").fetchone()[0] == "Synth"
     assert database.execute("SELECT value FROM user_overrides").fetchone()[0] == "Keys"
+
+
+def test_a_better_tagger_does_not_read_the_audio_again(
+    database: sqlite3.Connection, tmp_path: Path
+) -> None:
+    names = ["a.wav", "corrected.wav", "Adlibs/c.wav", "former.wav", "Kick Am.wav"]
+    import_sounds(database, tmp_path / "pack", names)
+    worker.analyze_waiting(database, tag, classify)
+    ids = dict(database.execute("SELECT filename, id FROM samples").fetchall())
+    with database:
+        database.execute(
+            "UPDATE analysis SET analysis_version = ?, loudness = -99, category = NULL,"
+            " key_root = 'D', key_mode = 'minor', key_confidence = 0.9",
+            (SAME_AUDIO_VERSION,),
+        )
+        database.execute(
+            "UPDATE analysis SET category = 'Drums', key_root = NULL, key_mode = NULL"
+            " WHERE sample_id = ?",
+            (ids["former.wav"],),
+        )
+        database.execute(
+            "INSERT INTO user_overrides VALUES (?, 'category', 'Keys')", (ids["corrected.wav"],)
+        )
+    listened_to = []
+
+    def listen(audio: Audio) -> tuple[Vectors, Guess]:
+        listened_to.append(audio)
+        return tag(audio)
+
+    worker.analyze_waiting(database, listen, classify)
+
+    assert len(listened_to) == 1  # Only the former drum may have a key that nobody looked for.
+    rows = database.execute(
+        """
+        SELECT filename, category, sub_category, key_root, loudness = -99 AS kept
+        FROM analysis JOIN samples ON sample_id = id
+        """
+    )
+    found = {name: values for name, *values in rows}
+    assert found["a.wav"] == ["Vocals", "Chop", "D", 1]
+    assert found["corrected.wav"] == ["Vocals", "Chop", "D", 1]
+    assert found["c.wav"] == ["Vocals", "Chop", "D", 1]
+    assert found["former.wav"][:2] == ["Synth", "Pad"]
+    assert found["former.wav"][3] == 0
+    assert found["Kick Am.wav"] == ["Drums", "Kick", "A", 1]
+    assert database.execute("SELECT value FROM user_overrides").fetchone()[0] == "Keys"
+    assert read_progress(database) == Progress(waiting=0, analyzed=5, failed=0)
 
 
 def test_says_so_when_the_model_cannot_be_downloaded(

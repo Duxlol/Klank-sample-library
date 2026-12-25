@@ -31,16 +31,20 @@ class Guess:
 class Classifier:
     def __init__(self, embed_texts: Callable[[Sequence[str]], Vectors]) -> None:
         self._labels: list[Label] = list(DESCRIPTIONS)
-        texts = [phrase.format(text) for text in DESCRIPTIONS.values() for phrase in PHRASINGS]
-        vectors = embed_texts(texts).reshape(len(self._labels), len(PHRASINGS), -1).mean(axis=1)
-        self._label_vectors = vectors / np.linalg.norm(vectors, axis=1, keepdims=True)
+        descriptions = [text for texts in DESCRIPTIONS.values() for text in texts]
+        phrases = [phrase.format(text) for text in descriptions for phrase in PHRASINGS]
+        vectors = embed_texts(phrases).reshape(len(descriptions), len(PHRASINGS), -1).mean(axis=1)
+        self._vectors = vectors / np.linalg.norm(vectors, axis=1, keepdims=True)
+        counts = [len(texts) for texts in DESCRIPTIONS.values()]
+        # Where each type's descriptions start.
+        self._starts = np.cumsum([0, *counts[:-1]])
 
     def classify(self, sound: Vectors) -> Guess:
         return choose(self.shares(sound))
 
     def shares(self, sound: Vectors) -> Shares:
         """How likely each type is, compared with all the others."""
-        closeness = SHARPNESS * (self._label_vectors @ sound)
+        closeness = SHARPNESS * np.maximum.reduceat(self._vectors @ sound, self._starts)
         shares = np.exp(closeness - closeness.max())
         shares /= shares.sum()
         by_category: Shares = {}

@@ -7,11 +7,12 @@ from app.analysis.classify import PHRASINGS, Classifier, Vectors
 from app.analysis.taxonomy import DESCRIPTIONS, TAXONOMY, Label
 
 LABELS = list(DESCRIPTIONS)
+OWNERS = [index for index, texts in enumerate(DESCRIPTIONS.values()) for _ in texts]
 
 
 def one_direction_per_label(texts: Sequence[str]) -> Vectors:
-    """Stands in for the model: every description points its own way."""
-    return np.repeat(np.eye(len(LABELS), dtype=np.float32), len(PHRASINGS), axis=0)
+    """Stands in for the model: every type points its own way."""
+    return np.repeat(np.eye(len(LABELS), dtype=np.float32)[OWNERS], len(PHRASINGS), axis=0)
 
 
 def sound_like(*labels: Label) -> Vectors:
@@ -57,6 +58,15 @@ def test_a_sound_like_everything_is_unknown(classifier: Classifier) -> None:
     guess = classifier.classify(sound_like(*LABELS))
     assert (guess.category, guess.sub_category) == (None, None)
     assert guess.confidence < 0.4
+
+
+def test_the_closest_description_of_a_type_counts(monkeypatch: pytest.MonkeyPatch) -> None:
+    texts = {("Vocals", "Spoken"): ("speech", "a whisper"), ("Keys", None): ("a piano",)}
+    monkeypatch.setattr("app.analysis.classify.DESCRIPTIONS", texts)
+    classifier = Classifier(lambda _: np.repeat(np.eye(3, dtype=np.float32), 3, axis=0))
+    guess = classifier.classify(np.array([0, 1, 0], dtype=np.float32))
+    assert (guess.category, guess.sub_category) == ("Vocals", "Spoken")
+    assert guess.confidence > 0.99
 
 
 def test_every_type_has_a_description() -> None:

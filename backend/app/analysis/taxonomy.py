@@ -41,10 +41,14 @@ CLEAR_WORDS: dict[Label, str] = {
         "brass, woodwind, trumpet, trombone, bass trombone, tuba, bass tuba, french horn, sax, "
         "saxophone, flute, bass flute, clarinet, bass clarinet, oboe, bassoon"
     ),
-    ("Vocals", None): "vocal, vox, voice, acapella, acappella, choir, singing",
+    ("Vocals", None): (
+        "vocal, vox, voice, vocalist, singer, singing, sung, rapper, rapping, choir, choral, "
+        "acapella, acappella, a cappella, acapela, adlib, ad lib, "
+        "vocalloop, voxloop, femalevocal, malevocal, leadvocal, backingvocal"
+    ),
     ("Vocals", "Phrase"): "vocal phrase, vox phrase",
-    ("Vocals", "Chop"): "vocal chop, vox chop",
-    ("Vocals", "Spoken"): "spoken, spoken word, speech, narration",
+    ("Vocals", "Chop"): "vocal chop, vox chop, vocalchop, voxchop",
+    ("Vocals", "Spoken"): "spoken, spoken word, speech, speech synthesizer, narration, narrator",
     ("FX", "Riser"): "riser, uplifter",
     ("FX", "Sweep"): "whoosh, downlifter",
     ("FX", "Foley"): "foley",
@@ -61,6 +65,12 @@ VAGUE_WORDS: dict[Label, str] = {
     ("Synth", "Pluck"): "pluck",
     ("Synth", "Stab/Chord"): "stab, chord",
     ("Brass/Wind", None): "horn",
+    ("Vocals", None): (
+        "vocoder, talkbox, chant, chanting, humming, shout, shouting, yell, yelling, scream, "
+        "screaming, laugh, laughing, laughter, giggle, giggling, chuckle, "
+        "hey, ooh, oooh, aah, ahh, yeah"
+    ),
+    ("Vocals", "Spoken"): "talking, whisper, whispering, conversation",
     ("FX", None): "fx, sfx",
     ("FX", "Impact"): "impact, explosion",
     ("FX", "Sweep"): "sweep",
@@ -70,36 +80,37 @@ VAGUE_WORDS: dict[Label, str] = {
 # Genres, gear and noises that contain an instrument's name.
 MISLEADING_WORDS = (
     "drum and bass, drum n bass, drum bass, future bass, bass house, bass music, tr 808, mc 808, "
-    "car horn, air horn, train horn, fog horn, car crash"
+    "car horn, air horn, train horn, fog horn, car crash, laughing gull"
 )
 
-# What each type sounds like, in words the AI model can compare with audio.
-DESCRIPTIONS: dict[Label, str] = {
-    ("Drums", "Kick"): "a kick drum",
-    ("Drums", "Snare"): "a snare drum",
-    ("Drums", "Clap"): "a hand clap",
-    ("Drums", "Hi-Hat"): "a hi-hat",
-    ("Drums", "Cymbal"): "a crash or ride cymbal",
-    ("Drums", "Tom"): "a tom drum",
-    ("Drums", "Percussion"): "hand percussion such as a shaker, tambourine, cowbell or bongo",
-    ("Drums", "Full Loop"): "a full drum beat loop",
-    ("Bass", "808/Sub"): "a deep 808 sub bass",
-    ("Bass", "Synth Bass"): "a synth bass",
-    ("Bass", "Bass Guitar"): "a bass guitar",
-    ("Synth", "Lead"): "a synth lead melody",
-    ("Synth", "Pad"): "a soft sustained synth pad",
-    ("Synth", "Pluck"): "a short synth pluck",
-    ("Synth", "Stab/Chord"): "a synth chord stab",
-    ("Keys", None): "a piano, electric piano or organ",
-    ("Guitar", None): "a guitar",
-    ("Strings", None): "bowed strings such as a violin or cello",
-    ("Brass/Wind", None): "a brass or woodwind instrument",
-    ("Vocals", "Phrase"): "a person singing a phrase",
-    ("Vocals", "Chop"): "a short vocal chop",
-    ("Vocals", "Spoken"): "a person speaking",
-    ("FX", "Riser"): "a rising tension riser sound effect",
-    ("FX", "Impact"): "a cinematic impact or explosion",
-    ("FX", "Sweep"): "a whoosh or sweep sound effect",
-    ("FX", "Texture"): "a background noise texture or drone",
-    ("FX", "Foley"): "foley of everyday objects, doors or footsteps",
+# What each type sounds like, in words the AI model can compare with audio. Several descriptions
+# cover a type with very different sounds, and the closest one counts.
+DESCRIPTIONS: dict[Label, tuple[str, ...]] = {
+    ("Drums", "Kick"): ("a kick drum",),
+    ("Drums", "Snare"): ("a snare drum",),
+    ("Drums", "Clap"): ("a hand clap",),
+    ("Drums", "Hi-Hat"): ("a hi-hat",),
+    ("Drums", "Cymbal"): ("a crash or ride cymbal",),
+    ("Drums", "Tom"): ("a tom drum",),
+    ("Drums", "Percussion"): ("hand percussion such as a shaker, tambourine, cowbell or bongo",),
+    ("Drums", "Full Loop"): ("a full drum beat loop",),
+    ("Bass", "808/Sub"): ("a deep 808 sub bass",),
+    ("Bass", "Synth Bass"): ("a synth bass",),
+    ("Bass", "Bass Guitar"): ("a bass guitar",),
+    ("Synth", "Lead"): ("a synth lead melody",),
+    ("Synth", "Pad"): ("a soft sustained synth pad",),
+    ("Synth", "Pluck"): ("a short synth pluck",),
+    ("Synth", "Stab/Chord"): ("a synth chord stab",),
+    ("Keys", None): ("a piano, electric piano or organ",),
+    ("Guitar", None): ("a guitar",),
+    ("Strings", None): ("bowed strings such as a violin or cello",),
+    ("Brass/Wind", None): ("a brass or woodwind instrument",),
+    ("Vocals", "Phrase"): ("a person singing a phrase",),
+    ("Vocals", "Chop"): ("a short vocal chop",),
+    ("Vocals", "Spoken"): ("a person speaking",),
+    ("FX", "Riser"): ("a rising tension riser sound effect",),
+    ("FX", "Impact"): ("a cinematic impact or explosion",),
+    ("FX", "Sweep"): ("a whoosh or sweep sound effect",),
+    ("FX", "Texture"): ("a background noise texture or drone",),
+    ("FX", "Foley"): ("foley of everyday objects, doors or footsteps",),
 }
