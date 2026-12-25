@@ -1,4 +1,4 @@
-"""Collects openly licensed sounds once, for the sample library to import later.
+"""Collects openly licensed sounds and tags them, for Klank's shared sound library.
 
 Run it again after an interruption and it continues where it stopped.
 """
@@ -22,6 +22,7 @@ from download import DownloadError, RemoteFile, fetch
 from licenses import allowed_license
 from sources import SMALL_SOURCES, SOURCES, Source
 from spreadsheet import write_credits
+from tagging import BackgroundTagger
 
 GB = 1_000_000_000
 SPARE_BYTES = 5 * GB
@@ -43,7 +44,7 @@ def main() -> int:
     _trust_known_certificates()
     _keep_windows_awake()
     try:
-        succeeded = run(options.folder, chosen)
+        succeeded = collect_and_tag(options.folder, chosen)
     except Exception:
         # Without this, a double-clicked window closes before the error can be read.
         traceback.print_exc()
@@ -62,6 +63,37 @@ def _ask_which_set() -> str:
         answer = input("Type 1 or 2 and press Enter: ").strip()
         if answer in ("1", "2"):
             return "small" if answer == "1" else "full"
+
+
+def collect_and_tag(root: Path, sources: list[Source]) -> bool:
+    tagger = BackgroundTagger(root)
+    tagger.start()
+    try:
+        collected = run(root, sources)
+        # Sounds that did arrive get their tags, even when a source has to be tried again.
+        tagger.finish()
+        return _wait_for_tags(tagger) and collected
+    finally:
+        tagger.close()
+
+
+def _wait_for_tags(tagger: BackgroundTagger) -> bool:
+    print("\nTagging the sounds that are left.")
+    progress = _Progress()
+    while not tagger.is_done(1):
+        status, sounds = tagger.status, tagger.progress()
+        if status.downloaded_bytes is not None and status.download_size:
+            progress.download("AI model", status.downloaded_bytes, status.download_size)
+        else:
+            progress.show(f"  tagged {sounds.analyzed:,}, {sounds.waiting:,} to go")
+    progress.end()
+    sounds = tagger.progress()
+    print(f"{sounds.analyzed:,} sounds have tags. {sounds.failed:,} could not be read.")
+    if tagger.error or sounds.waiting:
+        print(f"The tagging stopped: {tagger.error or 'some sounds are left'}")
+        print("Start this program again to continue.")
+        return False
+    return True
 
 
 def run(root: Path, sources: list[Source]) -> bool:
