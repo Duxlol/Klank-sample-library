@@ -57,7 +57,7 @@ export function SmallWindow() {
       <SampleList
         key={query}
         filters={query}
-        analyzed={timesShown}
+        version={timesShown}
         projectBpm={projectBpm(filters.project)}
         onFindSimilar={findSimilar}
       >
