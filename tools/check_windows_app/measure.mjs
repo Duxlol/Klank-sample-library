@@ -61,7 +61,7 @@ async function scenario(trial, words) {
 rmSync(data, { recursive: true, force: true });
 await importSounds(path.join(folder, "backend"), data, sounds);
 writeFileSync(path.join(data, "keep-running.txt"), "yes");
-for (const trial of ["", "low", "low,suspend", "destroy", "destroy,nosmall"]) {
+for (const trial of ["", "low,suspend"]) {
   try { await scenario(trial, "Kick Deep.wav"); } catch (error) { console.log("MEM failed", trial, error.message); await stop(); }
 }
 // The model, and how much tagging takes while it runs.
