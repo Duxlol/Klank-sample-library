@@ -1045,7 +1045,7 @@ describe("when the backend found sounds by itself", () => {
     Array.from({ length: count }, (_, index) =>
       sample(from + index, `sound ${String(from + index)}.wav`),
     );
-  const nextPoll = () => act(() => vi.advanceTimersByTimeAsync(10_000));
+  const nextPoll = () => act(() => vi.advanceTimersByTimeAsync(3000));
 
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
