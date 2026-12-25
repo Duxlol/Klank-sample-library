@@ -201,9 +201,7 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
             />
           )}
           <div className="flex items-center gap-3">
-            <FilterSentence filters={filters} counts={counts} tags={tags} onChange={change}>
-              {!isRanked(filters) && <SortChoice filters={filters} onChange={change} />}
-            </FilterSentence>
+            <FilterSentence filters={filters} counts={counts} tags={tags} onChange={change} />
             {filtersInUse(filters).length > 0 && (
               <button
                 onClick={() => {
@@ -255,6 +253,15 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
           onChoose={(choice) => void run(() => startChosen(choice))}
         />
         <AnalysisBar analysis={tagging.analysis} error={tagging.error} onChange={tagging.update} />
+        {/* On the line that says how many sounds there are. It is not part of the list, which starts
+            again when the order changes, so that the keyboard can go on choosing. */}
+        {!isRanked(filters) && !(place.view === "collections" && place.id === null) && (
+          <div className="relative z-1 h-0">
+            <div className="absolute top-1 right-5 flex items-center gap-1.5 bg-window text-sm">
+              <SortChoice filters={filters} onChange={change} />
+            </div>
+          </div>
+        )}
         {/* A new key starts a fresh list: for each search or filter, when an import starts, when it
             has found its first sounds, and when it ends. Old answers are then never shown. */}
         {place.view === "collections" && place.id === null ? (
