@@ -39,6 +39,12 @@ function startApp() {
   return started;
 }
 
+/** Prints how long the last start took, step by step. */
+function printStartTimes() {
+  const log = readFileSync(path.join(appFolder, "data/backend.log"), "utf8");
+  console.log(log.match(/Start: .*/g)?.join("\n") ?? "The log has no start times");
+}
+
 /** Types into whichever window is in front, as a person would. */
 function sendKeys(keys) {
   const script = `Add-Type -AssemblyName System.Windows.Forms
@@ -146,6 +152,7 @@ let app = startApp();
 let window = await connect();
 try {
   await waitFor("the empty library", () => window.shows("Add your first folder of sounds"));
+  printStartTimes();
 
   await window.click("Choose a folder");
   // A slow machine takes a while to open it, and keys typed before that are lost.
@@ -319,6 +326,7 @@ try {
   await window.click("Settings");
   await waitFor("the saved hotkey", () => window.shows("Ctrl+Alt+L"));
   console.log("ok: the library is still there after a restart");
+  printStartTimes();
 
   app.kill();
   await waitFor("the backend to close", () => !backendIsRunning(), 15);
