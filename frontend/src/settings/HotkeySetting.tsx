@@ -1,8 +1,9 @@
 import { invoke } from "@tauri-apps/api/core";
 import { type KeyboardEvent, useEffect, useState } from "react";
-import { errorMessage } from "./api/client";
+import { errorMessage } from "../api/client";
+import { BUTTON, Setting } from "./Setting";
 
-/** Opens the small window, and shows and changes the keys that do so from FL Studio. */
+/** Shows and changes the keys that open the small window from FL Studio. */
 export function HotkeySetting() {
   const [keys, setKeys] = useState("");
   const [works, setWorks] = useState(true);
@@ -43,21 +44,8 @@ export function HotkeySetting() {
   };
 
   return (
-    <div className="px-3 text-sm text-dim">
+    <Setting title="Keys for the small window" detail="Show or hide it from any program.">
       <button
-        title="A small window that stays on top of FL Studio"
-        onClick={() => {
-          setError(null);
-          invoke("show_small_window").catch((reason: unknown) => {
-            setError(errorMessage(reason));
-          });
-        }}
-        className="mb-1 block h-9 w-full rounded-lg bg-raised text-base text-ink hover:bg-selected"
-      >
-        Small window
-      </button>
-      <button
-        title="Change the keys that show or hide the small window from any program"
         aria-label={choosing ? undefined : `Hotkey ${keys}, change`}
         onClick={() => {
           setChoosing(!choosing);
@@ -66,17 +54,21 @@ export function HotkeySetting() {
         onBlur={() => {
           setChoosing(false);
         }}
-        className="text-left hover:text-ink"
+        className={BUTTON}
       >
-        {choosing ? "Press new keys, such as Ctrl+Alt+L" : `Hotkey: ${keys}`}
+        {choosing ? "Press new keys, such as Ctrl+Alt+L" : keys}
       </button>
-      {!works && <p className="text-red-400">Another program uses these keys. Click to change.</p>}
+      {!works && (
+        <p className="text-sm text-red-400">
+          Another program uses these keys. Click them to change.
+        </p>
+      )}
       {error && (
-        <p role="alert" className="text-red-400">
+        <p role="alert" className="text-sm text-red-400">
           {error}
         </p>
       )}
-    </div>
+    </Setting>
   );
 }
 

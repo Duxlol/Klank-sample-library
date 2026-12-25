@@ -8,8 +8,8 @@ interface Offer {
   tags_again: boolean;
 }
 
-/** Offers a newer version of the app, if there is one. */
-export function UpdateNotice() {
+/** Offers a newer version of the app, if there is one. Looks again when `checks` changes. */
+export function UpdateNotice({ checks = 0 }: { checks?: number }) {
   const [offer, setOffer] = useState<Offer | null>(null);
   const [percent, setPercent] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -22,7 +22,7 @@ export function UpdateNotice() {
         // Usually the PC is offline, which is no reason to bother anyone.
         console.warn("Could not look for updates:", reason);
       });
-  }, []);
+  }, [checks]);
 
   if (!offer) return null;
 
