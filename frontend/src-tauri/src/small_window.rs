@@ -25,6 +25,8 @@ pub fn set_up(app: &App, data: &Path) -> tauri::Result<()> {
         .minimizable(false)
         .skip_taskbar(true)
         .visible(false)
+        // It opens after the main window, and must not take the keyboard from it.
+        .focused(false)
         .data_directory(data.join("window"))
         .build()?;
     let place = data.join("small-window.txt");
