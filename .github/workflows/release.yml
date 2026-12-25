@@ -2,16 +2,47 @@ name: Release
 
 # Prepares a page to download the app from. Nobody else sees it until it is published by hand.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# Two merges in a row would otherwise both build the same version.
+concurrency: release
+
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      # GitHub shows drafts only to those who can change them.
+      contents: write
+    outputs:
+      new: ${{ steps.look.outputs.new }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: look
+        run: |
+          version=$(jq -r .version frontend/src-tauri/tauri.conf.json)
+          pages=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
+          if grep -qxF "v$version" <<< "$pages"; then
+            echo "::notice::Version $version already has a page, so there is nothing to release."
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   app:
+    needs: version
+    if: needs.version.outputs.new
     uses: ./.github/workflows/windows-app.yml
 
   collector:
+    needs: version
+    if: needs.version.outputs.new
     uses: ./.github/workflows/collect-sounds.yml
 
   draft:
