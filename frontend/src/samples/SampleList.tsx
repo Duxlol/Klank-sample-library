@@ -41,7 +41,7 @@ interface Props {
   filters: string;
   /** Loops are played at this BPM. */
   projectBpm: number | null;
-  /** Loops are dragged in this key. Empty for any key. */
+  /** Loops are played and dragged in this key. Empty for any key. */
   projectKey: string;
   /** The list loads its sounds again when this changes, and keeps its place. */
   version: number | string;
@@ -79,7 +79,7 @@ export function SampleList({
   const [shift, setShift] = useState({ rows: 0 });
   const [problem, setProblem] = useState<string | null>(null);
   const [panel, setPanel] = useState<"tags" | "collect" | null>(null);
-  const player = usePlayer(projectBpm);
+  const player = usePlayer(projectBpm, projectKey);
   const [{ matchLoops }] = usePlayback();
   const scroller = useRef<HTMLDivElement>(null);
   const rowHeight = editing ? ROW_HEIGHT : SMALL_ROW_HEIGHT;

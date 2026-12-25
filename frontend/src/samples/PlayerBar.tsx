@@ -58,7 +58,7 @@ export function PlayerBar({
         </h2>
         <p className="truncate">
           {TYPE_NAMES[sample.sample_type]}
-          {formatDuration(sample.duration_ms)} · {previewSpeed(sample, projectBpm)}
+          {formatDuration(sample.duration_ms)} · {previewSpeed(sample, match, projectBpm)}
           <span>{license}</span>
         </p>
         {sample.category === null && <p>{UNTAGGED_REASONS[sample.analysis_status]}</p>}
@@ -120,7 +120,12 @@ export function PlayerBar({
   );
 }
 
-function previewSpeed({ sample_type, bpm }: Sample, projectBpm: number | null): string {
+function previewSpeed(
+  { sample_type, bpm }: Sample,
+  match: Match | null,
+  projectBpm: number | null,
+): string {
+  if (match) return `Previewing at ${describeMatch(match, projectBpm)} · `;
   if (sample_type !== "loop" || projectBpm === null) return "";
   return bpm
     ? `Previewing at ${String(projectBpm)} BPM · `

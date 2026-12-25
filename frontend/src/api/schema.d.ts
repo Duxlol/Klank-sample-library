@@ -210,7 +210,7 @@ export interface paths {
         };
         /**
          * Read Audio
-         * @description The sound as the window can play it. Supports byte ranges.
+         * @description The sound as the window can play it, or higher or lower. Supports byte ranges.
          */
         get: operations["read_audio_api_samples__sample_id__audio_get"];
         put?: never;
@@ -1371,7 +1371,9 @@ export interface operations {
     };
     read_audio_api_samples__sample_id__audio_get: {
         parameters: {
-            query?: never;
+            query?: {
+                semitones?: number;
+            };
             header?: never;
             path: {
                 sample_id: number;

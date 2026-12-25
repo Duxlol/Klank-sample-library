@@ -1726,7 +1726,7 @@
     "/api/samples/{sample_id}/audio": {
       "get": {
         "summary": "Read Audio",
-        "description": "The sound as the window can play it. Supports byte ranges.",
+        "description": "The sound as the window can play it, or higher or lower. Supports byte ranges.",
         "operationId": "read_audio_api_samples__sample_id__audio_get",
         "parameters": [
           {
@@ -1736,6 +1736,18 @@
             "schema": {
               "type": "integer",
               "title": "Sample Id"
+            }
+          },
+          {
+            "name": "semitones",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 12,
+              "minimum": -12,
+              "default": 0,
+              "title": "Semitones"
             }
           }
         ],

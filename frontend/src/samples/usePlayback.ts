@@ -5,7 +5,7 @@ export interface Playback {
   /** From 0 to 100. */
   volume: number;
   repeatLoops: boolean;
-  /** Whether loops are dragged in the project's BPM and key. */
+  /** Whether loops are played and dragged in the project's BPM and key. */
   matchLoops: boolean;
 }
 

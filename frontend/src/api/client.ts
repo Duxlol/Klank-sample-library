@@ -32,8 +32,9 @@ export function setBackendUrl(url: string) {
   backendUrl = url;
 }
 
-export function audioUrl(sampleId: number): string {
-  return `${backendUrl}/api/samples/${String(sampleId)}/audio`;
+export function audioUrl(sampleId: number, semitones = 0): string {
+  const shift = semitones === 0 ? "" : `?semitones=${String(semitones)}`;
+  return `${backendUrl}/api/samples/${String(sampleId)}/audio${shift}`;
 }
 
 /**

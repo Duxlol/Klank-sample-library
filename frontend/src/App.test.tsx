@@ -1768,6 +1768,25 @@ describe("dragging loops in the project's BPM and key", () => {
     expect(dragged()).toEqual([]);
   });
 
+  test("the preview has the project's key too, and skips loops that are passed quickly", async () => {
+    samples = [1, 2, 3].map((id) => sample(id, `${String(id)}.wav`, { ...loop, key: "G minor" }));
+    render(<SmallWindow />);
+    await screen.findAllByRole("option");
+    press("ArrowDown");
+    press("ArrowDown");
+    press("ArrowDown");
+    expect(played).toEqual([]);
+    await waitFor(() => {
+      expect(played).toEqual(["/api/samples/3/audio?semitones=2"]);
+    });
+    expect(speedOfLastSound()).toBeCloseTo(1.1);
+
+    press("ArrowUp");
+    press("Escape");
+    await new Promise((done) => setTimeout(done, 120));
+    expect(played).toHaveLength(1);
+  });
+
   test("the settings can turn it off", async () => {
     samples = [sample(1, "loop.wav", { ...loop, key: "G minor" })];
     render(<App />);

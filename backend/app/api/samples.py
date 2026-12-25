@@ -16,7 +16,7 @@ from app.db.corrections import (
 from app.db.samples import find_file, read_samples, search_samples
 from app.ingest.audio_file import UnreadableAudioError
 from app.matching import MAX_SECONDS, Match, matched_copy
-from app.preview import playable_file
+from app.preview import playable_file, shifted_file
 from app.search.counts import FilterCounts, OptionCount, count_options, count_tags
 from app.search.descriptions import ModelMissingError
 from app.search.filters import Filters, KeyRoot, SampleType
@@ -204,8 +204,7 @@ def make_matched_copy(sample_id: int, request: MatchRequest, database: Database)
     if not folder.is_absolute():
         raise HTTPException(422, "Choose a folder with its full path.")
     sample = _details_or_404(database, sample_id)
-    if sample.duration_ms > MAX_SECONDS * 1000:
-        raise HTTPException(422, f"Only loops up to {MAX_SECONDS} seconds can be matched.")
+    _refuse_songs(sample)
     path, sha256 = _file_or_404(database, sample_id)
     match = Match(request.speed, request.semitones, drums=sample.category == "Drums")
     try:
@@ -218,10 +217,16 @@ def make_matched_copy(sample_id: int, request: MatchRequest, database: Database)
 
 
 @router.get("/{sample_id}/audio", response_class=FileResponse)
-def read_audio(sample_id: int, database: Database) -> FileResponse:
-    """The sound as the window can play it. Supports byte ranges."""
+def read_audio(
+    sample_id: int, database: Database, semitones: Annotated[int, Query(ge=-12, le=12)] = 0
+) -> FileResponse:
+    """The sound as the window can play it, or higher or lower. Supports byte ranges."""
     path, sha256 = _file_or_404(database, sample_id)
     try:
+        if semitones:
+            _refuse_songs(_details_or_404(database, sample_id))
+            shifted = shifted_file(path, sha256, semitones, preview_cache_dir())
+            return FileResponse(shifted, media_type="audio/wav")
         playable, media_type = playable_file(path, sha256, preview_cache_dir())
     except UnreadableAudioError as error:
         raise HTTPException(422, str(error)) from error
@@ -302,6 +307,11 @@ def _details_or_404(database: Database, sample_id: int) -> SampleDetails:
         corrected=[name for name, stored in STORED_FIELDS.items() if corrected & set(stored)],
         collections=[row["collection_id"] for row in collections],
     )
+
+
+def _refuse_songs(sample: Sample) -> None:
+    if sample.duration_ms > MAX_SECONDS * 1000:
+        raise HTTPException(422, f"Only loops up to {MAX_SECONDS} seconds can be matched.")
 
 
 def _match_label(sample: Sample, match: Match) -> str:
