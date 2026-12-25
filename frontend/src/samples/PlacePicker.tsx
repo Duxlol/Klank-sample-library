@@ -8,11 +8,12 @@ interface Props {
 const VIEWS = [
   { view: "all", label: "All sounds" },
   { view: "favorites", label: "Favorites" },
+  { view: "folders", label: "Folders" },
   { view: "collections", label: "Collections" },
   { view: "recent", label: "Recently used" },
 ] as const;
 
-/** Chooses between the whole library, the favorites, the collections and the recently used sounds. */
+/** Chooses between the whole library, the favorites, a folder, the collections and the recently used sounds. */
 export function PlacePicker({ view, onPick }: Props) {
   return (
     <div role="group" aria-label="Sounds to look through" className="flex flex-wrap gap-1.5">
