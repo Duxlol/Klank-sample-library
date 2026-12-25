@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { AnalysisStatus, Collection, FilterCounts, Import, Sample } from "./api/client";
 import { App } from "./App";
 import { SmallWindow } from "./SmallWindow";
@@ -1039,6 +1039,62 @@ test.each(["idle", "paused"] as const)(
     expect(screen.queryByLabelText("Tagging")).toBeNull();
   },
 );
+
+describe("when the backend found sounds by itself", () => {
+  const numbered = (from: number, count: number) =>
+    Array.from({ length: count }, (_, index) =>
+      sample(from + index, `sound ${String(from + index)}.wav`),
+    );
+  const nextPoll = () => act(() => vi.advanceTimersByTimeAsync(10_000));
+
+  beforeEach(() => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    imports = [folder({})];
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  test("they appear in the list, and the selected sound stays selected", async () => {
+    render(<App />);
+    fireEvent.mouseDown(await screen.findByText("kick a.wav"));
+    samples = [...numbered(1000, 250), ...samples];
+    imports = [folder({ files_total: 260, files_added: 260 })];
+    await nextPoll();
+
+    expect(await screen.findByText("253 sounds")).toBeTruthy();
+    expect(screen.getByText("sound 1000.wav")).toBeTruthy();
+    const bar = within(screen.getByLabelText("Selected sound"));
+    expect(bar.getByText("kick a.wav")).toBeTruthy();
+    expect(played).toHaveLength(1);
+  });
+
+  test("the list stays where it was scrolled to", async () => {
+    samples = numbered(1000, 90);
+    render(<App />);
+    await screen.findByText("sound 1000.wav");
+    const list = screen.getByLabelText("Sounds");
+    list.scrollTop = 20 * 42 + 10;
+    fireEvent.scroll(list);
+    samples = [...numbered(1, 3), ...samples];
+    imports = [folder({ files_total: 13, files_added: 13 })];
+    await nextPoll();
+
+    expect(await screen.findByText("93 sounds")).toBeTruthy();
+    expect(list.scrollTop).toBe(23 * 42 + 10);
+  });
+
+  test("a selected sound that left the list is no longer selected", async () => {
+    render(<App />);
+    fireEvent.mouseDown(await screen.findByText("kick a.wav"));
+    samples = samples.filter(({ filename }) => filename !== "kick a.wav");
+    imports = [folder({ files_total: 9 })];
+    await nextPoll();
+
+    expect(await screen.findByText("2 sounds")).toBeTruthy();
+    expect(screen.queryByLabelText("Selected sound")).toBeNull();
+  });
+});
 
 test("find similar lists the closest sounds, and goes back", async () => {
   render(<App />);

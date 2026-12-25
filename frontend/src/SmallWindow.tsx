@@ -48,7 +48,7 @@ export function SmallWindow() {
       <SampleList
         key={query}
         filters={query}
-        analyzed={timesShown}
+        version={timesShown}
         projectBpm={projectBpm(filters.project)}
       >
         <NoMatches filters={settled} onChange={setFilters} />

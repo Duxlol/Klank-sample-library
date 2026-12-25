@@ -1,5 +1,12 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   type Collection,
   correctSample,
@@ -31,8 +38,8 @@ interface Props {
   filters: string;
   /** Loops are played at this BPM. */
   projectBpm: number | null;
-  /** How many sounds have tags. The list loads its sounds again when this changes. */
-  analyzed: number;
+  /** The list loads its sounds again when this changes, and keeps its place. */
+  version: number | string;
   /** Shown when no sound passes the filters. */
   children: ReactNode;
   /** A sound may now count for other filters. */
@@ -52,21 +59,47 @@ interface Editing {
   onRemoved: () => void;
 }
 
-export function SampleList({ filters, projectBpm, analyzed, children, onChanged, editing }: Props) {
-  const { total, notCompared, error, sampleAt, loadRange, replace } = useSamplePages(
-    filters,
-    analyzed,
-  );
+export function SampleList({ filters, projectBpm, version, children, onChanged, editing }: Props) {
   const [selected, setSelected] = useState<number | null>(null);
+  // By how many rows the visible sounds moved. A new object for each time.
+  const [shift, setShift] = useState({ rows: 0 });
   const [problem, setProblem] = useState<string | null>(null);
   const [panel, setPanel] = useState<"tags" | "collect" | null>(null);
   const player = usePlayer(projectBpm);
   const scroller = useRef<HTMLDivElement>(null);
+  const rowHeight = editing ? ROW_HEIGHT : SMALL_ROW_HEIGHT;
+
+  /** At the top of the list, new sounds may push the others down. */
+  const firstVisible = () => {
+    const top = scroller.current?.scrollTop ?? 0;
+    return top > 0 ? Math.floor(top / rowHeight) : null;
+  };
+  const { total, notCompared, error, refreshes, sampleAt, loadRange, replace } = useSamplePages(
+    filters,
+    version,
+    {
+      keep: () => [firstVisible(), selected].filter((index) => index !== null),
+      onMoved: (moved) => {
+        const top = firstVisible();
+        const newTop = top === null ? null : moved.get(top);
+        if (top !== null && newTop != null) setShift({ rows: newTop - top });
+        // The user may have picked another sound in the meantime, which stays picked.
+        setSelected((current) => {
+          const index = current === null ? undefined : moved.get(current);
+          return index === undefined ? current : index;
+        });
+        if (selected !== null && moved.get(selected) === null) {
+          setPanel(null);
+          player.stop();
+        }
+      },
+    },
+  );
   // eslint-disable-next-line react-hooks/incompatible-library -- the app does not use React Compiler
   const virtualizer = useVirtualizer({
     count: total ?? 0,
     getScrollElement: () => scroller.current,
-    estimateSize: () => (editing ? ROW_HEIGHT : SMALL_ROW_HEIGHT),
+    estimateSize: () => rowHeight,
     overscan: 10,
   });
   const rows = virtualizer.getVirtualItems();
@@ -76,7 +109,12 @@ export function SampleList({ filters, projectBpm, analyzed, children, onChanged,
   useEffect(() => {
     if (first === undefined || last === undefined || !total) return;
     loadRange(Math.max(first - LOAD_AHEAD, 0), Math.min(last + LOAD_AHEAD, total - 1));
-  }, [first, last, total, loadRange, analyzed]);
+  }, [first, last, total, loadRange, refreshes]);
+
+  // Before the browser draws, so the visible sounds do not jump.
+  useLayoutEffect(() => {
+    if (scroller.current) scroller.current.scrollTop += shift.rows * rowHeight;
+  }, [shift, rowHeight]);
 
   // The editor takes room from the list, which must not hide the sound being edited.
   const listHeight = virtualizer.scrollRect?.height;
