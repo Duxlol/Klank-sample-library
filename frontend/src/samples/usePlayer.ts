@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { audioUrl, type Sample } from "../api/client";
+import { type Playback, usePlayback } from "./usePlayback";
 
 export interface Player {
   /** Play a sound from a position (0 to 1), or its start. Whatever was playing stops at once. */
@@ -35,9 +36,16 @@ function setSpeed(audio: HTMLAudioElement, speed: number) {
   audio.playbackRate = speed;
 }
 
+function applyPlayback(audio: HTMLAudioElement, sample: Sample, playback: Playback) {
+  // Squared, because ears hear small differences better in quiet sounds than in loud ones.
+  audio.volume = evenVolume(sample.loudness) * (playback.volume / 100) ** 2;
+  audio.loop = playback.repeatLoops && sample.sample_type === "loop";
+}
+
 export function usePlayer(projectBpm: number | null): Player {
   const element = useRef<HTMLAudioElement>(null);
   const current = useRef<Sample>(null);
+  const [playback] = usePlayback();
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -47,7 +55,7 @@ export function usePlayer(projectBpm: number | null): Player {
 
   const play = useCallback(
     (sample: Sample, position = 0) => {
-      const { id, loudness, duration_ms } = sample;
+      const { id, duration_ms } = sample;
       current.current = sample;
       const audio = (element.current ??= new Audio());
       audio.onplay = () => {
@@ -59,7 +67,7 @@ export function usePlayer(projectBpm: number | null): Player {
       };
       const url = audioUrl(id);
       setFailed(false);
-      audio.volume = evenVolume(loudness);
+      applyPlayback(audio, sample, playback);
       if (audio.getAttribute("src") !== url || audio.error) audio.src = url;
       // Also for 0: a sound that is still loading keeps the place that was set for the one before.
       audio.currentTime = (position * duration_ms) / 1000;
@@ -72,7 +80,7 @@ export function usePlayer(projectBpm: number | null): Player {
         setFailed(true);
       });
     },
-    [projectBpm],
+    [projectBpm, playback],
   );
 
   const progress = useCallback(() => {
@@ -86,6 +94,13 @@ export function usePlayer(projectBpm: number | null): Player {
       setSpeed(element.current, matchingSpeed(current.current, projectBpm));
     }
   }, [projectBpm]);
+
+  // The settings may be changed in the full window while the small one plays.
+  useEffect(() => {
+    if (element.current && current.current) {
+      applyPlayback(element.current, current.current, playback);
+    }
+  }, [playback]);
 
   useEffect(() => stop, [stop]);
 
