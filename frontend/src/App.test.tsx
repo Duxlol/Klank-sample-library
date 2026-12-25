@@ -150,6 +150,7 @@ function respond(url: URL, init?: RequestInit): Response {
       collections: collected.includes(id) ? [1] : [],
     });
   }
+  if (path === "/api/selection/drags") return new Response(null, { status: 204 });
   if (path.endsWith("/drags")) return new Response(null, { status: 204 });
   if (path.endsWith("/favorite")) {
     if (path.includes("/3/"))
@@ -2130,5 +2131,128 @@ describe("removing a folder", () => {
     fireEvent.click(question.getByRole("button", { name: "Remove the folder" }));
 
     expect((await screen.findByRole("alert")).textContent).toBe("Wait until the import has ended.");
+  });
+});
+
+describe("several sounds", () => {
+  beforeEach(() => {
+    samples = ["a.wav", "b.wav", "c.wav", "d.wav"].map((name, index) => sample(index + 1, name));
+  });
+  const names = () =>
+    within(screen.getByLabelText("Sounds"))
+      .queryAllByRole("option", { selected: true })
+      .map((row) => row.querySelector("[title]")?.textContent);
+  const click = (name: string, keys: { ctrlKey?: boolean; shiftKey?: boolean } = {}) => {
+    const row = within(screen.getByLabelText("Sounds")).getByText(name);
+    fireEvent.mouseDown(row, keys);
+    fireEvent.click(row, keys);
+  };
+  const bar = () => screen.queryByRole("contentinfo", { name: "Selected sounds" });
+
+  test("are picked with Ctrl and Shift, without playing them", async () => {
+    render(<App />);
+    await screen.findByText("a.wav");
+
+    click("b.wav");
+    click("d.wav", { ctrlKey: true });
+    expect(names()).toEqual(["b.wav", "d.wav"]);
+    expect(bar()?.textContent).toContain("2 sounds selected");
+    click("b.wav", { ctrlKey: true });
+    expect(names()).toEqual(["d.wav"]);
+    click("a.wav", { shiftKey: true });
+    expect(names()).toEqual(["a.wav", "b.wav"]);
+    expect(played).toEqual(["/api/samples/2/audio"]);
+
+    click("c.wav");
+    expect(names()).toEqual(["c.wav"]);
+    expect(bar()).toBeNull();
+    expect(played.at(-1)).toBe("/api/samples/3/audio");
+  });
+
+  test("are picked from the first to the last with Shift, back and forth", async () => {
+    render(<App />);
+    await screen.findByText("a.wav");
+
+    click("b.wav");
+    click("d.wav", { shiftKey: true });
+    expect(names()).toEqual(["b.wav", "c.wav", "d.wav"]);
+    click("a.wav", { shiftKey: true });
+    expect(names()).toEqual(["a.wav", "b.wav"]);
+  });
+
+  test("are picked with the keyboard", async () => {
+    render(<App />);
+    await screen.findByText("a.wav");
+    press("ArrowDown");
+
+    fireEvent.keyDown(document.body, { key: "ArrowDown", shiftKey: true });
+    fireEvent.keyDown(document.body, { key: "ArrowDown", shiftKey: true });
+    expect(names()).toEqual(["a.wav", "b.wav", "c.wav"]);
+    expect(played).toHaveLength(3);
+    fireEvent.keyDown(document.body, { key: "ArrowUp", shiftKey: true });
+    expect(names()).toEqual(["a.wav", "b.wav"]);
+    fireEvent.keyDown(document.body, { key: "a", ctrlKey: true });
+    expect(names()).toHaveLength(4);
+
+    press("Escape");
+    expect(bar()).toBeNull();
+    fireEvent.keyDown(screen.getByLabelText("Search"), { key: "a", ctrlKey: true });
+    expect(bar()).toBeNull();
+  });
+
+  test("have a limit, and are loaded when they are out of view", async () => {
+    samples = Array.from({ length: 450 }, (_, index) => sample(index + 1, `${String(index)}.wav`));
+    const { unmount } = render(<App />);
+    await screen.findByText("0.wav");
+    fireEvent.keyDown(document.body, { key: "a", ctrlKey: true });
+    expect(await screen.findByText("450 sounds selected")).toBeTruthy();
+    unmount();
+
+    samples = Array.from({ length: 501 }, (_, index) => sample(index + 1, `${String(index)}.wav`));
+    render(<App />);
+    await screen.findByText("0.wav");
+    fireEvent.keyDown(document.body, { key: "a", ctrlKey: true });
+    expect(screen.getByText("You can select up to 500 sounds at once.")).toBeTruthy();
+    expect(bar()).toBeNull();
+  });
+
+  test.each([
+    ["full", App],
+    ["small", SmallWindow],
+  ])("are dragged together from the %s window, without the missing ones", async (_, Window) => {
+    samples[2] = sample(3, "c.wav", { is_missing: true });
+    vi.stubGlobal("isTauri", true);
+    let dropped: (message: object) => void = vi.fn();
+    const items: unknown[] = [];
+    vi.stubGlobal("__TAURI_INTERNALS__", {
+      invoke: (command: string, args: { item: string[] }) => {
+        if (command !== "plugin:drag|start_drag") return Promise.resolve(HOTKEY);
+        items.push(args.item);
+        return Promise.resolve();
+      },
+      transformCallback: (callback: typeof dropped) => {
+        dropped = callback;
+        return 1;
+      },
+    });
+    render(<Window />);
+    await screen.findByText("a.wav");
+    click("a.wav");
+    click("d.wav", { shiftKey: true });
+
+    // Pressing the mouse on one of them keeps the others.
+    const row = within(screen.getByLabelText("Sounds")).getByText("b.wav");
+    fireEvent.mouseDown(row);
+    fireEvent.dragStart(row);
+    const paths = ["D:\\Pack\\a.wav", "D:\\Pack\\b.wav", "D:\\Pack\\d.wav"];
+    expect(items).toEqual([paths]);
+    act(() => {
+      dropped({ index: 0, message: { result: "Dropped" } });
+    });
+    expect(requests.at(-1)).toBe("/api/selection/drags");
+    expect(names()).toHaveLength(4);
+
+    fireEvent.dragStart(screen.getByText("Drag 3 sounds"));
+    expect(items).toEqual([paths, paths]);
   });
 });

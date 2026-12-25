@@ -14,6 +14,7 @@ import {
   fetchSamples,
   type OptionCount,
   recordDrag,
+  recordDrags,
   type Sample,
   setFavorite,
 } from "../api/client";
@@ -23,11 +24,13 @@ import { MissingSound } from "../missing/MissingSound";
 import { dragFiles } from "./dragFiles";
 import { KindMenu, type KindOfSample } from "./KindMenu";
 import { ListHeader } from "./ListHeader";
+import { PickedBar } from "./PickedBar";
 import { PlayerBar } from "./PlayerBar";
 import { SampleRow } from "./SampleRow";
 import { SmallPlayerBar } from "./SmallPlayerBar";
 import { SmallRow } from "./SmallRow";
 import { TagEditor } from "./TagEditor";
+import { usePicked } from "./usePicked";
 import { usePlayer } from "./usePlayer";
 import { useSamplePages } from "./useSamplePages";
 
@@ -92,6 +95,7 @@ export function SampleList({
     {
       keep: () => [firstVisible(), selected].filter((index) => index !== null),
       onMoved: (moved) => {
+        forgetAnchor();
         const top = firstVisible();
         const newTop = top === null ? null : moved.get(top);
         if (top !== null && newTop != null) setShift({ rows: newTop - top });
@@ -107,6 +111,11 @@ export function SampleList({
       },
     },
   );
+  const { picked, toggle, pickRange, pickAll, clearPicked, forgetAnchor } = usePicked({
+    filters,
+    sampleAt,
+    onProblem: setProblem,
+  });
   // eslint-disable-next-line react-hooks/incompatible-library -- the app does not use React Compiler
   const virtualizer = useVirtualizer({
     count: total ?? 0,
@@ -134,11 +143,13 @@ export function SampleList({
     if (panel === "tags" && selected !== null) virtualizer.scrollToIndex(selected);
   }, [panel, selected, listHeight, virtualizer]);
 
-  const select = (index: number, position = 0) => {
+  const select = (index: number, position = 0, extend = false) => {
     const sample = sampleAt(index);
     // Still loading. The next key press tries again.
     if (!sample) return;
     if (index !== selected) setPanel(null);
+    if (extend) pickRange(selected ?? index, index);
+    else clearPicked();
     setSelected(index);
     virtualizer.scrollToIndex(index);
     if (sample.is_missing) player.stop();
@@ -159,6 +170,47 @@ export function SampleList({
     dragFiles([sample], remember).catch((reason: unknown) => {
       setProblem(`The sound could not be dragged: ${errorMessage(reason)}`);
     });
+  };
+
+  const dragPicked = () => {
+    const found = [...picked.values()].filter((sample) => !sample.is_missing);
+    setProblem(null);
+    player.stop();
+    const remember = () => {
+      recordDrags(found.map(({ id }) => id)).catch((reason: unknown) => {
+        setProblem(`The sounds could not be added to recently used: ${errorMessage(reason)}`);
+      });
+    };
+    dragFiles(found, remember).catch((reason: unknown) => {
+      setProblem(`The sounds could not be dragged: ${errorMessage(reason)}`);
+    });
+  };
+
+  const isPicked = (index: number) => {
+    const sample = sampleAt(index);
+    return sample !== undefined && picked.has(sample.id);
+  };
+
+  /** Ctrl and Shift pick several sounds, as in File Explorer. Returns whether that was all. */
+  const pickWithMouse = (index: number, event: MouseEvent) => {
+    const sample = sampleAt(index);
+    if (!sample || event.button !== 0) return false;
+    if (event.shiftKey) {
+      pickRange(selected ?? index, index);
+    } else if (event.ctrlKey) {
+      const others = selected === null ? undefined : sampleAt(selected);
+      if (!toggle(sample, others)) {
+        setSelected(null);
+        return true;
+      }
+    } else {
+      // Pressing a picked sound may start a drag of all of them. A click ends the picking.
+      return picked.size > 1 && picked.has(sample.id) && !isControl(event.target);
+    }
+    player.stop();
+    setPanel(null);
+    setSelected(index);
+    return true;
   };
 
   const showCorrected = (sample: Sample) => {
@@ -202,20 +254,28 @@ export function SampleList({
   };
 
   const handleKey = useEffectEvent((event: KeyboardEvent) => {
+    if (event.ctrlKey && event.key === "a" && total && !panel && !isTyping(event.target)) {
+      event.preventDefault();
+      player.stop();
+      pickAll(total);
+      return;
+    }
     if (event.ctrlKey || event.altKey || event.metaKey) return;
     if (event.key === "Escape") {
       event.preventDefault();
       player.stop();
       setPanel(null);
+      clearPicked();
       scroller.current?.focus();
       return;
     }
     // The arrow keys choose in a menu, and must not leave a half-finished edit.
     if (!total || panel || event.target instanceof HTMLSelectElement) return;
+    const extend = event.shiftKey && !isTyping(event.target);
     if (event.key === "ArrowDown") {
-      select(selected === null ? 0 : Math.min(selected + 1, total - 1));
+      select(selected === null ? 0 : Math.min(selected + 1, total - 1), 0, extend);
     } else if (event.key === "ArrowUp") {
-      select(Math.max((selected ?? 0) - 1, 0));
+      select(Math.max((selected ?? 0) - 1, 0), 0, extend);
     } else if (event.key === " " && !isControl(event.target) && selected !== null) {
       select(selected);
     } else {
@@ -237,7 +297,7 @@ export function SampleList({
   }, []);
 
   const Row = editing ? SampleRow : SmallRow;
-  const selectedSample = selected === null ? undefined : sampleAt(selected);
+  const selectedSample = selected === null || picked.size > 0 ? undefined : sampleAt(selected);
   return (
     <>
       <p role="status" className="px-5 py-3 text-sm text-soft">
@@ -248,6 +308,7 @@ export function SampleList({
         ref={scroller}
         role="listbox"
         aria-label="Sounds"
+        aria-multiselectable
         tabIndex={0}
         className="min-h-0 flex-1 overflow-y-auto outline-none [scrollbar-gutter:stable]"
       >
@@ -256,18 +317,27 @@ export function SampleList({
           {rows.map((row) => (
             <div
               key={row.key}
-              className="absolute inset-x-0"
+              className="absolute inset-x-0 select-none"
               style={{ height: row.size, transform: `translateY(${String(row.start)}px)` }}
+              onMouseDownCapture={(event) => {
+                // Otherwise the row would play its sound, which ends the picking.
+                if (pickWithMouse(row.index, event.nativeEvent)) event.stopPropagation();
+              }}
+              onClick={(event) => {
+                const plain = !event.ctrlKey && !event.shiftKey && !isControl(event.target);
+                if (plain && picked.size > 1 && isPicked(row.index)) select(row.index);
+              }}
             >
               <Row
                 sample={sampleAt(row.index)}
-                selected={row.index === selected}
-                progress={player.progress}
+                selected={picked.size > 0 ? isPicked(row.index) : row.index === selected}
+                progress={row.index === selected ? player.progress : undefined}
                 onSelect={(position) => {
                   select(row.index, position);
                 }}
                 onDrag={() => {
-                  drag(row.index);
+                  if (isPicked(row.index)) dragPicked();
+                  else drag(row.index);
                 }}
                 onFavorite={() => {
                   const sample = sampleAt(row.index);
@@ -278,6 +348,14 @@ export function SampleList({
           ))}
         </div>
       </div>
+      {picked.size > 0 && (
+        <PickedBar
+          samples={[...picked.values()]}
+          small={!editing}
+          onDrag={dragPicked}
+          onClear={clearPicked}
+        />
+      )}
       {selectedSample && !editing && (
         <div className="relative shrink-0">
           {panel === "tags" && (
@@ -369,6 +447,10 @@ export function SampleList({
 
 function isControl(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest("input, button, summary") !== null;
+}
+
+function isTyping(target: EventTarget | null): boolean {
+  return target instanceof HTMLInputElement;
 }
 
 function summary(total: number | null, notCompared: number, filters: string): string {

@@ -1960,6 +1960,38 @@
         }
       }
     },
+    "/api/selection/drags": {
+      "post": {
+        "summary": "Record Drags",
+        "description": "Remember that the sounds were dragged out of the app together, just now.",
+        "operationId": "record_drags_api_selection_drags_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Selection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/imports": {
       "get": {
         "summary": "List Imports",
@@ -3580,6 +3612,24 @@
           "sounds_to_check"
         ],
         "title": "SavedCredits"
+      },
+      "Selection": {
+        "properties": {
+          "sample_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Sample Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sample_ids"
+        ],
+        "title": "Selection"
       },
       "ValidationError": {
         "properties": {

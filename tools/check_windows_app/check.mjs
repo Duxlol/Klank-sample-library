@@ -317,6 +317,14 @@ try {
   await waitFor("all sounds", () =>
     window.evaluate(`document.querySelector("[role=status]").innerText === "${allSounds}"`),
   );
+  await window.evaluate(`document.body.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "a", ctrlKey: true, bubbles: true }))`);
+  await waitFor("all sounds to be selected", () => window.shows(`${allSounds} selected`));
+  await window.screenshot(path.join(screenshotFolder, "6-several-selected.png"));
+  const landedAll = (await dragRow(0))?.split(/\r?\n/);
+  if (landedAll?.join() !== sounds.join()) throw new Error(`Dragging every sound gave ${landedAll}`);
+  console.log("ok: selected sounds are dragged together");
+  await window.press("Escape");
   await window.press("ArrowDown");
   console.log("ok: finished drags are remembered as recently used");
 

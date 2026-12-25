@@ -81,6 +81,15 @@ export async function recordDrag(sampleId: number) {
   await request(`/api/samples/${String(sampleId)}/drags`, { method: "POST" });
 }
 
+/** Remembers that these sounds were dragged out of the app together. */
+export async function recordDrags(sampleIds: number[]) {
+  await request("/api/selection/drags", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ sample_ids: sampleIds }),
+  });
+}
+
 export function fetchCollections() {
   return fetchJson<Collection[]>("/api/collections");
 }

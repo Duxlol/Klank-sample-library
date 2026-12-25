@@ -261,6 +261,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/selection/drags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Drags
+         * @description Remember that the sounds were dragged out of the app together, just now.
+         */
+        post: operations["record_drags_api_selection_drags_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/imports": {
         parameters: {
             query?: never;
@@ -876,6 +896,11 @@ export interface components {
             excel_file: string;
             /** Sounds To Check */
             sounds_to_check: number;
+        };
+        /** Selection */
+        Selection: {
+            /** Sample Ids */
+            sample_ids: number[];
         };
         /** ValidationError */
         ValidationError: {
@@ -1514,6 +1539,37 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["FolderPage"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_drags_api_selection_drags_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Selection"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
