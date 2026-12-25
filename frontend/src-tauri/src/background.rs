@@ -86,6 +86,18 @@ pub fn follow(window: &WebviewWindow) {
             // The page stops its sound. Both only fail when the app is closing anyway.
             let _ = main.emit_to(main.label(), "hidden", ());
             let _ = main.hide();
+            save_memory(&main);
+            if let Some(small) = main.app_handle().get_webview_window("small") {
+                save_memory(&small);
+            }
+            if crate::trial("destroy") {
+                let _ = main.destroy();
+            }
+            if crate::trial("nosmall") {
+                if let Some(small) = main.app_handle().get_webview_window("small") {
+                    let _ = small.destroy();
+                }
+            }
             if background.keep_running.is_none() {
                 // Without the file, the note only comes once more.
                 let _ = background.save(true);
@@ -93,7 +105,7 @@ pub fn follow(window: &WebviewWindow) {
             }
         }
         // The hidden small window would keep the app running.
-        WindowEvent::Destroyed => quit(main.app_handle()),
+        WindowEvent::Destroyed if !crate::trial("destroy") => quit(main.app_handle()),
         _ => (),
     });
 }
@@ -109,9 +121,71 @@ fn explain(app: &AppHandle) {
         .show(|_| ());
 }
 
+fn save_memory(window: &WebviewWindow) {
+    let (low, suspend) = (crate::trial("low"), crate::trial("suspend"));
+    if !low && !suspend {
+        return;
+    }
+    let _ = window.with_webview(move |webview| unsafe {
+        use webview2_com::Microsoft::Web::WebView2::Win32::*;
+        use windows_core::Interface;
+        let controller = webview.controller();
+        let _ = controller.SetIsVisible(false);
+        let Ok(core) = controller.CoreWebView2() else {
+            return;
+        };
+        if low && let Ok(core) = core.cast::<ICoreWebView2_19>() {
+            println!(
+                "low {:?}",
+                core.SetMemoryUsageTargetLevel(COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW)
+            );
+        }
+        if suspend && let Ok(core) = core.cast::<ICoreWebView2_3>() {
+            let done = webview2_com::TrySuspendCompletedHandler::create(Box::new(|result, ok| {
+                println!("suspend {result:?} {ok:?}");
+                Ok(())
+            }));
+            println!("asked {:?}", core.TrySuspend(&done));
+        }
+    });
+}
+
 /// Brings the main window to the front, wherever it is.
 pub fn show(app: &AppHandle) {
+    if crate::trial("destroy") && app.get_webview_window("main").is_none() {
+        let app = app.clone();
+        std::thread::spawn(move || {
+            let data = std::env::current_exe()
+                .unwrap()
+                .parent()
+                .unwrap()
+                .join("data");
+            let window =
+                tauri::WebviewWindowBuilder::new(&app, "main", tauri::WebviewUrl::default())
+                    .title("Klank")
+                    .inner_size(1000.0, 700.0)
+                    .data_directory(data.join("window"))
+                    .build()
+                    .unwrap();
+            follow(&window);
+        });
+        return;
+    }
     if let Some(window) = app.get_webview_window("main") {
+        if crate::trial("low") || crate::trial("suspend") {
+            let _ = window.with_webview(|webview| unsafe {
+                use webview2_com::Microsoft::Web::WebView2::Win32::*;
+                use windows_core::Interface;
+                let controller = webview.controller();
+                let _ = controller.SetIsVisible(true);
+                if let Ok(core) = controller.CoreWebView2()
+                    && let Ok(core) = core.cast::<ICoreWebView2_19>()
+                {
+                    let _ = core
+                        .SetMemoryUsageTargetLevel(COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL);
+                }
+            });
+        }
         // These only fail when the app is closing.
         let _ = window.show();
         let _ = window.unminimize();

@@ -16,6 +16,11 @@ use tauri::{Manager, State, WebviewUrl, WebviewWindowBuilder, window::Color};
 /// `--color-window` in index.css. Without it, the window is white until the page is drawn.
 const BACKGROUND: Color = Color(0x21, 0x1c, 0x2b, 0xff);
 
+/// For measuring only.
+fn trial(name: &str) -> bool {
+    std::env::var("KLANK_TRIAL").is_ok_and(|names| names.split(',').any(|other| other == name))
+}
+
 fn main() {
     tauri::Builder::default()
         // First, so that a second copy ends before it opens the library.

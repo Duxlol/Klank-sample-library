@@ -1,0 +1,48 @@
+name: Measure memory (throwaway)
+
+on:
+  push:
+    branches: [claude/project-thread-djy8ll-memory]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-app-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  JUST_VERSION: "1.60.0"
+
+jobs:
+  build:
+    name: Build and check the app
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - run: uv tool install rust-just==${{ env.JUST_VERSION }}
+      - run: just setup-frontend
+      - run: just package
+      - name: Let the check control the app's window
+        # WebView2 ignores its environment variables in programs run by an administrator, as here.
+        shell: powershell
+        run: |
+          $key = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+          New-Item -Force $key | Out-Null
+          Set-ItemProperty $key -Name 'Klank.exe' -Value '--remote-debugging-port=9222'
+          Set-ItemProperty $key -Name 'Sample Library.exe' -Value '--remote-debugging-port=9222'
+      - name: Measure
+        shell: pwsh
+        run: |
+          Copy-Item -Recurse "dist\Klank" "$env:RUNNER_TEMP\Klank"
+          Copy-Item -Recurse "dist\Klank\Test Sounds" "$env:RUNNER_TEMP\Test Sounds"
+          node tools/check_windows_app/measure.mjs "$env:RUNNER_TEMP\Klank" "$env:RUNNER_TEMP\Test Sounds"
