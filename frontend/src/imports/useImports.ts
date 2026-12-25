@@ -3,7 +3,7 @@ import { errorMessage, fetchImports, type Import } from "../api/client";
 
 const POLL_MS = 500;
 // The backend looks for new sounds by itself.
-const IDLE_POLL_MS = 10_000;
+const IDLE_POLL_MS = 3000;
 
 /**
  * Keeps the imported folders up to date, more often while one of them is being read.
