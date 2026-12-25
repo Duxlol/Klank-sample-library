@@ -217,5 +217,8 @@ test("a piece that cannot be read stops the beat with the reason", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Play the kit" }));
 
   await screen.findByText(/^The kit could not be played: .+ could not be read\.$/);
-  expect(audio.open).toBe(0);
+  // Closing comes just after the message is drawn.
+  await waitFor(() => {
+    expect(audio.open).toBe(0);
+  });
 });
