@@ -1671,7 +1671,7 @@ test("the small window finds, plays and drags sounds", async () => {
   press("ArrowDown", screen.getByLabelText("Search"));
   expect(speedOfLastSound()).toBeCloseTo(1.1);
   const bar = within(screen.getByRole("contentinfo", { name: "Selected sound" }));
-  expect(bar.getByText("Previewing at 110 BPM")).toBeTruthy();
+  expect(bar.getByText("At 110 BPM")).toBeTruthy();
   fireEvent.dragStart(bar.getByText("Drag"));
   expect(invoke.mock.lastCall?.[0]).toBe("plugin:drag|start_drag");
   expect(invoke.mock.lastCall?.[1].item).toEqual(["D:\\Pack\\loop.wav"]);
@@ -1735,6 +1735,27 @@ test("the small window can show favorites, recently used sounds, one-shots or lo
   expect(await screen.findByText("3 sounds")).toBeTruthy();
 });
 
+test("the small window finds similar sounds, and goes back", async () => {
+  render(<SmallWindow />);
+  fireEvent.mouseDown(await screen.findByText("kick a.wav"));
+  fireEvent.click(screen.getByText("Find similar"));
+
+  expect(await screen.findByText(/^2 sounds, the closest first/)).toBeTruthy();
+  expect(screen.getByText("Sounds like").textContent).toBe("Sounds like kick a.wav");
+
+  fireEvent.click(screen.getByText("Back to the list"));
+  expect(await screen.findByText("3 sounds")).toBeTruthy();
+});
+
+test("the small window's list stays when a sound cannot be compared yet", async () => {
+  render(<SmallWindow />);
+  fireEvent.mouseDown(await screen.findByText("snare.wav"));
+  fireEvent.click(screen.getByText("Find similar"));
+
+  expect(await screen.findByText(/This sound has not been analyzed yet/)).toBeTruthy();
+  expect(screen.getByText("kick a.wav")).toBeTruthy();
+});
+
 test("the small window looks for new sounds each time it is shown", async () => {
   render(<SmallWindow />);
   await screen.findByText("snare.wav");
@@ -1759,6 +1780,47 @@ test("the small window stops its sound with Esc and when it is hidden", async ()
   press(" ");
   windowEvents.get("hidden")?.();
   expect(pause).toHaveBeenCalledTimes(2);
+});
+
+test("a wrong kind can be corrected in the small window", async () => {
+  samples = [
+    sample(1, "a.wav", { category: "Bass", sub_category: "808/Sub", category_unsure: true }),
+    sample(2, "b.wav"),
+  ];
+  render(<SmallWindow />);
+  const row = await screen.findByRole("option", { name: /a\.wav/ });
+  fireEvent.mouseDown(row);
+  const change = screen.getByRole("button", { name: "Kind: 808/Sub. Change it" });
+  fireEvent.click(change);
+  const menu = within(screen.getByRole("region", { name: "Pick the right kind" }));
+  expect(menu.getByRole("button", { pressed: true }).textContent).toBe("808/Sub");
+  fireEvent.click(menu.getByText("Kick"));
+
+  expect(await within(row).findByText("Kick")).toBeTruthy();
+  expect(corrections).toEqual([{ category: "Drums", sub_category: "Kick" }]);
+  expect(screen.queryByRole("region", { name: "Pick the right kind" })).toBeNull();
+
+  fireEvent.mouseDown(screen.getByRole("option", { name: /b\.wav/ }));
+  fireEvent.click(screen.getByText("Set kind"));
+  fireEvent.click(screen.getByText("Guitar"));
+  await waitFor(() => {
+    expect(corrections.at(-1)).toEqual({ category: "Guitar", sub_category: null });
+  });
+});
+
+test("the menu of kinds in the small window closes without saving", async () => {
+  render(<SmallWindow />);
+  fireEvent.mouseDown(await screen.findByText("kick a.wav"));
+  const menu = () => screen.queryByRole("region", { name: "Pick the right kind" });
+  fireEvent.click(screen.getByRole("button", { name: /Change it/ }));
+  expect(menu()).toBeTruthy();
+  fireEvent.keyDown(window, { key: "Escape" });
+  expect(menu()).toBeNull();
+
+  fireEvent.click(screen.getByRole("button", { name: /Change it/ }));
+  fireEvent.mouseDown(screen.getByText("snare.wav"));
+  expect(menu()).toBeNull();
+  expect(corrections).toEqual([]);
 });
 
 test("the small window shows each sound's kind, and marks an unsure one", async () => {
