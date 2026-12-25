@@ -51,26 +51,32 @@ const oldProgram = readFileSync(program);
 
 spawn(program, { stdio: "ignore", detached: true }).unref();
 let window = await connect();
-await waitFor("the update to be offered", () => window.shows("Update available"));
-await window.screenshot(path.join(screenshotFolder, "update-1-offered.png"));
-check("the tagging is not finished", await window.shows(`${TAGGED} of ${allSounds}`));
+try {
+  await waitFor("the update to be offered", () => window.shows("Update available"));
+  await window.screenshot(path.join(screenshotFolder, "update-1-offered.png"));
+  await waitFor("unfinished tagging", () => window.shows(`${TAGGED} of ${allSounds}`));
 
-await window.click("Update available");
-await waitFor("the damaged update to be refused", () => window.shows("This update is damaged"));
-await window.screenshot(path.join(screenshotFolder, "update-2-refused.png"));
-check("a damaged update changes nothing", existsSync(leftover) && readFileSync(program).equals(oldProgram));
+  await window.click("Update available");
+  await waitFor("the damaged update to be refused", () => window.shows("This update is damaged"));
+  await window.screenshot(path.join(screenshotFolder, "update-2-refused.png"));
+  check("a damaged update changes nothing", existsSync(leftover) && readFileSync(program).equals(oldProgram));
 
-served = installer;
-await window.click("Update available");
-await waitFor("the old version to be replaced", () => !existsSync(leftover), 120);
-// The installer opens the app again when it is done.
-window = await connect();
-await waitFor("the library to open", () => window.shows(allSounds));
-await window.screenshot(path.join(screenshotFolder, "update-3-updated.png"));
-check("the new version runs", !readFileSync(program).equals(oldProgram));
-check("the new version offers no update", !(await window.shows("Update available")));
-const kept = query(`SELECT count(*) FROM samples JOIN analysis ON sample_id = id
-  WHERE status = 'analyzed' AND analysis_version = '${manifest.analysis_version}'`);
-check("finished tags are kept, and need no second run", kept >= TAGGED);
+  served = installer;
+  await window.click("Update available");
+  await waitFor("the old version to be replaced", () => !existsSync(leftover), 120);
+  // The installer opens the app again when it is done.
+  window = await connect();
+  await waitFor("the library to open", () => window.shows(allSounds));
+  await window.screenshot(path.join(screenshotFolder, "update-3-updated.png"));
+  check("the new version runs", !readFileSync(program).equals(oldProgram));
+  check("the new version offers no update", !(await window.shows("Update available")));
+  const kept = query(`SELECT count(*) FROM samples JOIN analysis ON sample_id = id
+    WHERE status = 'analyzed' AND analysis_version = '${manifest.analysis_version}'`);
+  check("finished tags are kept, and need no second run", kept >= TAGGED);
+} catch (error) {
+  console.log("The backend's log:", readFileSync(path.join(data, "backend.log"), "utf8"));
+  console.log("The window showed:", await window.evaluate("document.body.innerText").catch(String));
+  throw error;
+}
 // The server and the app's window would keep this script running.
 process.exit();

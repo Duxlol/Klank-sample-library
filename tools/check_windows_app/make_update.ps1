@@ -5,7 +5,7 @@
 param([string]$OldApp, [string]$Update, [string]$Address)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
-Set-Location "$PSScriptRoot/../../frontend"
+Push-Location "$PSScriptRoot/../../frontend"
 
 $version = (Get-Content -Raw src-tauri/tauri.conf.json | ConvertFrom-Json).version
 New-Item -ItemType Directory $Update | Out-Null
@@ -21,7 +21,7 @@ $analysis = (Select-String '^ANALYSIS_VERSION = "(.*)"' ../backend/app/analysis/
     platforms = @{
         'windows-x86_64' = @{
             url = "$Address/setup.exe"
-            signature = Get-Content -Raw "$Update/setup.exe.sig"
+            signature = [IO.File]::ReadAllText("$Update/setup.exe.sig")
         }
     }
 } | ConvertTo-Json -Depth 5 | Set-Content "$Update/latest.json"
@@ -32,7 +32,7 @@ $env:TAURI_CONFIG = @{
     plugins = @{
         updater = @{
             endpoints = @("$Address/latest.json")
-            pubkey = Get-Content -Raw "$key.pub"
+            pubkey = [IO.File]::ReadAllText("$key.pub")
             dangerousInsecureTransportProtocol = $true
         }
     }
@@ -40,3 +40,4 @@ $env:TAURI_CONFIG = @{
 cargo build --release --locked --manifest-path src-tauri/Cargo.toml
 Copy-Item -Recurse '../dist/Sample Library' $OldApp
 Copy-Item src-tauri/target/release/sample-library.exe "$OldApp/Sample Library.exe"
+Pop-Location
