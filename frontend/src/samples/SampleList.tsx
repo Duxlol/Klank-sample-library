@@ -37,7 +37,8 @@ interface Props {
   children: ReactNode;
   /** A sound may now count for other filters. */
   onChanged?: () => void;
-  /** Without this, the list is drawn for the small window, which can only play and drag. */
+  onFindSimilar: (sample: Sample) => void;
+  /** Without this, the list is drawn for the small window. */
   editing?: Editing;
 }
 
@@ -47,12 +48,19 @@ interface Editing {
   collections: Collection[];
   /** Loads the collections again. */
   onCollect: () => Promise<void>;
-  onFindSimilar: (sample: Sample) => void;
   /** A missing sound was removed from the library. */
   onRemoved: () => void;
 }
 
-export function SampleList({ filters, projectBpm, analyzed, children, onChanged, editing }: Props) {
+export function SampleList({
+  filters,
+  projectBpm,
+  analyzed,
+  children,
+  onChanged,
+  onFindSimilar,
+  editing,
+}: Props) {
   const { total, notCompared, error, sampleAt, loadRange, replace } = useSamplePages(
     filters,
     analyzed,
@@ -139,7 +147,7 @@ export function SampleList({ filters, projectBpm, analyzed, children, onChanged,
       });
   };
 
-  const findSimilar = (sample: Sample, onFindSimilar: Editing["onFindSimilar"]) => {
+  const findSimilar = (sample: Sample) => {
     setProblem(null);
     // Asked first, so that the list stays when this sound cannot be compared yet.
     fetchSamples(`similar=${String(sample.id)}`, 1, 0, new AbortController().signal)
@@ -236,6 +244,9 @@ export function SampleList({ filters, projectBpm, analyzed, children, onChanged,
           onDrag={() => {
             if (selected !== null) drag(selected);
           }}
+          onFindSimilar={() => {
+            findSimilar(selectedSample);
+          }}
         />
       )}
       {selectedSample && editing && panel === "tags" && (
@@ -276,7 +287,7 @@ export function SampleList({ filters, projectBpm, analyzed, children, onChanged,
               if (selected !== null) drag(selected);
             }}
             onFindSimilar={() => {
-              findSimilar(selectedSample, editing.onFindSimilar);
+              findSimilar(selectedSample);
             }}
             onEdit={() => {
               setPanel(panel === "tags" ? null : "tags");

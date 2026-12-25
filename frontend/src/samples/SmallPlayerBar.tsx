@@ -12,10 +12,11 @@ interface Props {
   projectBpm: number | null;
   player: Player;
   onDrag: () => void;
+  onFindSimilar: () => void;
 }
 
 /** The selected sound, at the bottom of the small window. */
-export function SmallPlayerBar({ sample, projectBpm, player, onDrag }: Props) {
+export function SmallPlayerBar({ sample, projectBpm, player, onDrag, onFindSimilar }: Props) {
   const { stop } = player;
   useEffect(() => {
     // A hidden window would go on playing, out of reach of the keyboard.
@@ -27,9 +28,11 @@ export function SmallPlayerBar({ sample, projectBpm, player, onDrag }: Props) {
     };
   }, [stop]);
 
-  const matches = sample.sample_type === "loop" && sample.bpm && projectBpm !== null;
-  let state = matches ? `Previewing at ${String(projectBpm)} BPM` : "Plays at its own speed";
-  if (player.failed) state = "This sound could not be played.";
+  let state: string | null = null;
+  if (sample.sample_type === "loop" && projectBpm !== null) {
+    state = sample.bpm ? `At ${String(projectBpm)} BPM` : "BPM unknown";
+  }
+  if (player.failed) state = "Could not be played.";
   if (sample.is_missing) state = "The file is missing. The full window can look for it.";
 
   return (
@@ -54,7 +57,19 @@ export function SmallPlayerBar({ sample, projectBpm, player, onDrag }: Props) {
         {!sample.is_missing && <PlayButton sample={sample} player={player} className="size-11" />}
         <div className="min-w-0 flex-1">
           <h2 className="truncate font-semibold">{sample.filename}</h2>
-          <p className={`text-xs ${player.failed ? "text-red-400" : "text-soft"}`}>{state}</p>
+          <div className="mt-0.5 flex items-center gap-2 text-xs">
+            {!sample.is_missing && (
+              <button
+                onClick={onFindSimilar}
+                className="h-6 shrink-0 rounded-md bg-raised px-2 hover:bg-selected"
+              >
+                Find similar
+              </button>
+            )}
+            {state && (
+              <p className={`truncate ${player.failed ? "text-red-400" : "text-soft"}`}>{state}</p>
+            )}
+          </div>
         </div>
         {isTauri() && !sample.is_missing && (
           <div
