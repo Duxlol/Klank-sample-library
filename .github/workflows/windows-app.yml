@@ -73,6 +73,17 @@ jobs:
           Copy-Item -Recurse "dist\Sample Library" $unzipped
           Copy-Item -Recurse "$unzipped\Test Sounds" "$env:RUNNER_TEMP\Installer Sounds"
           node tools/check_windows_app/installer.mjs "dist\installer\Sample Library Setup.exe" $unzipped "$env:RUNNER_TEMP\Installer Sounds" "$env:RUNNER_TEMP\screenshots"
+      - name: Update the app with its own button
+        shell: pwsh
+        env:
+          SAMPLE_LIBRARY_ANALYSIS: "off"
+          PORT: "8765"
+        run: |
+          $old = "$env:RUNNER_TEMP\Old App"
+          $update = "$env:RUNNER_TEMP\Update"
+          Copy-Item -Recurse "dist\Sample Library\Test Sounds" "$env:RUNNER_TEMP\Update Sounds"
+          tools/check_windows_app/make_update.ps1 $old $update "http://127.0.0.1:$env:PORT"
+          node tools/check_windows_app/update.mjs $old $update $env:PORT "$env:RUNNER_TEMP\Update Sounds" "$env:RUNNER_TEMP\screenshots"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sample-library-windows
