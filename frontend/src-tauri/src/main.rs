@@ -3,6 +3,7 @@
 mod backend;
 mod hotkey;
 mod small_window;
+mod updates;
 
 use std::{
     error::Error, fs, os::windows::process::CommandExt, path::Path, process::Command, sync::Mutex,
@@ -16,12 +17,16 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_drag::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(updates::Found::default())
         .invoke_handler(tauri::generate_handler![
             backend_url,
             show_folder,
             hotkey::hotkey,
             hotkey::set_hotkey,
-            small_window::show_small_window
+            small_window::show_small_window,
+            updates::find_update,
+            updates::install_update
         ])
         .setup(set_up)
         .run(tauri::generate_context!())

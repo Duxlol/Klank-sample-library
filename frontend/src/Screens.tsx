@@ -1,5 +1,6 @@
 import { type ReactNode, useState } from "react";
 import { FolderChooser } from "./imports/FolderChooser";
+import { UpdateNotice } from "./UpdateNotice";
 
 function Screen({ children }: { children: ReactNode }) {
   return (
@@ -105,6 +106,10 @@ export function NotOpened({ error, onRetry }: NotOpenedProps) {
         {onRetry ? "If it happens again, restart the app." : "Close the app and start it again."}{" "}
         The error details help to find the cause.
       </p>
+      {/* A newer version may have fixed the cause. */}
+      <div className="w-56">
+        <UpdateNotice />
+      </div>
     </Screen>
   );
 }

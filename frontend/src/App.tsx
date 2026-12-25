@@ -24,6 +24,7 @@ import { SearchBox } from "./samples/SearchBox";
 import { useCounts } from "./samples/useCounts";
 import { useFilters } from "./samples/useFilters";
 import { EmptyLibrary, NotOpened, Opening } from "./Screens";
+import { UpdateNotice } from "./UpdateNotice";
 
 export function App() {
   const folders = useImports();
@@ -108,6 +109,7 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
           }}
         />
         <div className="mt-3 flex min-h-0 flex-col gap-2">
+          <UpdateNotice />
           {isTauri() && <HotkeySetting />}
           <ImportPanel imports={imports} running={running} problem={problem} onRun={run} />
         </div>
