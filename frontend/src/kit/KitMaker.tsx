@@ -13,7 +13,7 @@ import { useBeat } from "./useBeat";
 import type { KitState } from "./useKit";
 
 const USUAL_BPM = 120;
-const BUTTON = "h-9 rounded-lg bg-raised px-3 hover:bg-selected disabled:opacity-50";
+const BUTTON = "h-9 rounded-lg bg-raised px-3 whitespace-nowrap hover:bg-selected disabled:opacity-50";
 
 interface Props {
   kit: KitState;

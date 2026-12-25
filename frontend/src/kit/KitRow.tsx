@@ -53,7 +53,7 @@ export function KitRow({ slot, sample, kept, progress, onPlay, onDrag, onKeep, o
               <p className="truncate font-semibold" title={sample.filepath}>
                 {sample.filename}
               </p>
-              <p className="text-sm text-dim">
+              <p className="truncate text-sm text-dim">
                 {formatDuration(sample.duration_ms)}
                 {sample.key && ` · ${sample.key}`}
               </p>
