@@ -1760,6 +1760,7 @@ test("the small window can show favorites, recently used sounds, one-shots or lo
     fireEvent.click(screen.getByRole("button", { name }));
   };
 
+  pick("Filters");
   pick("Favorites");
   expect(await screen.findByText("2 sounds")).toBeTruthy();
   pick("Loops");
@@ -1889,5 +1890,49 @@ test("the project is shared between the two windows", async () => {
   act(() => {
     window.dispatchEvent(new StorageEvent("storage"));
   });
+  expect(screen.getByRole("button", { name: "Remove 128 BPM" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Filters" }));
   expect(screen.getByLabelText<HTMLInputElement>("Project BPM").value).toBe("128");
+});
+
+test("the small window's folded filters are shown as labels that take them away", async () => {
+  samples = [
+    sample(1, "kick.wav", { sample_type: "one_shot", is_favorite: true }),
+    sample(2, "break.wav", { sample_type: "loop", is_favorite: true }),
+    sample(3, "snare.wav", { sample_type: "one_shot" }),
+  ];
+  localStorage.setItem("project key", "A minor");
+  render(<SmallWindow />);
+  await screen.findByText("3 sounds");
+  const click = (name: string) => {
+    fireEvent.click(screen.getByRole("button", { name }));
+  };
+  const labels = () =>
+    within(screen.getByRole("group", { name: "Filters in use" }))
+      .getAllByRole("button")
+      .map((label) => label.getAttribute("aria-label"));
+  expect(labels()).toEqual(["Remove A minor"]);
+
+  click("Filters");
+  click("Favorites");
+  click("Loops");
+  click("Fits my project");
+  expect(screen.queryByRole("group", { name: "Filters in use" })).toBeNull();
+  click("Filters");
+  expect(screen.queryByLabelText("Project BPM")).toBeNull();
+  expect(labels()).toEqual([
+    "Remove Favorites",
+    "Remove Loops",
+    "Remove A minor",
+    "Remove Fits my project",
+  ]);
+  expect(await screen.findByText("1 sound")).toBeTruthy();
+
+  click("Remove Loops");
+  expect(await screen.findByText("2 sounds")).toBeTruthy();
+  click("Remove Favorites");
+  expect(await screen.findByText("3 sounds")).toBeTruthy();
+  // Without a project, there is nothing that sounds could fit.
+  click("Remove A minor");
+  expect(screen.queryByRole("group", { name: "Filters in use" })).toBeNull();
 });
