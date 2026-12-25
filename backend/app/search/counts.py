@@ -30,6 +30,8 @@ class CategoryCount(OptionCount):
 
 class FilterCounts(BaseModel):
     category: list[CategoryCount]
+    untagged: int
+    """Sounds without a category."""
     sample_type: list[OptionCount]
     key: list[OptionCount]
     license: list[OptionCount]
@@ -37,7 +39,9 @@ class FilterCounts(BaseModel):
 
 def count_options(connection: sqlite3.Connection, filters: Filters) -> FilterCounts:
     """Count each filter's options as if that filter were off, so its other options stay usable."""
-    any_category = filters.model_copy(update={"category": [], "sub_category": []})
+    any_category = filters.model_copy(
+        update={"category": [], "sub_category": [], "untagged": False}
+    )
     any_type = filters.model_copy(update={"sample_type": []})
     any_key = filters.model_copy(update={"key": []})
 
@@ -48,8 +52,10 @@ def count_options(connection: sqlite3.Connection, filters: Filters) -> FilterCou
         if name not in rows:
             rows[name] = _count_combinations(connection, variant)
 
+    categories = rows[any_category.model_dump_json()]
     return FilterCounts(
-        category=_category_counts(rows[any_category.model_dump_json()]),
+        category=_category_counts(categories),
+        untagged=sum(row["count"] for row in categories if row["category"] is None),
         sample_type=_sum_by("sample_type", rows[any_type.model_dump_json()]),
         key=_sum_by("musical_key", rows[any_key.model_dump_json()]),
         license=_license_counts(connection, filters.model_copy(update={"license": []})),

@@ -53,6 +53,7 @@ function sample(id: number, filename: string, changes: Partial<Sample> = {}): Sa
     filepath,
     duration_ms: 500,
     is_missing: false,
+    analysis_status: "analyzed",
     category: null,
     sub_category: null,
     sample_type: "unknown",
@@ -101,6 +102,7 @@ function respond(url: URL, init?: RequestInit): Response {
         (!url.searchParams.has("favorite") || item.is_favorite) &&
         (!url.searchParams.has("recently_used") || used.includes(item.id)) &&
         (!url.searchParams.has("collection") || collected.includes(item.id)) &&
+        (!url.searchParams.has("untagged") || item.category === null) &&
         (parts.length === 0 || parts.includes(item.sub_category ?? "")),
     );
     return Response.json({ total: found.length, items: found.slice(offset, offset + limit) });
@@ -254,7 +256,7 @@ beforeEach(() => {
     downloaded_bytes: null,
     download_size: null,
   };
-  counts = { category: [], sample_type: [], key: [], license: [] };
+  counts = { category: [], untagged: 0, sample_type: [], key: [], license: [] };
   samples = ["kick a.wav", "kick b.wav", "snare.wav"].map((name, index) => sample(index + 1, name));
   play = () => Promise.resolve();
   vi.stubGlobal("__TAURI_INTERNALS__", { invoke: () => Promise.resolve(HOTKEY) });
@@ -597,6 +599,32 @@ test("an unsure kind is marked until the user confirms it", async () => {
     expect(screen.queryByText("Tom?")).toBeNull();
   });
   expect(corrections).toEqual([{ category: "Drums", sub_category: "Tom" }]);
+});
+
+test("a sound without a kind says why, and they can be listed on their own", async () => {
+  counts.untagged = 3;
+  samples = [
+    sample(1, "a.wav", { analysis_status: "pending" }),
+    sample(2, "b.wav"),
+    sample(3, "c.wav", { analysis_status: "failed" }),
+    sample(4, "d.wav", { category: "Vocals", analysis_status: "pending" }),
+  ];
+  render(<App />);
+  expect((await screen.findByText("Waiting")).closest("[role=option]")?.textContent).toContain(
+    "a.wav",
+  );
+  expect(screen.getByText("Unsure")).toBeTruthy();
+  expect(screen.getByText("Unreadable")).toBeTruthy();
+
+  fireEvent.click(await screen.findByRole("button", { name: "Not tagged 3" }));
+  await waitFor(() => {
+    expect(screen.queryByText("d.wav")).toBeNull();
+  });
+  await screen.findByText("a.wav");
+  press("ArrowDown");
+  await screen.findByText("This sound is still waiting to be tagged.");
+  press("ArrowDown");
+  await screen.findByText(/^The tagger was not sure/);
 });
 
 test("dragging a sound in the desktop app drags its original file", async () => {
