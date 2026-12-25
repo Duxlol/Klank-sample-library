@@ -2,19 +2,22 @@ import { isTauri } from "@tauri-apps/api/core";
 import { useEffect, useEffectEvent } from "react";
 import type { Import } from "../api/client";
 import { ImportPanel } from "../imports/ImportPanel";
+import { FlStudioFolderSetting } from "./FlStudioFolderSetting";
 import { HotkeySetting } from "./HotkeySetting";
 import { BUTTON, SettingGroup } from "./Setting";
+import { VersionSetting } from "./VersionSetting";
 
 interface Props {
   imports: Import[];
   running: boolean;
   problem: string | null;
   onRun: (action: () => Promise<Import | null>) => Promise<void>;
+  onUpdateFound: () => void;
   onClose: () => void;
 }
 
 /** Takes the place of the list of sounds in the full window. */
-export function Settings({ imports, running, problem, onRun, onClose }: Props) {
+export function Settings({ imports, running, problem, onRun, onUpdateFound, onClose }: Props) {
   const closeWithEsc = useEffectEvent((event: KeyboardEvent) => {
     if (event.key === "Escape") onClose();
   });
@@ -40,9 +43,15 @@ export function Settings({ imports, running, problem, onRun, onClose }: Props) {
         <ImportPanel imports={imports} running={running} problem={problem} onRun={onRun} />
       </SettingGroup>
       {isTauri() && (
-        <SettingGroup title="FL Studio">
-          <HotkeySetting />
-        </SettingGroup>
+        <>
+          <SettingGroup title="FL Studio">
+            <HotkeySetting />
+            <FlStudioFolderSetting />
+          </SettingGroup>
+          <SettingGroup title="App">
+            <VersionSetting onUpdateFound={onUpdateFound} />
+          </SettingGroup>
+        </>
       )}
     </main>
   );

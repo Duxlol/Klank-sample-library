@@ -1,14 +1,12 @@
 import { invoke } from "@tauri-apps/api/core";
-import { documentDir, join } from "@tauri-apps/api/path";
-import { open } from "@tauri-apps/plugin-dialog";
 import { useEffect, useState } from "react";
 import {
   type Collection,
   type CopyReport,
   copyToFlStudioFolder,
   errorMessage,
-  fetchFlStudioFolder,
 } from "../api/client";
+import { chooseFlStudioFolder, findFlStudioFolder } from "./flStudioFolderChoice";
 
 const BUTTON = "h-9 rounded-lg bg-raised px-3 whitespace-nowrap hover:bg-selected";
 
@@ -27,7 +25,7 @@ export function FlStudioFolder({ collection }: { collection: Collection }) {
   };
 
   useEffect(() => {
-    findFolder()
+    findFlStudioFolder()
       .then(setFolder)
       .catch((reason: unknown) => {
         setError(errorMessage(reason));
@@ -45,7 +43,7 @@ export function FlStudioFolder({ collection }: { collection: Collection }) {
   };
 
   const chooseAnother = async () => {
-    const chosen = await open({ directory: true, title: "Choose a folder for FL Studio" });
+    const chosen = await chooseFlStudioFolder();
     if (chosen === null) return;
     setReport(null);
     setFolder(chosen);
@@ -122,10 +120,6 @@ export function FlStudioFolder({ collection }: { collection: Collection }) {
       )}
     </section>
   );
-}
-
-async function findFolder(): Promise<string> {
-  return (await fetchFlStudioFolder()) ?? (await join(await documentDir(), "Sample Library"));
 }
 
 function describe({ copied, already_there, failed }: CopyReport): string {
