@@ -205,6 +205,56 @@
             "description": "The id of a collection."
           },
           {
+            "name": "recently_used",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only show sounds that were dragged out of the app.",
+              "default": false,
+              "title": "Recently Used"
+            },
+            "description": "Only show sounds that were dragged out of the app."
+          },
+          {
+            "name": "project_bpm",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM.",
+              "title": "Project Bpm"
+            },
+            "description": "Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM."
+          },
+          {
+            "name": "project_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(C|C#|D|D#|E|F|F#|G|G#|A|A#|B) (major|minor)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Leave out sounds in a key that is not closely related to this one.",
+              "title": "Project Key"
+            },
+            "description": "Leave out sounds in a key that is not closely related to this one."
+          },
+          {
             "name": "limit",
             "in": "query",
             "required": false,
@@ -433,6 +483,56 @@
               "title": "Collection"
             },
             "description": "The id of a collection."
+          },
+          {
+            "name": "recently_used",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only show sounds that were dragged out of the app.",
+              "default": false,
+              "title": "Recently Used"
+            },
+            "description": "Only show sounds that were dragged out of the app."
+          },
+          {
+            "name": "project_bpm",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM.",
+              "title": "Project Bpm"
+            },
+            "description": "Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM."
+          },
+          {
+            "name": "project_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(C|C#|D|D#|E|F|F#|G|G#|A|A#|B) (major|minor)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Leave out sounds in a key that is not closely related to this one.",
+              "title": "Project Key"
+            },
+            "description": "Leave out sounds in a key that is not closely related to this one."
           }
         ],
         "responses": {
@@ -640,6 +740,56 @@
               "title": "Collection"
             },
             "description": "The id of a collection."
+          },
+          {
+            "name": "recently_used",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only show sounds that were dragged out of the app.",
+              "default": false,
+              "title": "Recently Used"
+            },
+            "description": "Only show sounds that were dragged out of the app."
+          },
+          {
+            "name": "project_bpm",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM.",
+              "title": "Project Bpm"
+            },
+            "description": "Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM."
+          },
+          {
+            "name": "project_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(C|C#|D|D#|E|F|F#|G|G#|A|A#|B) (major|minor)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Leave out sounds in a key that is not closely related to this one.",
+              "title": "Project Key"
+            },
+            "description": "Leave out sounds in a key that is not closely related to this one."
           }
         ],
         "responses": {
@@ -851,6 +1001,56 @@
               "title": "Collection"
             },
             "description": "The id of a collection."
+          },
+          {
+            "name": "recently_used",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only show sounds that were dragged out of the app.",
+              "default": false,
+              "title": "Recently Used"
+            },
+            "description": "Only show sounds that were dragged out of the app."
+          },
+          {
+            "name": "project_bpm",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM.",
+              "title": "Project Bpm"
+            },
+            "description": "Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM."
+          },
+          {
+            "name": "project_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(C|C#|D|D#|E|F|F#|G|G#|A|A#|B) (major|minor)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Leave out sounds in a key that is not closely related to this one.",
+              "title": "Project Key"
+            },
+            "description": "Leave out sounds in a key that is not closely related to this one."
           },
           {
             "name": "limit",
@@ -1103,6 +1303,56 @@
             "description": "The id of a collection."
           },
           {
+            "name": "recently_used",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only show sounds that were dragged out of the app.",
+              "default": false,
+              "title": "Recently Used"
+            },
+            "description": "Only show sounds that were dragged out of the app."
+          },
+          {
+            "name": "project_bpm",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM.",
+              "title": "Project Bpm"
+            },
+            "description": "Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM."
+          },
+          {
+            "name": "project_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(C|C#|D|D#|E|F|F#|G|G#|A|A#|B) (major|minor)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Leave out sounds in a key that is not closely related to this one.",
+              "title": "Project Key"
+            },
+            "description": "Leave out sounds in a key that is not closely related to this one."
+          },
+          {
             "name": "limit",
             "in": "query",
             "required": false,
@@ -1302,6 +1552,39 @@
       "delete": {
         "summary": "Remove Favorite",
         "operationId": "remove_favorite_api_samples__sample_id__favorite_delete",
+        "parameters": [
+          {
+            "name": "sample_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Sample Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/samples/{sample_id}/drags": {
+      "post": {
+        "summary": "Record Drag",
+        "description": "Remember that the sound was dragged out of the app just now.",
+        "operationId": "record_drag_api_samples__sample_id__drags_post",
         "parameters": [
           {
             "name": "sample_id",
@@ -1803,6 +2086,56 @@
         }
       }
     },
+    "/api/collections/{collection_id}/credits": {
+      "post": {
+        "summary": "Save Collection Credits",
+        "description": "Save who to credit as a text and an Excel file. Replaces older ones only when asked to.",
+        "operationId": "save_collection_credits_api_collections__collection_id__credits_post",
+        "parameters": [
+          {
+            "name": "collection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Collection Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreditsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedCredits"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/analysis": {
       "get": {
         "summary": "Read Status",
@@ -1852,6 +2185,63 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AnalysisStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/fl-studio/folder": {
+      "get": {
+        "summary": "Read Folder",
+        "operationId": "read_folder_api_fl_studio_folder_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopyFolder"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/fl-studio/copies": {
+      "post": {
+        "summary": "Copy To Folder",
+        "description": "Copy a collection's new sounds. Files that were copied before are never changed.",
+        "operationId": "copy_to_folder_api_fl_studio_copies_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CopyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopyReport"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -1995,6 +2385,93 @@
           "name"
         ],
         "title": "CollectionName"
+      },
+      "CopyFailure": {
+        "properties": {
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "error": {
+            "type": "string",
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "filename",
+          "error"
+        ],
+        "title": "CopyFailure"
+      },
+      "CopyFolder": {
+        "properties": {
+          "folder": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Folder"
+          }
+        },
+        "type": "object",
+        "required": [
+          "folder"
+        ],
+        "title": "CopyFolder"
+      },
+      "CopyReport": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "copied": {
+            "type": "integer",
+            "title": "Copied"
+          },
+          "already_there": {
+            "type": "integer",
+            "title": "Already There"
+          },
+          "failed": {
+            "items": {
+              "$ref": "#/components/schemas/CopyFailure"
+            },
+            "type": "array",
+            "title": "Failed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "path",
+          "copied",
+          "already_there",
+          "failed"
+        ],
+        "title": "CopyReport"
+      },
+      "CopyRequest": {
+        "properties": {
+          "collection_id": {
+            "type": "integer",
+            "title": "Collection Id"
+          },
+          "folder": {
+            "type": "string",
+            "title": "Folder"
+          }
+        },
+        "type": "object",
+        "required": [
+          "collection_id",
+          "folder"
+        ],
+        "title": "CopyRequest"
       },
       "Correction": {
         "properties": {
@@ -2146,6 +2623,24 @@
           "license_id"
         ],
         "title": "Credit"
+      },
+      "CreditsRequest": {
+        "properties": {
+          "folder": {
+            "type": "string",
+            "title": "Folder"
+          },
+          "replace": {
+            "type": "boolean",
+            "title": "Replace",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "folder"
+        ],
+        "title": "CreditsRequest"
       },
       "FilterCounts": {
         "properties": {
@@ -2647,6 +3142,29 @@
           "items"
         ],
         "title": "SamplePage"
+      },
+      "SavedCredits": {
+        "properties": {
+          "text_file": {
+            "type": "string",
+            "title": "Text File"
+          },
+          "excel_file": {
+            "type": "string",
+            "title": "Excel File"
+          },
+          "sounds_to_check": {
+            "type": "integer",
+            "title": "Sounds To Check"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text_file",
+          "excel_file",
+          "sounds_to_check"
+        ],
+        "title": "SavedCredits"
       },
       "ValidationError": {
         "properties": {

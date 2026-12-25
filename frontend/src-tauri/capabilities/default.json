@@ -1,5 +1,16 @@
 {
   "identifier": "default",
-  "windows": ["main"],
-  "permissions": ["core:default", "allow-backend-url", "dialog:allow-open", "drag:default"]
+  "windows": ["main", "small"],
+  "permissions": [
+    "core:default",
+    "allow-backend-url",
+    "allow-show-folder",
+    "allow-hotkey",
+    "allow-set-hotkey",
+    "allow-show-small-window",
+    "allow-find-update",
+    "allow-install-update",
+    "dialog:allow-open",
+    "drag:default"
+  ]
 }

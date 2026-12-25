@@ -1,13 +1,15 @@
 import { isTauri } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import { type Credit, fetchCredits, type Sample } from "../api/client";
+import { ClickableWaveform } from "./ClickableWaveform";
 import { kindColor } from "./kinds";
-import { Playhead } from "./Playhead";
+import { PlayButton } from "./PlayButton";
+import { formatDuration } from "./timeScale";
 import type { Player } from "./usePlayer";
-import { Waveform } from "./Waveform";
 
 interface Props {
   sample: Sample;
+  projectBpm: number | null;
   player: Player;
   onDrag: () => void;
   onFindSimilar: () => void;
@@ -23,6 +25,7 @@ const TYPE_NAMES = { one_shot: "One-shot · ", loop: "Loop · ", unknown: "" };
 /** The selected sound, at the bottom of the window. */
 export function PlayerBar({
   sample,
+  projectBpm,
   player,
   onDrag,
   onFindSimilar,
@@ -38,26 +41,15 @@ export function PlayerBar({
       aria-label="Selected sound"
       className="flex shrink-0 items-center gap-4 bg-bar px-5 py-3.5"
     >
-      <button
-        aria-label={player.playing ? "Stop" : "Play"}
-        onClick={() => {
-          if (player.playing) player.stop();
-          else player.play(sample);
-        }}
-        className="grid size-14 shrink-0 place-items-center rounded-full text-window"
-        style={{ backgroundColor: color }}
-      >
-        <svg viewBox="0 0 18 18" className="size-4.5" fill="currentColor" aria-hidden>
-          <path d={player.playing ? "M4 3h3.6v12H4zM10.4 3H14v12h-3.6z" : "M5 2.5v13l11-6.5z"} />
-        </svg>
-      </button>
+      <PlayButton sample={sample} player={player} className="size-14" />
       <div className="min-w-0 flex-2 text-sm text-soft">
         <h2 className="truncate text-xl font-bold text-ink" title={sample.filepath}>
           {sample.filename}
         </h2>
         <p className="truncate">
           {TYPE_NAMES[sample.sample_type]}
-          {formatDuration(sample.duration_ms)} · <span>{license}</span>
+          {formatDuration(sample.duration_ms)} · {previewSpeed(sample, projectBpm)}
+          <span>{license}</span>
         </p>
         {sample.category_unsure && (
           <p>
@@ -81,8 +73,14 @@ export function PlayerBar({
         {player.failed && <p className="text-red-400">This sound could not be played.</p>}
       </div>
       <div className="relative h-14 min-w-0 flex-1 max-[900px]:hidden">
-        <Waveform sampleId={sample.id} color={color} />
-        <Playhead progress={player.progress} />
+        <ClickableWaveform
+          sampleId={sample.id}
+          color={color}
+          progress={player.progress}
+          onPlayFrom={(position) => {
+            player.play(sample, position);
+          }}
+        />
       </div>
       {isTauri() && (
         <div
@@ -99,6 +97,13 @@ export function PlayerBar({
       )}
     </footer>
   );
+}
+
+function previewSpeed({ sample_type, bpm }: Sample, projectBpm: number | null): string {
+  if (sample_type !== "loop" || projectBpm === null) return "";
+  return bpm
+    ? `Previewing at ${String(projectBpm)} BPM · `
+    : "BPM unknown, plays at its own speed · ";
 }
 
 function useLicense(sampleId: number): string {
@@ -119,12 +124,6 @@ function useLicense(sampleId: number): string {
   }, [sampleId]);
 
   return license;
-}
-
-function formatDuration(milliseconds: number): string {
-  if (milliseconds < 60_000) return `${(milliseconds / 1000).toFixed(2)} s`;
-  const seconds = Math.round(milliseconds / 1000);
-  return `${String(Math.floor(seconds / 60))}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
 function describe(credit: Credit): string {

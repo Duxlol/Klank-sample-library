@@ -6,7 +6,7 @@ license = "MIT"
 publish = false
 
 [build-dependencies]
-tauri-build = "2"
+tauri-build = { version = "2", features = [] }
 
 [dependencies]
 # custom-protocol puts the built frontend inside the program.
@@ -15,3 +15,8 @@ tauri-plugin-dialog = "2"
 # The version tested with FL Studio in Task 0.1.
 tauri-plugin-drag = "=2.2.0"
 tauri-plugin-global-shortcut = "2"
+# Uses Windows' own encryption instead of bringing another one along.
+tauri-plugin-updater = { version = "2.14", default-features = false, features = ["native-tls", "system-proxy"] }
+serde = { version = "1", features = ["derive"] }
+# Tauri needs it to read the settings of the updater.
+serde_json = "1"

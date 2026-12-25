@@ -6,12 +6,24 @@ export type Correction = Partial<components["schemas"]["Correction"]>;
 export type SamplePage = components["schemas"]["SamplePage"] &
   Partial<components["schemas"]["RankedPage"]>;
 export type Collection = components["schemas"]["Collection"];
+export type CopyReport = components["schemas"]["CopyReport"];
 export type Credit = components["schemas"]["Credit"];
+export type SavedCredits = components["schemas"]["SavedCredits"];
 export type Import = components["schemas"]["Import"];
 export type ImportFailure = components["schemas"]["ImportFailure"];
 export type OptionCount = components["schemas"]["OptionCount"];
 export type FilterCounts = components["schemas"]["FilterCounts"];
 export type AnalysisStatus = components["schemas"]["AnalysisStatus"];
+
+/** The backend refused a request. The message is meant for the person. */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
 
 // Empty in the browser, where the page and the API share one address.
 let backendUrl = "";
@@ -62,6 +74,11 @@ export async function setFavorite(sampleId: number, favorite: boolean) {
   });
 }
 
+/** Remembers that the sound was dragged out of the app just now. */
+export async function recordDrag(sampleId: number) {
+  await request(`/api/samples/${String(sampleId)}/drags`, { method: "POST" });
+}
+
 export function fetchCollections() {
   return fetchJson<Collection[]>("/api/collections");
 }
@@ -89,6 +106,14 @@ export async function deleteCollection(collectionId: number) {
 export async function setInCollection(collectionId: number, sampleId: number, inside: boolean) {
   await request(`/api/collections/${String(collectionId)}/samples/${String(sampleId)}`, {
     method: inside ? "PUT" : "DELETE",
+  });
+}
+
+export function saveCredits(collectionId: number, folder: string, replace: boolean) {
+  return fetchJson<SavedCredits>(`/api/collections/${String(collectionId)}/credits`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ folder, replace }),
   });
 }
 
@@ -141,6 +166,20 @@ export function resumeAnalysis() {
   return fetchJson<AnalysisStatus>("/api/analysis/resume", { method: "POST" });
 }
 
+/** The folder that collections were copied to last. */
+export async function fetchFlStudioFolder(): Promise<string | null> {
+  const { folder } = await fetchJson<{ folder: string | null }>("/api/fl-studio/folder");
+  return folder;
+}
+
+export function copyToFlStudioFolder(collectionId: number, folder: string) {
+  return fetchJson<CopyReport>("/api/fl-studio/copies", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ collection_id: collectionId, folder }),
+  });
+}
+
 export function errorMessage(error: unknown): string {
   // fetch reports an unreachable server as a TypeError with a different text in each browser.
   if (error instanceof TypeError) return "The backend is not running.";
@@ -154,7 +193,7 @@ async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
 
 async function request(path: string, init?: RequestInit): Promise<Response> {
   const response = await fetch(backendUrl + path, init);
-  if (!response.ok) throw new Error(await problem(response));
+  if (!response.ok) throw new ApiError(response.status, await problem(response));
   return response;
 }
 

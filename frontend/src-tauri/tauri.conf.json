@@ -9,5 +9,14 @@
     "security": {
       "csp": "default-src 'self'; connect-src http://127.0.0.1:* ipc: http://ipc.localhost; media-src http://127.0.0.1:*"
     }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://github.com/Duxlol/sample-library/releases/latest/download/latest.json"
+      ],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEMxQzUwNzkyRjk0MzM4NjgKUldSb09FUDVrZ2ZGd1VSVUdIaVVkL2czWk1WTy96WFZ2MGcvK0Fab3NJMVhhc1YwNUxNOXFPenEK",
+      "requireSignedVersion": true
+    }
   }
 }

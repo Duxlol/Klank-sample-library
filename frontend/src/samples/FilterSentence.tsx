@@ -88,7 +88,7 @@ interface ChoiceProps {
   children: ReactNode;
 }
 
-function Choice({ label, value, onPick, children }: ChoiceProps) {
+export function Choice({ label, value, onPick, children }: ChoiceProps) {
   const usedMouse = useRef(false);
   return (
     <select
@@ -118,7 +118,7 @@ interface TempoProps {
   onType: (value: string) => void;
 }
 
-function Tempo({ label, value, onType }: TempoProps) {
+export function Tempo({ label, value, onType }: TempoProps) {
   return (
     <input
       aria-label={label}

@@ -161,6 +161,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/samples/{sample_id}/drags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Drag
+         * @description Remember that the sound was dragged out of the app just now.
+         */
+        post: operations["record_drag_api_samples__sample_id__drags_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/samples/{sample_id}/audio": {
         parameters: {
             query?: never;
@@ -336,6 +356,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/collections/{collection_id}/credits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save Collection Credits
+         * @description Save who to credit as a text and an Excel file. Replaces older ones only when asked to.
+         */
+        post: operations["save_collection_credits_api_collections__collection_id__credits_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/analysis": {
         parameters: {
             query?: never;
@@ -393,6 +433,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/fl-studio/folder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Folder */
+        get: operations["read_folder_api_fl_studio_folder_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/fl-studio/copies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Copy To Folder
+         * @description Copy a collection's new sounds. Files that were copied before are never changed.
+         */
+        post: operations["copy_to_folder_api_fl_studio_copies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -439,6 +516,36 @@ export interface components {
         CollectionName: {
             /** Name */
             name: string;
+        };
+        /** CopyFailure */
+        CopyFailure: {
+            /** Filename */
+            filename: string;
+            /** Error */
+            error: string;
+        };
+        /** CopyFolder */
+        CopyFolder: {
+            /** Folder */
+            folder: string | null;
+        };
+        /** CopyReport */
+        CopyReport: {
+            /** Path */
+            path: string;
+            /** Copied */
+            copied: number;
+            /** Already There */
+            already_there: number;
+            /** Failed */
+            failed: components["schemas"]["CopyFailure"][];
+        };
+        /** CopyRequest */
+        CopyRequest: {
+            /** Collection Id */
+            collection_id: number;
+            /** Folder */
+            folder: string;
         };
         /**
          * Correction
@@ -489,6 +596,16 @@ export interface components {
             source_url: string | null;
             /** License Id */
             license_id: string;
+        };
+        /** CreditsRequest */
+        CreditsRequest: {
+            /** Folder */
+            folder: string;
+            /**
+             * Replace
+             * @default false
+             */
+            replace: boolean;
         };
         /** FilterCounts */
         FilterCounts: {
@@ -649,6 +766,15 @@ export interface components {
             /** Items */
             items: components["schemas"]["Sample"][];
         };
+        /** SavedCredits */
+        SavedCredits: {
+            /** Text File */
+            text_file: string;
+            /** Excel File */
+            excel_file: string;
+            /** Sounds To Check */
+            sounds_to_check: number;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -712,6 +838,12 @@ export interface operations {
                 missing?: boolean;
                 /** @description The id of a collection. */
                 collection?: number | null;
+                /** @description Only show sounds that were dragged out of the app. */
+                recently_used?: boolean;
+                /** @description Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM. */
+                project_bpm?: number | null;
+                /** @description Leave out sounds in a key that is not closely related to this one. */
+                project_key?: string | null;
                 limit?: number;
                 offset?: number;
             };
@@ -762,6 +894,12 @@ export interface operations {
                 missing?: boolean;
                 /** @description The id of a collection. */
                 collection?: number | null;
+                /** @description Only show sounds that were dragged out of the app. */
+                recently_used?: boolean;
+                /** @description Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM. */
+                project_bpm?: number | null;
+                /** @description Leave out sounds in a key that is not closely related to this one. */
+                project_key?: string | null;
             };
             header?: never;
             path?: never;
@@ -810,6 +948,12 @@ export interface operations {
                 missing?: boolean;
                 /** @description The id of a collection. */
                 collection?: number | null;
+                /** @description Only show sounds that were dragged out of the app. */
+                recently_used?: boolean;
+                /** @description Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM. */
+                project_bpm?: number | null;
+                /** @description Leave out sounds in a key that is not closely related to this one. */
+                project_key?: string | null;
             };
             header?: never;
             path?: never;
@@ -858,6 +1002,12 @@ export interface operations {
                 missing?: boolean;
                 /** @description The id of a collection. */
                 collection?: number | null;
+                /** @description Only show sounds that were dragged out of the app. */
+                recently_used?: boolean;
+                /** @description Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM. */
+                project_bpm?: number | null;
+                /** @description Leave out sounds in a key that is not closely related to this one. */
+                project_key?: string | null;
                 limit?: number;
                 offset?: number;
                 description: string;
@@ -909,6 +1059,12 @@ export interface operations {
                 missing?: boolean;
                 /** @description The id of a collection. */
                 collection?: number | null;
+                /** @description Only show sounds that were dragged out of the app. */
+                recently_used?: boolean;
+                /** @description Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM. */
+                project_bpm?: number | null;
+                /** @description Leave out sounds in a key that is not closely related to this one. */
+                project_key?: string | null;
                 limit?: number;
                 offset?: number;
             };
@@ -1065,6 +1221,35 @@ export interface operations {
         };
     };
     remove_favorite_api_samples__sample_id__favorite_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sample_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_drag_api_samples__sample_id__drags_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -1476,6 +1661,41 @@ export interface operations {
             };
         };
     };
+    save_collection_credits_api_collections__collection_id__credits_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collection_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreditsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedCredits"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     read_status_api_analysis_get: {
         parameters: {
             query?: never;
@@ -1532,6 +1752,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnalysisStatus"];
+                };
+            };
+        };
+    };
+    read_folder_api_fl_studio_folder_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CopyFolder"];
+                };
+            };
+        };
+    };
+    copy_to_folder_api_fl_studio_copies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CopyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CopyReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

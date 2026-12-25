@@ -1,0 +1,21 @@
+{
+  "mainBinaryName": "Sample Library",
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/icon.ico"],
+    "publisher": "Sample Library",
+    "resources": {
+      "../../dist/Sample Library/backend": "backend",
+      "../../dist/Sample Library/Test Sounds": "Test Sounds",
+      "../../dist/Sample Library/Licenses.txt": "Licenses.txt"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "installerHooks": "installer-hooks.nsh"
+      }
+    }
+  }
+}

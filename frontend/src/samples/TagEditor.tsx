@@ -7,6 +7,7 @@ import {
   type OptionCount,
   type SampleDetails,
 } from "../api/client";
+import { KEYS } from "./keys";
 import { KINDS } from "./kinds";
 
 interface Props {
@@ -58,7 +59,6 @@ export function TagEditor({ sampleId, tags, onSaved, onClose }: Props) {
   );
 }
 
-const ROOTS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 const FIELD = "h-9 rounded-lg bg-sidebar px-2.5 text-white";
 const BUTTON = "h-9 rounded-lg px-3 hover:bg-selected";
 const ON_OR_OFF = (on: boolean) => (on ? "bg-ink text-window hover:bg-ink" : "bg-raised");
@@ -202,7 +202,7 @@ function Form({ details, suggestions, onSave, onClose }: FormProps) {
             className={FIELD}
           >
             <option value="">Unknown</option>
-            {ROOTS.flatMap((root) => [`${root} major`, `${root} minor`]).map((name) => (
+            {KEYS.map((name) => (
               <option key={name}>{name}</option>
             ))}
           </select>

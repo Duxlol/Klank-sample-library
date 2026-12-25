@@ -176,6 +176,14 @@ def remove_favorite(sample_id: int, database: Database) -> None:
         database.execute("DELETE FROM favorites WHERE sample_id = ?", (sample_id,))
 
 
+@router.post("/{sample_id}/drags", status_code=204)
+def record_drag(sample_id: int, database: Database) -> None:
+    """Remember that the sound was dragged out of the app just now."""
+    _details_or_404(database, sample_id)
+    with database:
+        database.execute("INSERT INTO drags (sample_id) VALUES (?)", (sample_id,))
+
+
 @router.get("/{sample_id}/audio", response_class=FileResponse)
 def read_audio(sample_id: int, database: Database) -> FileResponse:
     """The sound as the window can play it. Supports byte ranges."""
@@ -228,11 +236,10 @@ def _ranked_page(
     ranking = vectors.rank(database, target, filters)
     ranked = [sample_id for sample_id in ranking.sample_ids if sample_id != leave_out]
     page = ranked[query.offset : query.offset + query.limit]
-    rows = {row["id"]: row for row in read_samples(database, page)}
     return RankedPage(
         total=len(ranked),
         not_analyzed=ranking.not_analyzed,
-        items=[Sample.model_validate(dict(rows[sample_id])) for sample_id in page],
+        items=[Sample.model_validate(dict(row)) for row in read_samples(database, page)],
     )
 
 

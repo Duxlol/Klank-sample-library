@@ -17,16 +17,28 @@ The [master plan](open_source_sample_library_master_plan.md) has the full design
 
 You don't need any developer tools.
 
-1. Open the latest successful run of [Windows app](../../actions/workflows/windows-app.yml) while signed in to GitHub, and download `sample-library-windows`.
-2. Unzip it and open `Sample Library.exe`. The app itself is not signed yet, so Windows may show a warning for an unknown publisher.
+Finished versions will be on the [releases page](../../releases). To try the newest build before that, open the latest successful run of [Windows app](../../actions/workflows/windows-app.yml) while signed in to GitHub, and download one of these:
 
-While the app is open, Ctrl+Shift+Space brings it in front of FL Studio, and pressing it again hides it.
+- **`sample-library-installer`** has `Sample Library Setup.exe`. It adds the app to the Start menu and needs no administrator. When a newer version is on the releases page, the app shows **Update available**, and one click installs it. To update by hand, run a newer installer.
+- **`sample-library-windows`** is the app without an installer. Unzip it and open `Sample Library.exe`.
 
-The app keeps its database and temporary files in a `data` folder next to the program. It also has a `Test Sounds` folder to try. Delete the unzipped folder to remove everything. Your sounds stay where they are.
+Neither is signed, so Windows may show a warning for an unknown publisher.
+
+While the app is open, Ctrl+Shift+Space opens a small window that stays on top of FL Studio, and pressing it again hides it. Click the hotkey on the left of the full window to choose other keys. Esc stops the sound that is playing in either window, and hiding the small window stops its sound too.
+
+The app keeps its database and temporary files in a `data` folder next to the program. It also has a `Test Sounds` folder to try.
+
+### Move from the unzipped app to the installed one
+
+Close the app, run the installer, and choose the folder that has your `Sample Library.exe` and `data`. The app is updated there and your library stays, so nothing is tagged again. To have the app somewhere else, move that whole folder before you run the installer.
+
+### Remove the app
+
+Uninstall it in Windows' settings. Your library's database stays unless you tick **Delete the application data**. If you only unzipped the app, delete its folder. Your sounds and your FL Studio folder stay where they are.
 
 ### Backups
 
-Before an update changes the database, the app saves a copy of it in the `data` folder as `library.backup.db`. Each new copy replaces the last.
+Tags are saved while the app works, so you can update in the middle of tagging, and it continues afterwards. Before an update changes the database, the app saves a copy of it in the `data` folder as `library.backup.db`. Each new copy replaces the last.
 
 ## Run it from source
 
@@ -45,9 +57,13 @@ just setup
 just dev
 ```
 
-Open http://127.0.0.1:5173. Paste the path of a folder to import it, then browse with Up and Down, and press Space to replay. Ctrl+F goes to the search box, Tab to the filters, and Esc back to the sounds. `just setup` also downloads Python if you don't have the right version.
+Open http://127.0.0.1:5173. Paste the path of a folder to import it, then browse with Up and Down, and press Space to replay. Click in a waveform to play from there. Ctrl+F goes to the search box, Tab to the filters, and Esc back to the sounds. `just setup` also downloads Python if you don't have the right version.
 
 `just package` builds the Windows app. It also needs [Rust](https://www.rust-lang.org/tools/install).
+
+To prepare a release, raise the version in `frontend/src-tauri/tauri.conf.json`, get that into `main`, and run the [Release](../../actions/workflows/release.yml) workflow. It makes a draft that only you can see. Nothing is public until you open it on the releases page and press **Publish release**.
+
+The workflow signs the installer with the secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` in the GitHub environment `release`. Limit that environment to `main`, with yourself as required reviewer, and keep the secrets nowhere else on GitHub. Keep a copy of both elsewhere, because GitHub never shows them again. The public key that belongs to it is in `tauri.conf.json`, and the app accepts no other.
 
 Run `just check` before opening a pull request. `just` on its own lists every command.
 
@@ -65,3 +81,5 @@ Run `just check` before opening a pull request. `just` on its own lists every co
 ## License
 
 The code is under the [MIT License](LICENSE). It does not cover sounds you import or download, which keep their own licenses.
+
+`Licenses.txt` in the Windows app has the licenses of the free software it contains. The app also contains Microsoft's Visual C++ files, unchanged and under [Microsoft's terms](https://learn.microsoft.com/visualstudio/releases/2026/redistribution).

@@ -1,0 +1,23 @@
+# Dragging sounds into FL Studio
+
+Every drag hands over the original file from its own folder, never a temporary copy, so a saved project can find it again.
+
+## Checked automatically
+
+Each build of the Windows app drags sounds out with real mouse input and compares the path that lands on a plain Windows drop target. FL Studio is not on that machine.
+
+| Case | Result |
+|---|---|
+| WAV, FLAC, MP3, OGG and AIFF | Original path lands |
+| Names with accents, Cyrillic and Japanese | Original path lands |
+| Path of 259 characters | Original path lands |
+| Path over 259 characters | Not imported, and the import says why |
+| Esc during a drag, then a new drag | Cancelled, and the next one works |
+
+259 characters is the limit in Windows unless a setting allows more, and many programs keep to it either way.
+
+The open report of rare Windows drags that never end (https://github.com/crabnebula-dev/drag-rs/issues/94) was about version 2.1.1 of the drag plugin. The app uses 2.2.0. No drag has hung in these checks, but they are too few to rule out something rare.
+
+## Tested in FL Studio 2026.2
+
+Task 0.1 dropped a WAV on the channel rack, the playlist and a sampler channel, and reopened a saved project. FLAC, MP3, long paths and names in other alphabets have not been tried yet. They are part of the test at the end of Phase 6.
