@@ -6,6 +6,7 @@ import { AnalysisBar } from "./analysis/AnalysisBar";
 import { useAnalysis } from "./analysis/useAnalysis";
 import { CollectionBar } from "./collections/CollectionBar";
 import { useCollections } from "./collections/useCollections";
+import { FolderBar } from "./folders/FolderBar";
 import { startChosen } from "./imports/ImportPanel";
 import { ImportProgress } from "./imports/ImportProgress";
 import { useFolderDrop } from "./imports/useFolderDrop";
@@ -177,10 +178,20 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
               view={place.view}
               onPick={(view) => {
                 if (view === "collections") pickCollection(collected.collections?.[0]?.id ?? null);
+                else if (view === "folders") change({ place: { view, path: null } });
                 else change({ place: { view } });
               }}
             />
           </div>
+          {place.view === "folders" && (
+            <FolderBar
+              path={place.path}
+              onPick={(path) => {
+                change({ place: { view: "folders", path } });
+              }}
+              version={`${libraryVersion}/${found}`}
+            />
+          )}
           {place.view === "collections" && collected.collections && (
             <CollectionBar
               collections={collected.collections}
@@ -266,6 +277,9 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
               onCollect: async () => {
                 await collected.refresh();
                 setChanges((count) => count + 1);
+              },
+              onShowFolder: (path) => {
+                setFilters({ ...NO_FILTERS, place: { view: "folders", path } });
               },
               onRemoved: () => {
                 setRemoved((count) => count + 1);

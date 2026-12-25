@@ -39,6 +39,7 @@ let collections: Collection[];
 let collected: number[];
 let flFolder: string | null;
 let used: number[];
+let packs: string[];
 let imports: Import[];
 let analysis: AnalysisStatus;
 let counts: FilterCounts;
@@ -100,6 +101,7 @@ function respond(url: URL, init?: RequestInit): Response {
           (item.bpm ?? 0) >= Number(url.searchParams.get("bpm_min"))) &&
         (!url.searchParams.has("sample_type") ||
           url.searchParams.get("sample_type") === item.sample_type) &&
+        item.filepath.startsWith(url.searchParams.get("folder") ?? "") &&
         (!url.searchParams.has("missing") || item.is_missing) &&
         (!url.searchParams.has("favorite") || item.is_favorite) &&
         (!url.searchParams.has("recently_used") || used.includes(item.id)) &&
@@ -224,6 +226,15 @@ function respond(url: URL, init?: RequestInit): Response {
   if (path.endsWith("/failures")) {
     return Response.json([{ filepath: "D:\\Pack\\broken.wav", error: "Not audio" }]);
   }
+  if (path === "/api/folders") {
+    const picked = url.searchParams.get("path");
+    const names = picked === "D:\\Pack\\Drums" ? ["Kicks", "Snares"] : packs;
+    const base = picked ?? "D:\\Pack";
+    return Response.json({
+      parents: picked ? [{ path: picked, name: picked.split("\\").at(-1) }] : [],
+      folders: names.map((name) => ({ path: `${base}\\${name}`, name, count: 2 })),
+    });
+  }
   if (path === "/api/imports" && init?.method === "POST") {
     const body = JSON.parse(init.body as string) as { folder: string };
     if (body.folder === "D:\\Nowhere") {
@@ -249,6 +260,7 @@ beforeEach(() => {
   collected = [];
   flFolder = null;
   used = [];
+  packs = ["Bass", "Drums"];
   analysis = {
     state: "idle",
     error: null,
@@ -2000,5 +2012,63 @@ describe("the order of the list", () => {
     await screen.findByText("snare.wav");
 
     expect(orders()).toEqual([null, "newest", null]);
+  });
+});
+
+describe("folders", () => {
+  beforeEach(() => {
+    samples = [
+      sample(1, "sub.wav", { filepath: "D:\\Pack\\Bass\\sub.wav" }),
+      sample(2, "boom.wav", { filepath: "D:\\Pack\\Drums\\Kicks\\boom.wav" }),
+      sample(3, "crack.wav", { filepath: "D:\\Pack\\Drums\\Snares\\crack.wav" }),
+    ];
+  });
+  const click = async (name: string) => {
+    fireEvent.click(await screen.findByRole("button", { name }));
+  };
+
+  test("show only the sounds in them, step by step", async () => {
+    render(<App />);
+    await screen.findByText("3 sounds");
+
+    await click("Folders");
+    await click("Drums 2");
+    expect(await screen.findByText("2 sounds")).toBeTruthy();
+    // The numbers beside the kinds follow the folder.
+    expect(requests).toContain("/api/samples/counts?folder=D%3A%5CPack%5CDrums");
+    await click("Kicks 2");
+    expect(await screen.findByText("1 sound")).toBeTruthy();
+    expect(screen.getByText("boom.wav")).toBeTruthy();
+
+    await click("All folders");
+    expect(await screen.findByText("3 sounds")).toBeTruthy();
+  });
+
+  test("lead from a sound to the ones beside it", async () => {
+    render(<App />);
+    await screen.findByText("3 sounds");
+    fireEvent.change(screen.getByLabelText("Search"), { target: { value: "crack" } });
+    await screen.findByText("1 sound");
+    press("ArrowDown");
+
+    await click("Show the folder Snares");
+
+    await waitFor(() => {
+      expect(requests.at(-1)).toContain("Snares");
+    });
+    expect(screen.getByLabelText<HTMLInputElement>("Search").value).toBe("");
+    expect(screen.getByText("Snares", { selector: "[aria-current]" })).toBeTruthy();
+  });
+
+  test("can be found by name when there are many", async () => {
+    packs = Array.from({ length: 40 }, (_, index) => `Pack ${String(index)}`);
+    render(<App />);
+    await click("Folders");
+
+    fireEvent.change(await screen.findByLabelText("Find a folder"), { target: { value: "K 39" } });
+    expect(screen.queryByRole("button", { name: "Pack 3 2" })).toBeNull();
+    await click("Pack 39 2");
+
+    expect(await screen.findByText("This folder has no sounds.")).toBeTruthy();
   });
 });

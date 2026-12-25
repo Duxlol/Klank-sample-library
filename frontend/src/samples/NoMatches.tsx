@@ -17,6 +17,7 @@ const EMPTY = {
   all: null,
   missing: null,
   favorites: "No favorites yet. Click the heart next to a sound to keep it here.",
+  folders: "This folder has no sounds.",
   recent: "Nothing used yet. Drag a sound into your project, and it shows up here.",
   collections: "Nothing here yet. Select a sound and press Collect to add it.",
 };

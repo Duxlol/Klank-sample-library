@@ -8,6 +8,8 @@ export type Place =
   | { view: "missing" }
   /** Sounds that were dragged out of the app, the latest first. */
   | { view: "recent" }
+  /** The path is null for all folders. */
+  | { view: "folders"; path: string | null }
   // Without a collection to show, the id is null.
   | { view: "collections"; id: number | null };
 
@@ -66,6 +68,7 @@ export function toQuery(filters: Filters): string {
   if (place.view === "favorites") query.set("favorite", "true");
   if (place.view === "recent") query.set("recently_used", "true");
   if (place.view === "missing") query.set("missing", "true");
+  if (place.view === "folders" && place.path !== null) query.set("folder", place.path);
   if (place.view === "collections" && place.id !== null) {
     query.set("collection", String(place.id));
   }

@@ -18,6 +18,7 @@ import {
   setFavorite,
 } from "../api/client";
 import { CollectMenu } from "../collections/CollectMenu";
+import { folderOf } from "../folders/paths";
 import { MissingSound } from "../missing/MissingSound";
 import { dragFile } from "./dragFile";
 import { KindMenu, type KindOfSample } from "./KindMenu";
@@ -56,6 +57,8 @@ interface Editing {
   collections: Collection[];
   /** Loads the collections again. */
   onCollect: () => Promise<void>;
+  /** Shows the sounds in this folder. */
+  onShowFolder: (path: string) => void;
   /** A missing sound was removed from the library. */
   onRemoved: () => void;
 }
@@ -343,6 +346,10 @@ export function SampleList({
             }}
             onFindSimilar={() => {
               findSimilar(selectedSample);
+            }}
+            folder={folderOf(selectedSample.filepath)}
+            onShowFolder={() => {
+              editing.onShowFolder(folderOf(selectedSample.filepath));
             }}
             onEdit={() => {
               setPanel(panel === "tags" ? null : "tags");

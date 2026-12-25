@@ -217,6 +217,24 @@
             "description": "The id of a collection."
           },
           {
+            "name": "folder",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only show sounds in this folder or in its own folders.",
+              "title": "Folder"
+            },
+            "description": "Only show sounds in this folder or in its own folders."
+          },
+          {
             "name": "recently_used",
             "in": "query",
             "required": false,
@@ -546,6 +564,24 @@
             "description": "The id of a collection."
           },
           {
+            "name": "folder",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only show sounds in this folder or in its own folders.",
+              "title": "Folder"
+            },
+            "description": "Only show sounds in this folder or in its own folders."
+          },
+          {
             "name": "recently_used",
             "in": "query",
             "required": false,
@@ -813,6 +849,24 @@
               "title": "Collection"
             },
             "description": "The id of a collection."
+          },
+          {
+            "name": "folder",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only show sounds in this folder or in its own folders.",
+              "title": "Folder"
+            },
+            "description": "Only show sounds in this folder or in its own folders."
           },
           {
             "name": "recently_used",
@@ -1086,6 +1140,24 @@
               "title": "Collection"
             },
             "description": "The id of a collection."
+          },
+          {
+            "name": "folder",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only show sounds in this folder or in its own folders.",
+              "title": "Folder"
+            },
+            "description": "Only show sounds in this folder or in its own folders."
           },
           {
             "name": "recently_used",
@@ -1398,6 +1470,24 @@
               "title": "Collection"
             },
             "description": "The id of a collection."
+          },
+          {
+            "name": "folder",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only show sounds in this folder or in its own folders.",
+              "title": "Folder"
+            },
+            "description": "Only show sounds in this folder or in its own folders."
           },
           {
             "name": "recently_used",
@@ -1806,6 +1896,53 @@
                     "$ref": "#/components/schemas/Credit"
                   },
                   "title": "Response List Credits Api Samples  Sample Id  Credits Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/folders": {
+      "get": {
+        "summary": "Read Folder",
+        "description": "List the folders to choose from, by what the library knows. Does not read the disk.",
+        "operationId": "read_folder_api_folders_get",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Path"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FolderPage"
                 }
               }
             }
@@ -2783,6 +2920,71 @@
           "license"
         ],
         "title": "FilterCounts"
+      },
+      "Folder": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "path",
+          "name"
+        ],
+        "title": "Folder"
+      },
+      "FolderCount": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "path",
+          "name",
+          "count"
+        ],
+        "title": "FolderCount"
+      },
+      "FolderPage": {
+        "properties": {
+          "parents": {
+            "items": {
+              "$ref": "#/components/schemas/Folder"
+            },
+            "type": "array",
+            "title": "Parents"
+          },
+          "folders": {
+            "items": {
+              "$ref": "#/components/schemas/FolderCount"
+            },
+            "type": "array",
+            "title": "Folders"
+          }
+        },
+        "type": "object",
+        "required": [
+          "parents",
+          "folders"
+        ],
+        "title": "FolderPage"
       },
       "HTTPValidationError": {
         "properties": {

@@ -39,7 +39,8 @@ def search_samples(
     condition, values = matching(filters)
     # Walking the name index saves sorting, but looking up each sound's analysis in that order is
     # slower than sorting the matches.
-    by_name = sort is None and not filters.recently_used
+    # The same goes for looking up each sound's folder.
+    by_name = sort is None and not filters.recently_used and filters.folder is None
     source = SOUNDS_BY_NAME if by_name and not needs_analysis(filters) else SOUNDS
     order = "filename COLLATE NOCASE, samples.id"
     if sort == "newest":

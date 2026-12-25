@@ -241,6 +241,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/folders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Folder
+         * @description List the folders to choose from, by what the library knows. Does not read the disk.
+         */
+        get: operations["read_folder_api_folders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/imports": {
         parameters: {
             query?: never;
@@ -620,6 +640,29 @@ export interface components {
             /** License */
             license: components["schemas"]["OptionCount"][];
         };
+        /** Folder */
+        Folder: {
+            /** Path */
+            path: string;
+            /** Name */
+            name: string;
+        };
+        /** FolderCount */
+        FolderCount: {
+            /** Path */
+            path: string;
+            /** Name */
+            name: string;
+            /** Count */
+            count: number;
+        };
+        /** FolderPage */
+        FolderPage: {
+            /** Parents */
+            parents: components["schemas"]["Folder"][];
+            /** Folders */
+            folders: components["schemas"]["FolderCount"][];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -852,6 +895,8 @@ export interface operations {
                 missing?: boolean;
                 /** @description The id of a collection. */
                 collection?: number | null;
+                /** @description Only show sounds in this folder or in its own folders. */
+                folder?: string | null;
                 /** @description Only show sounds that were dragged out of the app. */
                 recently_used?: boolean;
                 /** @description Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM. */
@@ -914,6 +959,8 @@ export interface operations {
                 missing?: boolean;
                 /** @description The id of a collection. */
                 collection?: number | null;
+                /** @description Only show sounds in this folder or in its own folders. */
+                folder?: string | null;
                 /** @description Only show sounds that were dragged out of the app. */
                 recently_used?: boolean;
                 /** @description Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM. */
@@ -970,6 +1017,8 @@ export interface operations {
                 missing?: boolean;
                 /** @description The id of a collection. */
                 collection?: number | null;
+                /** @description Only show sounds in this folder or in its own folders. */
+                folder?: string | null;
                 /** @description Only show sounds that were dragged out of the app. */
                 recently_used?: boolean;
                 /** @description Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM. */
@@ -1026,6 +1075,8 @@ export interface operations {
                 missing?: boolean;
                 /** @description The id of a collection. */
                 collection?: number | null;
+                /** @description Only show sounds in this folder or in its own folders. */
+                folder?: string | null;
                 /** @description Only show sounds that were dragged out of the app. */
                 recently_used?: boolean;
                 /** @description Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM. */
@@ -1085,6 +1136,8 @@ export interface operations {
                 missing?: boolean;
                 /** @description The id of a collection. */
                 collection?: number | null;
+                /** @description Only show sounds in this folder or in its own folders. */
+                folder?: string | null;
                 /** @description Only show sounds that were dragged out of the app. */
                 recently_used?: boolean;
                 /** @description Leave out loops that need much stretching to play at this BPM, or at half or double speed, and loops without a BPM. */
@@ -1382,6 +1435,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Credit"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_folder_api_folders_get: {
+        parameters: {
+            query?: {
+                path?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FolderPage"];
                 };
             };
             /** @description Validation Error */

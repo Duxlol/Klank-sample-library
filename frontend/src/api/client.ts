@@ -10,6 +10,7 @@ export type CopyReport = components["schemas"]["CopyReport"];
 export type Credit = components["schemas"]["Credit"];
 export type SavedCredits = components["schemas"]["SavedCredits"];
 export type Import = components["schemas"]["Import"];
+export type FolderPage = components["schemas"]["FolderPage"];
 export type ImportFailure = components["schemas"]["ImportFailure"];
 export type OptionCount = components["schemas"]["OptionCount"];
 export type FilterCounts = components["schemas"]["FilterCounts"];
@@ -132,6 +133,12 @@ export async function fetchWaveform(sampleId: number): Promise<Uint8Array> {
 
 export function fetchCredits(sampleId: number, signal: AbortSignal) {
   return fetchJson<Credit[]>(`/api/samples/${String(sampleId)}/credits`, { signal });
+}
+
+/** What a folder holds, or without a path, the folders of the library. */
+export function fetchFolders(path: string | null, signal: AbortSignal) {
+  const query = path === null ? "" : `?${new URLSearchParams({ path }).toString()}`;
+  return fetchJson<FolderPage>(`/api/folders${query}`, { signal });
 }
 
 export function fetchImports() {
