@@ -1409,8 +1409,8 @@ test("a collection can be copied to the FL Studio folder and shown in File Explo
   render(<App />);
   await screen.findByText("kick a.wav");
   fireEvent.click(screen.getByRole("button", { name: "Collections" }));
-  fireEvent.click(await screen.findByRole("button", { name: "Copy to FL Studio folder" }));
-  const panel = within(screen.getByRole("region", { name: "Copy to FL Studio folder" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Copy to a folder" }));
+  const panel = within(screen.getByRole("region", { name: "Copy to a folder" }));
   expect(await panel.findByText("C:\\Docs\\Klank")).toBeTruthy();
 
   openFolderWindow.mockResolvedValueOnce("D:\\Locked");
@@ -1554,8 +1554,8 @@ test("the folder for copied collections is chosen in the settings and used for c
 
   fireEvent.click(screen.getByRole("button", { name: "Close" }));
   fireEvent.click(await screen.findByRole("button", { name: "Collections" }));
-  fireEvent.click(await screen.findByRole("button", { name: "Copy to FL Studio folder" }));
-  const panel = within(screen.getByRole("region", { name: "Copy to FL Studio folder" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Copy to a folder" }));
+  const panel = within(screen.getByRole("region", { name: "Copy to a folder" }));
   expect(await panel.findByText("D:\\Chosen")).toBeTruthy();
 });
 

@@ -166,13 +166,13 @@ async function copyThroughCollection() {
     window.evaluate(`document.querySelector("[aria-label='Add to collection'] :checked") !== null`),
   );
   await clickWhenShown("Collections");
-  await clickWhenShown("Copy to FL Studio folder");
+  await clickWhenShown("Copy to a folder");
   await waitFor("the folder in Documents", () => window.shows("Copies the sounds to"));
   await window.click("Copy");
   await waitFor("the copy to end", () => window.shows("1 sound copied."));
   await window.screenshot(path.join(screenshotFolder, "4-fl-studio-folder.png"));
   await window.click("Open folder");
-  return window.evaluate(`document.querySelector("[aria-label='Copy to FL Studio folder'] strong").innerText`);
+  return window.evaluate(`document.querySelector("[aria-label='Copy to a folder'] strong").innerText`);
 }
 
 function selectedInExplorer() {
