@@ -29,16 +29,7 @@ if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notm
     throw "python.exe is not signed by the Python Software Foundation: $($signature.Status)"
 }
 
-# The AI engine needs Microsoft's Visual C++ files, which many PCs do not have. Microsoft allows
-# programs to bring them along unchanged:
-# https://learn.microsoft.com/visualstudio/releases/2026/redistribution
-$vswhere = "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe"
-$runtime = & $vswhere -products * -find 'VC/Redist/MSVC/*/x64/Microsoft.VC*.CRT/msvcp140.dll' |
-    Get-Item | Sort-Object { $_.VersionInfo.FileVersionRaw } | Select-Object -Last 1
-if (-not $runtime) { throw 'Install the C++ build tools of Visual Studio, which Rust needs too' }
-Write-Host "Visual C++ files: $runtime, $($runtime.VersionInfo.FileVersionRaw)"
-# All of them, because Python's own copy of one can be older than the others.
-Copy-Item "$($runtime.Directory)/*.dll" $backend -Force
+& tools/copy_visual_cpp.ps1 $backend
 
 $requirements = Join-Path ([IO.Path]::GetTempPath()) 'sample-library-requirements.txt'
 uv export --project backend --locked --no-dev --group models --output-file $requirements --quiet
@@ -53,3 +44,9 @@ Set-Content "$backend/python313._pth" 'python313.zip', '.', 'packages'
 Push-Location backend
 uv run python -m tools.make_test_sounds "../$app/Test Sounds"
 Pop-Location
+
+# Python prepares each file the first time it loads it, which makes the first start after every
+# update slow. The packages that only the tagging loads are left out, to keep the download small.
+# Python would prepare the files again if it compared their dates, which change on the way.
+$onlyForTagging = '[\\/](librosa|llvmlite|numba|scipy|sklearn|tests?)[\\/]'
+& "$backend/python.exe" -m compileall -q --invalidation-mode unchecked-hash -x $onlyForTagging "$backend/app" "$backend/packages"
