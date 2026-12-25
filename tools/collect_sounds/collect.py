@@ -20,6 +20,7 @@ import certifi
 from catalog import Catalog
 from download import DownloadError, RemoteFile, fetch
 from licenses import allowed_license
+from reuse import find_collection, klank_library
 from sources import SMALL_SOURCES, SOURCES, Source
 from spreadsheet import write_credits
 from tagging import BackgroundTagger
@@ -44,7 +45,8 @@ def main() -> int:
     trust_known_certificates()
     keep_windows_awake()
     try:
-        succeeded = collect_and_tag(options.folder, chosen)
+        klank = klank_library()
+        succeeded = collect_and_tag(find_collection(options.folder, klank), chosen, klank)
     except Exception:
         # Without this, a double-clicked window closes before the error can be read.
         traceback.print_exc()
@@ -65,8 +67,8 @@ def _ask_which_set() -> str:
             return "small" if answer == "1" else "full"
 
 
-def collect_and_tag(root: Path, sources: list[Source]) -> bool:
-    tagger = BackgroundTagger(root)
+def collect_and_tag(root: Path, sources: list[Source], klank: Path | None = None) -> bool:
+    tagger = BackgroundTagger(root, klank)
     tagger.start()
     try:
         collected = run(root, sources)

@@ -14,6 +14,7 @@ from app.analysis.runner import AnalysisRunner, Status, worker_command
 from app.db.analysis import Progress, read_progress
 from app.db.database import connect, migrate
 from app.ingest.local_folder import run_import, start_import
+from reuse import copy_tags
 
 # Looking for new sounds reads the whole list of credits, so it is not done all the time.
 SECONDS_BETWEEN_LOOKS = 60
@@ -22,9 +23,12 @@ SECONDS_BETWEEN_LOOKS = 60
 class BackgroundTagger:
     """Saves its results in the `_tagging` folder, and continues there after an interruption."""
 
-    def __init__(self, root: Path, command: Sequence[str | Path] | None = None) -> None:
+    def __init__(
+        self, root: Path, klank: Path | None = None, command: Sequence[str | Path] | None = None
+    ) -> None:
         folder = root / "_tagging"
         self._root = root
+        self._klank = klank
         self._database = folder / "library.db"
         self._runner = AnalysisRunner(
             self._database, command or worker_command(self._database, folder / "models")
@@ -35,6 +39,13 @@ class BackgroundTagger:
         self.error: str | None = None
 
     def start(self) -> None:
+        if (
+            self._klank
+            and not self._database.exists()
+            and copy_tags(self._klank, self._root, self._database)
+        ):
+            sounds = self.progress().analyzed
+            print(f"Klank has tags for {sounds:,} of these sounds already, so those are used.")
         with closing(connect(self._database)) as connection:
             migrate(connection)
         self._thread.start()

@@ -12,8 +12,12 @@ their terms are listed in [docs/sources.md](../../docs/sources.md).
    **Run**, or **More info** and then **Run anyway**.
 3. Type 1 for the small collection or 2 for the full one, then press Enter.
 4. Leave the window open until it says it is finished. If anything interrupts it, start it again and
-   it continues. If you already have a `Collected Sounds` folder from an earlier version, put it next
-   to `Sound Collector.bat`, and only the tagging is done.
+   it continues.
+
+If Klank is installed and has the collection from an earlier version, the program finds it, keeps
+the sounds where they are, and copies the tags that are finished, with the corrections you made. Your
+own sounds are left out, and Klank's library is only read. Without Klank, put the `Collected Sounds`
+folder from an earlier version next to `Sound Collector.bat`.
 
 The small collection is about 5 GB, for trying out the app: a mix of effects, loops, percussion,
 electric guitar and orchestral notes. To get the full one later, start the program from the same

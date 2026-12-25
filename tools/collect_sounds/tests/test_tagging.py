@@ -38,7 +38,7 @@ with closing(connect(Path(sys.argv[1]))) as connection, connection:
 
 def tagger(root: Path, script: str) -> tagging.BackgroundTagger:
     database = root / "_tagging" / "library.db"
-    return tagging.BackgroundTagger(root, [sys.executable, "-c", script, database])
+    return tagging.BackgroundTagger(root, None, [sys.executable, "-c", script, database])
 
 
 def sound(key: str, level: float) -> Sound:
@@ -66,7 +66,7 @@ def found_tags(root: Path) -> set[str]:
 
 
 def use_worker(monkeypatch: pytest.MonkeyPatch, script: str) -> None:
-    monkeypatch.setattr(collect, "BackgroundTagger", lambda root: tagger(root, script))
+    monkeypatch.setattr(collect, "BackgroundTagger", lambda root, _: tagger(root, script))
 
 
 def test_sounds_are_tagged_while_others_are_still_collected(

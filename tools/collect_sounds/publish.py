@@ -20,6 +20,7 @@ from collect import GB, keep_windows_awake, trust_known_certificates
 from github import GitHub, PublishError
 from packs import PACK_BYTES, make_packs, open_state, save_pack, shareable_sounds
 from previews import make_preview
+from reuse import find_collection, klank_library
 from shared_list import write_list, write_manifest
 
 REPOSITORY = "klank-sounds/sounds"
@@ -43,7 +44,7 @@ def main() -> int:
     trust_known_certificates()
     keep_windows_awake()
     try:
-        succeeded = _run(options.folder, options.repository)
+        succeeded = _run(find_collection(options.folder, klank_library()), options.repository)
     except PublishError as error:
         print(f"\n{error}\nStart this program again to continue.")
         succeeded = False
@@ -59,6 +60,7 @@ def _run(folder: Path, repository: str) -> bool:
     if not (folder / "_tagging" / "library.db").exists():
         print("There are no tagged sounds yet. Start Sound Collector first.")
         return False
+    print(f"Sounds: {folder}\n")
     print("What do you want to do?\n")
     print(f"  1  Compare {SOUNDS_TO_COMPARE} previews with their originals")
     print("  2  Upload the library to GitHub\n")

@@ -14,6 +14,8 @@ from pathlib import Path
 
 import numpy as np
 
+from app.search.filters import BPM, CATEGORY, KEY_MODE, KEY_ROOT, SAMPLE_TYPE, SUB_CATEGORY
+
 FORMAT = 1
 LIST_NAME = "list.db.gz"
 MANIFEST_NAME = "library.json"
@@ -77,11 +79,22 @@ CREATE TABLE sound_tags (
 ) STRICT, WITHOUT ROWID;
 """
 
-COPIED = """
+
+def _corrected(field: str, confidence: str) -> str:
+    """A value that someone set by hand wins, as it does in Klank, and is certain."""
+    corrected = f"samples.id IN (SELECT sample_id FROM user_overrides WHERE field = '{field}')"  # noqa: S608
+    return f"iif({corrected}, 1, analysis.{confidence})"
+
+
+CORRECTED = f"""
+    {SAMPLE_TYPE}, {BPM}, {_corrected("bpm", "bpm_confidence")},
+    {KEY_ROOT}, {KEY_MODE}, {_corrected("key_root", "key_confidence")},
+    {CATEGORY}, {SUB_CATEGORY}, {_corrected("category", "category_confidence")}
+"""
+COPIED = f"""
     samples.id, sha256, filename, duration_ms, sample_rate, channels, pack, original_start,
-    original_size, preview_start, preview_size, peaks, sample_type, bpm, bpm_confidence,
-    key_root, key_mode, key_confidence, category, sub_category, category_confidence, peak_db,
-    loudness, leading_silence_ms, trailing_silence_ms, analysis_version, model_id
+    original_size, preview_start, preview_size, peaks, {CORRECTED},
+    peak_db, loudness, leading_silence_ms, trailing_silence_ms, analysis_version, model_id
 """
 
 
@@ -131,6 +144,7 @@ def write_list(library: Path, state: Path, shareable: set[int], folder: Path) ->
                 INSERT INTO sound_tags SELECT DISTINCT sample_id, name
                 FROM library.sample_tags JOIN library.tags ON tags.id = tag_id
                 JOIN sounds ON sounds.id = sample_id
+                WHERE origin <> 'user' -- words of their own, which may be private
                 """
             )
     compressed = folder / LIST_NAME
