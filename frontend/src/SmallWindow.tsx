@@ -8,12 +8,13 @@ import { KindPicker } from "./samples/KindPicker";
 import { NoMatches } from "./samples/NoMatches";
 import { SampleList } from "./samples/SampleList";
 import { SearchBox } from "./samples/SearchBox";
+import { SimilarTo } from "./samples/SimilarTo";
 import { SmallFilters } from "./samples/SmallFilters";
 import { useFilters } from "./samples/useFilters";
 
 /** Stays on top of FL Studio, for finding, playing and dragging a sound. */
 export function SmallWindow() {
-  const { filters, settled, change, setFilters, changeProject } = useFilters();
+  const { filters, settled, change, findSimilar, setFilters, changeProject } = useFilters();
   const timesShown = useTimesShown();
   const query = toQuery(settled);
   useFolderDrop(() => {
@@ -43,13 +44,22 @@ export function SmallWindow() {
           }}
         />
         <SmallFilters filters={filters} onChange={change} />
+        {filters.similar && (
+          <SimilarTo
+            filename={filters.similar.filename}
+            onLeave={() => {
+              change({ similar: null });
+            }}
+          />
+        )}
       </header>
       {/* The full window may have added or changed sounds since the last time. */}
       <SampleList
         key={query}
         filters={query}
-        analyzed={timesShown}
+        version={timesShown}
         projectBpm={projectBpm(filters.project)}
+        onFindSimilar={findSimilar}
       >
         <NoMatches filters={settled} onChange={setFilters} />
       </SampleList>
