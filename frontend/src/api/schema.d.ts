@@ -191,10 +191,32 @@ export interface paths {
         /**
          * Read Audio
          * @description The sound as the window can play it. Supports byte ranges.
+         *
+         *     This is a smaller version of a sound that is only online.
          */
         get: operations["read_audio_api_samples__sample_id__audio_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/samples/{sample_id}/original": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Fetch Original
+         * @description Download the sound's file if it is only online, so that it has a `filepath`.
+         */
+        post: operations["fetch_original_api_samples__sample_id__original_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -465,6 +487,31 @@ export interface paths {
          */
         post: operations["copy_to_folder_api_fl_studio_copies_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/shared-library": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Shared Library */
+        get: operations["read_shared_library_api_shared_library_get"];
+        /**
+         * Turn On
+         * @description Add the sounds of Klank's shared library, or try again after a failure.
+         */
+        put: operations["turn_on_api_shared_library_put"];
+        post?: never;
+        /**
+         * Turn Off
+         * @description Take the shared sounds out again. Files that were downloaded to use them stay.
+         */
+        delete: operations["turn_off_api_shared_library_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -790,6 +837,22 @@ export interface components {
             excel_file: string;
             /** Sounds To Check */
             sounds_to_check: number;
+        };
+        /** SharedLibraryStatus */
+        SharedLibraryStatus: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "off" | "downloading" | "adding" | "on" | "removing" | "failed";
+            /** Done */
+            done: number;
+            /** Total */
+            total: number;
+            /** Error */
+            error: string | null;
+            /** Sounds */
+            sounds: number;
         };
         /** ValidationError */
         ValidationError: {
@@ -1343,6 +1406,37 @@ export interface operations {
             };
         };
     };
+    fetch_original_api_samples__sample_id__original_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sample_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SampleDetails"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     read_waveform_api_samples__sample_id__waveform_get: {
         parameters: {
             query?: never;
@@ -1841,6 +1935,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_shared_library_api_shared_library_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedLibraryStatus"];
+                };
+            };
+        };
+    };
+    turn_on_api_shared_library_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedLibraryStatus"];
+                };
+            };
+        };
+    };
+    turn_off_api_shared_library_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedLibraryStatus"];
                 };
             };
         };
