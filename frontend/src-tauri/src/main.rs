@@ -10,7 +10,10 @@ use std::{
 };
 
 use backend::Backend;
-use tauri::{Manager, State, WebviewUrl, WebviewWindowBuilder, WindowEvent};
+use tauri::{Manager, State, WebviewUrl, WebviewWindowBuilder, WindowEvent, window::Color};
+
+/// `--color-window` in index.css. Without it, the window is white until the page is drawn.
+const BACKGROUND: Color = Color(0x21, 0x1c, 0x2b, 0xff);
 
 fn main() {
     tauri::Builder::default()
@@ -42,11 +45,11 @@ fn set_up(app: &mut tauri::App) -> Result<(), Box<dyn Error>> {
     fs::create_dir_all(&data)?;
 
     app.manage(Mutex::new(Backend::start(folder, &data)));
-    small_window::set_up(app, &data)?;
     hotkey::set_up(app, &data);
     let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
         .title("Klank")
         .inner_size(1000.0, 700.0)
+        .background_color(BACKGROUND)
         .data_directory(data.join("window"))
         .build()?;
     let handle = app.handle().clone();
@@ -58,6 +61,8 @@ fn set_up(app: &mut tauri::App) -> Result<(), Box<dyn Error>> {
             handle.exit(0);
         }
     });
+    // After the main window, which the person is waiting for.
+    small_window::set_up(app, &data)?;
     Ok(())
 }
 
