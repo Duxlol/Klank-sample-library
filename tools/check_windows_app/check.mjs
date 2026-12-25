@@ -86,9 +86,28 @@ async function openAgain() {
   await waitFor("the full window to come back", () => hasVisibleWindow() && appIsInFront());
 }
 
+/** Whether the full or the small window is on the screen. The app also has helper windows without a title. */
 function hasVisibleWindow() {
-  const script = `(Get-Process -Id ${app.pid}).MainWindowHandle`;
-  return Number(execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" })) !== 0;
+  const script = `Add-Type -Namespace Native -Name Windows -MemberDefinition '
+      delegate bool Visit(IntPtr window, IntPtr extra);
+      [DllImport("user32.dll")] static extern bool EnumWindows(Visit visit, IntPtr extra);
+      [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr window);
+      [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
+      [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr window, System.Text.StringBuilder text, int length);
+      public static int Count(uint app) {
+        int count = 0;
+        EnumWindows((window, extra) => {
+          uint process;
+          GetWindowThreadProcessId(window, out process);
+          var title = new System.Text.StringBuilder(200);
+          GetWindowText(window, title, 200);
+          if (process == app && IsWindowVisible(window) && title.ToString().StartsWith("Klank")) count++;
+          return true;
+        }, IntPtr.Zero);
+        return count;
+      }'
+    [Native.Windows]::Count(${app.pid})`;
+  return Number(execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" })) > 0;
 }
 
 /** The memory of the app, its windows and its backend, that other programs cannot use. */
