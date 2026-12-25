@@ -18,11 +18,11 @@ vi.mock("@tauri-apps/api/webview", () => ({
   }),
 }));
 
-let showSmallWindow: () => void;
+const windowEvents = new Map<string, () => void>();
 vi.mock("@tauri-apps/api/window", () => ({
   getCurrentWindow: () => ({
-    listen: (_: string, listener: typeof showSmallWindow) => {
-      showSmallWindow = listener;
+    listen: (event: string, listener: () => void) => {
+      windowEvents.set(event, listener);
       return Promise.resolve(vi.fn());
     },
   }),
@@ -320,6 +320,50 @@ test("space replays, except while typing", async () => {
   expect(played).toHaveLength(2);
 });
 
+/** Clicks a waveform that is 200 pixels wide and starts at 100. */
+function clickWaveform(waveform: HTMLElement, x: number) {
+  vi.spyOn(waveform, "getBoundingClientRect").mockReturnValue(new DOMRect(100, 0, 200, 30));
+  fireEvent.mouseDown(waveform, { clientX: x });
+}
+
+test("clicking in a waveform plays the sound from there", async () => {
+  samples = [sample(1, "loop.wav", { duration_ms: 8000 }), sample(2, "kick.wav")];
+  // jsdom ignores the place in a sound.
+  const place = vi.spyOn(HTMLMediaElement.prototype, "currentTime", "set");
+  render(<App />);
+  const list = within(await screen.findByLabelText("Sounds"));
+
+  clickWaveform(await list.findByTestId("waveform 1"), 250);
+  expect(selectedName()).toBe("loop.wav");
+  expect(place.mock.lastCall).toEqual([6]);
+  const bar = within(screen.getByRole("contentinfo", { name: "Selected sound" }));
+  clickWaveform(bar.getByTestId("waveform 1"), 150);
+  expect(place.mock.lastCall).toEqual([2]);
+  expect(played).toEqual(["/api/samples/1/audio", "/api/samples/1/audio"]);
+
+  press(" ");
+  expect(place.mock.lastCall).toEqual([0]);
+  clickWaveform(list.getByTestId("waveform 1"), 200);
+  press("ArrowDown");
+  expect(selectedName()).toBe("kick.wav");
+  expect(place.mock.lastCall).toEqual([0]);
+  fireEvent.mouseDown(list.getByText("loop.wav"));
+  expect(place.mock.lastCall).toEqual([0]);
+});
+
+test("the small window's bar has a waveform to play from", async () => {
+  samples = [sample(1, "loop.wav", { duration_ms: 8000 })];
+  const place = vi.spyOn(HTMLMediaElement.prototype, "currentTime", "set");
+  render(<SmallWindow />);
+  await screen.findByText("loop.wav");
+  press("ArrowDown");
+
+  const bar = within(screen.getByRole("contentinfo", { name: "Selected sound" }));
+  clickWaveform(bar.getByTestId("waveform 1"), 200);
+
+  expect(place.mock.lastCall).toEqual([4]);
+});
+
 test("only the rows near the screen are drawn in a long list", async () => {
   samples = Array.from({ length: 5000 }, (_, index) => sample(index + 1, `${String(index)}.wav`));
   render(<App />);
@@ -490,7 +534,7 @@ test("longer sounds have wider waveforms, on one scale for the whole list", asyn
   render(<App />);
   const width = (name: string) => {
     const waveform = screen.getByText(name).closest("[role=option]")?.querySelector("canvas");
-    return parseFloat(waveform?.parentElement?.style.width ?? "");
+    return parseFloat(waveform?.closest<HTMLElement>("[style]")?.style.width ?? "");
   };
   await screen.findByText("200.wav");
 
@@ -621,6 +665,24 @@ test("the selected sound shows its credit, or that its license is unknown", asyn
   expect(await screen.findByText("“Big Kick” by Zoë, CC-BY-4.0")).toBeTruthy();
   press("ArrowDown");
   expect(await screen.findByText("License unknown")).toBeTruthy();
+});
+
+test("Esc stops the sound, also while typing, and keeps the place in the list", async () => {
+  const pause = vi.spyOn(HTMLMediaElement.prototype, "pause");
+  render(<App />);
+  await screen.findByText("kick a.wav");
+  press("ArrowDown");
+  expect(pause).not.toHaveBeenCalled();
+
+  press("Escape");
+  expect(pause).toHaveBeenCalledTimes(1);
+  press("Escape", screen.getByLabelText("Search"));
+  expect(pause).toHaveBeenCalledTimes(2);
+  expect(played).toHaveLength(1);
+
+  press("ArrowDown");
+  expect(selectedName()).toBe("kick b.wav");
+  expect(played).toHaveLength(2);
 });
 
 test("a missing file is marked and not played", async () => {
@@ -1271,10 +1333,23 @@ test("the small window looks for new sounds each time it is shown", async () => 
 
   samples = [...samples, sample(4, "tom.wav")];
   act(() => {
-    showSmallWindow();
+    windowEvents.get("shown")?.();
   });
   expect(await screen.findByText("tom.wav")).toBeTruthy();
   expect(selectedName()).toBe("kick a.wav");
+});
+
+test("the small window stops its sound with Esc and when it is hidden", async () => {
+  const pause = vi.spyOn(HTMLMediaElement.prototype, "pause");
+  render(<SmallWindow />);
+  await screen.findByText("snare.wav");
+  press("ArrowDown", screen.getByLabelText("Search"));
+
+  press("Escape", screen.getByLabelText("Search"));
+  expect(pause).toHaveBeenCalledTimes(1);
+  press(" ");
+  windowEvents.get("hidden")?.();
+  expect(pause).toHaveBeenCalledTimes(2);
 });
 
 test("the project is shared between the two windows", async () => {
