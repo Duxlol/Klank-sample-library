@@ -1434,7 +1434,9 @@ test("the arrow keys play nothing while the settings are open, and picking a kin
   press("ArrowDown");
   expect(played).toEqual([]);
 
-  fireEvent.click(screen.getByRole("button", { name: /^Every kind/ }));
+  const everyKind = screen.getByRole("button", { name: /^Every kind/ });
+  expect(everyKind.getAttribute("aria-pressed")).toBe("false");
+  fireEvent.click(everyKind);
   expect(await screen.findByText("kick a.wav")).toBeTruthy();
   expect(screen.queryByRole("heading", { name: "Settings" })).toBeNull();
 });
