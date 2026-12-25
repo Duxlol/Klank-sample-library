@@ -114,3 +114,9 @@ Weak spots: key from audio is mostly left empty, pianos and organs are often mis
 ## 2026-12-24: Phase 7 without Archive.org, Freesound or an importer interface
 
 The sound collector already brings in tens of thousands of sounds with their licenses, and the app imports its folder like any other. An Archive.org importer would need a list of items reviewed by hand, and Freesound's API terms forbid building a similar database. With one importer, a shared interface has no second use.
+
+## 2026-12-25: Tagging analyzes several sounds at once, in threads
+
+The worker analyzes one sound per processor core, up to 6, and each sound uses one core. On the 461 scored sounds (10 seconds on average) and a 4-core GitHub machine, that took 63 seconds instead of 110 to 131 on Windows, and 43 instead of 104 to 106 on Linux. All 461 results stayed the same, so `ANALYSIS_VERSION` did not change and nothing is tagged again.
+
+Separate processes were about 20% faster in a test without the AI model, but each would load its own copy of the model. On Windows they could also keep running after a pause, because ending a process there does not end the ones it started.
