@@ -150,3 +150,7 @@ The goal was to find 85% of the vocals, so the audio alone just misses it. Sound
 The owner chose the name. It means "sound" in Dutch and is easy to say in English. A drum plugin, a bass plugin and an amplifier maker also use it, which the owner knew. The repository becomes `Klank-sample-library`, so that people can find it.
 
 Version 0.1.0 was published as Sample Library. Windows takes a new name for another app, so the installer moves the old shortcuts and removes the old program and list entry. It leaves the library in its folder. Names that only the code sees, such as `SAMPLE_LIBRARY_DATA_DIR` and the identifier `local.samplelibrary.app`, stay.
+
+## 2026-12-25: The logo is the original one in the app's colors
+
+The owner compared it with several new drawings. `frontend/public/logo.svg` is the drawing, and `icons/icon.ico` has the same picture in the sizes that Windows uses. The original icon is kept as `docs/logo/original.ico`.
