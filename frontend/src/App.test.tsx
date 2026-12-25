@@ -1615,7 +1615,7 @@ test("the small window finds, plays and drags sounds", async () => {
   press("ArrowDown", screen.getByLabelText("Search"));
   expect(speedOfLastSound()).toBeCloseTo(1.1);
   const bar = within(screen.getByRole("contentinfo", { name: "Selected sound" }));
-  expect(bar.getByText("Previewing at 110 BPM")).toBeTruthy();
+  expect(bar.getByText("At 110 BPM")).toBeTruthy();
   fireEvent.dragStart(bar.getByText("Drag"));
   expect(invoke.mock.lastCall?.[0]).toBe("plugin:drag|start_drag");
   expect(invoke.mock.lastCall?.[1].item).toEqual(["D:\\Pack\\loop.wav"]);
@@ -1677,6 +1677,27 @@ test("the small window can show favorites, recently used sounds, one-shots or lo
 
   pick("All");
   expect(await screen.findByText("3 sounds")).toBeTruthy();
+});
+
+test("the small window finds similar sounds, and goes back", async () => {
+  render(<SmallWindow />);
+  fireEvent.mouseDown(await screen.findByText("kick a.wav"));
+  fireEvent.click(screen.getByText("Find similar"));
+
+  expect(await screen.findByText(/^2 sounds, the closest first/)).toBeTruthy();
+  expect(screen.getByText("Sounds like").textContent).toBe("Sounds like kick a.wav");
+
+  fireEvent.click(screen.getByText("Back to the list"));
+  expect(await screen.findByText("3 sounds")).toBeTruthy();
+});
+
+test("the small window's list stays when a sound cannot be compared yet", async () => {
+  render(<SmallWindow />);
+  fireEvent.mouseDown(await screen.findByText("snare.wav"));
+  fireEvent.click(screen.getByText("Find similar"));
+
+  expect(await screen.findByText(/This sound has not been analyzed yet/)).toBeTruthy();
+  expect(screen.getByText("kick a.wav")).toBeTruthy();
 });
 
 test("the small window looks for new sounds each time it is shown", async () => {
