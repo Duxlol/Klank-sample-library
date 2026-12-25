@@ -5,8 +5,7 @@ import { AnalysisBar } from "./analysis/AnalysisBar";
 import { useAnalysis } from "./analysis/useAnalysis";
 import { CollectionBar } from "./collections/CollectionBar";
 import { useCollections } from "./collections/useCollections";
-import { HotkeySetting } from "./HotkeySetting";
-import { ImportPanel, startChosen } from "./imports/ImportPanel";
+import { startChosen } from "./imports/ImportPanel";
 import { ImportProgress } from "./imports/ImportProgress";
 import { useFolderDrop } from "./imports/useFolderDrop";
 import { useImports } from "./imports/useImports";
@@ -24,6 +23,8 @@ import { SearchBox } from "./samples/SearchBox";
 import { useCounts } from "./samples/useCounts";
 import { useFilters } from "./samples/useFilters";
 import { EmptyLibrary, NotOpened, Opening } from "./Screens";
+import { Settings } from "./settings/Settings";
+import { SmallWindowButton } from "./SmallWindowButton";
 import { UpdateNotice } from "./UpdateNotice";
 
 export function App() {
@@ -66,6 +67,7 @@ interface LibraryProps extends Omit<ReturnType<typeof useImports>, "refresh"> {
 function Library({ imports, running, error, problem, run, started }: LibraryProps) {
   const { filters, settled, change, setFilters, changeProject } = useFilters();
   const query = toQuery(settled);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const tagging = useAnalysis(running);
   const [removed, setRemoved] = useState(0);
@@ -96,24 +98,64 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
     change({ place: { view: "collections", id } });
   };
 
-  return (
-    <div className="flex h-screen">
-      <aside className="flex w-56 shrink-0 flex-col bg-sidebar px-2.5 pb-3.5">
-        <h1 className="px-3 pt-5.5 pb-3.5 text-lg font-bold">Sample Library</h1>
-        <KindList
-          counts={counts}
-          type={settled.type}
-          picked={filters.kind}
-          onPick={(kind) => {
-            change({ kind });
+  const failed = imports.reduce((sum, { files_failed }) => sum + files_failed, 0);
+  const sidebar = (
+    <aside className="flex w-56 shrink-0 flex-col bg-sidebar px-2.5 pb-3.5">
+      <h1 className="px-3 pt-5.5 pb-3.5 text-lg font-bold">Sample Library</h1>
+      <KindList
+        counts={counts}
+        type={settled.type}
+        picked={filters.kind}
+        onPick={(kind) => {
+          change({ kind });
+          setSettingsOpen(false);
+        }}
+      />
+      <div className="mt-3 flex flex-col gap-2">
+        <UpdateNotice />
+        {/* A new key looks at the hotkey again, which may have been changed in the settings. */}
+        {isTauri() && <SmallWindowButton key={String(settingsOpen)} />}
+        <button
+          aria-pressed={settingsOpen}
+          onClick={() => {
+            setSettingsOpen(!settingsOpen);
+          }}
+          className={`h-11 rounded-xl px-3 text-left font-semibold ${
+            settingsOpen ? "bg-selected" : "bg-field hover:bg-raised"
+          }`}
+        >
+          Settings
+        </button>
+        {failed > 0 && !running && (
+          <p className="px-3 text-sm text-amber-400">
+            {failed === 1 ? "1 file" : `${failed.toLocaleString("en")} files`} could not be added.
+            See Settings.
+          </p>
+        )}
+      </div>
+    </aside>
+  );
+
+  // The list of sounds goes away, so that its keys do not play sounds behind the settings.
+  if (settingsOpen) {
+    return (
+      <div className="flex h-screen">
+        {sidebar}
+        <Settings
+          imports={imports}
+          running={running}
+          problem={error ?? problem}
+          onRun={run}
+          onClose={() => {
+            setSettingsOpen(false);
           }}
         />
-        <div className="mt-3 flex min-h-0 flex-col gap-2">
-          <UpdateNotice />
-          {isTauri() && <HotkeySetting />}
-          <ImportPanel imports={imports} running={running} problem={problem} onRun={run} />
-        </div>
-      </aside>
+      </div>
+    );
+  }
+  return (
+    <div className="flex h-screen">
+      {sidebar}
       <main className="flex min-w-0 flex-1 flex-col">
         <div className="flex flex-col gap-3 px-5 pt-3.5">
           <div className="flex flex-wrap gap-2">
@@ -171,9 +213,9 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
             </p>
           )}
         </div>
-        {(error ?? collected.error) && (
+        {(error ?? problem ?? collected.error) && (
           <p role="alert" className="px-5 pt-3 text-red-400">
-            {error ?? collected.error}
+            {error ?? problem ?? collected.error}
           </p>
         )}
         {imports

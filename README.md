@@ -24,7 +24,7 @@ Finished versions will be on the [releases page](../../releases). To try the new
 
 Neither is signed, so Windows may show a warning for an unknown publisher.
 
-While the app is open, Ctrl+Shift+Space opens a small window that stays on top of FL Studio, and pressing it again hides it. Click the hotkey on the left of the full window to choose other keys. Esc stops the sound that is playing in either window, and hiding the small window stops its sound too.
+While the app is open, Ctrl+Shift+Space opens a small window that stays on top of FL Studio, and pressing it again hides it. You can choose other keys in the full window's settings. Esc stops the sound that is playing in either window, and hiding the small window stops its sound too.
 
 The app keeps its database and temporary files in a `data` folder next to the program. It also has a `Test Sounds` folder to try.
 
@@ -57,7 +57,7 @@ just setup
 just dev
 ```
 
-Open http://127.0.0.1:5173. Paste the path of a folder to import it, then browse with Up and Down, and press Space to replay. Click in a waveform to play from there. Ctrl+F goes to the search box, Tab to the filters, and Esc back to the sounds. `just setup` also downloads Python if you don't have the right version.
+Open http://127.0.0.1:5173. Paste the path of a folder to import it (later ones go in Settings), then browse with Up and Down, and press Space to replay. Click in a waveform to play from there. Ctrl+F goes to the search box, Tab to the filters, and Esc back to the sounds. `just setup` also downloads Python if you don't have the right version.
 
 `just package` builds the Windows app. It also needs [Rust](https://www.rust-lang.org/tools/install).
 
