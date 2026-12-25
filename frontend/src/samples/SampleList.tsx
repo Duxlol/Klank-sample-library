@@ -13,6 +13,7 @@ import {
 import { CollectMenu } from "../collections/CollectMenu";
 import { MissingSound } from "../missing/MissingSound";
 import { dragFile } from "./dragFile";
+import { KindMenu, type KindOfSample } from "./KindMenu";
 import { ListHeader } from "./ListHeader";
 import { PlayerBar } from "./PlayerBar";
 import { SampleRow } from "./SampleRow";
@@ -124,7 +125,7 @@ export function SampleList({
     onChanged?.();
   };
 
-  const confirmKind = ({ id, category, sub_category }: Sample) => {
+  const saveKind = (id: number, { category, sub_category }: KindOfSample) => {
     setProblem(null);
     correctSample(id, { category, sub_category })
       .then(showCorrected)
@@ -237,17 +238,33 @@ export function SampleList({
         </div>
       </div>
       {selectedSample && !editing && (
-        <SmallPlayerBar
-          sample={selectedSample}
-          projectBpm={projectBpm}
-          player={player}
-          onDrag={() => {
-            if (selected !== null) drag(selected);
-          }}
-          onFindSimilar={() => {
-            findSimilar(selectedSample);
-          }}
-        />
+        <div className="relative shrink-0">
+          {panel === "tags" && (
+            <KindMenu
+              sample={selectedSample}
+              onPick={(kind) => {
+                saveKind(selectedSample.id, kind);
+                setPanel(null);
+                scroller.current?.focus();
+              }}
+            />
+          )}
+          <SmallPlayerBar
+            sample={selectedSample}
+            projectBpm={projectBpm}
+            player={player}
+            onDrag={() => {
+              if (selected !== null) drag(selected);
+            }}
+            onFindSimilar={() => {
+              findSimilar(selectedSample);
+            }}
+            pickingKind={panel === "tags"}
+            onPickKind={() => {
+              setPanel(panel === "tags" ? null : "tags");
+            }}
+          />
+        </div>
       )}
       {selectedSample && editing && panel === "tags" && (
         <TagEditor
@@ -296,7 +313,7 @@ export function SampleList({
               setPanel(panel === "collect" ? null : "collect");
             }}
             onConfirmKind={() => {
-              confirmKind(selectedSample);
+              saveKind(selectedSample.id, selectedSample);
             }}
           />
         </div>
