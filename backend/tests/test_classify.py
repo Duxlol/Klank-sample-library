@@ -3,7 +3,7 @@ from collections.abc import Sequence
 import numpy as np
 import pytest
 
-from app.analysis.classify import PHRASINGS, Classifier, Vectors
+from app.analysis.classify import PHRASINGS, Classifier, Vectors, choose
 from app.analysis.taxonomy import DESCRIPTIONS, TAXONOMY, Label
 
 LABELS = list(DESCRIPTIONS)
@@ -67,6 +67,12 @@ def test_the_closest_description_of_a_type_counts(monkeypatch: pytest.MonkeyPatc
     guess = classifier.classify(np.array([0, 1, 0], dtype=np.float32))
     assert (guess.category, guess.sub_category) == ("Vocals", "Spoken")
     assert guess.confidence > 0.99
+
+
+def test_vocals_need_less_confidence() -> None:
+    assert choose({"Vocals": {"Chop": 0.4}, "Keys": {None: 0.3}}).category == "Vocals"
+    assert choose({"Vocals": {"Chop": 0.3}, "Keys": {None: 0.2}}).category is None
+    assert choose({"Vocals": {"Chop": 0.3}, "Keys": {None: 0.4}}).category is None
 
 
 def test_every_type_has_a_description() -> None:

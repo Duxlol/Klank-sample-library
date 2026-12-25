@@ -85,7 +85,7 @@ check-frontend:
 test-local:
     uv run --group models pytest -m local
 
-# Score the automatic tags on 461 labeled sounds. Downloads about 1 GB into the data folder once
+# Score the automatic tags on 549 labeled sounds. Downloads about 1 GB into the data folder once
 [working-directory: 'backend']
 eval *arguments:
     uv run --group models python -m tools.score_tags {{ arguments }}

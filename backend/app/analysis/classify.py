@@ -16,6 +16,8 @@ PHRASINGS = ("{}", "the sound of {}", "a music production sample of {}")
 SHARPNESS = 18.66
 # Below these, a guess is wrong too often to store. Chosen with `just eval`.
 MIN_CATEGORY_CONFIDENCE = 0.45
+# The model is less sure about voices, and still right most of the time.
+MIN_VOCALS_CONFIDENCE = 0.35
 MIN_TYPE_CONFIDENCE = 0.4
 
 
@@ -62,6 +64,8 @@ def choose(
     category = max(shares, key=lambda name: sum(shares[name].values()))
     types = shares[category]
     confidence = sum(types.values())
+    if category == "Vocals":
+        min_category_confidence = min(min_category_confidence, MIN_VOCALS_CONFIDENCE)
     if confidence < min_category_confidence:
         return Guess(None, None, confidence)
     best_type = max(types, key=lambda name: types[name])
