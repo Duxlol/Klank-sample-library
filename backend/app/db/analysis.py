@@ -5,10 +5,9 @@ from typing import NamedTuple
 
 import numpy as np
 
-from app.analysis.analyze import ANALYSIS_VERSION, SAME_AUDIO_VERSION, Analysis, Tags
 from app.analysis.classify import Vectors
-from app.analysis.key import Key
 from app.analysis.model_files import MODEL_ID
+from app.analysis.results import ANALYSIS_VERSION, SAME_AUDIO_VERSION, Analysis, Key, Tags
 
 # A sound whose files are all missing waits until one of them returns.
 IS_WAITING = """
@@ -47,6 +46,11 @@ def next_waiting(connection: sqlite3.Connection, after_id: int, limit: int) -> l
         {"after": after_id, "limit": limit, "version": ANALYSIS_VERSION},
     )
     return [row["id"] for row in rows]
+
+
+def is_in_library(connection: sqlite3.Connection, sample_id: int) -> bool:
+    row = connection.execute("SELECT 1 FROM samples WHERE id = ?", (sample_id,)).fetchone()
+    return row is not None
 
 
 def imported_folder(connection: sqlite3.Connection, path: Path) -> Path:
