@@ -114,3 +114,9 @@ Weak spots: key from audio is mostly left empty, pianos and organs are often mis
 ## 2026-12-24: Phase 7 without Archive.org, Freesound or an importer interface
 
 The sound collector already brings in tens of thousands of sounds with their licenses, and the app imports its folder like any other. An Archive.org importer would need a list of items reviewed by hand, and Freesound's API terms forbid building a similar database. With one importer, a shared interface has no second use.
+
+## 2026-12-24: The app updates itself from GitHub's releases page
+
+The owner wants to update with one click instead of running each new installer. Tauri's own updater does this for free, and the repository is public, so the app can read the releases page without an account. It only sees published, finished versions.
+
+The app only accepts an installer signed with the owner's key, for exactly the version it was offered. The private key is in the GitHub environment `release`, which only works from `main` and with the owner's approval, and the owner keeps a copy. If it is lost, a new key works too, but everyone has to run one more installer by hand.
