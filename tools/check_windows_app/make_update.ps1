@@ -17,6 +17,7 @@ npx tauri signer sign --private-key-path $key --password check --app-version $ve
 $analysis = (Select-String '^ANALYSIS_VERSION = "(.*)"' ../backend/app/analysis/analyze.py).Matches[0].Groups[1].Value
 @{
     version = $version
+    notes = "`n- A test of the patch notes."
     analysis_version = $analysis
     platforms = @{
         'windows-x86_64' = @{

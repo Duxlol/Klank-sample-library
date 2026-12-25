@@ -10,6 +10,12 @@ if gh release view "v$version" >/dev/null 2>&1; then
   exit 1
 fi
 
+changes=$(awk -v heading="## $version" '/^## / { found = $0 == heading; next } found' CHANGELOG.md)
+if ! grep -q '^- ' <<< "$changes"; then
+  echo "::error::CHANGELOG.md says nothing about version $version. Add what changed under \"## $version\"."
+  exit 1
+fi
+
 files=$(mktemp -d)
 cp "$built/sample-library-installer/Sample Library Setup.exe" "$files/Sample-Library-Setup-$version.exe"
 # Unlike the zip command, Python marks names such as "Café Kick.wav" in a way that Windows reads.
@@ -37,13 +43,19 @@ END
 # beforehand that an update tags every sound again.
 analysis=$(sed -n 's/^ANALYSIS_VERSION = "\(.*\)"/\1/p' backend/app/analysis/analyze.py)
 jq -n --arg version "$version" --arg analysis "${analysis:?not found}" --rawfile signature "$files/$setup.sig" \
+  --arg notes "$changes" \
   --arg url "https://github.com/$GITHUB_REPOSITORY/releases/download/v$version/$setup" \
-  '{version: $version, analysis_version: $analysis, platforms: {"windows-x86_64": {$url, $signature}}}' > "$files/latest.json"
+  '{version: $version, notes: $notes, analysis_version: $analysis, platforms: {"windows-x86_64": {$url, $signature}}}' > "$files/latest.json"
 rm "$files/$setup.sig"
 
 notes=$(mktemp)
 cat > "$notes" <<END
 Sample Library $version finds, tags and plays the sounds on your PC, and drags them into FL Studio. It is free, and needs Windows 10 or 11.
+
+## What's new
+$changes
+
+## Downloads
 
 | File | What it is |
 |---|---|

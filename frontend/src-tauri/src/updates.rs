@@ -13,6 +13,8 @@ pub struct Found(Mutex<Option<Update>>);
 #[derive(Serialize)]
 pub struct Offer {
     version: String,
+    /// What changed, from CHANGELOG.md.
+    notes: Option<String>,
     /// The update changes how sounds are tagged, so all of them are tagged again.
     tags_again: bool,
 }
@@ -34,6 +36,7 @@ pub async fn find_update(app: AppHandle, found: State<'_, Found>) -> Result<Opti
         .map_err(describe)?;
     let offer = update.as_ref().map(|update| Offer {
         version: update.version.clone(),
+        notes: update.body.clone(),
         tags_again: update.raw_json["analysis_version"] != env!("ANALYSIS_VERSION"),
     });
     *found.0.lock().map_err(|error| error.to_string())? = update;

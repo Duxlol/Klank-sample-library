@@ -3,6 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import { errorMessage } from "../api/client";
 import { BUTTON, Setting } from "./Setting";
+import { WhatChanged } from "./WhatChanged";
 
 /** Shows the app's version. An update is offered in the sidebar, so that it can be seen anywhere. */
 export function VersionSetting({ onUpdateFound }: { onUpdateFound: () => void }) {
@@ -37,9 +38,12 @@ export function VersionSetting({ onUpdateFound }: { onUpdateFound: () => void })
 
   return (
     <Setting title={`Version ${version}`} detail={result}>
-      <button disabled={checking} onClick={() => void check()} className={BUTTON}>
-        {checking ? "Checking…" : "Check for updates"}
-      </button>
+      <div className="flex gap-2">
+        <WhatChanged />
+        <button disabled={checking} onClick={() => void check()} className={BUTTON}>
+          {checking ? "Checking…" : "Check for updates"}
+        </button>
+      </div>
     </Setting>
   );
 }
