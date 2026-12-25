@@ -102,7 +102,7 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
 
   const failed = imports.reduce((sum, { files_failed }) => sum + files_failed, 0);
   const sidebar = (
-    <aside className="flex w-56 shrink-0 flex-col bg-sidebar px-2.5 pb-3.5">
+    <aside className="flex w-60 shrink-0 flex-col bg-sidebar px-2.5 pb-3.5">
       <AppName />
       <KindList
         counts={counts}
