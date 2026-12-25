@@ -32,8 +32,8 @@ function addLongPaths() {
   }
 }
 
-function startApp() {
-  const started = spawn(path.join(appFolder, "Klank.exe"), {
+function startApp(...options) {
+  const started = spawn(path.join(appFolder, "Klank.exe"), options, {
     stdio: ["ignore", "inherit", "inherit"],
   });
   started.on("exit", (code) => console.log("The app ended with code", code));
@@ -72,6 +72,47 @@ function backendIsRunning() {
   const script = "(Get-Process python -ErrorAction SilentlyContinue).Path";
   const paths = execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" });
   return paths.includes(path.join("Klank", "backend"));
+}
+
+function closeWindow() {
+  const close = `if (-not (Get-Process -Id ${app.pid}).CloseMainWindow()) { exit 1 }`;
+  execFileSync("powershell", ["-NoProfile", "-Command", close]);
+}
+
+/** Opens the app while it runs. That shows its window, and the second copy ends. */
+async function openAgain() {
+  const second = startApp();
+  await waitFor("the second copy to end", () => second.exitCode !== null);
+  await waitFor("the full window to come back", () => hasVisibleWindow() && appIsInFront());
+}
+
+function hasVisibleWindow() {
+  const script = `(Get-Process -Id ${app.pid}).MainWindowHandle`;
+  return Number(execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" })) !== 0;
+}
+
+/** The memory of the app, its windows and its backend, that other programs cannot use. */
+function memoryInMegabytes() {
+  const script = `$all = Get-CimInstance Win32_Process
+    $ids = @(${app.pid})
+    do { $count = $ids.Count; $ids = @(${app.pid}) + @($all | Where-Object { $ids -contains $_.ParentProcessId } | ForEach-Object ProcessId) } while ($ids.Count -ne $count)
+    [Math]::Round((Get-Process -Id $ids -ErrorAction SilentlyContinue | Measure-Object PrivateMemorySize64 -Sum).Sum / 1MB)`;
+  return Number(execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" }));
+}
+
+/** What Windows starts when the person signs in. An administrator's choice is kept elsewhere. */
+function startedWithWindows() {
+  const script = `foreach ($root in 'HKCU:', 'HKLM:') {
+    (Get-ItemProperty "$root\\Software\\Microsoft\\Windows\\CurrentVersion\\Run" -ErrorAction SilentlyContinue).Klank }`;
+  return execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" }).trim();
+}
+
+/** Turns a switch in the settings on or off. */
+async function flip(label, on) {
+  const state = `document.querySelector("[role=switch][aria-label='${label}']")?.ariaChecked`;
+  await waitFor(`the switch "${label}"`, async () => (await window.evaluate(state)) === String(!on));
+  await window.evaluate(`document.querySelector("[role=switch][aria-label='${label}']").click()`);
+  await waitFor(`"${label}" to change`, async () => (await window.evaluate(state)) === String(on));
 }
 
 async function waitFor(what, check, seconds = 40) {
@@ -304,13 +345,40 @@ try {
   await waitFor("File Explorer to show the folder", () => selectedInExplorer() === flFolder);
   console.log("ok: copied a collection to the FL Studio folder:", path.join(flFolder, "Night drive", copies[0]));
 
-  // Only the full window closes the app, so the small one is put away first.
+  // Closing means the full window here, so the small one is put away first.
   if (!appIsInFront()) sendKeys("^%l");
   await waitFor("the small window to be in front", appIsInFront);
   sendKeys("^%l");
   await waitFor("the small window to be hidden", () => !appIsInFront());
-  const close = `if (-not (Get-Process -Id ${app.pid}).CloseMainWindow()) { exit 1 }`;
-  execFileSync("powershell", ["-NoProfile", "-Command", close]);
+  console.log("Memory with the window open:", memoryInMegabytes(), "MB");
+  closeWindow();
+  await waitFor("the note that the app keeps running", () => titleInFront() === "Klank is still running");
+  sendKeys("{ENTER}");
+  await waitFor("every window to be hidden", () => !hasVisibleWindow());
+  await sleep(5000);
+  console.log("Memory next to the clock:", memoryInMegabytes(), "MB");
+  if (app.exitCode !== null || !backendIsRunning()) throw new Error("The app did not keep running");
+  sendKeys("^%l");
+  await waitFor("the hotkey to work without the full window", appIsInFront);
+  sendKeys("^%l");
+  await waitFor("the small window to be hidden again", () => !hasVisibleWindow());
+  await openAgain();
+  closeWindow();
+  await waitFor("the window to be hidden without a note", () => !hasVisibleWindow());
+  await openAgain();
+  console.log("ok: the app keeps running, and opening it again shows its window");
+
+  await window.click("Settings");
+  await flip("Start Klank with Windows", true);
+  if (!/Klank\.exe"? --hidden$/.test(startedWithWindows())) {
+    throw new Error(`Windows would start ${startedWithWindows()}`);
+  }
+  await flip("Start Klank with Windows", false);
+  if (startedWithWindows()) throw new Error("Windows would still start the app");
+  console.log("ok: the app can start with Windows, and stop doing so");
+
+  await flip("Keep running when I close the window", false);
+  closeWindow();
   await waitFor("the app to close", () => app.exitCode !== null);
   await waitFor("the backend to close", () => !backendIsRunning(), 15);
   console.log("ok: closing the window closes the backend");
@@ -326,6 +394,16 @@ try {
   app.kill();
   await waitFor("the backend to close", () => !backendIsRunning(), 15);
   console.log("ok: a crash of the window closes the backend too");
+
+  writeFileSync(path.join(appFolder, "data", "keep-running.txt"), "yes");
+  app = startApp("--hidden");
+  window = await connect();
+  await waitFor("the library without a window", () => window.shows(allSounds));
+  if (hasVisibleWindow()) throw new Error("The app started with a window");
+  await openAgain();
+  console.log("ok: started by Windows, the app has no window until it is opened");
+  app.kill();
+  await waitFor("the backend to close", () => !backendIsRunning(), 15);
 } catch (error) {
   // Shows the reason on the job's page, not just in its log.
   console.log(`::error::${error.message.replaceAll("\n", "%0A")}`);
