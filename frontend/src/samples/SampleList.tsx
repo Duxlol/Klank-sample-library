@@ -23,7 +23,7 @@ import { usePlayer } from "./usePlayer";
 import { useSamplePages } from "./useSamplePages";
 
 const ROW_HEIGHT = 42;
-const SMALL_ROW_HEIGHT = 48;
+const SMALL_ROW_HEIGHT = 54;
 // Enough rows that holding an arrow key does not outrun the loading.
 const LOAD_AHEAD = 50;
 

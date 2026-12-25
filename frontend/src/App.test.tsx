@@ -1384,6 +1384,21 @@ test("the small window finds, plays and drags sounds", async () => {
   expect(await screen.findByText("1 sound")).toBeTruthy();
 });
 
+test("the small window shows each sound's kind, and marks an unsure one", async () => {
+  samples = [
+    sample(1, "kick.wav", { category: "Drums", sub_category: "Kick" }),
+    sample(2, "rhodes.wav", { category: "Keys", category_unsure: true }),
+  ];
+  render(<SmallWindow />);
+  await screen.findByText("kick.wav");
+
+  const rows = within(screen.getByLabelText("Sounds"))
+    .getAllByRole("option")
+    .map((row) => within(row));
+  expect(rows[0]?.getByText("Kick")).toBeTruthy();
+  expect(rows[1]?.getByText("Keys?")).toBeTruthy();
+});
+
 test("the small window looks for new sounds each time it is shown", async () => {
   render(<SmallWindow />);
   await screen.findByText("snare.wav");
