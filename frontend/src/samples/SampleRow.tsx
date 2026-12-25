@@ -2,7 +2,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import type { Sample } from "../api/client";
 import { ClickableWaveform } from "./ClickableWaveform";
 import { FavoriteButton } from "./FavoriteButton";
-import { kindColor } from "./kinds";
+import { kindColor, untaggedLabel } from "./kinds";
 import { percent, timePosition } from "./timeScale";
 
 export interface RowProps {
@@ -48,7 +48,7 @@ export function SampleRow({ sample, selected, progress, onSelect, onDrag, onFavo
           {sample.category_unsure && "?"}
         </span>
       ) : (
-        <span />
+        <span className="truncate px-2.5 text-sm text-dim">{untaggedLabel(sample)}</span>
       )}
       <span className="truncate font-semibold" title={sample.filepath}>
         {sample.filename}

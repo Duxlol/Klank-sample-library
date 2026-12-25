@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Query, Response
 from fastapi.responses import FileResponse
@@ -32,6 +32,7 @@ class Sample(BaseModel):
     filepath: str
     duration_ms: int
     is_missing: bool
+    analysis_status: Literal["pending", "analyzed", "failed"]
     category: str | None
     sub_category: str | None
     sample_type: SampleType

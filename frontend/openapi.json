@@ -67,6 +67,18 @@
             }
           },
           {
+            "name": "untagged",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only show sounds without a category.",
+              "default": false,
+              "title": "Untagged"
+            },
+            "description": "Only show sounds without a category."
+          },
+          {
             "name": "sample_type",
             "in": "query",
             "required": false,
@@ -347,6 +359,18 @@
             }
           },
           {
+            "name": "untagged",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only show sounds without a category.",
+              "default": false,
+              "title": "Untagged"
+            },
+            "description": "Only show sounds without a category."
+          },
+          {
             "name": "sample_type",
             "in": "query",
             "required": false,
@@ -602,6 +626,18 @@
               "default": [],
               "title": "Sub Category"
             }
+          },
+          {
+            "name": "untagged",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only show sounds without a category.",
+              "default": false,
+              "title": "Untagged"
+            },
+            "description": "Only show sounds without a category."
           },
           {
             "name": "sample_type",
@@ -863,6 +899,18 @@
               "default": [],
               "title": "Sub Category"
             }
+          },
+          {
+            "name": "untagged",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only show sounds without a category.",
+              "default": false,
+              "title": "Untagged"
+            },
+            "description": "Only show sounds without a category."
           },
           {
             "name": "sample_type",
@@ -1163,6 +1211,18 @@
               "default": [],
               "title": "Sub Category"
             }
+          },
+          {
+            "name": "untagged",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only show sounds without a category.",
+              "default": false,
+              "title": "Untagged"
+            },
+            "description": "Only show sounds without a category."
           },
           {
             "name": "sample_type",
@@ -2651,6 +2711,10 @@
             "type": "array",
             "title": "Category"
           },
+          "untagged": {
+            "type": "integer",
+            "title": "Untagged"
+          },
           "sample_type": {
             "items": {
               "$ref": "#/components/schemas/OptionCount"
@@ -2676,6 +2740,7 @@
         "type": "object",
         "required": [
           "category",
+          "untagged",
           "sample_type",
           "key",
           "license"
@@ -2874,6 +2939,15 @@
             "type": "boolean",
             "title": "Is Missing"
           },
+          "analysis_status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "analyzed",
+              "failed"
+            ],
+            "title": "Analysis Status"
+          },
           "category": {
             "anyOf": [
               {
@@ -2962,6 +3036,7 @@
           "filepath",
           "duration_ms",
           "is_missing",
+          "analysis_status",
           "category",
           "sub_category",
           "sample_type",
@@ -2996,6 +3071,15 @@
           "is_missing": {
             "type": "boolean",
             "title": "Is Missing"
+          },
+          "analysis_status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "analyzed",
+              "failed"
+            ],
+            "title": "Analysis Status"
           },
           "category": {
             "anyOf": [
@@ -3106,6 +3190,7 @@
           "filepath",
           "duration_ms",
           "is_missing",
+          "analysis_status",
           "category",
           "sub_category",
           "sample_type",

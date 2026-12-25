@@ -1,6 +1,6 @@
 import type { FilterCounts } from "../api/client";
 import type { Filters } from "./filters";
-import { countKind, type Kind, KINDS, type PickedKind } from "./kinds";
+import { countKind, type Kind, KINDS, type PickedKind, UNTAGGED } from "./kinds";
 
 interface Props {
   counts: FilterCounts | null;
@@ -31,7 +31,7 @@ export function KindList({ counts, type, picked, onPick }: Props) {
       >
         <span className="flex-1">Every kind</span> <Count value={total} />
       </button>
-      {KINDS.map((kind) => {
+      {[...KINDS, UNTAGGED].map((kind) => {
         const open = picked?.kind === kind;
         return (
           <div key={kind.name}>
@@ -47,7 +47,7 @@ export function KindList({ counts, type, picked, onPick }: Props) {
               <span className="flex-1">{kind.name}</span>{" "}
               <Count value={counts && countKind(counts, { kind, part: null })} />
             </button>
-            {open && (
+            {open && kind.parts.length > 0 && (
               <div className="py-1 pl-12">
                 {kind.parts.map((part) => (
                   <button

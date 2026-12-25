@@ -22,6 +22,12 @@ interface Props {
 const ACTION = "h-8 rounded-lg bg-raised px-3 whitespace-nowrap text-ink hover:bg-selected";
 const TYPE_NAMES = { one_shot: "One-shot · ", loop: "Loop · ", unknown: "" };
 
+const UNTAGGED_REASONS = {
+  pending: "This sound is still waiting to be tagged.",
+  analyzed: "The tagger was not sure what this is. Edit tags to say it yourself.",
+  failed: "The tagger could not read this sound.",
+};
+
 /** The selected sound, at the bottom of the window. */
 export function PlayerBar({
   sample,
@@ -51,6 +57,7 @@ export function PlayerBar({
           {formatDuration(sample.duration_ms)} · {previewSpeed(sample, projectBpm)}
           <span>{license}</span>
         </p>
+        {sample.category === null && <p>{UNTAGGED_REASONS[sample.analysis_status]}</p>}
         {sample.category_unsure && (
           <p>
             Not sure this is {sample.sub_category ?? sample.category}.{" "}

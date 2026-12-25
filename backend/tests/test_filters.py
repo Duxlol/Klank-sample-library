@@ -61,6 +61,8 @@ def found(client: TestClient, query: str) -> list[str]:
         ("category=Drums&sample_type=loop", ["beat"]),
         ("sub_category=Kick&sub_category=Synth Bass", ["bassline", "kick"]),
         ("sample_type=unknown", ["plain"]),
+        ("untagged=true", ["plain"]),
+        ("untagged=true&sample_type=loop", []),
         ("bpm_min=92", ["bassline", "beat"]),
         ("bpm_min=90&bpm_max=100", ["beat"]),
         ("bpm_max=500", ["bassline", "beat"]),
@@ -105,6 +107,30 @@ def test_corrections_win_over_the_analysis(client: TestClient, library: sqlite3.
     loose, organ = client.get("/api/samples").json()["items"]
     assert (organ["category"], organ["bpm"], organ["sample_type"]) == ("Keys", None, "loop")
     assert (loose["category"], loose["bpm"], loose["sample_type"]) == ("Keys", 87.5, "unknown")
+
+
+def test_untagged_follows_the_corrections(client: TestClient, library: sqlite3.Connection) -> None:
+    add_sound(library, "corrected", corrections={"category": "Keys"})
+    add_sound(library, "cleared", category="Drums", corrections={"category": None})
+    add_sound(library, "unsure", sample_type="loop")
+
+    assert found(client, "untagged=true") == ["cleared", "unsure"]
+    counts = client.get("/api/samples/counts?untagged=true").json()
+    assert counts["untagged"] == 2
+    assert counted(counts["category"]) == {"Keys": 1}
+    assert counted(counts["sample_type"]) == {"loop": 1, "unknown": 1}
+
+
+@pytest.mark.parametrize("status", ["pending", "analyzed", "failed"])
+def test_sounds_say_how_far_their_analysis_is(
+    client: TestClient, library: sqlite3.Connection, status: str
+) -> None:
+    sample_id = add_sound(library, "sound")
+    with library:
+        library.execute("UPDATE samples SET status = ? WHERE id = ?", (status, sample_id))
+
+    assert client.get("/api/samples").json()["items"][0]["analysis_status"] == status
+    assert client.get(f"/api/samples/{sample_id}").json()["analysis_status"] == status
 
 
 def counted(options: list[dict[str, Any]]) -> dict[str, int]:

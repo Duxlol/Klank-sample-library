@@ -1,4 +1,4 @@
-import type { FilterCounts } from "../api/client";
+import type { FilterCounts, Sample } from "../api/client";
 
 export interface Kind {
   name: string;
@@ -65,6 +65,20 @@ export const KINDS: Kind[] = [
 
 const NOT_TAGGED = "#b4a9c6";
 
+/** The sounds without a kind. Not in KINDS, because a sound cannot be given this kind. */
+export const UNTAGGED: Kind = {
+  name: "Not tagged",
+  color: NOT_TAGGED,
+  shape: Array<number>(16).fill(12),
+  categories: [],
+  parts: [],
+};
+
+/** Why a sound has no kind. */
+export function untaggedLabel({ analysis_status }: Sample): string {
+  return { pending: "Waiting", analyzed: "Unsure", failed: "Unreadable" }[analysis_status];
+}
+
 /** Each main category has its own color everywhere in the app. */
 export function kindColor(category: string | null): string {
   const kind = KINDS.find(({ categories }) => category !== null && categories.includes(category));
@@ -73,6 +87,7 @@ export function kindColor(category: string | null): string {
 
 /** The API's filters for the sounds of this kind. */
 export function kindFilters({ kind, part }: PickedKind): string[][] {
+  if (kind === UNTAGGED) return [["untagged", "true"]];
   if (part !== null && kind.categories.includes(part)) return [["category", part]];
   const filters = kind.categories.map((category) => ["category", category]);
   if (part !== null) filters.push(["sub_category", part]);
@@ -80,6 +95,7 @@ export function kindFilters({ kind, part }: PickedKind): string[][] {
 }
 
 export function countKind(counts: FilterCounts, { kind, part }: PickedKind): number {
+  if (kind === UNTAGGED) return counts.untagged;
   const categories = counts.category.filter(({ value }) => kind.categories.includes(value));
   const options = [...categories, ...categories.flatMap((item) => item.sub_categories)];
   return options
