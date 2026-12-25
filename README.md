@@ -42,9 +42,9 @@
 Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd> in any program, and a small Klank opens on top of it. Search, listen, drag, and press the keys again to hide it.
 
 <p align="center">
-  <img src="docs/images/small-window.gif" width="380" alt="The small window in use: searching for 92bpm, playing three loops, then picking Drums and Kick">
+  <img src="docs/images/small-window.gif" width="340" alt="The small window in use: searching for 92bpm, playing three loops, then picking Drums and Kick">
   &nbsp;
-  <img src="docs/images/small-window-filters.png" width="380" alt="The small window with its filters open, showing only sounds that fit a project at 92 BPM in A minor">
+  <img src="docs/images/small-window-filters.png" width="340" alt="The small window with its filters open, showing only sounds that fit a project at 92 BPM in A minor">
 </p>
 
 You can choose other keys in the settings. They keep working after you close the main window, because Klank stays next to the clock.
