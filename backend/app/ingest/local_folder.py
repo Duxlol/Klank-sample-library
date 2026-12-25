@@ -7,6 +7,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from itertools import batched
 from pathlib import Path
+from typing import NamedTuple
 
 from app.ingest.audio_file import (
     AUDIO_SUFFIXES,
@@ -23,6 +24,13 @@ LONGEST_WINDOWS_PATH = 259
 
 # A file's size and time of its last change.
 type Stamp = tuple[int, int]
+
+
+class Changes(NamedTuple):
+    has_new_sounds: bool
+    # Some files could not be read yet, such as one that is still being copied.
+    is_unfinished: bool
+
 
 logger = logging.getLogger(__name__)
 
@@ -120,8 +128,8 @@ def import_changes(
     tried: dict[Path, Stamp],
     settle: Callable[[], object],
     should_stop: Callable[[], bool],
-) -> bool:
-    """Bring a finished import up to date, without starting it again. True when it got new sounds.
+) -> Changes:
+    """Bring a finished import up to date, without starting it again.
 
     Files that cannot be read are kept in `tried`, so that they are only read again after a change.
     """
@@ -129,13 +137,13 @@ def import_changes(
     folder = Path(row["folder"])
     # The folder may be on a drive that is not plugged in.
     if not folder.is_dir():
-        return False
+        return Changes(has_new_sounds=False, is_unfinished=False)
     paths, scan_failures = find_audio_files(folder)
     known = _known_files(connection, folder)
     changed: dict[Path, Stamp] = {}
     for path in paths:
         if should_stop():
-            return False
+            return Changes(has_new_sounds=False, is_unfinished=True)
         stamp = _stamp(path)
         if stamp and stamp != tried.get(path) and not _is_unchanged(known.get(str(path)), stamp):
             changed[path] = stamp
@@ -148,6 +156,7 @@ def import_changes(
         settle()
 
     added = 0
+    is_unfinished = False
     for batch in batched(changed, BATCH_SIZE, strict=False):
         files: list[AudioFile] = []
         failures: list[Failure] = []
@@ -156,11 +165,13 @@ def import_changes(
             if should_stop():
                 break
             if _stamp(path) != changed[path]:
+                is_unfinished = True
                 continue
             try:
                 file = read_audio_file(path)
             except OSError:
                 # Such as a file that another program is still writing.
+                is_unfinished = True
                 continue
             except UnreadableAudioError as error:
                 failures.append(_failure(path, error))
@@ -176,7 +187,7 @@ def import_changes(
             )
             _save_failures(connection, import_id, failures)
         if should_stop():
-            return added > 0
+            return Changes(added > 0, is_unfinished=True)
 
     with connection:
         connection.execute(
@@ -189,7 +200,7 @@ def import_changes(
     if changed:
         _import_credits(connection, import_id, folder)
         index_outdated(connection)
-    return added > 0
+    return Changes(added > 0, is_unfinished)
 
 
 def _stamp(path: Path) -> Stamp | None:
