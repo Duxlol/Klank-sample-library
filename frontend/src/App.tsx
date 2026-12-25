@@ -72,12 +72,18 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [updateChecks, setUpdateChecks] = useState(0);
 
-  const tagging = useAnalysis(running);
+  // Changes when the backend found sounds by itself, or found that some are gone.
+  const found = imports
+    .filter(({ status }) => status !== "running")
+    .map(({ files_total, files_added }) => `${String(files_total)}+${String(files_added)}`)
+    .join();
+  const tagging = useAnalysis(running, found);
   const [removed, setRemoved] = useState(0);
   const [changes, setChanges] = useState(0);
   const hasNewSounds = imports.some((item) => item.status === "running" && item.files_added > 0);
   const libraryVersion = [started, running, hasNewSounds, removed].join("/");
-  const analyzed = tagging.analysis?.analyzed ?? 0;
+  // With this, the list keeps its place. A new libraryVersion starts it again.
+  const soundsVersion = `${found}/${String(tagging.analysis?.analyzed ?? 0)}`;
   // The sidebar shows what every kind would give, so the picked kind is left out.
   const { counts, tags } = useCounts(
     toQuery({
@@ -87,10 +93,10 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
       similar: null,
       search: settled.description ? "" : settled.search,
     }),
-    `${libraryVersion}/${String(analyzed)}/${String(changes)}`,
+    `${libraryVersion}/${soundsVersion}/${String(changes)}`,
   );
 
-  const missing = useMissingCount(libraryVersion);
+  const missing = useMissingCount(`${libraryVersion}/${found}`);
   const collected = useCollections(libraryVersion);
   const { place } = filters;
   const collection =
@@ -245,7 +251,7 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
             key={`${libraryVersion}/${query}`}
             filters={query}
             projectBpm={projectBpm(filters.project)}
-            analyzed={analyzed}
+            version={soundsVersion}
             onChanged={() => {
               setChanges((count) => count + 1);
             }}
