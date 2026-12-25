@@ -7,14 +7,12 @@ interface Props {
   counts: FilterCounts | null;
   tags: OptionCount[];
   onChange: (changes: Partial<Filters>) => void;
-  /** The end of the sentence. */
-  children: ReactNode;
 }
 
 const FIELD = "h-9 border-b-2 border-[#8f82a6] bg-window px-1 font-semibold text-white";
 
 /** The filters, written as a sentence: "Show loops in A minor that feels warm". */
-export function FilterSentence({ filters, counts, tags, onChange, children }: Props) {
+export function FilterSentence({ filters, counts, tags, onChange }: Props) {
   return (
     <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-soft">
       Show
@@ -67,8 +65,7 @@ export function FilterSentence({ filters, counts, tags, onChange, children }: Pr
           onChange({ bpmMax });
         }}
       />
-      BPM{children && ","}
-      {children}
+      BPM
     </div>
   );
 }
