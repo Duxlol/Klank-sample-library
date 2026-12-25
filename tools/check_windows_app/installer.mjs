@@ -116,7 +116,7 @@ check("uninstalling keeps the library", existsSync(path.join(unzippedApp, "data/
 check("uninstalling removes the program", !existsSync(path.join(unzippedApp, "backend")));
 
 install();
-await useApp(defaultFolder, "installed-3-new", "Add your first folder of sounds");
+await useApp(defaultFolder, "installed-3-new", "Where should your sounds come from?");
 check("a new installation goes into the person's own folder", isListed());
 // Uninstalling while the app is open has to work too.
 await uninstall(defaultFolder, "/DELETEAPPDATA");

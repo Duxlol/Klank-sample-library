@@ -1,9 +1,14 @@
-"""Imitates GitHub's release files, with its redirects and byte ranges."""
+"""Imitates GitHub's release files, with its redirects and byte ranges.
+
+`python -m tests.online FOLDER` shares some made-up sounds until its input closes, and first prints
+the address for SAMPLE_LIBRARY_SHARED_ADDRESS.
+"""
 
 import gzip
 import hashlib
 import json
 import re
+import sys
 import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -78,3 +83,16 @@ def fake_online(folder: Path) -> Iterator[FakeOnline]:
     yield online
     server.shutdown()
     server.server_close()
+
+
+if __name__ == "__main__":
+    with fake_online(Path(sys.argv[1])) as shared:
+        shared.share(
+            [
+                SharedSound("Online kick", tags=("kick", "punchy")),
+                SharedSound("Online rain", "FX", "Bo", ("rain", "weather")),
+                SharedSound("Online pad", "Synth", "Cy", ("warm", "soft"), (100, 60)),
+            ]
+        )
+        print(shared.manifest, flush=True)
+        sys.stdin.read()

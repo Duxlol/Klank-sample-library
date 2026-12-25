@@ -77,7 +77,13 @@ export function PlayerBar({
             Collect
           </button>
         </div>
-        {player.failed && <p className="text-red-400">This sound could not be played.</p>}
+        {player.failed && (
+          <p className="text-red-400">
+            {sample.is_online
+              ? "This sound could not be downloaded. Are you online?"
+              : "This sound could not be played."}
+          </p>
+        )}
       </div>
       <div className="relative h-14 min-w-0 flex-1 max-[900px]:hidden">
         <ClickableWaveform

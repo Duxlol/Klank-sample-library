@@ -212,7 +212,7 @@ const before = new Set(userFolders());
 let app = startApp();
 let window = await connect();
 try {
-  await waitFor("the empty library", () => window.shows("Add your first folder of sounds"));
+  await waitFor("the empty library", () => window.shows("Where should your sounds come from?"));
   printStartTimes(appFolder);
 
   await window.click("Choose a folder");
