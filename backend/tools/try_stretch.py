@@ -1,6 +1,7 @@
 """Throwaway: how real loops survive stretching. Not for merging."""
-import json, sys, time, warnings
-from concurrent.futures import ProcessPoolExecutor
+import faulthandler, json, os, sys, time, warnings
+faulthandler.enable()
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import librosa, numpy as np
 from app.analysis.audio import Audio, load_audio
@@ -20,17 +21,25 @@ def attack(x, sr, at):
     if a - w - g < 0 or a + w > len(x): return None
     return min(30.0, 10 * np.log10(((x[a:a+w]**2).mean() + 1e-9) / ((x[a-w-g:a-g]**2).mean() + 1e-9)))
 
+def isolated(path):
+    """In a process of its own, so that a crash names its file."""
+    import subprocess
+    r = subprocess.run([sys.executable, "-m", "tools.try_stretch", str(path)], capture_output=True, text=True)
+    if r.returncode: return {"crash": r.returncode, "file": path.name, "why": r.stderr[-1500:]}
+    return json.loads(r.stdout.splitlines()[-1])
+
 def one(path):
     try: audio = load_audio(path)
     except Exception as e: return {"error": str(e), "file": path.name}
     if audio.seconds > 30 or audio.seconds < 1: return None
+    print("info", path.name, audio.rate, audio.channels.shape, file=sys.stderr, flush=True)
     sr = audio.rate; mono = audio.mono
     H, P = librosa.effects.hpss(mono); perc = float((P**2).sum() / ((P**2).sum() + (H**2).sum()))
     on, s1 = hits(mono, sr); out = {"file": path.name, "perc": perc, "seconds": audio.seconds, "rows": []}
     chroma = librosa.feature.chroma_cqt(y=mono, sr=sr).mean(1)
     for speed, semis in ((.75,0),(.9,0),(1.1,0),(1.33,0),(1,2),(1,-5),(1.1,3)):
         for drums in (True, False):
-            t = time.perf_counter(); y = stretch(audio, Match(speed, semis, drums)); t = time.perf_counter() - t
+            print(speed, semis, drums, file=sys.stderr, flush=True); t = time.perf_counter(); y = stretch(audio, Match(speed, semis, drums)); t = time.perf_counter() - t
             m = y.mean(1); on2, s2 = hits(m, sr)
             row = {"speed": speed, "semis": semis, "drums": drums, "ms_per_s": 1000 * t / audio.seconds,
                    "finite": bool(np.isfinite(y).all()), "level": float(20*np.log10((np.sqrt((y**2).mean())+1e-9)/(np.sqrt((audio.channels**2).mean())+1e-9))),
@@ -54,7 +63,10 @@ def one(path):
 
 def main():
     sounds = [s for s in read_list() if s.collection == "loops"]; folder = Path("data/eval"); fetch_sounds(sounds, folder)
-    with ProcessPoolExecutor(4) as pool: res = [r for r in pool.map(one, [s.path_in(folder) for s in sounds]) if r]
+    with ThreadPoolExecutor(4) as pool: res = [r for r in pool.map(isolated, [s.path_in(folder) for s in sounds]) if r]
+    for r in res:
+        if "crash" in r: print("CRASH", r["file"], r["crash"], r["why"])
+    res = [r for r in res if "crash" not in r]
     print("errors", [r for r in res if "error" in r]); res = [r for r in res if "error" not in r]
     print(len(res), "loops;", sum(len(r["rows"]) for r in res), "copies; not finite:", sum(not w["finite"] for r in res for w in r["rows"]))
     for group, keep in (("drums-like", lambda r: r["perc"] > .5), ("mixed", lambda r: .15 < r["perc"] <= .5), ("tonal", lambda r: r["perc"] <= .15)):
@@ -67,4 +79,4 @@ def main():
                   f" level {np.median(v('level')):+.1f} (min {v('level').min():+.1f}) peak max {v('peak').max():+.1f}"
                   f" chroma {np.median(v('chroma')):.3f} (10%: {np.quantile(v('chroma'), .1):.3f}) seam {np.quantile(v('seam'), .95):+.3f} {np.median(v('ms_per_s')):.0f} ms/s")
     bad = sorted(((w["level"], r["file"], w["speed"], w["semis"], w["drums"]) for r in res for w in r["rows"]))[:8]; print("quietest", bad)
-if __name__ == "__main__": main()
+if __name__ == "__main__": print(json.dumps(one(Path(sys.argv[1])))) if len(sys.argv) > 1 else main()
