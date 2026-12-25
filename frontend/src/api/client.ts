@@ -5,6 +5,7 @@ export type SampleDetails = components["schemas"]["SampleDetails"];
 export type Correction = Partial<components["schemas"]["Correction"]>;
 export type SamplePage = components["schemas"]["SamplePage"] &
   Partial<components["schemas"]["RankedPage"]>;
+export type KitPiece = components["schemas"]["KitPiece"];
 export type Collection = components["schemas"]["Collection"];
 export type CopyReport = components["schemas"]["CopyReport"];
 export type Credit = components["schemas"]["Credit"];
