@@ -4,6 +4,7 @@ import { useFolderDrop } from "./imports/useFolderDrop";
 import { ProjectSentence } from "./project/ProjectSentence";
 import { projectBpm } from "./project/useProject";
 import { toQuery } from "./samples/filters";
+import { KindPicker } from "./samples/KindPicker";
 import { NoMatches } from "./samples/NoMatches";
 import { SampleList } from "./samples/SampleList";
 import { SearchBox } from "./samples/SearchBox";
@@ -32,6 +33,12 @@ export function SmallWindow() {
           fits={filters.fitsProject}
           onFits={(fitsProject) => {
             change({ fitsProject });
+          }}
+        />
+        <KindPicker
+          picked={filters.kind}
+          onPick={(kind) => {
+            change({ kind });
           }}
         />
       </header>
