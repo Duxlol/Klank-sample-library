@@ -2,6 +2,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import { type Credit, fetchCredits, type Sample } from "../api/client";
 import { ClickableWaveform } from "./ClickableWaveform";
+import { goesInKit } from "../kit/slots";
 import { kindColor } from "./kinds";
 import { PlayButton } from "./PlayButton";
 import { formatDuration } from "./timeScale";
@@ -15,6 +16,7 @@ interface Props {
   onFindSimilar: () => void;
   onEdit: () => void;
   onCollect: () => void;
+  onMakeKit: () => void;
   /** The user says that the unsure kind is right. */
   onConfirmKind: () => void;
 }
@@ -37,6 +39,7 @@ export function PlayerBar({
   onFindSimilar,
   onEdit,
   onCollect,
+  onMakeKit,
   onConfirmKind,
 }: Props) {
   const license = useLicense(sample.id);
@@ -66,7 +69,7 @@ export function PlayerBar({
             </button>
           </p>
         )}
-        <div className="mt-1.5 flex gap-1.5">
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
           <button onClick={onFindSimilar} className={ACTION}>
             Find similar
           </button>
@@ -76,6 +79,11 @@ export function PlayerBar({
           <button onClick={onCollect} className={ACTION}>
             Collect
           </button>
+          {goesInKit(sample) && (
+            <button onClick={onMakeKit} className={ACTION}>
+              Make a kit
+            </button>
+          )}
         </div>
         {player.failed && <p className="text-red-400">This sound could not be played.</p>}
       </div>

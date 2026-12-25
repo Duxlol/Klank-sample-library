@@ -56,6 +56,7 @@ interface Editing {
   collections: Collection[];
   /** Loads the collections again. */
   onCollect: () => Promise<void>;
+  onMakeKit: (sample: Sample) => void;
   /** A missing sound was removed from the library. */
   onRemoved: () => void;
 }
@@ -349,6 +350,9 @@ export function SampleList({
             }}
             onCollect={() => {
               setPanel(panel === "collect" ? null : "collect");
+            }}
+            onMakeKit={() => {
+              editing.onMakeKit(selectedSample);
             }}
             onConfirmKind={() => {
               saveKind(selectedSample.id, selectedSample);

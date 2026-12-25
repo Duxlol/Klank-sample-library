@@ -40,6 +40,11 @@ export function useKit(projectKey: string) {
     kept,
     error,
     canGoBack: kits.length > 1,
+    /** A kit around one sound, which is kept until the user says otherwise. */
+    startFrom: ({ id }: Sample) => {
+      setKept([id]);
+      return pick([id]);
+    },
     /** Another kit around the pieces that are kept. */
     renew: () => pick(samples.map(({ id }) => id).filter((id) => kept.includes(id))),
     /** Another sound in one place. */

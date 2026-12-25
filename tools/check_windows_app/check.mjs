@@ -169,12 +169,16 @@ function dragInstead(files) {
   }, { capture: true, once: true })`);
 }
 
-/** Drags a row onto another window. Returns the path of the file that landed, one per line, or null. */
-async function dragRow(index, ...options) {
+function dragRow(index, ...options) {
+  return drag("[role=option]", index, ...options);
+}
+
+/** Drags an element onto another window. Returns the path of the file that landed, one per line, or null. */
+async function drag(selector, index, ...options) {
   const { x, y } = await window.evaluate(`(() => {
-    const row = document.querySelectorAll("[role=option]")[${index}];
-    row.scrollIntoView({ block: "nearest" });
-    const { left, top, height } = row.getBoundingClientRect();
+    const element = document.querySelectorAll("${selector}")[${index}];
+    element.scrollIntoView({ block: "nearest" });
+    const { left, top, height } = element.getBoundingClientRect();
     return { x: Math.round(left + 40), y: Math.round(top + height / 2) };
   })()`);
   const dropLog = path.join(screenshotFolder, "dropped.txt");
@@ -184,6 +188,66 @@ async function dragRow(index, ...options) {
     { stdio: "inherit" },
   );
   return existsSync(dropLog) ? readFileSync(dropLog, "utf8").replace("\ufeff", "").trim() : null;
+}
+
+/** Makes a kit of four sounds in different formats, plays it and drags it out. */
+async function checkKit() {
+  // Tagging is off here, so the sounds are given their kinds by hand.
+  const kinds = {
+    "Kick Deep.wav": ["Drums", "Kick"],
+    "Snare Dusty.flac": ["Drums", "Snare"],
+    "HiHat Closed.wav": ["Drums", "Hi-Hat"],
+    "Bass Loop 120bpm Am.mp3": ["Bass", "Synth Bass"],
+  };
+  const files = Object.keys(kinds);
+  await window.evaluate(`(async () => {
+    const { origin } = new URL(performance.getEntriesByType("resource")
+      .find(({ name }) => name.includes("/api/")).name);
+    const { items } = await (await fetch(origin + "/api/samples")).json();
+    for (const [filename, [category, sub_category]] of Object.entries(${JSON.stringify(kinds)})) {
+      const { id } = items.find((item) => item.filename === filename);
+      await fetch(origin + "/api/samples/" + id, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ category, sub_category }),
+      });
+    }
+    document.body.dataset.tagged = "yes";
+  })(); true`);
+  await waitFor("the kinds to be saved", () => window.evaluate(`document.body.dataset.tagged === "yes"`));
+
+  await window.click("Kit maker");
+  await waitFor("a kit of these sounds", async () => {
+    const shown = await Promise.all(files.map((file) => window.shows(file)));
+    return shown.every(Boolean);
+  });
+  // Shows that WebView2 can read all of these formats, and that the beat is not silent.
+  await window.evaluate(`{
+    const { startRendering } = OfflineAudioContext.prototype;
+    OfflineAudioContext.prototype.startRendering = async function () {
+      const audio = await startRendering.call(this);
+      if (audio.getChannelData(0).some((value) => value > 0.1)) document.body.dataset.beat = "yes";
+      return audio;
+    };
+    document.querySelector("[aria-label='Play the kit']").click();
+  }`);
+  await waitFor("the kit to play", () =>
+    window.evaluate(`document.body.dataset.beat === "yes" &&
+      document.querySelector("[aria-label='Stop the kit']") !== null`),
+  );
+  await window.screenshot(path.join(screenshotFolder, "7-kit.png"));
+
+  const expected = files.map((file) => path.join(soundFolder, file));
+  const landed = (await drag("footer [draggable]", 0))?.split(/\r?\n/);
+  if (landed?.join() !== expected.join()) throw new Error(`Dragging the kit gave ${landed}`);
+  if (await window.evaluate(`document.querySelector("[aria-label='Stop the kit']") !== null`)) {
+    throw new Error("Dragging the kit did not stop it");
+  }
+  await window.click("Close");
+  await waitFor("the sounds after closing the kit maker", () =>
+    window.evaluate(`document.querySelector("[role=option] [title]") !== null`),
+  );
+  console.log("ok: a kit is made, played and dragged into another window");
 }
 
 /** The folders where Windows programs usually leave their files. */
@@ -319,6 +383,8 @@ try {
   );
   await window.press("ArrowDown");
   console.log("ok: finished drags are remembered as recently used");
+  await checkKit();
+  await window.press("ArrowDown");
 
   const otherProgram = spawn("notepad.exe");
   await waitFor("another program to come in front", () => !appIsInFront());

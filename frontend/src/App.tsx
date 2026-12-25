@@ -293,6 +293,10 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
                 await collected.refresh();
                 setChanges((count) => count + 1);
               },
+              onMakeKit: (sample) => {
+                void kit.startFrom(sample);
+                setKitOpen(true);
+              },
               onRemoved: () => {
                 setRemoved((count) => count + 1);
               },

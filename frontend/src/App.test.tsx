@@ -1957,3 +1957,24 @@ test("the kit maker opens from the sidebar and keeps its kit", async () => {
   expect(screen.getByText("kick a.wav")).toBeTruthy();
   expect(requests.filter((request) => request.startsWith("/api/kits/new"))).toHaveLength(1);
 });
+
+test("a kit can be made around a selected kick, but not around a loop", async () => {
+  const kick = { category: "Drums", sub_category: "Kick" };
+  samples = [
+    sample(7, "kick.wav", kick),
+    sample(8, "kick loop.wav", { ...kick, sample_type: "loop" }),
+  ];
+  render(<App />);
+  await screen.findByText("kick loop.wav");
+
+  press("ArrowDown");
+  press("ArrowDown");
+  expect(screen.queryByRole("button", { name: "Make a kit" })).toBeNull();
+  press("ArrowUp");
+  fireEvent.click(screen.getByRole("button", { name: "Make a kit" }));
+
+  await screen.findByRole("button", { name: "Kept" });
+  expect(requests.filter((request) => request.startsWith("/api/kits/new"))).toEqual([
+    "/api/kits/new?keep=7",
+  ]);
+});
