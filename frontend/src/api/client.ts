@@ -11,6 +11,7 @@ export type Credit = components["schemas"]["Credit"];
 export type SavedCredits = components["schemas"]["SavedCredits"];
 export type Import = components["schemas"]["Import"];
 export type FolderPage = components["schemas"]["FolderPage"];
+export type RemovalPreview = components["schemas"]["RemovalPreview"];
 export type ImportFailure = components["schemas"]["ImportFailure"];
 export type OptionCount = components["schemas"]["OptionCount"];
 export type FilterCounts = components["schemas"]["FilterCounts"];
@@ -155,6 +156,16 @@ export function startImport(folder: string) {
 
 export function stopImport(importId: number) {
   return fetchJson<Import>(`/api/imports/${String(importId)}/stop`, { method: "POST" });
+}
+
+/** What removing the folder from the library would do. */
+export function fetchRemoval(importId: number, signal: AbortSignal) {
+  return fetchJson<RemovalPreview>(`/api/imports/${String(importId)}/removal`, { signal });
+}
+
+/** Takes the folder out of the library. Its files stay. */
+export async function removeImport(importId: number) {
+  await request(`/api/imports/${String(importId)}`, { method: "DELETE" });
 }
 
 export function fetchFailures(importId: number) {

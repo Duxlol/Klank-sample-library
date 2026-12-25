@@ -1,6 +1,13 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import type { AnalysisStatus, Collection, FilterCounts, Import, Sample } from "./api/client";
+import type {
+  AnalysisStatus,
+  Collection,
+  FilterCounts,
+  Import,
+  RemovalPreview,
+  Sample,
+} from "./api/client";
 import { App } from "./App";
 import { SmallWindow } from "./SmallWindow";
 
@@ -40,6 +47,7 @@ let collected: number[];
 let flFolder: string | null;
 let used: number[];
 let packs: string[];
+let removal: RemovalPreview;
 let imports: Import[];
 let analysis: AnalysisStatus;
 let counts: FilterCounts;
@@ -244,6 +252,15 @@ function respond(url: URL, init?: RequestInit): Response {
     samples = [sample(1, "new kick.wav")];
     return Response.json(imports[0]);
   }
+  if (path === "/api/imports/1/removal") return Response.json(removal);
+  if (path === "/api/imports/1" && init?.method === "DELETE") {
+    if (removal.sounds === 9) {
+      return Response.json({ detail: "Wait until the import has ended." }, { status: 409 });
+    }
+    imports = imports.filter(({ id }) => id !== 1);
+    samples = [];
+    return new Response(null, { status: 204 });
+  }
   if (path === "/api/imports") return Response.json(imports);
   if (path === "/api/analysis/pause") analysis = { ...analysis, state: "paused" };
   if (path === "/api/analysis/resume") analysis = { ...analysis, state: "running", error: null };
@@ -261,6 +278,7 @@ beforeEach(() => {
   flFolder = null;
   used = [];
   packs = ["Bass", "Drums"];
+  removal = { sounds: 1200, remembered: 12 };
   analysis = {
     state: "idle",
     error: null,
@@ -2070,5 +2088,47 @@ describe("folders", () => {
     await click("Pack 39 2");
 
     expect(await screen.findByText("This folder has no sounds.")).toBeTruthy();
+  });
+});
+
+describe("removing a folder", () => {
+  const ask = async () => {
+    render(<App />);
+    await screen.findByText("snare.wav");
+    openSettings();
+    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+    return within(await screen.findByRole("group", { name: "Remove Pack" }));
+  };
+  const wasRemoved = () => imports.length === 0;
+
+  test("says what happens and asks first", async () => {
+    const question = await ask();
+    expect(question.getByText(/1,200 sounds leave your library/).textContent).toContain(
+      "Your files stay where they are",
+    );
+    expect(question.getByText(/remembers your own tags/).textContent).toContain("12 of them");
+
+    fireEvent.click(question.getByRole("button", { name: "Keep it" }));
+    expect(screen.queryByRole("group", { name: "Remove Pack" })).toBeNull();
+    expect(wasRemoved()).toBe(false);
+  });
+
+  test("takes it out of the library", async () => {
+    const question = await ask();
+
+    fireEvent.click(question.getByRole("button", { name: "Remove the folder" }));
+
+    expect(await screen.findByText("Add your first folder of sounds")).toBeTruthy();
+    expect(wasRemoved()).toBe(true);
+  });
+
+  test("says why when it is refused", async () => {
+    removal = { sounds: 9, remembered: 0 };
+    const question = await ask();
+    expect(question.queryByText(/remembers/)).toBeNull();
+
+    fireEvent.click(question.getByRole("button", { name: "Remove the folder" }));
+
+    expect((await screen.findByRole("alert")).textContent).toBe("Wait until the import has ended.");
   });
 });
