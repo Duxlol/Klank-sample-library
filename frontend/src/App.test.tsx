@@ -1391,6 +1391,51 @@ test("the settings show the version and look for an update", async () => {
   expect(await screen.findByRole("button", { name: "Update available" })).toBeTruthy();
 });
 
+test("the settings open the notes of every version, and of an update that is waiting", async () => {
+  // jsdom has no windows inside the page.
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+  };
+  const warn = vi.spyOn(console, "warn").mockReturnValue();
+  const update = { version: "9.0.0", notes: "\n- Louder kicks.\n- Fewer bugs.", tags_again: false };
+  let look = () => Promise.resolve(update);
+  vi.stubGlobal("isTauri", true);
+  vi.stubGlobal("__TAURI_INTERNALS__", {
+    invoke: (command: string) => {
+      if (command === "plugin:app|version") return Promise.resolve("0.1.0");
+      return command === "find_update" ? look() : Promise.resolve(HOTKEY);
+    },
+  });
+  render(<App />);
+  await screen.findByRole("button", { name: "Update available" });
+  expect(screen.queryByText("Louder kicks.")).toBeNull();
+  openSettings();
+  const button = await screen.findByRole("button", { name: "What changed" });
+  look = () => Promise.reject(new Error("offline"));
+  fireEvent.click(button);
+  const notes = within(screen.getByRole("dialog", { name: "What changed" }));
+  const first = within(notes.getByRole("region", { name: "Version 0.1.0" }));
+  expect(first.getByText("Update the app with one click.")).toBeTruthy();
+  await waitFor(() => {
+    expect(warn).toHaveBeenCalledOnce();
+  });
+  fireEvent.click(notes.getByRole("button", { name: "Close" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+
+  look = () => Promise.resolve(update);
+  fireEvent.click(button);
+  const waiting = within(await notes.findByRole("region", { name: "Version 9.0.0" }));
+  expect(waiting.getAllByRole("listitem").map((line) => line.textContent)).toEqual([
+    "Louder kicks.",
+    "Fewer bugs.",
+  ]);
+  fireEvent.keyDown(notes.getByRole("button", { name: "Close" }), { key: "Escape" });
+  expect(screen.getByRole("heading", { name: "Settings" })).toBeTruthy();
+});
+
 test("an update is offered, shows its progress, and can be tried again when it fails", async () => {
   let report: (percent: number) => void = vi.fn();
   let fail: (reason: string) => void = vi.fn();
@@ -1401,11 +1446,7 @@ test("an update is offered, shows its progress, and can be tried again when it f
     invoke: (command: string) => {
       if (command === "hotkey") return Promise.resolve(HOTKEY);
       if (command === "find_update") {
-        return Promise.resolve({
-          version: "0.3.0",
-          notes: "\n- Louder kicks.\n- Fewer bugs.",
-          tags_again: true,
-        });
+        return Promise.resolve({ version: "0.3.0", tags_again: true });
       }
       let index = 0;
       report = (message) => callbacks.at(-1)?.({ index: index++, message });
@@ -1416,10 +1457,7 @@ test("an update is offered, shows its progress, and can be tried again when it f
   });
   render(<App />);
   const notice = within(await screen.findByRole("region", { name: "Update" }));
-  expect(notice.getByText(/^Version 0.3.0 tags all your sounds again/)).toBeTruthy();
-  const notes = notice.getByText(/Louder kicks/);
-  expect(notes.textContent).toBe("- Louder kicks.\n- Fewer bugs.");
-  expect(notes.closest("details")?.open).toBe(false);
+  expect(notice.getByText(/^Version 0.3.0 updates the tags of all your sounds/)).toBeTruthy();
 
   fireEvent.click(notice.getByRole("button", { name: "Update available" }));
   act(() => {
