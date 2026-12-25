@@ -1,4 +1,4 @@
-# Sample Library
+# Klank
 
 A free, open-source desktop sample library for Windows and FL Studio, in the spirit of Splice and FL Cloud. It runs on your own computer, with your own folders and openly licensed sounds.
 
@@ -19,8 +19,8 @@ You don't need any developer tools.
 
 Finished versions will be on the [releases page](../../releases). To try the newest build before that, open the latest successful run of [Windows app](../../actions/workflows/windows-app.yml) while signed in to GitHub, and download one of these:
 
-- **`sample-library-installer`** has `Sample Library Setup.exe`. It adds the app to the Start menu and needs no administrator. When a newer version is on the releases page, the app shows **Update available**, and one click installs it. To update by hand, run a newer installer.
-- **`sample-library-windows`** is the app without an installer. Unzip it and open `Sample Library.exe`.
+- **`klank-installer`** has `Klank Setup.exe`. It adds the app to the Start menu and needs no administrator. When a newer version is on the releases page, the app shows **Update available**, and one click installs it. To update by hand, run a newer installer.
+- **`klank-windows`** is the app without an installer. Unzip it and open `Klank.exe`.
 
 Neither is signed, so Windows may show a warning for an unknown publisher.
 
@@ -30,7 +30,11 @@ The app keeps its database and temporary files in a `data` folder next to the pr
 
 ### Move from the unzipped app to the installed one
 
-Close the app, run the installer, and choose the folder that has your `Sample Library.exe` and `data`. The app is updated there and your library stays, so nothing is tagged again. To have the app somewhere else, move that whole folder before you run the installer.
+Close the app, run the installer, and choose the folder that has your `Klank.exe` (`Sample Library.exe` in version 0.1.0) and `data`. The app is updated there and your library stays, so nothing is tagged again. To have the app somewhere else, move that whole folder before you run the installer.
+
+### Update from Sample Library 0.1.0
+
+Klank was called Sample Library until version 0.1.0. An update replaces the old program and its shortcuts, and leaves your library where it is. That folder keeps its old name. If you pinned the old app to the taskbar, pin Klank again.
 
 ### Remove the app
 

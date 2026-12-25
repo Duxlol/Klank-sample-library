@@ -126,3 +126,9 @@ The app only accepts an installer signed with the owner's key, for exactly the v
 The worker analyzes one sound per processor core, up to 6, and each sound uses one core. On the 461 scored sounds (10 seconds on average) and a 4-core GitHub machine, that took 63 seconds instead of 110 to 131 on Windows, and 43 instead of 104 to 106 on Linux. All 461 results stayed the same, so `ANALYSIS_VERSION` did not change and nothing is tagged again.
 
 Separate processes were about 20% faster in a test without the AI model, but each would load its own copy of the model. On Windows they could also keep running after a pause, because ending a process there does not end the ones it started.
+
+## 2026-12-25: The app is called Klank
+
+The owner chose the name. It means "sound" in Dutch and is easy to say in English. A drum plugin, a bass plugin and an amplifier maker also use it, which the owner knew.
+
+Version 0.1.0 was published as Sample Library. Windows takes a new name for another app, so the installer moves the old shortcuts and removes the old program and list entry. It leaves the library in its folder. Names that only the code sees, such as `SAMPLE_LIBRARY_DATA_DIR` and the identifier `local.samplelibrary.app`, stay.

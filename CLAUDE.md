@@ -1,4 +1,4 @@
-# Sample Library
+# Klank
 
 Local desktop sample library for Windows and FL Studio. Python + FastAPI backend, React frontend, SQLite, and later a Tauri shell.
 

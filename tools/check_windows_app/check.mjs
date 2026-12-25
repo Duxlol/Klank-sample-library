@@ -32,7 +32,7 @@ function addLongPaths() {
 }
 
 function startApp() {
-  const started = spawn(path.join(appFolder, "Sample Library.exe"), {
+  const started = spawn(path.join(appFolder, "Klank.exe"), {
     stdio: ["ignore", "inherit", "inherit"],
   });
   started.on("exit", (code) => console.log("The app ended with code", code));
@@ -70,7 +70,7 @@ function titleInFront() {
 function backendIsRunning() {
   const script = "(Get-Process python -ErrorAction SilentlyContinue).Path";
   const paths = execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" });
-  return paths.includes(path.join("Sample Library", "backend"));
+  return paths.includes(path.join("Klank", "backend"));
 }
 
 async function waitFor(what, check, seconds = 40) {
