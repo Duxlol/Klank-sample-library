@@ -1,4 +1,5 @@
 import { type Import, startImport, stopImport } from "../api/client";
+import { BUTTON } from "../settings/Setting";
 import { FailureList } from "./FailureList";
 import { FolderChooser } from "./FolderChooser";
 
@@ -9,55 +10,54 @@ interface Props {
   onRun: (action: () => Promise<Import | null>) => Promise<void>;
 }
 
-const SMALL_BUTTON =
-  "shrink-0 rounded-md bg-raised px-2 py-0.5 hover:bg-selected disabled:opacity-50";
-
+/** The library's folders in the settings. */
 export function ImportPanel({ imports, running, problem, onRun }: Props) {
   return (
-    <section aria-label="Folders" className="flex min-h-0 flex-col gap-2 text-sm">
-      <ul className="max-h-28 overflow-y-auto">
+    <>
+      <ul>
         {imports.map((item) => (
-          <li key={item.id} className="px-3 py-1.5">
-            <div className="flex items-center gap-2">
-              <span className="min-w-0 flex-1 truncate" title={item.folder}>
+          <li key={item.id} className="flex min-h-15 gap-4 border-b border-line py-2">
+            <div className="min-w-0 flex-1">
+              <p className="truncate" title={item.folder}>
                 {folderName(item.folder)}
-              </span>
-              {item.status === "running" ? (
-                <button
-                  className={SMALL_BUTTON}
-                  onClick={() => void onRun(() => stopImport(item.id))}
-                >
-                  Stop
-                </button>
-              ) : (
-                <button
-                  className={SMALL_BUTTON}
-                  disabled={running}
-                  onClick={() => void onRun(() => startImport(item.folder))}
-                >
-                  {item.status === "stopped" ? "Continue" : "Update"}
-                </button>
+              </p>
+              <p className="text-sm break-words text-dim">
+                {item.folder} · <span>{describe(item)}</span>
+              </p>
+              {item.files_failed > 0 && item.status !== "running" && (
+                <FailureList importId={item.id} count={item.files_failed} />
               )}
             </div>
-            <p className="text-dim">{describe(item)}</p>
-            {item.files_failed > 0 && item.status !== "running" && (
-              <FailureList importId={item.id} count={item.files_failed} />
+            {item.status === "running" ? (
+              <button className={BUTTON} onClick={() => void onRun(() => stopImport(item.id))}>
+                Stop
+              </button>
+            ) : (
+              <button
+                className={BUTTON}
+                disabled={running}
+                onClick={() => void onRun(() => startImport(item.folder))}
+              >
+                {item.status === "stopped" ? "Continue" : "Update"}
+              </button>
             )}
           </li>
         ))}
       </ul>
       {problem && (
-        <p role="alert" className="px-3 text-red-400">
+        <p role="alert" className="pt-2 text-red-400">
           {problem}
         </p>
       )}
-      <FolderChooser
-        label="Add a folder"
-        className="h-11 w-full rounded-xl bg-field text-base font-semibold hover:bg-raised disabled:opacity-50"
-        disabled={running}
-        onChoose={(choice) => void onRun(() => startChosen(choice))}
-      />
-    </section>
+      <div className="pt-3">
+        <FolderChooser
+          label="Add a folder"
+          className={BUTTON}
+          disabled={running}
+          onChoose={(choice) => void onRun(() => startChosen(choice))}
+        />
+      </div>
+    </>
   );
 }
 

@@ -15,7 +15,7 @@ export function FailureList({ importId, count }: { importId: number; count: numb
 
   return (
     <details
-      className="text-amber-400"
+      className="text-sm text-amber-400"
       onToggle={(event) => {
         if (event.currentTarget.open) load();
       }}

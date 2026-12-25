@@ -293,6 +293,10 @@ function press(key: string, target: Element = document.body) {
   fireEvent.keyDown(target, { key });
 }
 
+function openSettings() {
+  fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+}
+
 function selectedName(): string | null | undefined {
   return within(screen.getByLabelText("Sounds"))
     .queryByRole("option", { selected: true })
@@ -850,22 +854,27 @@ test("the button in the bar plays the selected sound, and stops it", async () =>
 test("importing a pasted path shows its new sounds and its problems", async () => {
   render(<App />);
   await screen.findByText("kick a.wav");
+  openSettings();
 
   fireEvent.change(screen.getByLabelText("Folder to import"), { target: { value: '"D:\\New"' } });
   fireEvent.click(screen.getByRole("button", { name: "Add" }));
 
-  expect(await screen.findByText("new kick.wav")).toBeTruthy();
-  const panel = within(screen.getByLabelText("Folders"));
+  expect(await screen.findByText("1 file could not be added. See Settings.")).toBeTruthy();
+  const panel = within(screen.getByRole("region", { name: "Sound folders" }));
   expect(panel.getByTitle("D:\\New")).toBeTruthy();
   const problems = panel.getByText("1 problem").closest("details");
   if (problems) problems.open = true;
   expect(await panel.findByText("D:\\Pack\\broken.wav: Not audio")).toBeTruthy();
+
+  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  expect(await screen.findByText("new kick.wav")).toBeTruthy();
 });
 
 test("the desktop app imports the folder chosen in the Windows folder window", async () => {
   vi.stubGlobal("isTauri", true);
   render(<App />);
   await screen.findByText("kick a.wav");
+  openSettings();
   const button = screen.getByRole("button", { name: "Add a folder" });
 
   openFolderWindow.mockResolvedValueOnce(null);
@@ -873,17 +882,17 @@ test("the desktop app imports the folder chosen in the Windows folder window", a
   await waitFor(() => {
     expect(openFolderWindow).toHaveBeenCalled();
   });
-  expect(screen.queryByText("new kick.wav")).toBeNull();
+  expect(screen.getByTitle("D:\\Pack")).toBeTruthy();
 
   openFolderWindow.mockResolvedValueOnce("D:\\Drums");
   fireEvent.click(button);
-  expect(await screen.findByText("new kick.wav")).toBeTruthy();
-  expect(screen.getByTitle("D:\\Drums")).toBeTruthy();
+  expect(await screen.findByTitle("D:\\Drums")).toBeTruthy();
 });
 
 test("a folder that does not exist shows why it was refused", async () => {
   render(<App />);
   await screen.findByText("kick a.wav");
+  openSettings();
 
   fireEvent.change(screen.getByLabelText("Folder to import"), { target: { value: "D:\\Nowhere" } });
   fireEvent.click(screen.getByRole("button", { name: "Add" }));
@@ -894,15 +903,18 @@ test("a folder that does not exist shows why it was refused", async () => {
 test("progress updates until the import ends, and a stopped one can continue", async () => {
   imports = [folder({ status: "running", files_done: 4, files_added: 4 })];
   render(<App />);
-  await screen.findByText("4 of 10 files");
-  expect(screen.getByText("Adding D:\\Pack")).toBeTruthy();
+  expect(await screen.findByText("Adding D:\\Pack")).toBeTruthy();
   expect(screen.getByText("Files checked: 4 of 10")).toBeTruthy();
+  openSettings();
+  expect(screen.getByText("4 of 10 files")).toBeTruthy();
   expect(screen.getByRole("button", { name: "Stop" })).toBeTruthy();
 
   imports = [folder({ status: "stopped", files_done: 6 })];
 
   await waitFor(() => screen.getByText("Stopped at 6 of 10 files"), { timeout: 2000 });
   expect(screen.getByRole("button", { name: "Continue" })).toBeTruthy();
+  press("Escape");
+  expect(await screen.findByText("kick a.wav")).toBeTruthy();
   expect(screen.queryByText("Adding D:\\Pack")).toBeNull();
 });
 
@@ -1325,7 +1337,7 @@ test("the hotkey can be changed, and an unusable one is refused", async () => {
   vi.stubGlobal("__TAURI_INTERNALS__", {
     invoke: (command: string, args: { keys: string }) => {
       if (command === "hotkey") return Promise.resolve([keys, false]);
-      if (command === "find_update") return Promise.resolve(null);
+      if (command !== "set_hotkey") return Promise.resolve(null);
       // Tauri rejects with the command's text, not with an error object.
       // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
       if (args.keys === "Ctrl+Alt+Delete") return Promise.reject("Not these.");
@@ -1334,6 +1346,8 @@ test("the hotkey can be changed, and an unusable one is refused", async () => {
     },
   });
   render(<App />);
+  expect(await screen.findByText(/^Another program uses its hotkey/)).toBeTruthy();
+  openSettings();
   const button = await screen.findByRole("button", { name: "Hotkey Ctrl+Shift+Space, change" });
   expect(screen.getByText(/^Another program uses these keys/)).toBeTruthy();
 
@@ -1343,13 +1357,30 @@ test("the hotkey can be changed, and an unusable one is refused", async () => {
   fireEvent.keyDown(button, { key: "s", code: "KeyS", ctrlKey: true });
   expect(keys).toBe("Ctrl+Shift+Space");
   fireEvent.keyDown(button, { key: "l", code: "KeyL", ...held });
-  expect(await screen.findByText("Hotkey: Ctrl+Alt+L")).toBeTruthy();
+  expect(await screen.findByText("Ctrl+Alt+L")).toBeTruthy();
   expect(screen.queryByText(/^Another program uses these keys/)).toBeNull();
 
   fireEvent.click(button);
   fireEvent.keyDown(button, { key: "Delete", code: "Delete", ...held });
   expect((await screen.findByRole("alert")).textContent).toBe("Not these.");
-  expect(screen.getByText("Hotkey: Ctrl+Alt+L")).toBeTruthy();
+  expect(screen.getByText("Ctrl+Alt+L")).toBeTruthy();
+
+  // Esc only gives up on choosing keys, and the settings stay open.
+  fireEvent.click(button);
+  press("Escape", button);
+  expect(screen.getByText("Ctrl+Alt+L")).toBeTruthy();
+});
+
+test("the arrow keys play nothing while the settings are open, and picking a kind closes them", async () => {
+  render(<App />);
+  await screen.findByText("kick a.wav");
+  openSettings();
+  press("ArrowDown");
+  expect(played).toEqual([]);
+
+  fireEvent.click(screen.getByRole("button", { name: /^Every kind/ }));
+  expect(await screen.findByText("kick a.wav")).toBeTruthy();
+  expect(screen.queryByRole("heading", { name: "Settings" })).toBeNull();
 });
 
 test("an update is offered, shows its progress, and can be tried again when it fails", async () => {
