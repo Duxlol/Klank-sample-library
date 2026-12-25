@@ -1312,7 +1312,11 @@ test("an update is offered, shows its progress, and can be tried again when it f
     invoke: (command: string) => {
       if (command === "hotkey") return Promise.resolve(HOTKEY);
       if (command === "find_update") {
-        return Promise.resolve({ version: "0.3.0", tags_again: true });
+        return Promise.resolve({
+          version: "0.3.0",
+          notes: "\n- Louder kicks.\n- Fewer bugs.",
+          tags_again: true,
+        });
       }
       let index = 0;
       report = (message) => callbacks.at(-1)?.({ index: index++, message });
@@ -1324,6 +1328,9 @@ test("an update is offered, shows its progress, and can be tried again when it f
   render(<App />);
   const notice = within(await screen.findByRole("region", { name: "Update" }));
   expect(notice.getByText(/^Version 0.3.0 tags all your sounds again/)).toBeTruthy();
+  const notes = notice.getByText(/Louder kicks/);
+  expect(notes.textContent).toBe("- Louder kicks.\n- Fewer bugs.");
+  expect(notes.closest("details")?.open).toBe(false);
 
   fireEvent.click(notice.getByRole("button", { name: "Update available" }));
   act(() => {

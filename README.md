@@ -61,7 +61,7 @@ Open http://127.0.0.1:5173. Paste the path of a folder to import it, then browse
 
 `just package` builds the Windows app. It also needs [Rust](https://www.rust-lang.org/tools/install).
 
-To prepare a release, raise the version in `frontend/src-tauri/tauri.conf.json`, get that into `main`, and run the [Release](../../actions/workflows/release.yml) workflow. It makes a draft that only you can see. Nothing is public until you open it on the releases page and press **Publish release**.
+To prepare a release, raise the version in `frontend/src-tauri/tauri.conf.json`, add its section to [CHANGELOG.md](CHANGELOG.md) from the "Patch note" lines of the merged pull requests, get that into `main`, and run the [Release](../../actions/workflows/release.yml) workflow. It makes a draft that only you can see. Nothing is public until you open it on the releases page and press **Publish release**.
 
 The workflow signs the installer with the secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` in the GitHub environment `release`. Limit that environment to `main`, with yourself as required reviewer, and keep the secrets nowhere else on GitHub. Keep a copy of both elsewhere, because GitHub never shows them again. The public key that belongs to it is in `tauri.conf.json`, and the app accepts no other.
 

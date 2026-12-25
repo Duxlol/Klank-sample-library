@@ -4,6 +4,7 @@ import { errorMessage } from "./api/client";
 
 interface Offer {
   version: string;
+  notes: string | null;
   tags_again: boolean;
 }
 
@@ -51,6 +52,12 @@ export function UpdateNotice() {
           ? `Version ${offer.version} tags all your sounds again, which can take hours. Your own corrections stay.`
           : `Version ${offer.version}. The app closes, updates and opens again.`}
       </p>
+      {offer.notes && (
+        <details>
+          <summary className="cursor-pointer text-ink">What's new</summary>
+          <p className="max-h-40 overflow-y-auto whitespace-pre-line">{offer.notes.trim()}</p>
+        </details>
+      )}
       {error && (
         <p role="alert" className="text-red-400">
           {error}

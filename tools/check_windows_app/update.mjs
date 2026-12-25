@@ -54,6 +54,8 @@ spawn(program, { stdio: "ignore", detached: true }).unref();
 let window = await connect();
 try {
   await waitFor("the update to be offered", () => window.shows("Update available"));
+  await window.evaluate("[...document.querySelectorAll('summary')].find((summary) => summary.innerText === \"What's new\").click()");
+  await waitFor("the patch notes", () => window.shows("- A test of the patch notes."));
   await window.screenshot(path.join(screenshotFolder, "update-1-offered.png"));
   await waitFor("unfinished tagging", () => window.shows(`${TAGGED} of ${allSounds}`));
 
