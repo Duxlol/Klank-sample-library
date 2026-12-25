@@ -17,6 +17,10 @@ const sounds = readdirSync(soundFolder, { recursive: true })
   .map((name) => path.join(soundFolder, name))
   .filter((file) => path.extname(file) && file.length <= LONGEST_PATH)
   .sort((a, b) => (path.basename(a) < path.basename(b) ? -1 : 1));
+// In a folder of its own, because sounds from several packs can be dragged together.
+const otherSound = path.join(`${soundFolder} 2`, "From Another Pack.wav");
+mkdirSync(path.dirname(otherSound));
+writeSound(otherSound, 3);
 const allSounds = `${sounds.length} sounds`;
 mkdirSync(screenshotFolder, { recursive: true });
 
@@ -151,7 +155,21 @@ async function waitFor(what, check, seconds = 40) {
 
 const dragScript = ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(import.meta.dirname, "drag.ps1")];
 
-/** Drags a row onto another window. Returns the path of the file that landed, or null. */
+/** Makes the next drag of a row take these files instead, whatever the row is. */
+function dragInstead(files) {
+  return window.evaluate(`addEventListener("dragstart", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const { invoke, transformCallback } = __TAURI_INTERNALS__;
+    invoke("plugin:drag|start_drag", {
+      item: ${JSON.stringify(files)},
+      image: document.createElement("canvas").toDataURL("image/png"),
+      onEvent: "__CHANNEL__:" + transformCallback(() => {}),
+    });
+  }, { capture: true, once: true })`);
+}
+
+/** Drags a row onto another window. Returns the path of the file that landed, one per line, or null. */
 async function dragRow(index, ...options) {
   const { x, y } = await window.evaluate(`(() => {
     const row = document.querySelectorAll("[role=option]")[${index}];
@@ -274,6 +292,13 @@ try {
   if ((await dragRow(0, "-Cancel")) !== null) throw new Error("Esc did not cancel the drag");
   if ((await dragRow(0)) === null) throw new Error("Dragging after Esc did not work");
   console.log("ok: Esc cancels a drag, and the next one works");
+  const together = [sounds[0], otherSound];
+  await dragInstead(together);
+  const landedTogether = (await dragRow(0))?.split(/\r?\n/);
+  if (landedTogether?.join() !== together.join()) {
+    throw new Error(`Dragging ${together} gave ${landedTogether}`);
+  }
+  console.log("ok: files from two folders can be dragged together");
   await waitFor("every finished drag, but not the cancelled one, to be remembered", () =>
     window.evaluate(`performance.getEntriesByType("resource")
       .filter(({ name, responseStatus }) => name.endsWith("/drags") && responseStatus === 204)

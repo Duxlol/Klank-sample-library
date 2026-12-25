@@ -20,7 +20,7 @@ import {
 import { CollectMenu } from "../collections/CollectMenu";
 import { folderOf } from "../folders/paths";
 import { MissingSound } from "../missing/MissingSound";
-import { dragFile } from "./dragFile";
+import { dragFiles } from "./dragFiles";
 import { KindMenu, type KindOfSample } from "./KindMenu";
 import { ListHeader } from "./ListHeader";
 import { PlayerBar } from "./PlayerBar";
@@ -156,7 +156,7 @@ export function SampleList({
         setProblem(`The sound could not be added to recently used: ${errorMessage(reason)}`);
       });
     };
-    dragFile(sample, remember).catch((reason: unknown) => {
+    dragFiles([sample], remember).catch((reason: unknown) => {
       setProblem(`The sound could not be dragged: ${errorMessage(reason)}`);
     });
   };
