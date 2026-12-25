@@ -9,11 +9,12 @@ from dataclasses import dataclass
 from itertools import product
 from pathlib import Path
 
-from app.analysis.analyze import Analysis, combine
+from app.analysis.analyze import combine
 from app.analysis.audio import Audio, load_audio
 from app.analysis.classify import Classifier, Guess, Shares, Vectors, choose
 from app.analysis.clues import Clues, read_clues
 from app.analysis.model_files import CLAP_FILES, download_model
+from app.analysis.results import Analysis
 from app.settings import data_dir, model_dir
 from tools.labeled_sounds import LabeledSound, fetch_sounds, read_list
 
