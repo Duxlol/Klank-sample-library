@@ -99,6 +99,8 @@ export function SampleList({ filters, projectBpm, analyzed, children, onChanged,
     const sample = sampleAt(index);
     if (!sample) return;
     setProblem(null);
+    // The press that starts a drag also plays the sound.
+    player.stop();
     const remember = () => {
       recordDrag(sample.id).catch((reason: unknown) => {
         setProblem(`The sound could not be added to recently used: ${errorMessage(reason)}`);

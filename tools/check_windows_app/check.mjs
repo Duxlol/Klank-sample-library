@@ -253,6 +253,11 @@ try {
   const smallWindow = window;
   const landed = await dragRow(0);
   if (landed !== sounds[0]) throw new Error(`Dragging from the small window gave ${landed}`);
+  if (!(await window.evaluate(`document.body.dataset.stopped === "yes"`))) {
+    throw new Error("Dragging did not stop the sound");
+  }
+  // Hiding the window has to stop it too, which is checked next.
+  await window.evaluate("delete document.body.dataset.stopped");
   window = fullWindow;
   console.log("ok: the small window finds, plays and drags sounds");
   if (!appIsInFront()) sendKeys("^+ ");
