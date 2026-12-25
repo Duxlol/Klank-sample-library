@@ -24,7 +24,7 @@ Finished versions will be on the [releases page](../../releases). To try the new
 
 Neither is signed, so Windows may show a warning for an unknown publisher.
 
-While the app is open, Ctrl+Shift+Space opens a small window that stays on top of FL Studio, and pressing it again hides it. You can choose other keys in the full window's settings. Esc stops the sound that is playing in either window, and hiding the small window stops its sound too.
+While the app is open, Ctrl+Shift+Space opens a small window that stays on top of other programs, and pressing it again hides it. You can choose other keys in the full window's settings. Esc stops the sound that is playing in either window, and hiding the small window stops its sound too.
 
 The app keeps its database and temporary files in a `data` folder next to the program. It also has a `Test Sounds` folder to try.
 
@@ -38,7 +38,7 @@ Klank was called Sample Library until version 0.1.0. An update replaces the old 
 
 ### Remove the app
 
-Uninstall it in Windows' settings. Your library's database stays unless you tick **Delete the application data**. If you only unzipped the app, delete its folder. Your sounds and your FL Studio folder stay where they are.
+Uninstall it in Windows' settings. Your library's database stays unless you tick **Delete the application data**. If you only unzipped the app, delete its folder. Your sounds and the folder with your copied collections stay where they are.
 
 ### Backups
 

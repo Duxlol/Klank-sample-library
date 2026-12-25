@@ -99,7 +99,7 @@ export function PlayerBar({
           className="flex h-14 shrink-0 cursor-grab items-center rounded-xl px-5 font-bold text-window"
           style={{ backgroundColor: color }}
         >
-          Drag into FL Studio
+          Drag into your project
         </div>
       )}
     </footer>
