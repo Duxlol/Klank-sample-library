@@ -6,7 +6,8 @@ interface Props {
   counts: FilterCounts | null;
   /** The numbers already follow this filter, except for the total. */
   type: Filters["type"];
-  picked: PickedKind | null;
+  /** Null picks every kind. Undefined marks nothing as picked. */
+  picked: PickedKind | null | undefined;
   onPick: (picked: PickedKind | null) => void;
 }
 
