@@ -1,7 +1,7 @@
 use std::fs;
 
 /// Where the version of the tagging is, which an update can change.
-const ANALYSIS: &str = "../../backend/app/analysis/analyze.py";
+const ANALYSIS: &str = "../../backend/app/analysis/results.py";
 
 fn main() {
     println!("cargo:rerun-if-changed={ANALYSIS}");
