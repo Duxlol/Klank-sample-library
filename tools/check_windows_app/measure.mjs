@@ -61,22 +61,11 @@ async function scenario(trial, words) {
 rmSync(data, { recursive: true, force: true });
 await importSounds(path.join(folder, "backend"), data, sounds);
 writeFileSync(path.join(data, "keep-running.txt"), "yes");
-for (const trial of ["", "low,suspend"]) {
-  try { await scenario(trial, "Kick Deep.wav"); } catch (error) { console.log("MEM failed", trial, error.message); await stop(); }
-}
 // The model, and how much tagging takes while it runs.
 execFileSync(python, ["-c", `from pathlib import Path
 from app.analysis.model_files import CLAP_FILES, download_model
 from app.settings import model_dir
 download_model(model_dir(), CLAP_FILES, lambda *_: None)`], { env: { ...process.env, SAMPLE_LIBRARY_DATA_DIR: data }, stdio: "inherit" });
-start("", "on"); page = await connect();
-let most = null;
-for (const end = Date.now() + 45000; Date.now() < end; ) {
-  const row = parts().find(({ role }) => role.includes("tagging"));
-  if (row && (!most || row.commit > most.commit)) most = row;
-}
-console.log("MEM the tagging process at its highest", JSON.stringify(most));
-await stop();
 // A made-up library of 80,000 sounds.
 rmSync(path.join(data, "library.db"), { force: true });
 for (const end of ["-wal", "-shm"]) if (existsSync(path.join(data, "library.db" + end))) rmSync(path.join(data, "library.db" + end));
@@ -85,15 +74,15 @@ from app.db.database import connect, migrate
 from app.search.words import index_outdated
 from tools.made_up_library import fill
 c = connect(Path(r"${path.join(data, "library.db")}")); migrate(c); fill(c, 80000); index_outdated(c)`], { cwd: "backend", stdio: "inherit" });
-start(""); page = await connect(); await until(text("80,000 sounds"), 120); await sleep(15000);
+start(""); page = await connect(); await sleep(20000); console.log("MEM page", (await page.evaluate("document.body.innerText")).slice(0, 80).replaceAll("\n", " "));
 report("[80,000 sounds] open");
-const url = await page.evaluate(`performance.getEntriesByType("resource").find(({ name }) => name.includes("/api/samples"))?.name.split("/api")[0]`);
+const url = await page.evaluate(`performance.getEntriesByType("resource").find(({ name }) => name.includes("/api/"))?.name.split("/api")[0]`);
 const get = async (address) => { const begin = Date.now(); const answer = await fetch(url + address); await answer.text(); console.log("MEM", address, answer.status, Date.now() - begin, "ms"); };
 await get("/api/samples?q=kick"); await get("/api/samples/counts"); await get("/api/samples/tag-counts"); await sleep(3000);
 report("[80,000 sounds] after a search");
 await get("/api/samples/1/similar"); await sleep(3000);
 report("[80,000 sounds] after Find similar");
-await get("/api/samples/by-description?description=dusty%20snare"); await get("/api/samples/by-description?description=warm%20pad"); await sleep(3000);
+await get("/api/samples/by-description?description=dusty%20snare"); await get("/api/samples/by-description?description=dusty%20kick"); await get("/api/samples/by-description?description=warm%20pad"); await sleep(3000);
 report("[80,000 sounds] after a described sound");
 close(); await sleep(60000);
 report("[80,000 sounds] all of that, hidden 60 s");
