@@ -13,10 +13,21 @@ interface Props {
   player: Player;
   onDrag: () => void;
   onFindSimilar: () => void;
+  pickingKind: boolean;
+  /** Opens or closes the menu of kinds. */
+  onPickKind: () => void;
 }
 
 /** The selected sound, at the bottom of the small window. */
-export function SmallPlayerBar({ sample, projectBpm, player, onDrag, onFindSimilar }: Props) {
+export function SmallPlayerBar({
+  sample,
+  projectBpm,
+  player,
+  onDrag,
+  onFindSimilar,
+  pickingKind,
+  onPickKind,
+}: Props) {
   const { stop } = player;
   useEffect(() => {
     // A hidden window would go on playing, out of reach of the keyboard.
@@ -28,6 +39,8 @@ export function SmallPlayerBar({ sample, projectBpm, player, onDrag, onFindSimil
     };
   }, [stop]);
 
+  const color = kindColor(sample.category);
+  const kind = sample.sub_category ?? sample.category;
   let state: string | null = null;
   if (sample.sample_type === "loop" && projectBpm !== null) {
     state = sample.bpm ? `At ${String(projectBpm)} BPM` : "BPM unknown";
@@ -45,7 +58,7 @@ export function SmallPlayerBar({ sample, projectBpm, player, onDrag, onFindSimil
           <ClickableWaveform
             key={sample.id}
             sampleId={sample.id}
-            color={kindColor(sample.category)}
+            color={color}
             progress={player.progress}
             onPlayFrom={(position) => {
               player.play(sample, position);
@@ -59,12 +72,24 @@ export function SmallPlayerBar({ sample, projectBpm, player, onDrag, onFindSimil
           <h2 className="truncate font-semibold">{sample.filename}</h2>
           <div className="mt-0.5 flex items-center gap-2 text-xs">
             {!sample.is_missing && (
-              <button
-                onClick={onFindSimilar}
-                className="h-6 shrink-0 rounded-md bg-raised px-2 hover:bg-selected"
-              >
-                Find similar
-              </button>
+              <>
+                <button
+                  aria-label={`Kind: ${kind ?? "unknown"}. Change it`}
+                  aria-expanded={pickingKind}
+                  onClick={onPickKind}
+                  className="flex h-6 shrink-0 items-center gap-1 rounded-md px-2 font-semibold text-window hover:brightness-110"
+                  style={{ backgroundColor: color }}
+                >
+                  {kind ? `${kind}${sample.category_unsure ? "?" : ""}` : "Set kind"}
+                  <span aria-hidden>{pickingKind ? "▾" : "▴"}</span>
+                </button>
+                <button
+                  onClick={onFindSimilar}
+                  className="h-6 shrink-0 rounded-md bg-raised px-2 hover:bg-selected"
+                >
+                  Find similar
+                </button>
+              </>
             )}
             {state && (
               <p className={`truncate ${player.failed ? "text-red-400" : "text-soft"}`}>{state}</p>
@@ -79,7 +104,7 @@ export function SmallPlayerBar({ sample, projectBpm, player, onDrag, onFindSimil
               onDrag();
             }}
             className="flex h-11 shrink-0 cursor-grab items-center rounded-lg px-3.5 font-bold text-window"
-            style={{ backgroundColor: kindColor(sample.category) }}
+            style={{ backgroundColor: color }}
           >
             Drag
           </div>
