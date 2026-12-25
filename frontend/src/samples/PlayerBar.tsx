@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { type Credit, fetchCredits, type Sample } from "../api/client";
 import { ClickableWaveform } from "./ClickableWaveform";
 import { kindColor } from "./kinds";
+import { nameOf } from "../folders/paths";
 import { PlayButton } from "./PlayButton";
 import { formatDuration } from "./timeScale";
 import type { Player } from "./usePlayer";
@@ -13,6 +14,8 @@ interface Props {
   player: Player;
   onDrag: () => void;
   onFindSimilar: () => void;
+  folder: string;
+  onShowFolder: () => void;
   onEdit: () => void;
   onCollect: () => void;
   /** The user says that the unsure kind is right. */
@@ -35,12 +38,15 @@ export function PlayerBar({
   player,
   onDrag,
   onFindSimilar,
+  folder,
+  onShowFolder,
   onEdit,
   onCollect,
   onConfirmKind,
 }: Props) {
   const license = useLicense(sample.id);
   const color = kindColor(sample.category);
+  const folderName = nameOf(folder);
 
   return (
     <footer
@@ -55,7 +61,16 @@ export function PlayerBar({
         <p className="truncate">
           {TYPE_NAMES[sample.sample_type]}
           {formatDuration(sample.duration_ms)} · {previewSpeed(sample, projectBpm)}
-          <span>{license}</span>
+          in{" "}
+          <button
+            onClick={onShowFolder}
+            aria-label={`Show the folder ${folderName}`}
+            title="Show this folder"
+            className="underline hover:text-ink"
+          >
+            {folderName}
+          </button>{" "}
+          · <span>{license}</span>
         </p>
         {sample.category === null && <p>{UNTAGGED_REASONS[sample.analysis_status]}</p>}
         {sample.category_unsure && (
@@ -99,7 +114,7 @@ export function PlayerBar({
           className="flex h-14 shrink-0 cursor-grab items-center rounded-xl px-5 font-bold text-window"
           style={{ backgroundColor: color }}
         >
-          Drag into FL Studio
+          Drag into your project
         </div>
       )}
     </footer>

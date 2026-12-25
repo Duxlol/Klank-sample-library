@@ -1,5 +1,6 @@
 """Turns the filters a user picked into SQL conditions on the samples table."""
 
+import os
 from typing import Annotated, Literal, get_args
 
 from pydantic import BaseModel, Field
@@ -79,6 +80,9 @@ class Filters(BaseModel):
         default=False, description="Only show sounds whose file was gone at the last import."
     )
     collection: int | None = Field(default=None, description="The id of a collection.")
+    folder: str | None = Field(
+        default=None, description="Only show sounds in this folder or in its own folders."
+    )
     recently_used: bool = Field(
         default=False, description="Only show sounds that were dragged out of the app."
     )
@@ -99,9 +103,13 @@ def matching(filters: Filters) -> Condition:
     """Return a condition on SOUNDS for those that pass every filter, and its values."""
     # A sound without a location was replaced by an edited version of its file.
     # EXISTS lets SQLite walk the name index in order. With IN, it sorts every match instead.
-    conditions: list[Condition] = [
-        ("EXISTS (SELECT 1 FROM sample_locations WHERE sample_id = samples.id)", [])
-    ]
+    located = "SELECT 1 FROM sample_locations WHERE sample_id = samples.id"
+    conditions: list[Condition] = []
+    if filters.folder is None:
+        conditions.append((f"EXISTS ({located})", []))
+    else:
+        in_folder = "filepath >= ? AND filepath < ?"
+        conditions.append((f"EXISTS ({located} AND {in_folder})", list(path_range(filters.folder))))
     if filters.q.strip():
         expression = search_expression(filters.q)
         if expression is None:
@@ -166,6 +174,12 @@ def matching(filters: Filters) -> Condition:
         " AND ".join(f"({sql})" for sql, _ in conditions),
         [value for _, values in conditions for value in values],
     )
+
+
+def path_range(folder: str) -> tuple[str, str]:
+    """Return where the paths inside a folder start and end in sorted order."""
+    start = os.path.join(folder, "")  # noqa: PTH118 - Path drops the trailing separator
+    return start, start[:-1] + chr(ord(os.sep) + 1)
 
 
 def needs_analysis(filters: Filters) -> bool:
