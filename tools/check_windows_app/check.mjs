@@ -24,12 +24,15 @@ function addLongPaths() {
   const longest = `${start}${"x".repeat(LONGEST_PATH - start.length - 4)}.wav`;
   const tooLong = path.join(soundFolder, "y".repeat(150), `Too Long ${"y".repeat(100)}.wav`);
   mkdirSync(path.dirname(tooLong));
-  // The app shows identical files once, so each copy ends in a different byte.
+  writeSound(longest, 1);
+  writeSound(tooLong, 2);
+}
+
+/** The app shows identical files once, so each copy needs a different last byte. */
+function writeSound(file, lastByte) {
   const sound = readFileSync(path.join(soundFolder, "HiHat Closed.wav"));
-  for (const [index, file] of [longest, tooLong].entries()) {
-    sound[sound.length - 1] = index + 1;
-    writeFileSync(file, sound);
-  }
+  sound[sound.length - 1] = lastByte;
+  writeFileSync(file, sound);
 }
 
 function startApp(...options) {
@@ -421,6 +424,19 @@ try {
   if (hasVisibleWindow()) throw new Error("The app started with a window");
   await openAgain();
   console.log("ok: started by Windows, the app has no window until it is opened");
+
+  // The look through all folders after the start can find the first new sound. The second one only
+  // appears this soon if Windows reported it: without reports, the next look is 3 minutes later.
+  for (const count of [1, 2]) {
+    writeSound(path.join(soundFolder, `New Sound ${count}.wav`), 2 + count);
+    const copied = Date.now();
+    await waitFor(`new sound ${count} to appear by itself`, () =>
+      window.shows(`${sounds.length + count} sounds`),
+    );
+    console.log(`New sound ${count} appeared after ${Math.round((Date.now() - copied) / 1000)} seconds`);
+  }
+  await window.screenshot(path.join(screenshotFolder, "6-new-sounds.png"));
+  console.log("ok: new sounds in a library folder appear by themselves");
   app.kill();
   await waitFor("the backend to close", () => !backendIsRunning(), 15);
 } catch (error) {
