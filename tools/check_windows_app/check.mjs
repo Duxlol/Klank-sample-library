@@ -244,7 +244,7 @@ try {
   sendKeys("^a{BACKSPACE}");
   await waitFor("all sounds in the small window again", () => window.shows(allSounds));
   await window.press("ArrowDown");
-  await waitFor("the first sound in the small window", () => window.shows("Plays at its own speed"));
+  await waitFor("the first sound in the small window", () => window.shows("Find similar"));
   await window.screenshot(path.join(screenshotFolder, "3-small.png"));
   // Unlike a sound that ends by itself, stopping one calls this.
   await window.evaluate(`{

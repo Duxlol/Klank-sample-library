@@ -20,6 +20,7 @@ import { KindList } from "./samples/KindList";
 import { NoMatches } from "./samples/NoMatches";
 import { PlacePicker } from "./samples/PlacePicker";
 import { SampleList } from "./samples/SampleList";
+import { SimilarTo } from "./samples/SimilarTo";
 import { SearchBox } from "./samples/SearchBox";
 import { useCounts } from "./samples/useCounts";
 import { useFilters } from "./samples/useFilters";
@@ -66,7 +67,7 @@ interface LibraryProps extends Omit<ReturnType<typeof useImports>, "refresh"> {
 }
 
 function Library({ imports, running, error, problem, run, started }: LibraryProps) {
-  const { filters, settled, change, setFilters, changeProject } = useFilters();
+  const { filters, settled, change, findSimilar, setFilters, changeProject } = useFilters();
   const query = toQuery(settled);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [updateChecks, setUpdateChecks] = useState(0);
@@ -202,19 +203,12 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
             }}
           />
           {filters.similar && (
-            <p className="flex items-center gap-2 text-soft">
-              <span className="min-w-0 truncate">
-                Sounds like <strong className="text-ink">{filters.similar.filename}</strong>
-              </span>
-              <button
-                onClick={() => {
-                  change({ similar: null });
-                }}
-                className="h-8 shrink-0 rounded-lg bg-raised px-3 text-ink hover:bg-selected"
-              >
-                Back to the list
-              </button>
-            </p>
+            <SimilarTo
+              filename={filters.similar.filename}
+              onLeave={() => {
+                change({ similar: null });
+              }}
+            />
           )}
         </div>
         {(error ?? problem ?? collected.error) && (
@@ -255,6 +249,7 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
             onChanged={() => {
               setChanges((count) => count + 1);
             }}
+            onFindSimilar={findSimilar}
             editing={{
               tags,
               collections: collected.collections ?? [],
@@ -264,9 +259,6 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
               },
               onRemoved: () => {
                 setRemoved((count) => count + 1);
-              },
-              onFindSimilar: ({ id, filename }) => {
-                change({ similar: { id, filename }, search: "", description: null });
               },
             }}
           >
