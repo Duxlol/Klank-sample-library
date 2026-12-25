@@ -2,18 +2,12 @@
   <img src="docs/images/startup.gif" width="800" alt="Klank's startup screen: five colored bars moving like a level meter above the name Klank">
 </p>
 
-<h3 align="center">Stop digging through folders. Find the sound, drag it into your track.</h3>
-
 <p align="center">
-  Klank is a free sample library for Windows. It listens to the sounds you already have, sorts them by kind, tempo and key, and drags them straight into FL Studio.
+  Klank is a free, open-source sample library for Windows and FL Studio. It tags the sounds in your folders by kind, tempo and key, so you can search them, preview them and drag them into your project.
 </p>
 
 <p align="center">
   <a href="https://github.com/Duxlol/Klank-sample-library/releases/latest"><img src="docs/images/download.png" height="60" alt="Download for Windows"></a>
-</p>
-
-<p align="center">
-  Free and open source · No account · Your sounds stay on your PC
 </p>
 
 <p align="center">
@@ -28,18 +22,18 @@
 
 ## What it does
 
-- **Tags everything for you.** Point Klank at your sample folders. It works out what each sound is, from kicks and 808s to pads, vocals and risers, and finds the tempo and key where it can.
-- **Finds sounds the way you think.** Filter by kind, key or BPM, search by name, or describe what you want, such as "dusty vinyl snare", and press Enter.
-- **Finds more like this one.** Pick a sound you like and click **Find similar**.
-- **Fits your project.** Type or tap your BPM, and loops play at that tempo. **Fits my project** hides loops that are too fast or slow, and sounds in a key that clashes.
-- **Drags into FL Studio.** Drop a sound on the channel rack, the playlist or a sampler channel. It is always your original file, so your project finds it again later.
-- **Keeps your favorites together.** Heart sounds, make collections, and copy a collection to a folder that FL Studio's browser can show.
-- **Remembers who to credit.** Klank saves a credits list for a collection, with the author and license of every sound where they are known.
-- **Keeps up by itself.** New sounds in your folders appear a few seconds after you put them there.
+- **Tags:** gives each sound a kind, such as kick, 808, pad or riser, and a tempo and key where it can find them.
+- **Search:** by name, kind, key or BPM. You can also describe a sound, such as "dusty vinyl snare", and press Enter.
+- **Find similar:** lists the sounds in your library that are closest to the one you selected.
+- **Project tempo and key:** enter or tap your BPM, and loops preview at that tempo. **Fits my project** hides loops that are too far from your tempo, and sounds in a key that doesn't fit.
+- **Drag and drop:** drag a sound onto FL Studio's channel rack, playlist or a sampler channel. FL Studio gets the original file, not a copy.
+- **Favorites and collections:** a collection can be copied to a folder that FL Studio's browser shows.
+- **Credits:** saves a list for a collection, with the author and license of each sound where they are known.
+- **New sounds:** files you add to your folders appear in Klank after a few seconds.
 
-## A small window on top of your DAW
+## The small window
 
-Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd> in any program, and a small Klank opens on top of it. Search, listen, drag, and press the keys again to hide it.
+Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd> in any program to open a small window that stays on top. Press the keys again to hide it.
 
 <p align="center">
   <img src="docs/images/small-window.gif" width="340" alt="The small window in use: searching for 92bpm, playing three loops, then picking Drums and Kick">
@@ -47,7 +41,7 @@ Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd> in any program, and 
   <img src="docs/images/small-window-filters.png" width="340" alt="The small window with its filters open, showing only sounds that fit a project at 92 BPM in A minor">
 </p>
 
-You can choose other keys in the settings. They keep working after you close the main window, because Klank stays next to the clock.
+You can change the keys in the settings. They also work after you close the main window, because Klank keeps running next to the clock.
 
 ## Get started
 
@@ -55,9 +49,9 @@ You can choose other keys in the settings. They keep working after you close the
 2. Windows may say that it doesn't know the publisher, because Klank isn't signed with a paid certificate. Click **More info**, then **Run anyway**.
 3. Choose a folder with sounds. WAV, AIFF, FLAC, MP3 and OGG all work.
 
-You can browse and listen right away while Klank tags your sounds in the background. The first time, it also downloads its AI model (620 MB). After that it works without the internet.
+Klank tags the sounds in the background, and you can browse and play them meanwhile. The first time, it downloads its AI model (620 MB). After that it works without the internet.
 
-**No sounds yet?** The Sound Collector on the same page downloads free ones, with their authors and licenses. The small collection is about 5 GB. [How to use it](tools/collect_sounds/README.md)
+If you don't have sounds yet, the [Sound Collector](tools/collect_sounds/README.md) on the same page downloads free ones, with their authors and licenses. Its small collection is about 5 GB.
 
 ### Useful keys
 
@@ -72,15 +66,11 @@ You can browse and listen right away while Klank tags your sounds in the backgro
 
 ## Good to know
 
-**Are my files safe?** Klank never changes, moves or deletes your sounds. They are never uploaded. Klank only goes online to download its AI model and to look for updates.
-
-**Is the download safe?** Every build is scanned with Microsoft Defender, and each release lists the checksums of its files. All of the code is here to read.
-
-**Does it work with other DAWs?** FL Studio is the only one we have tested. Klank drags normal files, as File Explorer does, so others may work too. If you try one, [tell us how it went](https://github.com/Duxlol/Klank-sample-library/issues).
-
-**Are the tags always right?** No. When we tested it on 244 sounds without looking at their names, 82% got the right main kind. Clear file names help a lot. The key is often left empty, because no key is better than a wrong one. You can fix any tag, and Klank never overwrites your fix.
-
-**Is there a Mac version?** Not now. Klank is only for Windows.
+- **Your files:** Klank never changes, moves, deletes or uploads your sounds. It only goes online to download its AI model and to look for updates.
+- **Virus scan:** every build is scanned with Microsoft Defender, and each release lists the checksums of its files.
+- **Other DAWs:** only FL Studio has been tested. Klank drags normal files, so other programs may work too. If you try one, please [report how it went](https://github.com/Duxlol/Klank-sample-library/issues).
+- **Wrong tags:** in a test with 244 sounds, 82% got the right main kind from the audio alone. Clear file names help. The key is often empty, because Klank leaves it out when it isn't sure. You can correct any tag, and Klank keeps your correction.
+- **Mac:** there is no Mac version.
 
 <details>
 <summary><b>Updating, moving and removing Klank</b></summary>
@@ -115,13 +105,13 @@ Uninstall Klank in Windows' settings. Your library's database stays unless you t
 
 ## Coming next
 
-We are working on these. They may still change.
+These are in progress and may still change.
 
 - A free, shared library of sounds that are already tagged
 - Quick previews, so that you only download the sounds you use
 - A much smaller installer, with the AI as an optional download
 
-[CHANGELOG.md](CHANGELOG.md) has what changed in each version. Got an idea, or found a bug? [Open an issue](https://github.com/Duxlol/Klank-sample-library/issues), we'd love to hear it.
+[CHANGELOG.md](CHANGELOG.md) has what changed in each version. For ideas and bugs, [open an issue](https://github.com/Duxlol/Klank-sample-library/issues).
 
 ## For developers
 
@@ -156,7 +146,7 @@ Open http://127.0.0.1:5173 and paste the path of a folder to import it. `just se
 
 To try the newest build without building it, sign in to GitHub, open the latest successful run of [Windows app](https://github.com/Duxlol/Klank-sample-library/actions/workflows/windows-app.yml), and download `klank-installer`.
 
-### Find your way around
+### Folders and documents
 
 | Folder | Contents |
 |---|---|
