@@ -36,6 +36,29 @@ over. Afterwards you can delete everything except `Collected Sounds`.
 
 Do not rename or move the audio before importing it, because `sounds.jsonl` points to it.
 
+## Put the sounds on GitHub
+
+`Upload Sounds.bat` puts the tagged sounds in https://github.com/klank-sounds/sounds, as release files that
+Klank can read. It needs 4 GB of free space, and continues where it stopped if you start it again.
+
+1. Start it and choose 1. It puts 10 previews next to their originals, to hear whether they are good
+   enough.
+2. Make sure that the repository has a README, because GitHub accepts no releases in an empty one.
+3. Make a key at **Settings > Developer settings > Personal access tokens > Fine-grained tokens**. Choose
+   `klank-sounds` as the owner, give it only that repository, and under **Contents** choose **Read and write**.
+4. Start `Upload Sounds.bat` again, choose 2, and paste the key. It is not saved anywhere.
+
+Everything first goes into a draft that only you can see, and is published once it is complete. Later
+runs only upload new sounds, and always a new list.
+
+| File on GitHub | What it is |
+|---|---|
+| `library.json` | What Klank reads first: where the newest list is |
+| `list.db.gz` | A database with each sound's tags, credits, waveform and place in the packs |
+| `originals-0001.pack` and on | The unchanged sounds, one after the other |
+| `previews-0001.pack` and on | Small Ogg Vorbis versions to listen to while browsing |
+| `Credits.xlsx` | The author, source and license of every sound |
+
 ## Develop
 
 ```

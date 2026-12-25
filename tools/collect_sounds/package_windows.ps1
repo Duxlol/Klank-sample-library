@@ -31,4 +31,4 @@ Copy-Item *.py "$program/app"
 Copy-Item -Recurse ../../backend/app "$program/app/app" -Exclude __pycache__
 # This file is Python's whole search path, so nothing else installed on the PC is ever loaded.
 Set-Content "$program/python313._pth" 'python313.zip', '.', 'app', 'packages'
-Copy-Item 'Sound Collector.bat' $folder
+Copy-Item 'Sound Collector.bat', 'Upload Sounds.bat' $folder
