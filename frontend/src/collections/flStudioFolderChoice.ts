@@ -9,7 +9,7 @@ export async function findFlStudioFolder(): Promise<string> {
   return (
     localStorage.getItem(CHOSEN) ??
     (await fetchFlStudioFolder()) ??
-    (await join(await documentDir(), "Sample Library"))
+    (await join(await documentDir(), "Klank"))
   );
 }
 

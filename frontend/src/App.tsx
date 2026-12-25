@@ -102,7 +102,7 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
   const failed = imports.reduce((sum, { files_failed }) => sum + files_failed, 0);
   const sidebar = (
     <aside className="flex w-56 shrink-0 flex-col bg-sidebar px-2.5 pb-3.5">
-      <h1 className="px-3 pt-5.5 pb-3.5 text-lg font-bold">Sample Library</h1>
+      <h1 className="px-3 pt-5.5 pb-3.5 text-lg font-bold">Klank</h1>
       <KindList
         counts={counts}
         type={settled.type}

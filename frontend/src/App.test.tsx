@@ -1305,9 +1305,7 @@ test("a collection can be copied to the FL Studio folder and shown in File Explo
   const invoke = vi.fn<(command: string, args: { path: string }) => Promise<unknown>>((command) => {
     if (command === "hotkey") return Promise.resolve(HOTKEY);
     if (command === "find_update") return Promise.resolve(null);
-    return Promise.resolve(
-      command === "plugin:path|join" ? "C:\\Docs\\Sample Library" : "C:\\Docs",
-    );
+    return Promise.resolve(command === "plugin:path|join" ? "C:\\Docs\\Klank" : "C:\\Docs");
   });
   vi.stubGlobal("isTauri", true);
   vi.stubGlobal("__TAURI_INTERNALS__", { invoke });
@@ -1317,7 +1315,7 @@ test("a collection can be copied to the FL Studio folder and shown in File Explo
   fireEvent.click(screen.getByRole("button", { name: "Collections" }));
   fireEvent.click(await screen.findByRole("button", { name: "Copy to FL Studio folder" }));
   const panel = within(screen.getByRole("region", { name: "Copy to FL Studio folder" }));
-  expect(await panel.findByText("C:\\Docs\\Sample Library")).toBeTruthy();
+  expect(await panel.findByText("C:\\Docs\\Klank")).toBeTruthy();
 
   openFolderWindow.mockResolvedValueOnce("D:\\Locked");
   fireEvent.click(panel.getByRole("button", { name: "Use another folder" }));

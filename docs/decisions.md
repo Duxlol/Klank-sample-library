@@ -144,3 +144,9 @@ Vocals now have several descriptions, such as a choir, a shout or a whisper, and
 The goal was to find 85% of the vocals, so the audio alone just misses it. Sounds that are now wrongly called vocals include a church bell and wind chimes. The exact type is still weak, and there are only 6 vocal chops. Nobody listened to the labels.
 
 `ANALYSIS_VERSION` is now 3, so every sound gets new tags. `SAME_AUDIO_VERSION` lets the worker reuse the saved AI result and measurements of version 2. Only sounds that were drums or effects and now are not are read again, because their key was never looked for.
+
+## 2026-12-25: The app is called Klank
+
+The owner chose the name. It means "sound" in Dutch and is easy to say in English. A drum plugin, a bass plugin and an amplifier maker also use it, which the owner knew. The repository becomes `Klank-sample-library`, so that people can find it.
+
+Version 0.1.0 was published as Sample Library. Windows takes a new name for another app, so the installer moves the old shortcuts and removes the old program and list entry. It leaves the library in its folder. Names that only the code sees, such as `SAMPLE_LIBRARY_DATA_DIR` and the identifier `local.samplelibrary.app`, stay.

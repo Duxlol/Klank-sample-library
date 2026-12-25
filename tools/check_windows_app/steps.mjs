@@ -1,5 +1,5 @@
 // Steps that several checks of the app share.
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { createInterface } from "node:readline";
@@ -17,6 +17,19 @@ export async function waitFor(what, done, seconds = 60) {
     await sleep(250);
   }
   throw new Error(`Timed out waiting for ${what}`);
+}
+
+export function powershell(script) {
+  return execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" }).trim();
+}
+
+/** The option /D=<folder> has to be the last one, and without quotes, even when it has spaces. */
+export function runInstaller(installer, options) {
+  execFileSync(installer, options, {
+    argv0: `"${installer}"`,
+    windowsVerbatimArguments: true,
+    stdio: "inherit",
+  });
 }
 
 /** Makes a library in the new folder "data", without opening the app's window. */

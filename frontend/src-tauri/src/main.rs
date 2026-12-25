@@ -45,7 +45,7 @@ fn set_up(app: &mut tauri::App) -> Result<(), Box<dyn Error>> {
     small_window::set_up(app, &data)?;
     hotkey::set_up(app, &data);
     let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
-        .title("Sample Library")
+        .title("Klank")
         .inner_size(1000.0, 700.0)
         .data_directory(data.join("window"))
         .build()?;

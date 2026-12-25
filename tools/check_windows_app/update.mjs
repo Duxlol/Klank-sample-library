@@ -14,7 +14,7 @@ const [oldApp, update, , soundFolder, screenshotFolder] = process.argv
   .slice(2)
   .map((argument) => path.resolve(argument));
 const port = Number(process.argv[4]);
-const program = path.join(oldApp, "Sample Library.exe");
+const program = path.join(oldApp, "Klank.exe");
 const backend = path.join(oldApp, "backend");
 const data = path.join(oldApp, "data");
 const allSounds = `${readdirSync(soundFolder).length} sounds`;

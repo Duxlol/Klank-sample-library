@@ -17,14 +17,14 @@ if ! grep -q '^- ' <<< "$changes"; then
 fi
 
 files=$(mktemp -d)
-cp "$built/sample-library-installer/Sample Library Setup.exe" "$files/Sample-Library-Setup-$version.exe"
+cp "$built/klank-installer/Klank Setup.exe" "$files/Klank-Setup-$version.exe"
 # Unlike the zip command, Python marks names such as "Café Kick.wav" in a way that Windows reads.
-(cd "$built/sample-library-windows" && python3 -m zipfile -c "$files/Sample-Library-$version.zip" "Sample Library")
+(cd "$built/klank-windows" && python3 -m zipfile -c "$files/Klank-$version.zip" "Klank")
 (cd "$built/sound-collector-windows" && python3 -m zipfile -c "$files/Sound-Collector-$collector.zip" "Sound Collector")
 
 # The app only installs an update that is signed for exactly this version. The key is in the
 # TAURI_SIGNING_ variables.
-setup="Sample-Library-Setup-$version.exe"
+setup="Klank-Setup-$version.exe"
 npm --prefix frontend exec -- tauri signer sign --app-version "$version" "$files/$setup" >/dev/null
 python3 - "$files/$setup.sig" frontend/src-tauri/tauri.conf.json <<END
 import base64, json, sys
@@ -50,7 +50,7 @@ rm "$files/$setup.sig"
 
 notes=$(mktemp)
 cat > "$notes" <<END
-Sample Library $version finds, tags and plays the sounds on your PC, and drags them into FL Studio. It is free, and needs Windows 10 or 11.
+Klank $version finds, tags and plays the sounds on your PC, and drags them into FL Studio. It is free, and needs Windows 10 or 11.
 
 ## What's new
 $changes
@@ -59,8 +59,8 @@ $changes
 
 | File | What it is |
 |---|---|
-| \`Sample-Library-Setup-$version.exe\` | **Most people need only this.** It installs the app, without an administrator. |
-| \`Sample-Library-$version.zip\` | The same app without an installer. Unzip it and open \`Sample Library.exe\`. |
+| \`Klank-Setup-$version.exe\` | **Most people need only this.** It installs the app, without an administrator. |
+| \`Klank-$version.zip\` | The same app without an installer. Unzip it and open \`Klank.exe\`. |
 | \`Sound-Collector-$collector.zip\` | Optional. Downloads free sounds to fill your library. |
 | \`latest.json\` | Not for you. The app reads it to find updates. |
 
@@ -75,4 +75,4 @@ The first time it tags sounds, the app downloads its AI model (620 MB). After th
 The code is under the MIT License. \`Licenses.txt\` in the app's folder has the licenses of the free software inside. The app also contains Microsoft's Visual C++ files, under [Microsoft's terms](https://learn.microsoft.com/visualstudio/releases/2026/redistribution).
 END
 
-gh release create "v$version" --draft --target "$GITHUB_SHA" --title "Sample Library $version" --notes-file "$notes" "$files"/*
+gh release create "v$version" --draft --target "$GITHUB_SHA" --title "Klank $version" --notes-file "$notes" "$files"/*

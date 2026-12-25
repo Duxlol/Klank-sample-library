@@ -34,7 +34,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     analyzer.close()
 
 
-app = FastAPI(title="Sample Library", lifespan=lifespan)
+app = FastAPI(title="Klank", lifespan=lifespan)
 # Without this, a website could point its own domain at this computer and read the library.
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 # The desktop app's window has its own address, so the browser engine needs this permission.

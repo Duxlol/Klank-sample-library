@@ -1,14 +1,14 @@
 {
-  "mainBinaryName": "Sample Library",
+  "mainBinaryName": "Klank",
   "bundle": {
     "active": true,
     "targets": ["nsis"],
     "icon": ["icons/icon.ico"],
-    "publisher": "Sample Library",
+    "publisher": "Klank",
     "resources": {
-      "../../dist/Sample Library/backend": "backend",
-      "../../dist/Sample Library/Test Sounds": "Test Sounds",
-      "../../dist/Sample Library/Licenses.txt": "Licenses.txt"
+      "../../dist/Klank/backend": "backend",
+      "../../dist/Klank/Test Sounds": "Test Sounds",
+      "../../dist/Klank/Licenses.txt": "Licenses.txt"
     },
     "windows": {
       "nsis": {
