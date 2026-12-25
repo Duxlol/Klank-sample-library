@@ -5,7 +5,7 @@
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { check, importSounds, powershell, runInstaller, waitFor } from "./steps.mjs";
+import { check, importSounds, powershell, printStartTimes, runInstaller, waitFor } from "./steps.mjs";
 import { connect } from "./window.mjs";
 
 const [installer, unzippedApp, soundFolder, screenshotFolder] = process.argv
@@ -45,6 +45,7 @@ async function useApp(folder, screenshot, expected) {
   const window = await connect();
   try {
     await waitFor(`"${expected}"`, () => window.shows(expected));
+    printStartTimes(folder);
   } finally {
     await window.screenshot(path.join(screenshotFolder, `${screenshot}.png`));
   }

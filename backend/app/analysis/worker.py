@@ -14,10 +14,11 @@ from contextlib import closing
 from pathlib import Path
 from urllib.error import URLError
 
-from app.analysis.analyze import Analysis, Tagger, Tags, analyze_sound, tag_again
+from app.analysis.analyze import Tagger, analyze_sound, tag_again
 from app.analysis.audio import Audio
 from app.analysis.classify import Classifier, Guess, Vectors
 from app.analysis.model_files import CLAP_FILES, download_model
+from app.analysis.results import Analysis, Tags
 from app.db.analysis import (
     find_earlier_analysis,
     imported_folder,

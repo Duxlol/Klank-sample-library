@@ -5,6 +5,7 @@ import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
+import { printStartTimes } from "./steps.mjs";
 import { connect } from "./window.mjs";
 
 const [appFolder, soundFolder, screenshotFolder] = process.argv.slice(2);
@@ -146,6 +147,7 @@ let app = startApp();
 let window = await connect();
 try {
   await waitFor("the empty library", () => window.shows("Add your first folder of sounds"));
+  printStartTimes(appFolder);
 
   await window.click("Choose a folder");
   // A slow machine takes a while to open it, and keys typed before that are lost.
@@ -319,6 +321,7 @@ try {
   await window.click("Settings");
   await waitFor("the saved hotkey", () => window.shows("Ctrl+Alt+L"));
   console.log("ok: the library is still there after a restart");
+  printStartTimes(appFolder);
 
   app.kill();
   await waitFor("the backend to close", () => !backendIsRunning(), 15);
