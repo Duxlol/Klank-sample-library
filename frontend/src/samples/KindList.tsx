@@ -78,7 +78,7 @@ function Count({ value }: { value: number | null | undefined }) {
   );
 }
 
-function Shape({ kind }: { kind: Kind }) {
+export function Shape({ kind }: { kind: Kind }) {
   return (
     <svg
       viewBox="0 0 63 100"

@@ -1432,6 +1432,33 @@ test("the small window finds, plays and drags sounds", async () => {
   expect(await screen.findByText("1 sound")).toBeTruthy();
 });
 
+test("picking a kind in the small window shows only its sounds", async () => {
+  samples = [
+    sample(1, "kick.wav", { category: "Drums", sub_category: "Kick" }),
+    sample(2, "snare.wav", { category: "Drums", sub_category: "Snare" }),
+    sample(3, "rhodes.wav", { category: "Keys" }),
+  ];
+  render(<SmallWindow />);
+  await screen.findByText("3 sounds");
+  const pick = (name: string) => {
+    fireEvent.click(screen.getByRole("button", { name }));
+  };
+
+  expect(screen.queryByRole("button", { name: "Kick" })).toBeNull();
+  pick("Drums");
+  expect(await screen.findByText("2 sounds")).toBeTruthy();
+  pick("Kick");
+  expect(await screen.findByText("1 sound")).toBeTruthy();
+  press("ArrowDown");
+  expect(selectedName()).toBe("kick.wav");
+
+  pick("Instruments");
+  expect(await screen.findByText("rhodes.wav")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Kick" })).toBeNull();
+  pick("Instruments");
+  expect(await screen.findByText("3 sounds")).toBeTruthy();
+});
+
 test("the small window looks for new sounds each time it is shown", async () => {
   render(<SmallWindow />);
   await screen.findByText("snare.wav");
