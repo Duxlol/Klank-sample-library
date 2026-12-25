@@ -72,6 +72,7 @@ def test_new_files_are_added_and_analyzed(
     assert (files_read, analyses) == (["snare.wav"], ["started"])
     row = database.execute("SELECT * FROM imports").fetchone()
     assert (row["status"], row["files_total"], row["files_done"]) == ("finished", 2, 2)
+    assert row["files_added"] == 2
 
 
 def test_deleted_files_become_missing_but_an_empty_or_absent_folder_changes_nothing(

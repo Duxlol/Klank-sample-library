@@ -147,7 +147,7 @@ def import_changes(
         # A file that is still being copied has other values after this, and waits for next time.
         settle()
 
-    has_new_sounds = False
+    added = 0
     for batch in batched(changed, BATCH_SIZE, strict=False):
         files: list[AudioFile] = []
         failures: list[Failure] = []
@@ -169,28 +169,27 @@ def import_changes(
                 files.append(file)
             read.append(path)
         with connection:
-            added = sum(_save_file(connection, file) for file in files)
+            added += sum(_save_file(connection, file) for file in files)
             connection.executemany(
                 "DELETE FROM import_failures WHERE import_id = ? AND filepath = ?",
                 [(import_id, str(path)) for path in read],
             )
             _save_failures(connection, import_id, failures)
-        has_new_sounds = has_new_sounds or added > 0
         if should_stop():
-            return has_new_sounds
+            return added > 0
 
     with connection:
         connection.execute(
             """
-            UPDATE imports SET files_total = ?1, files_done = ?1
-            WHERE id = ?2 AND status = 'finished' AND files_total IS NOT ?1
+            UPDATE imports SET files_total = ?1, files_done = ?1, files_added = files_added + ?2
+            WHERE id = ?3 AND status = 'finished' AND (files_total IS NOT ?1 OR ?2 > 0)
             """,
-            (len(paths), import_id),
+            (len(paths), added, import_id),
         )
     if changed:
         _import_credits(connection, import_id, folder)
         index_outdated(connection)
-    return has_new_sounds
+    return added > 0
 
 
 def _stamp(path: Path) -> Stamp | None:
