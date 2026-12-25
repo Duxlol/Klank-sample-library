@@ -723,6 +723,62 @@ test("loud sounds are turned down, and quiet ones play as they are", async () =>
   expect(volumes).toEqual([32, 100, 50]);
 });
 
+test("the preview volume is set in the settings, and other sounds stay as even", async () => {
+  samples = [sample(1, "loud.wav", { loudness: -12 }), sample(2, "quiet.wav", { loudness: -30 })];
+  const { unmount } = render(<App />);
+  await screen.findByText("loud.wav");
+  openSettings();
+  fireEvent.change(screen.getByLabelText("Preview volume"), { target: { value: "50" } });
+  press("Escape");
+  await screen.findByText("loud.wav");
+
+  press("ArrowDown");
+  expect(lastPlayer.volume).toBeCloseTo(0.125, 2);
+  press("ArrowDown");
+  expect(lastPlayer.volume).toBeCloseTo(0.25, 2);
+
+  unmount();
+  render(<App />);
+  await screen.findByText("loud.wav");
+  openSettings();
+  expect(screen.getByLabelText<HTMLInputElement>("Preview volume").value).toBe("50");
+});
+
+test("loops repeat until that is turned off, and one-shots never do", async () => {
+  samples = [
+    sample(1, "loop.wav", { sample_type: "loop" }),
+    sample(2, "kick.wav", { sample_type: "one_shot" }),
+  ];
+  render(<App />);
+  await screen.findByText("loop.wav");
+  press("ArrowDown");
+  expect(lastPlayer.loop).toBe(true);
+  press("ArrowDown");
+  expect(lastPlayer.loop).toBe(false);
+
+  openSettings();
+  fireEvent.click(screen.getByRole("switch", { name: "Repeat loops" }));
+  press("Escape");
+  await screen.findByText("loop.wav");
+  press("ArrowDown");
+  expect(lastPlayer.loop).toBe(false);
+});
+
+test("a sound playing in the small window follows the settings of the full window", async () => {
+  samples = [sample(1, "loop.wav", { sample_type: "loop", loudness: -30 })];
+  render(<SmallWindow />);
+  await screen.findByText("loop.wav");
+  press("ArrowDown");
+  expect([lastPlayer.volume, lastPlayer.loop]).toEqual([1, true]);
+
+  localStorage.setItem("preview volume", "0");
+  localStorage.setItem("repeat loops", "false");
+  act(() => {
+    window.dispatchEvent(new StorageEvent("storage"));
+  });
+  expect([lastPlayer.volume, lastPlayer.loop]).toEqual([0, false]);
+});
+
 test("missing sounds can be listed and found again in another folder", async () => {
   samples = [sample(1, "gone.wav", { is_missing: true }), sample(2, "kick.wav")];
   render(<App />);

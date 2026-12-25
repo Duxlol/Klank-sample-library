@@ -4,6 +4,7 @@ import type { Import } from "../api/client";
 import { ImportPanel } from "../imports/ImportPanel";
 import { FlStudioFolderSetting } from "./FlStudioFolderSetting";
 import { HotkeySetting } from "./HotkeySetting";
+import { PlaybackSettings } from "./PlaybackSettings";
 import { BUTTON, SettingGroup } from "./Setting";
 import { VersionSetting } from "./VersionSetting";
 
@@ -41,6 +42,9 @@ export function Settings({ imports, running, problem, onRun, onUpdateFound, onCl
       </div>
       <SettingGroup title="Sound folders">
         <ImportPanel imports={imports} running={running} problem={problem} onRun={onRun} />
+      </SettingGroup>
+      <SettingGroup title="Playing sounds">
+        <PlaybackSettings />
       </SettingGroup>
       {isTauri() && (
         <>
