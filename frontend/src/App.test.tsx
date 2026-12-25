@@ -98,6 +98,8 @@ function respond(url: URL, init?: RequestInit): Response {
         (!url.searchParams.has("key") || url.searchParams.get("key") === item.key) &&
         (!url.searchParams.has("bpm_min") ||
           (item.bpm ?? 0) >= Number(url.searchParams.get("bpm_min"))) &&
+        (!url.searchParams.has("sample_type") ||
+          url.searchParams.get("sample_type") === item.sample_type) &&
         (!url.searchParams.has("missing") || item.is_missing) &&
         (!url.searchParams.has("favorite") || item.is_favorite) &&
         (!url.searchParams.has("recently_used") || used.includes(item.id)) &&
@@ -1456,6 +1458,34 @@ test("picking a kind in the small window shows only its sounds", async () => {
   expect(await screen.findByText("rhodes.wav")).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Kick" })).toBeNull();
   pick("Instruments");
+  expect(await screen.findByText("3 sounds")).toBeTruthy();
+});
+
+test("the small window can show favorites, recently used sounds, one-shots or loops", async () => {
+  samples = [
+    sample(1, "kick.wav", { sample_type: "one_shot", is_favorite: true }),
+    sample(2, "break.wav", { sample_type: "loop", is_favorite: true }),
+    sample(3, "snare.wav", { sample_type: "one_shot" }),
+  ];
+  used = [3];
+  render(<SmallWindow />);
+  await screen.findByText("3 sounds");
+  const pick = (name: string) => {
+    fireEvent.click(screen.getByRole("button", { name }));
+  };
+
+  pick("Favorites");
+  expect(await screen.findByText("2 sounds")).toBeTruthy();
+  pick("Loops");
+  expect(await screen.findByText("1 sound")).toBeTruthy();
+  expect(screen.getByText("break.wav")).toBeTruthy();
+
+  pick("Recent");
+  expect(await screen.findByText("No sound matches all of this")).toBeTruthy();
+  pick("Loops");
+  expect(await screen.findByText("snare.wav")).toBeTruthy();
+
+  pick("All");
   expect(await screen.findByText("3 sounds")).toBeTruthy();
 });
 
