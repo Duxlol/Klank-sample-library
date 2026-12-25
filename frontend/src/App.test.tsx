@@ -657,6 +657,26 @@ test("dragging a sound in the desktop app drags its original file", async () => 
   expect(missing?.getAttribute("draggable")).toBe("false");
 });
 
+test.each([
+  ["full", App],
+  ["small", SmallWindow],
+])("dragging a sound out of the %s window stops it", async (_, Window) => {
+  vi.stubGlobal("isTauri", true);
+  vi.stubGlobal("__TAURI_INTERNALS__", {
+    invoke: () => Promise.resolve(HOTKEY),
+    transformCallback: () => 1,
+  });
+  const pause = vi.spyOn(HTMLMediaElement.prototype, "pause");
+  render(<Window />);
+  const row = await screen.findByText("kick a.wav");
+
+  fireEvent.mouseDown(row);
+  expect(played).toEqual(["/api/samples/1/audio"]);
+  expect(pause).not.toHaveBeenCalled();
+  fireEvent.dragStart(row);
+  expect(pause).toHaveBeenCalledOnce();
+});
+
 test("the selected sound shows its credit, or that its license is unknown", async () => {
   render(<App />);
   await screen.findByText("kick a.wav");
