@@ -68,6 +68,7 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
   const { filters, settled, change, setFilters, changeProject } = useFilters();
   const query = toQuery(settled);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [updateChecks, setUpdateChecks] = useState(0);
 
   const tagging = useAnalysis(running);
   const [removed, setRemoved] = useState(0);
@@ -112,7 +113,7 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
         }}
       />
       <div className="mt-3 flex flex-col gap-2">
-        <UpdateNotice />
+        <UpdateNotice checks={updateChecks} />
         {/* A new key looks at the hotkey again, which may have been changed in the settings. */}
         {isTauri() && <SmallWindowButton key={String(settingsOpen)} />}
         <button
@@ -146,6 +147,9 @@ function Library({ imports, running, error, problem, run, started }: LibraryProp
           running={running}
           problem={error ?? problem}
           onRun={run}
+          onUpdateFound={() => {
+            setUpdateChecks((count) => count + 1);
+          }}
           onClose={() => {
             setSettingsOpen(false);
           }}

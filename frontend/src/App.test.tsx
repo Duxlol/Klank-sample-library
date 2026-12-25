@@ -1333,6 +1333,64 @@ test("the arrow keys play nothing while the settings are open, and picking a kin
   expect(screen.queryByRole("heading", { name: "Settings" })).toBeNull();
 });
 
+test("the folder for copied collections is chosen in the settings and used for copies", async () => {
+  vi.stubGlobal("isTauri", true);
+  vi.stubGlobal("__TAURI_INTERNALS__", { invoke: () => Promise.resolve(null) });
+  flFolder = "D:\\Last used";
+  collections = [{ id: 1, name: "Night", count: 4 }];
+  render(<App />);
+  await screen.findByText("kick a.wav");
+  openSettings();
+  await screen.findByText("D:\\Last used");
+  const change = screen.getByRole("button", { name: "Change the folder for copied collections" });
+
+  openFolderWindow.mockResolvedValueOnce("D:\\Chosen");
+  fireEvent.click(change);
+  await screen.findByText("D:\\Chosen");
+  openFolderWindow.mockResolvedValueOnce(null);
+  fireEvent.click(change);
+
+  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Collections" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Copy to FL Studio folder" }));
+  const panel = within(screen.getByRole("region", { name: "Copy to FL Studio folder" }));
+  expect(await panel.findByText("D:\\Chosen")).toBeTruthy();
+});
+
+test("the settings show the version and look for an update", async () => {
+  const answers = [
+    () => Promise.resolve(null),
+    () => Promise.resolve(null),
+    // Tauri rejects with the command's text, not with an error object.
+    // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
+    () => Promise.reject("Check your internet connection."),
+  ];
+  const offer = () => Promise.resolve({ version: "0.3.0", tags_again: false });
+  vi.stubGlobal("isTauri", true);
+  vi.stubGlobal("__TAURI_INTERNALS__", {
+    invoke: (command: string) => {
+      if (command === "plugin:app|version") return Promise.resolve("0.2.0");
+      if (command === "find_update") return (answers.shift() ?? offer)();
+      return Promise.resolve(HOTKEY);
+    },
+  });
+  render(<App />);
+  await screen.findByText("kick a.wav");
+  openSettings();
+  expect(await screen.findByText("Version 0.2.0")).toBeTruthy();
+  const check = () => {
+    fireEvent.click(screen.getByRole("button", { name: "Check for updates" }));
+  };
+
+  check();
+  expect(await screen.findByText("You have the newest version.")).toBeTruthy();
+  check();
+  expect(await screen.findByText("Check your internet connection.")).toBeTruthy();
+  check();
+  expect(await screen.findByText("Version 0.3.0 is out. Install it on the left.")).toBeTruthy();
+  expect(await screen.findByRole("button", { name: "Update available" })).toBeTruthy();
+});
+
 test("an update is offered, shows its progress, and can be tried again when it fails", async () => {
   let report: (percent: number) => void = vi.fn();
   let fail: (reason: string) => void = vi.fn();
