@@ -1096,6 +1096,46 @@ describe("when the backend found sounds by itself", () => {
   });
 });
 
+test("the full window stops its sound when it is hidden", async () => {
+  vi.stubGlobal("isTauri", true);
+  const pause = vi.spyOn(HTMLMediaElement.prototype, "pause");
+  render(<App />);
+  fireEvent.mouseDown(await screen.findByText("kick a.wav"));
+  windowEvents.get("hidden")?.();
+  expect(pause).toHaveBeenCalledTimes(1);
+});
+
+test("the settings say whether Klank keeps running and starts with Windows", async () => {
+  vi.stubGlobal("isTauri", true);
+  const calls: unknown[][] = [];
+  vi.stubGlobal("__TAURI_INTERNALS__", {
+    invoke: (command: string, args: unknown) => {
+      if (command === "keeps_running") return Promise.resolve(true);
+      if (command === "starts_with_windows") return Promise.resolve(false);
+      if (command.startsWith("set_")) calls.push([command, args]);
+      if (command === "set_start_with_windows") return Promise.reject(new Error("Not allowed."));
+      return Promise.resolve(HOTKEY);
+    },
+  });
+  render(<App />);
+  fireEvent.click(await screen.findByText("Settings"));
+  const keep = await screen.findByRole("switch", { name: "Keep running when I close the window" });
+  const start = await screen.findByRole("switch", { name: "Start Klank with Windows" });
+  expect([keep.ariaChecked, start.ariaChecked]).toEqual(["true", "false"]);
+
+  fireEvent.click(keep);
+  await waitFor(() => {
+    expect(keep.ariaChecked).toBe("false");
+  });
+  fireEvent.click(start);
+  expect(await screen.findByText("Not allowed.")).toBeTruthy();
+  expect(start.ariaChecked).toBe("false");
+  expect(calls).toEqual([
+    ["set_keep_running", { keep: false }],
+    ["set_start_with_windows", { start: true }],
+  ]);
+});
+
 test("find similar lists the closest sounds, and goes back", async () => {
   render(<App />);
   fireEvent.mouseDown(await screen.findByText("kick a.wav"));
@@ -1770,6 +1810,7 @@ test("the small window looks for new sounds each time it is shown", async () => 
 });
 
 test("the small window stops its sound with Esc and when it is hidden", async () => {
+  vi.stubGlobal("isTauri", true);
   const pause = vi.spyOn(HTMLMediaElement.prototype, "pause");
   render(<SmallWindow />);
   await screen.findByText("snare.wav");

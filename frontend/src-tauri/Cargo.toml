@@ -10,11 +10,15 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 # custom-protocol puts the built frontend inside the program.
-tauri = { version = "2", features = ["custom-protocol"] }
+tauri = { version = "2", features = ["custom-protocol", "tray-icon"] }
+# Starts the app with Windows, if the person wants that.
+tauri-plugin-autostart = "2"
 tauri-plugin-dialog = "2"
 # The version tested with FL Studio in Task 0.1.
 tauri-plugin-drag = "=2.2.0"
 tauri-plugin-global-shortcut = "2"
+# Opening the app again shows the one by the clock.
+tauri-plugin-single-instance = "2"
 # Uses Windows' own encryption instead of bringing another one along.
 tauri-plugin-updater = { version = "2.14", default-features = false, features = ["native-tls", "system-proxy"] }
 serde = { version = "1", features = ["derive"] }

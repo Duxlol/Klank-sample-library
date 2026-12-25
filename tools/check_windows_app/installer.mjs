@@ -105,6 +105,7 @@ check(
 
 install();
 check("updating closes the open app", !runningFrom(unzippedApp));
+writeFileSync(path.join(unzippedApp, "data/keep-running.txt"), "no");
 const app = await useApp(unzippedApp, "installed-2-updated", allSounds);
 check("an update finds the app's folder and keeps the library", !existsSync(defaultFolder));
 await close(app, unzippedApp);
