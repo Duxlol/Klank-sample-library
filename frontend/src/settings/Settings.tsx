@@ -49,7 +49,7 @@ export function Settings({ imports, running, problem, onRun, onUpdateFound, onCl
       </SettingGroup>
       {isTauri() && (
         <>
-          <SettingGroup title="Music program">
+          <SettingGroup title="DAW">
             <HotkeySetting />
             <FlStudioFolderSetting />
           </SettingGroup>
