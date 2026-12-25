@@ -1186,6 +1186,7 @@ test("the sounds that fit the project can be shown alone, and the project is rem
 test("a collection can be copied to the FL Studio folder and shown in File Explorer", async () => {
   const invoke = vi.fn<(command: string, args: { path: string }) => Promise<unknown>>((command) => {
     if (command === "hotkey") return Promise.resolve(HOTKEY);
+    if (command === "find_update") return Promise.resolve(null);
     return Promise.resolve(
       command === "plugin:path|join" ? "C:\\Docs\\Sample Library" : "C:\\Docs",
     );
@@ -1274,6 +1275,7 @@ test("the hotkey can be changed, and an unusable one is refused", async () => {
   vi.stubGlobal("__TAURI_INTERNALS__", {
     invoke: (command: string, args: { keys: string }) => {
       if (command === "hotkey") return Promise.resolve([keys, false]);
+      if (command === "find_update") return Promise.resolve(null);
       // Tauri rejects with the command's text, not with an error object.
       // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
       if (args.keys === "Ctrl+Alt+Delete") return Promise.reject("Not these.");
@@ -1298,6 +1300,62 @@ test("the hotkey can be changed, and an unusable one is refused", async () => {
   fireEvent.keyDown(button, { key: "Delete", code: "Delete", ...held });
   expect((await screen.findByRole("alert")).textContent).toBe("Not these.");
   expect(screen.getByText("Hotkey: Ctrl+Alt+L")).toBeTruthy();
+});
+
+test("an update is offered, shows its progress, and can be tried again when it fails", async () => {
+  let report: (percent: number) => void = vi.fn();
+  let fail: (reason: string) => void = vi.fn();
+  const callbacks: ((message: { index: number; message: number }) => void)[] = [];
+  vi.stubGlobal("isTauri", true);
+  vi.stubGlobal("__TAURI_INTERNALS__", {
+    transformCallback: (callback: (typeof callbacks)[number]) => callbacks.push(callback) - 1,
+    invoke: (command: string) => {
+      if (command === "hotkey") return Promise.resolve(HOTKEY);
+      if (command === "find_update") {
+        return Promise.resolve({ version: "0.3.0", tags_again: true });
+      }
+      let index = 0;
+      report = (message) => callbacks.at(-1)?.({ index: index++, message });
+      return new Promise((_, reject) => {
+        fail = reject;
+      });
+    },
+  });
+  render(<App />);
+  const notice = within(await screen.findByRole("region", { name: "Update" }));
+  expect(notice.getByText(/^Version 0.3.0 tags all your sounds again/)).toBeTruthy();
+
+  fireEvent.click(notice.getByRole("button", { name: "Update available" }));
+  act(() => {
+    report(42);
+  });
+  const button = notice.getByRole<HTMLButtonElement>("button", { name: "Downloading: 42%" });
+  expect(button.disabled).toBe(true);
+  act(() => {
+    report(100);
+  });
+  expect(notice.getByRole("button", { name: "Installing…" })).toBeTruthy();
+
+  fail("No internet.");
+  expect((await notice.findByRole("alert")).textContent).toBe("No internet.");
+  fireEvent.click(notice.getByRole("button", { name: "Update available" }));
+  expect(notice.queryByRole("alert")).toBeNull();
+});
+
+test("without an update, or without internet, nothing is offered", async () => {
+  const warn = vi.spyOn(console, "warn").mockReturnValue();
+  vi.stubGlobal("isTauri", true);
+  for (const look of [() => Promise.resolve(null), () => Promise.reject(new Error("offline"))]) {
+    vi.stubGlobal("__TAURI_INTERNALS__", {
+      invoke: (command: string) => (command === "find_update" ? look() : Promise.resolve(HOTKEY)),
+    });
+    const { unmount } = render(<App />);
+    await screen.findByText("kick a.wav");
+    expect(screen.queryByRole("region", { name: "Update" })).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
+    unmount();
+  }
+  expect(warn).toHaveBeenCalledOnce();
 });
 
 test("the small window finds, plays and drags sounds", async () => {

@@ -8,6 +8,8 @@
     "allow-hotkey",
     "allow-set-hotkey",
     "allow-show-small-window",
+    "allow-find-update",
+    "allow-install-update",
     "dialog:allow-open",
     "drag:default"
   ]

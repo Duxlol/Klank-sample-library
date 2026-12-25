@@ -19,7 +19,7 @@ You don't need any developer tools.
 
 Finished versions will be on the [releases page](../../releases). To try the newest build before that, open the latest successful run of [Windows app](../../actions/workflows/windows-app.yml) while signed in to GitHub, and download one of these:
 
-- **`sample-library-installer`** has `Sample Library Setup.exe`. It adds the app to the Start menu and needs no administrator. To update, run a newer one.
+- **`sample-library-installer`** has `Sample Library Setup.exe`. It adds the app to the Start menu and needs no administrator. When a newer version is on the releases page, the app shows **Update available**, and one click installs it. To update by hand, run a newer installer.
 - **`sample-library-windows`** is the app without an installer. Unzip it and open `Sample Library.exe`.
 
 Neither is signed, so Windows may show a warning for an unknown publisher.
@@ -38,7 +38,7 @@ Uninstall it in Windows' settings. Your library's database stays unless you tick
 
 ### Backups
 
-Before an update changes the database, the app saves a copy of it in the `data` folder as `library.backup.db`. Each new copy replaces the last.
+Tags are saved while the app works, so you can update in the middle of tagging, and it continues afterwards. Before an update changes the database, the app saves a copy of it in the `data` folder as `library.backup.db`. Each new copy replaces the last.
 
 ## Run it from source
 
@@ -63,7 +63,7 @@ Open http://127.0.0.1:5173. Paste the path of a folder to import it, then browse
 
 To prepare a release, raise the version in `frontend/src-tauri/tauri.conf.json`, get that into `main`, and run the [Release](../../actions/workflows/release.yml) workflow. It makes a draft that only you can see. Nothing is public until you open it on the releases page and press **Publish release**.
 
-The workflow signs the installer with the secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` in the GitHub environment `release`. Limit that environment to `main`, with yourself as required reviewer, and keep the secrets nowhere else on GitHub. Keep a copy of both elsewhere, because GitHub never shows them again.
+The workflow signs the installer with the secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` in the GitHub environment `release`. Limit that environment to `main`, with yourself as required reviewer, and keep the secrets nowhere else on GitHub. Keep a copy of both elsewhere, because GitHub never shows them again. The public key that belongs to it is in `tauri.conf.json`, and the app accepts no other.
 
 Run `just check` before opening a pull request. `just` on its own lists every command.
 
