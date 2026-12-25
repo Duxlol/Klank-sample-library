@@ -9,6 +9,8 @@ import { connect } from "./window.mjs";
 
 const [appFolder, soundFolder, screenshotFolder] = process.argv.slice(2);
 const LONGEST_PATH = 259;
+// A little longer than STAY_AWAKE in sleep.rs.
+const UNTIL_ASLEEP = 40_000;
 addLongPaths();
 const sounds = readdirSync(soundFolder, { recursive: true })
   .map((name) => path.join(soundFolder, name))
@@ -109,12 +111,13 @@ function hasVisibleWindow() {
   return Number(execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" })) > 0;
 }
 
-/** The memory of the app, its windows and its backend, that other programs cannot use. */
+/** The memory of the app, its windows and its backend, that other programs cannot use. Task Manager shows this too. */
 function memoryInMegabytes() {
   const script = `$all = Get-CimInstance Win32_Process
     $ids = @(${app.pid})
     do { $count = $ids.Count; $ids = @(${app.pid}) + @($all | Where-Object { $ids -contains $_.ParentProcessId } | ForEach-Object ProcessId) } while ($ids.Count -ne $count)
-    [Math]::Round((Get-Process -Id $ids -ErrorAction SilentlyContinue | Measure-Object PrivateMemorySize64 -Sum).Sum / 1MB)`;
+    $used = Get-CimInstance Win32_PerfRawData_PerfProc_Process | Where-Object { $ids -contains $_.IDProcess }
+    [Math]::Round(($used | Measure-Object WorkingSetPrivate -Sum).Sum / 1MB)`;
   return Number(execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" }));
 }
 
@@ -367,19 +370,34 @@ try {
   await waitFor("the small window to be in front", appIsInFront);
   sendKeys("^%l");
   await waitFor("the small window to be hidden", () => !appIsInFront());
-  console.log("Memory with the window open:", memoryInMegabytes(), "MB");
+  await sleep(UNTIL_ASLEEP);
+  const memoryWhileOpen = memoryInMegabytes();
+  console.log("Memory with the window open:", memoryWhileOpen, "MB");
+  // The sleeping window has to know about this when it is shown.
+  await window.evaluate(`localStorage.setItem("project BPM", "97")`);
+  sendKeys("^%l");
+  await waitFor("the sleeping small window to come back", appIsInFront);
+  await waitFor("the new project BPM in the small window", () =>
+    smallWindow.evaluate(`document.querySelector('[aria-label="Project BPM"]')?.value === "97"
+      || document.body.innerText.includes("97 BPM")`),
+  );
+  sendKeys("^%l");
+  await waitFor("the small window to be hidden after its sleep", () => !appIsInFront());
   closeWindow();
   await waitFor("the note that the app keeps running", () => titleInFront() === "Klank is still running");
   sendKeys("{ENTER}");
   await waitFor("every window to be hidden", () => !hasVisibleWindow());
-  await sleep(5000);
-  console.log("Memory next to the clock:", memoryInMegabytes(), "MB");
+  await sleep(UNTIL_ASLEEP);
+  const memoryWhileHidden = memoryInMegabytes();
+  console.log("Memory next to the clock:", memoryWhileHidden, "MB");
+  if (memoryWhileHidden >= memoryWhileOpen) throw new Error("The hidden window did not give memory back");
   if (app.exitCode !== null || !backendIsRunning()) throw new Error("The app did not keep running");
   sendKeys("^%l");
   await waitFor("the hotkey to work without the full window", appIsInFront);
   sendKeys("^%l");
   await waitFor("the small window to be hidden again", () => !hasVisibleWindow());
   await openAgain();
+  await waitFor("the library in the window that slept", () => window.shows(allSounds));
   closeWindow();
   await waitFor("the window to be hidden without a note", () => !hasVisibleWindow());
   await openAgain();
