@@ -6,7 +6,7 @@ import { UpdateNotice } from "./UpdateNotice";
 function Screen({ children }: { children: ReactNode }) {
   return (
     <div className="flex h-screen">
-      <aside className="w-56 shrink-0 bg-sidebar px-2.5">
+      <aside className="w-60 shrink-0 bg-sidebar px-2.5">
         <AppName />
       </aside>
       <main className="flex min-w-0 flex-1 flex-col items-start justify-center gap-4 px-14">
