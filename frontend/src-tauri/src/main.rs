@@ -3,6 +3,7 @@
 mod backend;
 mod background;
 mod hotkey;
+mod sleep;
 mod small_window;
 mod updates;
 
@@ -15,11 +16,6 @@ use tauri::{Manager, State, WebviewUrl, WebviewWindowBuilder, window::Color};
 
 /// `--color-window` in index.css. Without it, the window is white until the page is drawn.
 const BACKGROUND: Color = Color(0x21, 0x1c, 0x2b, 0xff);
-
-/// For measuring only.
-fn trial(name: &str) -> bool {
-    std::env::var("KLANK_TRIAL").is_ok_and(|names| names.split(',').any(|other| other == name))
-}
 
 fn main() {
     tauri::Builder::default()
@@ -79,6 +75,9 @@ fn set_up(app: &mut tauri::App) -> Result<(), Box<dyn Error>> {
         .data_directory(data.join("window"))
         .build()?;
     background::follow(&window);
+    if hidden {
+        sleep::sleep_soon(&window);
+    }
     // After the main window, which the person is waiting for.
     small_window::set_up(app, &data)?;
     Ok(())
