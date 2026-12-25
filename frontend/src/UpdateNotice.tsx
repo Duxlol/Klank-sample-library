@@ -48,7 +48,7 @@ export function UpdateNotice({ checks = 0 }: { checks?: number }) {
       </button>
       <p>
         {offer.tags_again
-          ? `Version ${offer.version} tags all your sounds again, which can take hours. Your own corrections stay.`
+          ? `Version ${offer.version} updates the tags of all your sounds, which can take a while. Your own corrections stay.`
           : `Version ${offer.version}. The app closes, updates and opens again.`}
       </p>
       {error && (

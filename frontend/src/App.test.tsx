@@ -773,6 +773,62 @@ test("loud sounds are turned down, and quiet ones play as they are", async () =>
   expect(volumes).toEqual([32, 100, 50]);
 });
 
+test("the preview volume is set in the settings, and other sounds stay as even", async () => {
+  samples = [sample(1, "loud.wav", { loudness: -12 }), sample(2, "quiet.wav", { loudness: -30 })];
+  const { unmount } = render(<App />);
+  await screen.findByText("loud.wav");
+  openSettings();
+  fireEvent.change(screen.getByLabelText("Preview volume"), { target: { value: "50" } });
+  press("Escape");
+  await screen.findByText("loud.wav");
+
+  press("ArrowDown");
+  expect(lastPlayer.volume).toBeCloseTo(0.125, 2);
+  press("ArrowDown");
+  expect(lastPlayer.volume).toBeCloseTo(0.25, 2);
+
+  unmount();
+  render(<App />);
+  await screen.findByText("loud.wav");
+  openSettings();
+  expect(screen.getByLabelText<HTMLInputElement>("Preview volume").value).toBe("50");
+});
+
+test("loops repeat until that is turned off, and one-shots never do", async () => {
+  samples = [
+    sample(1, "loop.wav", { sample_type: "loop" }),
+    sample(2, "kick.wav", { sample_type: "one_shot" }),
+  ];
+  render(<App />);
+  await screen.findByText("loop.wav");
+  press("ArrowDown");
+  expect(lastPlayer.loop).toBe(true);
+  press("ArrowDown");
+  expect(lastPlayer.loop).toBe(false);
+
+  openSettings();
+  fireEvent.click(screen.getByRole("switch", { name: "Repeat loops" }));
+  press("Escape");
+  await screen.findByText("loop.wav");
+  press("ArrowDown");
+  expect(lastPlayer.loop).toBe(false);
+});
+
+test("a sound playing in the small window follows the settings of the full window", async () => {
+  samples = [sample(1, "loop.wav", { sample_type: "loop", loudness: -30 })];
+  render(<SmallWindow />);
+  await screen.findByText("loop.wav");
+  press("ArrowDown");
+  expect([lastPlayer.volume, lastPlayer.loop]).toEqual([1, true]);
+
+  localStorage.setItem("preview volume", "0");
+  localStorage.setItem("repeat loops", "false");
+  act(() => {
+    window.dispatchEvent(new StorageEvent("storage"));
+  });
+  expect([lastPlayer.volume, lastPlayer.loop]).toEqual([0, false]);
+});
+
 test("missing sounds can be listed and found again in another folder", async () => {
   samples = [sample(1, "gone.wav", { is_missing: true }), sample(2, "kick.wav")];
   render(<App />);
@@ -1439,6 +1495,51 @@ test("the settings show the version and look for an update", async () => {
   expect(await screen.findByRole("button", { name: "Update available" })).toBeTruthy();
 });
 
+test("the settings open the notes of every version, and of an update that is waiting", async () => {
+  // jsdom has no windows inside the page.
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+  };
+  const warn = vi.spyOn(console, "warn").mockReturnValue();
+  const update = { version: "9.0.0", notes: "\n- Louder kicks.\n- Fewer bugs.", tags_again: false };
+  let look = () => Promise.resolve(update);
+  vi.stubGlobal("isTauri", true);
+  vi.stubGlobal("__TAURI_INTERNALS__", {
+    invoke: (command: string) => {
+      if (command === "plugin:app|version") return Promise.resolve("0.1.0");
+      return command === "find_update" ? look() : Promise.resolve(HOTKEY);
+    },
+  });
+  render(<App />);
+  await screen.findByRole("button", { name: "Update available" });
+  expect(screen.queryByText("Louder kicks.")).toBeNull();
+  openSettings();
+  const button = await screen.findByRole("button", { name: "What changed" });
+  look = () => Promise.reject(new Error("offline"));
+  fireEvent.click(button);
+  const notes = within(screen.getByRole("dialog", { name: "What changed" }));
+  const first = within(notes.getByRole("region", { name: "Version 0.1.0" }));
+  expect(first.getByText("Update the app with one click.")).toBeTruthy();
+  await waitFor(() => {
+    expect(warn).toHaveBeenCalledOnce();
+  });
+  fireEvent.click(notes.getByRole("button", { name: "Close" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+
+  look = () => Promise.resolve(update);
+  fireEvent.click(button);
+  const waiting = within(await notes.findByRole("region", { name: "Version 9.0.0" }));
+  expect(waiting.getAllByRole("listitem").map((line) => line.textContent)).toEqual([
+    "Louder kicks.",
+    "Fewer bugs.",
+  ]);
+  fireEvent.keyDown(notes.getByRole("button", { name: "Close" }), { key: "Escape" });
+  expect(screen.getByRole("heading", { name: "Settings" })).toBeTruthy();
+});
+
 test("an update is offered, shows its progress, and can be tried again when it fails", async () => {
   let report: (percent: number) => void = vi.fn();
   let fail: (reason: string) => void = vi.fn();
@@ -1460,7 +1561,7 @@ test("an update is offered, shows its progress, and can be tried again when it f
   });
   render(<App />);
   const notice = within(await screen.findByRole("region", { name: "Update" }));
-  expect(notice.getByText(/^Version 0.3.0 tags all your sounds again/)).toBeTruthy();
+  expect(notice.getByText(/^Version 0.3.0 updates the tags of all your sounds/)).toBeTruthy();
 
   fireEvent.click(notice.getByRole("button", { name: "Update available" }));
   act(() => {
