@@ -1458,6 +1458,21 @@ test("the small window stops its sound with Esc and when it is hidden", async ()
   expect(pause).toHaveBeenCalledTimes(2);
 });
 
+test("the small window shows each sound's kind, and marks an unsure one", async () => {
+  samples = [
+    sample(1, "kick.wav", { category: "Drums", sub_category: "Kick" }),
+    sample(2, "rhodes.wav", { category: "Keys", category_unsure: true }),
+  ];
+  render(<SmallWindow />);
+  await screen.findByText("kick.wav");
+
+  const rows = within(screen.getByLabelText("Sounds"))
+    .getAllByRole("option")
+    .map((row) => within(row));
+  expect(rows[0]?.getByText("Kick")).toBeTruthy();
+  expect(rows[1]?.getByText("Keys?")).toBeTruthy();
+});
+
 test("the project is shared between the two windows", async () => {
   render(<SmallWindow />);
   await screen.findByText("snare.wav");
