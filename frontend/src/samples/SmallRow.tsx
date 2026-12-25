@@ -2,7 +2,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import type { Sample } from "../api/client";
 import { ClickableWaveform } from "./ClickableWaveform";
 import { FavoriteButton } from "./FavoriteButton";
-import { kindColor } from "./kinds";
+import { kindColor, untaggedLabel } from "./kinds";
 import { formatBpm, type RowProps } from "./SampleRow";
 import { formatDuration, percent, timePosition } from "./timeScale";
 
@@ -61,9 +61,10 @@ export function SmallRow({ sample, selected, progress, onSelect, onDrag, onFavor
   );
 }
 
-/** Such as "10.43 s · 92 BPM · Am". */
+/** Such as "10.43 s · 92 BPM · Am", or "Waiting · 10.43 s" for a sound without a kind. */
 function facts(sample: Sample): string {
   const facts = [sample.is_missing ? "File missing" : formatDuration(sample.duration_ms)];
+  if (!sample.category) facts.unshift(untaggedLabel(sample));
   if (sample.bpm) facts.push(`${formatBpm(sample.bpm)}${sample.bpm_unsure ? "?" : ""} BPM`);
   if (sample.key) {
     const key = sample.key.replace(" minor", "m").replace(" major", "");
