@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { type Credit, errorMessage, fetchCredits, reportSample, type Sample } from "../api/client";
 import { ClickableWaveform } from "./ClickableWaveform";
 import { kindColor } from "./kinds";
+import { nameOf } from "../folders/paths";
 import { PlayButton } from "./PlayButton";
 import { formatDuration } from "./timeScale";
 import type { Player } from "./usePlayer";
@@ -13,6 +14,9 @@ interface Props {
   player: Player;
   onDrag: () => void;
   onFindSimilar: () => void;
+  /** Null for a sound that is only online. */
+  folder: string | null;
+  onShowFolder: () => void;
   onEdit: () => void;
   onCollect: () => void;
   /** The user says that the unsure kind is right. */
@@ -35,6 +39,8 @@ export function PlayerBar({
   player,
   onDrag,
   onFindSimilar,
+  folder,
+  onShowFolder,
   onEdit,
   onCollect,
   onConfirmKind,
@@ -73,7 +79,23 @@ export function PlayerBar({
             </span>
           )}
         </p>
-        <p className="truncate">{license || "\u00a0"}</p>
+        <p className="truncate">
+          {folder !== null && (
+            <>
+              in{" "}
+              <button
+                onClick={onShowFolder}
+                aria-label={`Show the folder ${nameOf(folder)}`}
+                title="Show this folder"
+                className="underline hover:text-ink"
+              >
+                {nameOf(folder)}
+              </button>
+              {" · "}
+            </>
+          )}
+          <span>{license || "\u00a0"}</span>
+        </p>
         <div className="mt-1.5 flex gap-1.5">
           <button onClick={onFindSimilar} className={ACTION}>
             Find similar

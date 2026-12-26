@@ -45,7 +45,7 @@ export function SmallRow({ sample, selected, progress, onSelect, onPress, onFavo
           <ClickableWaveform
             sampleId={sample.id}
             color={color}
-            progress={selected ? progress : undefined}
+            progress={progress}
             onPlayFrom={onSelect}
           />
         </div>

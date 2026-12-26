@@ -10,6 +10,8 @@ export type CopyReport = components["schemas"]["CopyReport"];
 export type Credit = components["schemas"]["Credit"];
 export type SavedCredits = components["schemas"]["SavedCredits"];
 export type Import = components["schemas"]["Import"];
+export type FolderPage = components["schemas"]["FolderPage"];
+export type RemovalPreview = components["schemas"]["RemovalPreview"];
 export type ImportFailure = components["schemas"]["ImportFailure"];
 export type OptionCount = components["schemas"]["OptionCount"];
 export type FilterCounts = components["schemas"]["FilterCounts"];
@@ -91,6 +93,33 @@ export async function recordDrag(sampleId: number) {
   await request(`/api/samples/${String(sampleId)}/drags`, { method: "POST" });
 }
 
+function postSelection(action: string, sampleIds: number[], values: object = {}) {
+  return request(`/api/selection/${action}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ sample_ids: sampleIds, ...values }),
+  });
+}
+
+export async function setFavorites(sampleIds: number[], favorite: boolean) {
+  await postSelection("favorite", sampleIds, { favorite });
+}
+
+export async function collectSamples(sampleIds: number[], collectionId: number) {
+  await postSelection("collect", sampleIds, { collection_id: collectionId });
+}
+
+/** Saves the same corrections for every sound, and returns the sounds as they are now. */
+export async function correctSamples(sampleIds: number[], correction: Correction) {
+  const response = await postSelection("correct", sampleIds, { correction });
+  return (await response.json()) as Sample[];
+}
+
+/** Remembers that these sounds were dragged out of the app together. */
+export async function recordDrags(sampleIds: number[]) {
+  await postSelection("drags", sampleIds);
+}
+
 export function fetchCollections() {
   return fetchJson<Collection[]>("/api/collections");
 }
@@ -151,6 +180,12 @@ export async function reportSample(sampleId: number) {
   await request(`/api/samples/${String(sampleId)}/report`, { method: "POST" });
 }
 
+/** What a folder holds, or without a path, the folders of the library. */
+export function fetchFolders(path: string | null, signal: AbortSignal) {
+  const query = path === null ? "" : `?${new URLSearchParams({ path }).toString()}`;
+  return fetchJson<FolderPage>(`/api/folders${query}`, { signal });
+}
+
 export function fetchImports() {
   return fetchJson<Import[]>("/api/imports");
 }
@@ -165,6 +200,16 @@ export function startImport(folder: string) {
 
 export function stopImport(importId: number) {
   return fetchJson<Import>(`/api/imports/${String(importId)}/stop`, { method: "POST" });
+}
+
+/** What removing the folder from the library would do. */
+export function fetchRemoval(importId: number, signal: AbortSignal) {
+  return fetchJson<RemovalPreview>(`/api/imports/${String(importId)}/removal`, { signal });
+}
+
+/** Takes the folder out of the library. Its files stay. */
+export async function removeImport(importId: number) {
+  await request(`/api/imports/${String(importId)}`, { method: "DELETE" });
 }
 
 export function fetchFailures(importId: number) {

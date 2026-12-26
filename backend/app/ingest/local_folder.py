@@ -134,6 +134,8 @@ def import_changes(
     Files that cannot be read are kept in `tried`, so that they are only read again after a change.
     """
     row = connection.execute("SELECT folder FROM imports WHERE id = ?", (import_id,)).fetchone()
+    if row is None:
+        return Changes(has_new_sounds=False, is_unfinished=False)
     folder = Path(row["folder"])
     # The folder may be on a drive that is not plugged in.
     if not folder.is_dir():
@@ -180,6 +182,12 @@ def import_changes(
                 files.append(file)
             read.append(path)
         with connection:
+            connection.execute("BEGIN IMMEDIATE")
+            # The user may have removed the folder while its files were read.
+            if not connection.execute(
+                "SELECT 1 FROM imports WHERE id = ?", (import_id,)
+            ).fetchone():
+                return Changes(added > 0, is_unfinished=False)
             added += sum(_save_file(connection, file) for file in files)
             connection.executemany(
                 "DELETE FROM import_failures WHERE import_id = ? AND filepath = ?",

@@ -15,6 +15,7 @@ from app.shared.files import SharedFiles, safe_name
 from app.shared.web import OnlineError, Web
 from tests.online import FakeOnline, fake_online
 from tests.shared_library import SharedSound
+from tests.test_api import import_folder
 
 KICK, RAIN = SharedSound("kick"), SharedSound("rain", category="FX")
 
@@ -264,3 +265,21 @@ def test_the_users_own_sounds_cannot_be_reported(
     client.delete("/api/shared-library")
     wait_for(client, "off")
     assert client.post(f"/api/samples/{kick}/report").status_code == 404
+
+
+def test_removing_the_folder_with_the_originals_keeps_the_shared_library(
+    client: TestClient, kick: int
+) -> None:
+    original = client.post(f"/api/samples/{kick}/original").json()["filepath"]
+    folder = str(Path(original).parent)
+    import_folder(client, Path(folder))
+    assert client.get("/api/samples", params={"folder": folder}).json()["total"] == 1
+
+    url = f"/api/imports/{client.get('/api/imports').json()[0]['id']}"
+    assert client.get(f"{url}/removal").json() == {"sounds": 0, "remembered": 0}
+    client.delete(url)
+
+    assert sounds(client).keys() == {"kick.wav", "rain.wav"}
+    assert sounds(client)["kick.wav"]["is_online"]
+    assert client.get("/api/samples", params={"folder": folder}).json()["total"] == 0
+    assert Path(original).exists()

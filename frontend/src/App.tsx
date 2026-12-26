@@ -6,6 +6,7 @@ import { AnalysisBar } from "./analysis/AnalysisBar";
 import { useAnalysis } from "./analysis/useAnalysis";
 import { CollectionBar } from "./collections/CollectionBar";
 import { useCollections } from "./collections/useCollections";
+import { FolderBar } from "./folders/FolderBar";
 import { startChosen } from "./imports/ImportPanel";
 import { ImportProgress } from "./imports/ImportProgress";
 import { useFolderDrop } from "./imports/useFolderDrop";
@@ -14,7 +15,7 @@ import { MissingNotice } from "./missing/MissingNotice";
 import { useMissingCount } from "./missing/useMissingCount";
 import { ProjectSentence } from "./project/ProjectSentence";
 import { projectBpm } from "./project/useProject";
-import { filtersInUse, NO_FILTERS, toQuery } from "./samples/filters";
+import { filtersInUse, isRanked, NO_FILTERS, toQuery } from "./samples/filters";
 import { FilterSentence } from "./samples/FilterSentence";
 import { KindList } from "./samples/KindList";
 import { NoMatches } from "./samples/NoMatches";
@@ -22,6 +23,7 @@ import { PlacePicker } from "./samples/PlacePicker";
 import { SampleList } from "./samples/SampleList";
 import { SimilarTo } from "./samples/SimilarTo";
 import { SearchBox } from "./samples/SearchBox";
+import { SortChoice } from "./samples/SortChoice";
 import { useCounts } from "./samples/useCounts";
 import { useFilters } from "./samples/useFilters";
 import { EmptyLibrary, NotOpened, Opening } from "./Screens";
@@ -106,6 +108,7 @@ function Library({ imports, shared, running, error, problem, run, started }: Lib
       kind: null,
       description: null,
       similar: null,
+      sort: "",
       search: settled.description ? "" : settled.search,
     }),
     `${libraryVersion}/${soundsVersion}/${String(changes)}`,
@@ -193,10 +196,20 @@ function Library({ imports, shared, running, error, problem, run, started }: Lib
               hasOnline={online > 0}
               onPick={(view) => {
                 if (view === "collections") pickCollection(collected.collections?.[0]?.id ?? null);
+                else if (view === "folders") change({ place: { view, path: null } });
                 else change({ place: { view } });
               }}
             />
           </div>
+          {place.view === "folders" && (
+            <FolderBar
+              path={place.path}
+              onPick={(path) => {
+                change({ place: { view: "folders", path } });
+              }}
+              version={`${libraryVersion}/${found}`}
+            />
+          )}
           {place.view === "collections" && collected.collections && (
             <CollectionBar
               collections={collected.collections}
@@ -210,7 +223,7 @@ function Library({ imports, shared, running, error, problem, run, started }: Lib
             {filtersInUse(filters).length > 0 && (
               <button
                 onClick={() => {
-                  setFilters({ ...NO_FILTERS, place });
+                  setFilters({ ...NO_FILTERS, place, sort: filters.sort, seed: filters.seed });
                 }}
                 className="shrink-0 underline"
               >
@@ -259,6 +272,15 @@ function Library({ imports, shared, running, error, problem, run, started }: Lib
         />
         <SharedProgress status={shared.status} />
         <AnalysisBar analysis={tagging.analysis} error={tagging.error} onChange={tagging.update} />
+        {/* On the line that says how many sounds there are. It is not part of the list, which starts
+            again when the order changes, so that the keyboard can go on choosing. */}
+        {!isRanked(filters) && !(place.view === "collections" && place.id === null) && (
+          <div className="relative z-1 h-0">
+            <div className="absolute top-1 right-5 flex items-center gap-1.5 bg-window text-sm">
+              <SortChoice filters={filters} onChange={change} />
+            </div>
+          </div>
+        )}
         {/* A new key starts a fresh list: for each search or filter, when an import starts, when it
             has found its first sounds, and when it ends. Old answers are then never shown. */}
         {place.view === "collections" && place.id === null ? (
@@ -281,6 +303,9 @@ function Library({ imports, shared, running, error, problem, run, started }: Lib
               onCollect: async () => {
                 await collected.refresh();
                 setChanges((count) => count + 1);
+              },
+              onShowFolder: (path) => {
+                setFilters({ ...NO_FILTERS, place: { view: "folders", path } });
               },
               onRemoved: () => {
                 setRemoved((count) => count + 1);

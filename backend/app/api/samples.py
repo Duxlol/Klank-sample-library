@@ -13,7 +13,7 @@ from app.db.corrections import (
     InvalidCorrectionError,
     save_correction,
 )
-from app.db.samples import find_file, read_samples, search_samples
+from app.db.samples import Sort, find_file, read_samples, search_samples
 from app.ingest.audio_file import UnreadableAudioError
 from app.preview import playable_file
 from app.search.counts import FilterCounts, OptionCount, count_options, count_tags
@@ -86,6 +86,15 @@ class PageOfFilters(Filters):
         return Filters(**self.model_dump(include=set(Filters.model_fields)))
 
 
+class SortedPage(PageOfFilters):
+    sort: Sort | None = Field(
+        default=None,
+        description="Sorted by name without this, or recently used sounds by when they were used."
+        ' "newest" was added to the library last.',
+    )
+    seed: int = Field(default=0, ge=0, lt=2**31, description="Each gives another random order.")
+
+
 class DescribedPage(PageOfFilters):
     description: Annotated[
         str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
@@ -93,10 +102,12 @@ class DescribedPage(PageOfFilters):
 
 
 @router.get("")
-def list_samples(database: Database, query: Annotated[PageOfFilters, Query()]) -> SamplePage:
+def list_samples(database: Database, query: Annotated[SortedPage, Query()]) -> SamplePage:
     filters = query.filters()
     _prepare_search(database, filters)
-    total, rows = search_samples(database, filters, query.limit, query.offset)
+    total, rows = search_samples(
+        database, filters, query.limit, query.offset, query.sort, query.seed
+    )
     return SamplePage(total=total, items=[Sample.model_validate(dict(row)) for row in rows])
 
 
@@ -159,7 +170,8 @@ def correct_sample(sample_id: int, correction: Correction, database: Database) -
     """Save the user's corrections. They win over the analysis, also when it runs again."""
     current = _details_or_404(database, sample_id)
     try:
-        save_correction(database, sample_id, correction, current.category, current.sub_category)
+        with database:
+            save_correction(database, sample_id, correction, current.category, current.sub_category)
     except InvalidCorrectionError as error:
         raise HTTPException(422, str(error)) from error
     return _details_or_404(database, sample_id)
