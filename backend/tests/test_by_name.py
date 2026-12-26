@@ -7,11 +7,20 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.analysis import by_name
-from app.analysis.by_name import sort_by_name
+from app.analysis.by_name import NameSorter, sort_by_name
 from app.db.analysis import read_progress
 from app.db.samples import read_samples
 from app.ingest.local_folder import run_import, start_import
 from tests.audio import write_tone
+
+SOUNDS_ADDED = NameSorter.sounds_added
+
+
+@pytest.fixture
+def client(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> TestClient:
+    """The usual client, but one that sorts new sounds."""
+    monkeypatch.setattr(NameSorter, "sounds_added", SOUNDS_ADDED)
+    return client
 
 
 @pytest.fixture
