@@ -78,11 +78,28 @@ export async function dragElement(window, app, folder, selector, index = 0, ...o
     const { left, top, height } = element.getBoundingClientRect();
     return { x: Math.round(left + 40), y: Math.round(top + height / 2) };
   })()`);
+  await window.evaluate(`(() => {
+    if (!globalThis.mouseLog) {
+      const note = (event) => {
+        const where = event.target?.innerText?.slice(0, 40).replaceAll("\\n", " ");
+        mouseLog.push([event.type, event.buttons, event.clientX, event.clientY, where].join(" "));
+      };
+      for (const type of ["pointerdown", "pointermove", "pointerup", "pointercancel"]) {
+        addEventListener(type, note, true);
+      }
+    }
+    globalThis.mouseLog = [];
+  })()`);
   const dropLog = path.join(folder, "dropped.txt");
   execFileSync(
     "powershell",
     [...dragScript, "-AppId", app.pid, "-X", x, "-Y", y, "-DropLog", dropLog, ...options],
     { stdio: "inherit" },
   );
-  return existsSync(dropLog) ? readFileSync(dropLog, "utf8").replace("\ufeff", "").trim() : null;
+  if (existsSync(dropLog)) return readFileSync(dropLog, "utf8").replace("\ufeff", "").trim();
+  // A drag seldom lands nothing, and this is what tells whose fault it is.
+  if (!options.includes("-Cancel")) {
+    console.log(`Pressed at ${x}, ${y}. The window saw:`, await window.evaluate("mouseLog.slice(0, 60)"));
+  }
+  return null;
 }
