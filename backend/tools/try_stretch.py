@@ -1,5 +1,5 @@
 """Throwaway: how real loops survive stretching. Not for merging."""
-import faulthandler, json, os, sys, time, warnings
+import faulthandler, json, os, sys, tempfile, time, warnings
 faulthandler.enable()
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -26,7 +26,7 @@ def attack(x, sr, at):
 def isolated(path):
     """In a process of its own, so that a crash names its file."""
     import subprocess
-    r = subprocess.run([sys.executable, "-m", "tools.try_stretch", str(path)], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-m", "tools.try_stretch", str(path)], capture_output=True, text=True, env=os.environ | {"NUMBA_CACHE_DIR": f"{tempfile.mkdtemp()}"})
     if r.returncode: return {"crash": r.returncode, "file": path.name, "why": r.stderr[-1500:]}
     return json.loads(r.stdout.splitlines()[-1])
 

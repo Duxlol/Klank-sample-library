@@ -17,5 +17,9 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false
+      - run: |
+          for mode in without with; do for try in 1 2 3; do uv run --locked python tools/numba_control.py $mode 2>&1 | grep -E "^fine|atal|line" | head -4 | sed "s/^/CONTROL $mode $try: /"; done; done
+        shell: bash
+        working-directory: backend
       - run: uv run --locked python -m tools.try_stretch
         working-directory: backend
