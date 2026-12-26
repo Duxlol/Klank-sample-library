@@ -1,10 +1,9 @@
 import { useRef, useState } from "react";
 import { errorMessage, fetchSharedMakers, type SharedMaker } from "../api/client";
-import { BUTTON } from "../settings/Setting";
 import { TextDialog } from "../settings/TextDialog";
 import { formatNumber, t } from "../language";
 
-/** A button that opens the names of everyone who made sounds for the free library. */
+/** A link in a sentence that opens the names of everyone who made sounds for the free library. */
 export function SharedMakers() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [makers, setMakers] = useState<SharedMaker[]>([]);
@@ -24,7 +23,7 @@ export function SharedMakers() {
 
   return (
     <>
-      <button onClick={open} className={BUTTON}>
+      <button onClick={open} className="text-soft underline hover:text-ink">
         {t("Who made them")}
       </button>
       <TextDialog title={t("Who made these sounds")} dialog={dialog}>

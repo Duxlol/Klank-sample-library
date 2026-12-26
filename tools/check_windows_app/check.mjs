@@ -20,11 +20,11 @@ const LONGEST_PATH = 259;
 // A little longer than STAY_AWAKE in sleep.rs.
 const UNTIL_ASLEEP = 40_000;
 addLongPaths();
+// Kept in the order of the app's list, see followOrder().
 const sounds = readdirSync(soundFolder, { recursive: true })
   .map((name) => path.join(soundFolder, name))
-  .filter((file) => path.extname(file) && file.length <= LONGEST_PATH)
-  // As in the app, the ones whose names say no kind come last.
-  .sort((a, b) => hasNoKind(a) - hasNoKind(b) || (path.basename(a) < path.basename(b) ? -1 : 1));
+  .filter((file) => path.extname(file) && file.length <= LONGEST_PATH);
+const loop = path.join(soundFolder, "Bass Loop 120bpm Am.mp3");
 // In a folder of its own, because sounds from several packs can be dragged together.
 const otherSound = path.join(`${soundFolder} 2`, "From Another Pack.wav");
 mkdirSync(path.dirname(otherSound));
@@ -32,8 +32,20 @@ writeSound(otherSound, 3);
 const allSounds = `${sounds.length} sounds`;
 mkdirSync(screenshotFolder, { recursive: true });
 
-function hasNoKind(file) {
-  return /^(Long Path|Том)/.test(path.basename(file));
+/** Puts `sounds` in the order that the app lists them in, which depends on their tags. */
+async function followOrder() {
+  const origin = await window.evaluate(`new URL(performance.getEntriesByType("resource")
+    .find(({ name }) => name.includes("/api/samples")).name).origin`);
+  await waitFor("the rows in the app's order", async () => {
+    const { items } = await (await fetch(`${origin}/api/samples`)).json();
+    const names = items.map(({ filename }) => filename);
+    const place = (file) => names.indexOf(path.basename(file));
+    sounds.sort((a, b) => place(a) - place(b));
+    const shown = await window.evaluate(
+      `[...document.querySelectorAll("[role=option] [title]")].map((name) => name.innerText)`,
+    );
+    return shown.length > 1 && shown.every((name, index) => name === names[index]);
+  });
 }
 
 /** Adds one sound with the longest path most Windows programs can open, and one beyond that. */
@@ -262,9 +274,7 @@ async function checkKit() {
     throw new Error("Dragging the kit did not stop it");
   }
   await window.click("Close");
-  await waitFor("the sounds after closing the kit maker", () =>
-    window.evaluate(`document.querySelector("[role=option] [title]") !== null`),
-  );
+  await followOrder();
   console.log("ok: a kit is made, played and dragged into another window");
 }
 
@@ -301,13 +311,13 @@ function carriesTempo(file) {
   return readFileSync(file).subarray(-32).toString("latin1").startsWith("acid");
 }
 
-/** Drags the first sound as a loop of 120 BPM in A minor, into a project with another tempo and key. */
+/** Drags a sound as a loop of 120 BPM in A minor, into a project with another tempo and key. */
 async function dragMatchedLoop() {
-  const original = readFileSync(sounds[0]);
+  const original = readFileSync(loop);
   await window.evaluate(`(async () => {
     const { origin } = new URL(performance.getEntriesByType("resource").find(({ name }) => name.includes("/api/samples")).name);
     const { items } = await (await fetch(origin + "/api/samples")).json();
-    const { id } = items.find(({ filename }) => filename === ${JSON.stringify(path.basename(sounds[0]))});
+    const { id } = items.find(({ filename }) => filename === ${JSON.stringify(path.basename(loop))});
     await fetch(origin + "/api/samples/" + id, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -327,22 +337,20 @@ async function dragMatchedLoop() {
   await window.screenshot(path.join(screenshotFolder, "8-matched.png"));
   // The filters for the project and this button leave no room for a row in this small a window.
   const copy = await dragElement(window, app, screenshotFolder, "[aria-label='Selected sound'] [draggable]");
-  const name = `${path.parse(sounds[0]).name} - 140 BPM - Cm.wav`;
+  const name = `${path.parse(loop).name} - 140 BPM - Cm.wav`;
   if (!copy?.includes("Matched by Klank") || path.basename(copy) !== name) {
     throw new Error(`Dragging a loop into a project gave ${copy}`);
   }
   if (!carriesTempo(copy)) throw new Error("The copy does not carry its tempo");
-  if (!readFileSync(sounds[0]).equals(original)) throw new Error("The original changed");
+  if (!readFileSync(loop).equals(original)) throw new Error("The original changed");
   await setProject("", "");
   await waitFor("the hint about the project's BPM", () => window.shows("Set your project's BPM"));
   const own = await dragElement(window, app, screenshotFolder, "[aria-label='Selected sound'] [draggable]");
-  if (!own || path.basename(own) !== `${path.parse(sounds[0]).name} - 120 BPM.wav` || !carriesTempo(own)) {
+  if (!own || path.basename(own) !== `${path.parse(loop).name} - 120 BPM.wav` || !carriesTempo(own)) {
     throw new Error(`Dragging a loop without a project's BPM gave ${own}`);
   }
   await window.click("All sounds");
-  await waitFor("all sounds after the matched drag", () =>
-    window.evaluate(`document.querySelectorAll("[role=option] [title]")[1]?.innerText === ${JSON.stringify(path.basename(sounds[1]))}`),
-  );
+  await followOrder();
   await window.press("ArrowDown");
   return copy;
 }
@@ -407,6 +415,7 @@ try {
   await window.click("Close");
   await waitFor("the sounds after closing the settings", () => window.shows(allSounds));
   await waitFor("the rows", () => window.evaluate(`document.querySelector("[role=option] [title]") !== null`));
+  await followOrder();
   console.log("ok: a path that is too long is listed with the reason");
 
   await notePlays(window);
@@ -481,6 +490,7 @@ try {
   await window.press("Escape");
   await window.press("ArrowDown");
   console.log("ok: finished drags are remembered as recently used");
+  if ((await dragRow(sounds.indexOf(loop))) !== loop) throw new Error("The loop was not dragged");
   await setMatching(true);
   console.log("ok: dragged a copy that fits the project:", await dragMatchedLoop());
   await setMatching(false);

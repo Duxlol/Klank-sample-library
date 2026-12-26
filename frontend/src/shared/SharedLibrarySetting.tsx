@@ -8,7 +8,14 @@ export function SharedLibrarySetting({ status, problem, turn }: SharedLibrary) {
   if (!status) return null;
   const { state } = status;
   return (
-    <Setting title={t("Use Klank’s free library")} detail={describe(status)}>
+    <Setting
+      title={t("Use Klank’s free library")}
+      detail={
+        <>
+          {describe(status)} {state === "on" && <SharedMakers />}
+        </>
+      }
+    >
       {state === "failed" ? (
         <button className={BUTTON} onClick={() => void turn(true)}>
           {t("Try again")}
@@ -20,7 +27,6 @@ export function SharedLibrarySetting({ status, problem, turn }: SharedLibrary) {
           onChange={(on) => void turn(on)}
         />
       )}
-      {state === "on" && <SharedMakers />}
       {problem && (
         <p role="alert" className="text-sm text-red-400">
           {problem}

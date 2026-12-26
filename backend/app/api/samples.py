@@ -7,7 +7,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, StringConstraints
 
 from app.analysis.classify import Vectors
-from app.api.dependencies import Database, Descriptions, OnlineFiles, VectorStore
+from app.api.dependencies import BestFirst, Database, Descriptions, OnlineFiles, VectorStore
 from app.db.corrections import (
     STORED_FIELDS,
     Correction,
@@ -104,8 +104,8 @@ class PageOfFilters(Filters):
 class SortedPage(PageOfFilters):
     sort: Sort | None = Field(
         default=None,
-        description="Sorted by name without this, or recently used sounds by when they were used."
-        ' "newest" was added to the library last.',
+        description="Without this, the most useful sounds come first. A folder is then sorted by"
+        ' name, and recently used sounds by when they were used. "newest" was added last.',
     )
     seed: int = Field(default=0, ge=0, lt=2**31, description="Each gives another random order.")
 
@@ -117,11 +117,13 @@ class DescribedPage(PageOfFilters):
 
 
 @router.get("")
-def list_samples(database: Database, query: Annotated[SortedPage, Query()]) -> SamplePage:
+def list_samples(
+    database: Database, sound_order: BestFirst, query: Annotated[SortedPage, Query()]
+) -> SamplePage:
     filters = query.filters()
     _prepare_search(database, filters)
     total, rows = search_samples(
-        database, filters, query.limit, query.offset, query.sort, query.seed
+        database, sound_order, filters, query.limit, query.offset, query.sort, query.seed
     )
     return SamplePage(total=total, items=[Sample.model_validate(dict(row)) for row in rows])
 

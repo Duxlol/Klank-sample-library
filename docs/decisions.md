@@ -199,6 +199,18 @@ The owner dragged a loop into FL Studio, changed the tempo there, and expected t
 
 So every loop with a known BPM is dragged as a copy, also when no project BPM is set in Klank. The samples then stay the same. A copy at half time carries the BPM of the project, not its own, or FL Studio would double it again.
 
+## 2026-12-26: The most useful sounds first
+
+The list was in order of name, so it opened with whatever started with a number. The owner wants hits, notes and ready-made loops first and random noises last, and chose to let this replace the order by name. Folders keep that order. No AI, dependency or database change was needed. It is in `backend/app/search/usefulness.py`:
+
+- **Good:** a known kind. **Fair:** effects, spoken words, unsure tags, loops without a BPM, nearly silent sounds, and sounds published below 32 kHz, which are dull. **Then** sounds without a kind, and **last** foley and sounds whose source calls them a noise. Being short never counts against a sound.
+- **The noise names are those of FSD50K**, which cover most of the free library's noises. A user's own sounds have no such tags, so only their kind counts, and correcting the kind of a sound overrules its source.
+- **Kinds take turns**, or the list would open with hundreds of orchestra notes. Fair sounds join in after 100 turns.
+- **Notes of one instrument stand together**, from low to high, because the owner likes to scroll through them. They are recognized by names that differ only in notes and numbers. The list of everything shows four at a time.
+- **What it knows about each sound stays in memory.** Reading it for every page took about 300 ms with 80,000 sounds. Above 5,000 sounds, new tags therefore move a sound only after 10 seconds.
+
+Nobody listened to the result. It was checked by the names, kinds and sources of the first and last 100 of the 15,533 free sounds.
+
 ## 2026-12-26: Spanish, Brazilian Portuguese, German and French
 
 These came next because many producers speak them. They work like Dutch, each with a file of its own in `frontend/src`, and a test checks that every language has every text. Claude translated them, and no native speaker has read them yet.

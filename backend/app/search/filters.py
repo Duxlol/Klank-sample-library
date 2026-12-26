@@ -22,7 +22,6 @@ IS_SHARED = "EXISTS (SELECT 1 FROM shared_sounds WHERE sample_id = samples.id)"
 IS_HERE = """EXISTS (SELECT 1 FROM sample_locations
     WHERE sample_id = samples.id AND NOT is_missing)"""
 # A sound that has neither was replaced by an edited version of its file.
-# EXISTS lets SQLite walk the name index in order. With IN, it sorts every match instead.
 IS_LISTED = f"""(EXISTS (SELECT 1 FROM sample_locations WHERE sample_id = samples.id)
     OR {IS_SHARED})"""  # noqa: S608
 
@@ -30,9 +29,6 @@ IS_LISTED = f"""(EXISTS (SELECT 1 FROM sample_locations WHERE sample_id = sample
 # Left alone, SQLite may pick the name index even when nothing is sorted by name. Reading the sounds
 # as they are stored is then three times faster.
 SOUNDS = "samples NOT INDEXED LEFT JOIN analysis ON analysis.sample_id = samples.id"
-SOUNDS_BY_NAME = (
-    "samples INDEXED BY samples_filename LEFT JOIN analysis ON analysis.sample_id = samples.id"
-)
 
 
 def effective(field: str) -> str:
@@ -116,7 +112,7 @@ def matching(filters: Filters) -> Condition:
     if filters.folder is None:
         conditions.append((IS_LISTED, []))
     else:
-        # EXISTS for the same reason as in IS_LISTED. Sounds that are only online are in no folder.
+        # Sounds that are only online are in no folder.
         in_folder = """EXISTS (SELECT 1 FROM sample_locations
             WHERE sample_id = samples.id AND filepath >= ? AND filepath < ?)"""
         conditions.append((in_folder, list(path_range(filters.folder))))
@@ -186,20 +182,6 @@ def path_range(folder: str) -> tuple[str, str]:
     """Return where the paths inside a folder start and end in sorted order."""
     start = os.path.join(folder, "")  # noqa: PTH118 - Path drops the trailing separator
     return start, start[:-1] + chr(ord(os.sep) + 1)
-
-
-def needs_analysis(filters: Filters) -> bool:
-    return bool(
-        filters.category
-        or filters.sub_category
-        or filters.untagged
-        or filters.sample_type
-        or filters.key
-        or filters.bpm_min is not None
-        or filters.bpm_max is not None
-        or filters.project_bpm is not None
-        or filters.project_key is not None
-    )
 
 
 def _one_of(expression: str, values: list[str] | list[SampleType]) -> Condition:

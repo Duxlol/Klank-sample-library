@@ -10,6 +10,7 @@ from app.db.database import connect
 from app.ingest.runner import ImportRunner
 from app.search.descriptions import DescriptionReader
 from app.search.similar import SoundVectors
+from app.search.usefulness import SoundOrder
 from app.settings import database_path
 from app.shared.files import SharedFiles
 from app.shared.library import SharedLibrary
@@ -35,6 +36,11 @@ def _sound_vectors(request: Request) -> SoundVectors:
     return vectors
 
 
+def _sound_order(request: Request) -> SoundOrder:
+    order: SoundOrder = request.app.state.sound_order
+    return order
+
+
 def _description_reader(request: Request) -> DescriptionReader:
     reader: DescriptionReader = request.app.state.description_reader
     return reader
@@ -54,6 +60,7 @@ Database = Annotated[sqlite3.Connection, Depends(_open_database)]
 Runner = Annotated[ImportRunner, Depends(_import_runner)]
 Analyzer = Annotated[AnalysisRunner, Depends(_analysis_runner)]
 VectorStore = Annotated[SoundVectors, Depends(_sound_vectors)]
+BestFirst = Annotated[SoundOrder, Depends(_sound_order)]
 Descriptions = Annotated[DescriptionReader, Depends(_description_reader)]
 Shared = Annotated[SharedLibrary, Depends(_shared_library)]
 OnlineFiles = Annotated[SharedFiles, Depends(_shared_files)]

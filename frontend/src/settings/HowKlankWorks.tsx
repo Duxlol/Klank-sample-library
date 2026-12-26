@@ -1,9 +1,16 @@
-import { type ReactNode } from "react";
+import { type ReactNode, useId, useState } from "react";
+import { Glide } from "../Glide";
 import { t } from "../language";
 import { BUTTON, SettingGroup } from "./Setting";
 
+interface Props {
+  onClose: () => void;
+  /** Goes to the setting that downloads the optional AI. */
+  onShowAi: () => void;
+}
+
 /** Answers to common questions. Takes the place of the settings. */
-export function HowKlankWorks({ onClose }: { onClose: () => void }) {
+export function HowKlankWorks({ onClose, onShowAi }: Props) {
   return (
     <main className="min-w-0 flex-1 overflow-y-auto px-7 py-5.5">
       <div className="flex items-center justify-between">
@@ -22,6 +29,16 @@ export function HowKlankWorks({ onClose }: { onClose: () => void }) {
           {t(
             "Drag it from the list into your DAW, such as FL Studio. You can also select it and drag the big button at the bottom. To take several sounds, hold Ctrl or Shift while you click them.",
           )}
+        </Question>
+        <Question title={t("What does the optional AI add?")}>
+          <p>
+            {t(
+              "It listens to the sounds in your own folders and finds their kind, tempo and key. “Find similar” then also works with them, and you can search with any description. Without it, Klank goes by their names and only understands common words. The free library does not need it. It is a free download of about 740 MB, only once, and it then works without the internet.",
+            )}
+          </p>
+          <button onClick={onShowAi} className={`${BUTTON} mt-2.5 text-ink`}>
+            {t("Go to this setting")}
+          </button>
         </Question>
         <Question title={t("How do I use Klank on top of my DAW?")}>
           {t(
@@ -110,10 +127,31 @@ export function HowKlankWorks({ onClose }: { onClose: () => void }) {
 }
 
 function Question({ title, children }: { title: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const answer = useId();
   return (
-    <details className="border-b border-line">
-      <summary className="cursor-pointer py-2.5 marker:text-dim hover:text-white">{title}</summary>
-      <p className="max-w-160 pb-3.5 pl-4.5 text-soft">{children}</p>
-    </details>
+    <div className="border-b border-line">
+      <button
+        aria-expanded={open}
+        aria-controls={answer}
+        onClick={() => {
+          setOpen(!open);
+        }}
+        className="flex w-full items-center gap-2 py-2.5 text-left hover:text-white"
+      >
+        <span
+          aria-hidden
+          className={`text-xs text-dim motion-safe:transition-transform ${open ? "rotate-90" : ""}`}
+        >
+          ▶
+        </span>
+        {title}
+      </button>
+      <div id={answer}>
+        <Glide as="fold">
+          {open && <div className="max-w-160 pb-3.5 pl-4.5 text-soft">{children}</div>}
+        </Glide>
+      </div>
+    </div>
   );
 }
