@@ -43,6 +43,7 @@ const click = async (w, find) => {
   ps("-X", offset[0] + x, "-Y", offset[1] + y, "-Press");
 };
 const row = (i) => `document.querySelectorAll("[role=option]")[${i}]`;
+await sleep(45000);
 await click(main, row(0)); await sleep(2500);
 console.log("TWO main alone", await state(main), await logs(main));
 if (process.argv[3] === "button") await click(main, `[...document.querySelectorAll("button")].find((b) => b.innerText === "Small window")`);
@@ -58,6 +59,12 @@ for (const i of [1, 0, 2, 3]) {
   for (const wait of [400, 1500, 5000, 5000]) { await sleep(wait); console.log("TWO small row", i, "| main", await state(main), "| small", await state(small)); }
   console.log("TWO   main log", await logs(main)); console.log("TWO   small log", await logs(small));
 }
+await logs(main);
+console.log("TWO hide the small window until it sleeps"); if (!(await small.evaluate("document.hasFocus()"))) await click(small, row(0)); ps("-Keys", "^+ "); await sleep(1000);
+await click(main, row(1)); await sleep(40000); console.log("TWO main while small sleeps", await state(main), await logs(main));
+ps("-Keys", "^+ "); await sleep(3000); console.log("TWO small woke | main", await state(main), await logs(main));
+await click(small, row(2)); for (const wait of [500, 2000, 5000, 5000]) { await sleep(wait); console.log("TWO second time | main", await state(main), "| small", await state(small)); }
+console.log("TWO   main log", await logs(main));
 await click(main, row(1)); await sleep(2500); await logs(main); ps("-Keys", "^+ "); await sleep(1000); ps("-Keys", "{DOWN}"); await sleep(1500);
 console.log("TWO by keys | main", await state(main), await logs(main), "| small", await state(small), await logs(small));
 app.kill(); process.exit();
