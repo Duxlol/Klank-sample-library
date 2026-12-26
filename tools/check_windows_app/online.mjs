@@ -76,7 +76,9 @@ try {
   makeRoomForDragging(app);
   await sleep(1000);
   const kick = path.join(music, "Klank", "Online kick.wav");
-  const landed = await dragRowOf(window, app, screenshotFolder, 0);
+  const row = await window.evaluate(`[...document.querySelectorAll("[role=option]")]
+    .findIndex(({ innerText }) => innerText.includes("Online kick.wav"))`);
+  const landed = await dragRowOf(window, app, screenshotFolder, row);
   check(`the dragged sound landed as ${landed}`, landed === kick);
   const originals = readFileSync(path.join(folder, "online", "originals.pack"));
   check(
@@ -93,7 +95,7 @@ try {
   );
   check(
     "dragging it again works",
-    (await dragRowOf(window, app, screenshotFolder, 0)) === kick,
+    (await dragRowOf(window, app, screenshotFolder, row)) === kick,
   );
 
   await window.click("On my PC");
