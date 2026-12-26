@@ -8,9 +8,11 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import closing
 from pathlib import Path
 
+import numpy as np
+
 from app.analysis.analyze import Tagger, analyze_sound, tag_again
 from app.analysis.audio import Audio
-from app.analysis.classify import Classifier, Guess, Vectors
+from app.analysis.classify import WEIGHTS, Classifier, Guess, Vectors
 from app.analysis.results import Analysis, Tags
 from app.analysis.runner import report
 from app.db.analysis import (
@@ -107,10 +109,9 @@ def _analyze(path: Path, folder: Path, tags: Sequence[str], tag: Tagger) -> Anal
 
 def _load_tagger(models: Path) -> tuple[Tagger, Classify]:
     # The rest of this file has to work without the optional model packages.
-    from app.analysis.clap import ClapAudioModel, ClapTextModel
+    from app.analysis.clap import ClapAudioModel
 
-    # The part that reads text is large and only needed here, so its memory is freed right away.
-    classifier = Classifier(ClapTextModel(models).embed_texts)
+    classifier = Classifier(np.load(WEIGHTS))
     model = ClapAudioModel(models, threads=1)
 
     def tag(audio: Audio) -> tuple[Vectors, Guess]:

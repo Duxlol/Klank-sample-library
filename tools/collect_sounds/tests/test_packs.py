@@ -12,6 +12,7 @@ import pytest
 import soundfile
 
 import packs
+from app.analysis.results import ANALYSIS_VERSION
 from app.db.database import connect, migrate
 from app.ingest.local_folder import run_import, start_import
 from shared_list import small_vector, write_list, write_manifest
@@ -62,7 +63,8 @@ def tag(folder: Path, library: Path) -> None:
             connection.execute("UPDATE samples SET status = 'analyzed'")
             connection.execute(
                 "INSERT OR IGNORE INTO analysis (sample_id, category, analysis_version)"
-                " SELECT id, 'Drums', '3' FROM samples"
+                " SELECT id, 'Drums', ? FROM samples",
+                (ANALYSIS_VERSION,),
             )
             connection.execute(
                 "INSERT OR IGNORE INTO embeddings SELECT id, 'model', ? FROM samples", (vector,)

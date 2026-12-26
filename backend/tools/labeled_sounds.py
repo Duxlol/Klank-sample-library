@@ -36,6 +36,7 @@ class LabeledSound:
     sub_category: str | None
     bpm: float | None
     key: str | None
+    author: str
 
     def path_in(self, folder: Path) -> Path:
         return folder / self.collection / Path(self.file).name
@@ -47,7 +48,7 @@ class WebFile(io.RawIOBase):
     def __init__(self, url: str) -> None:
         self._url = url
         self._position = 0
-        _, headers = _download(url, "bytes=0-0")
+        _, headers = download(url, "bytes=0-0")
         self._size = int(headers["Content-Range"].rpartition("/")[2])
 
     def readable(self) -> bool:
@@ -68,7 +69,7 @@ class WebFile(io.RawIOBase):
         end = min(self._position + len(buffer), self._size)
         if self._position >= end:
             return 0
-        data, _ = _download(self._url, f"bytes={self._position}-{end - 1}")
+        data, _ = download(self._url, f"bytes={self._position}-{end - 1}")
         buffer[: len(data)] = data
         self._position += len(data)
         return len(data)
@@ -86,6 +87,7 @@ def read_list(path: Path = SOUND_LIST) -> list[LabeledSound]:
                 sub_category=row["sub_category"] or None,
                 bpm=float(row["bpm"]) if row["bpm"] else None,
                 key=row["key"] or None,
+                author=row["author"],
             )
             for row in csv.DictReader(file)
         ]
@@ -109,7 +111,7 @@ def fetch_sounds(sounds: list[LabeledSound], folder: Path) -> None:
 
 
 def _fetch_clip(sound: LabeledSound, folder: Path) -> None:
-    data, _ = _download(f"{FSD50K_URL}/{sound.file}")
+    data, _ = download(f"{FSD50K_URL}/{sound.file}")
     _save(sound.path_in(folder), data)
 
 
@@ -121,7 +123,7 @@ def _fetch_loops(sounds: list[LabeledSound], folder: Path) -> None:
             _save(sound.path_in(folder), archive.read(sound.file))
 
 
-def _download(url: str, part: str | None = None) -> tuple[bytes, Message]:
+def download(url: str, part: str | None = None) -> tuple[bytes, Message]:
     """Fetch a file, or the part of it named by a Range header."""
     request = urllib.request.Request(url, headers={"Range": part} if part else {})  # noqa: S310
     for wait in (*RETRY_WAITS, None):

@@ -9,9 +9,11 @@ from dataclasses import dataclass
 from itertools import product
 from pathlib import Path
 
+import numpy as np
+
 from app.analysis.analyze import combine
 from app.analysis.audio import Audio, load_audio
-from app.analysis.classify import Classifier, Guess, Shares, Vectors, choose
+from app.analysis.classify import WEIGHTS, Classifier, Guess, Shares, Vectors, choose
 from app.analysis.clues import Clues, read_clues
 from app.analysis.model_files import CLAP_FILES, download_model
 from app.analysis.results import Analysis
@@ -180,16 +182,16 @@ def analyze(sound: LabeledSound, folder: Path, model: "Model") -> Result:
     # The downloads have numbers for names. Another ending keeps this from looking for a .wav file.
     name = Path(sound.title.replace("/", " ")).stem + ".title"
     clues = read_clues(Path("sounds", name), Path("sounds"))
-    from_audio = combine(Clues(), Clues(), guess, audio, vector)
-    return Result(sound, shares, from_audio, combine(clues, clues, guess, audio, vector))
+    from_audio = combine(None, Clues(), Clues(), guess, audio, vector)
+    return Result(sound, shares, from_audio, combine(None, clues, clues, guess, audio, vector))
 
 
 class Model:
     def __init__(self, folder: Path) -> None:
         # The rest of this file has to work without the optional model packages.
-        from app.analysis.clap import ClapAudioModel, ClapTextModel
+        from app.analysis.clap import ClapAudioModel
 
-        self.classifier = Classifier(ClapTextModel(folder).embed_texts)
+        self.classifier = Classifier(np.load(WEIGHTS))
         self._clap = ClapAudioModel(folder)
 
     def embed(self, audio: Audio) -> Vectors:
@@ -208,7 +210,7 @@ def main() -> None:
     sounds = read_list()
     logging.info("Downloading what is missing to %s", folder)
     fetch_sounds(sounds, folder)
-    download_model(model_dir(), CLAP_FILES, lambda done, total: None)
+    download_model(model_dir(), CLAP_FILES[:1], lambda done, total: None)
     logging.info("Analyzing %d sounds", len(sounds))
     model = Model(model_dir())
     with ThreadPoolExecutor(4) as pool:

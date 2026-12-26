@@ -21,7 +21,12 @@ ANALYSIS = """sample_type, bpm, bpm_confidence, key_root, key_mode, key_confiden
 
 def is_added(connection: sqlite3.Connection, list_sha256: str) -> bool:
     row = connection.execute("SELECT list_sha256 FROM shared_library").fetchone()
-    return row is not None and row["list_sha256"] == list_sha256
+    return row is not None and row["list_sha256"] == _name(list_sha256)
+
+
+def _name(list_sha256: str) -> str:
+    """An older Klank keeps its own tags when a list has newer ones, so an update reads it again."""
+    return f"{list_sha256} {ANALYSIS_VERSION}"
 
 
 def add_list(
@@ -62,7 +67,7 @@ def add_list(
                 """
             )
             _forget_unused(connection)
-            connection.execute("UPDATE shared_library SET list_sha256 = ?", (list_sha256,))
+            connection.execute("UPDATE shared_library SET list_sha256 = ?", (_name(list_sha256),))
     finally:
         connection.execute("DETACH list")
     index_outdated(connection)

@@ -41,6 +41,23 @@ def test_names_beat_the_model_and_the_model_beats_tags(
     assert (result.category, result.sub_category) == expected
 
 
+@pytest.mark.parametrize(
+    ("name", "guess", "expected"),
+    [
+        ("Snare drum/Kick.wav", Guess("Synth", "Lead", 0.9), ("Drums", "Snare")),
+        ("Drum/Tom 1.wav", Guess("Synth", "Lead", 0.9), ("Drums", "Tom")),
+        ("Drum/untitled.wav", Guess("Drums", "Tom", 0.9), ("Drums", "Tom")),
+        ("Drum/untitled.wav", Guess("Synth", "Lead", 0.9), ("Drums", None)),
+        ("Music/Kick.wav", Guess("Synth", "Lead", 0.9), ("Drums", "Kick")),
+    ],
+)
+def test_what_people_heard_beats_everything(
+    tmp_path: Path, name: str, guess: Guess, expected: tuple[str | None, str | None]
+) -> None:
+    result = analyze(write_tone(tmp_path / "FSD50K" / name), guess)
+    assert (result.category, result.sub_category) == expected
+
+
 def test_only_loops_and_unclear_sounds_have_a_tempo(tmp_path: Path) -> None:
     guess = Guess("Synth", "Pad", 0.9)
     loop = analyze(write_tone(tmp_path / "Loop 90bpm.wav", seconds=2), guess)
