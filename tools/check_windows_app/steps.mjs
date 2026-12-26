@@ -82,7 +82,8 @@ export async function dragElement(window, app, folder, selector, index = 0, ...o
     if (!globalThis.mouseLog) {
       const note = (event) => {
         const where = event.target?.innerText?.slice(0, 40).replaceAll("\\n", " ");
-        mouseLog.push([event.type, event.buttons, event.clientX, event.clientY, where].join(" "));
+        const at = Math.round(event.timeStamp);
+        mouseLog.push([at, event.type, event.buttons, event.clientX, event.clientY, where].join(" "));
       };
       for (const type of ["pointerdown", "pointermove", "pointerup", "pointercancel"]) {
         addEventListener(type, note, true);
@@ -96,6 +97,8 @@ export async function dragElement(window, app, folder, selector, index = 0, ...o
     [...dragScript, "-AppId", app.pid, "-X", x, "-Y", y, "-DropLog", dropLog, ...options],
     { stdio: "inherit" },
   );
+  console.log("The last the window saw of the mouse:", await window.evaluate("mouseLog.at(-1)"));
+  console.log("The press:", await window.evaluate(`mouseLog.find((line) => line.includes("pointerdown"))`));
   if (existsSync(dropLog)) return readFileSync(dropLog, "utf8").replace("\ufeff", "").trim();
   // A drag seldom lands nothing, and this is what tells whose fault it is.
   if (!options.includes("-Cancel")) {
