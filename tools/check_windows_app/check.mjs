@@ -159,7 +159,10 @@ function userFolders() {
 
 /** Opens the panel or list behind a button, once the button is there. */
 async function clickWhenShown(text) {
-  await waitFor(`the button "${text}"`, () => window.shows(text));
+  await waitFor(`the button "${text}"`, () =>
+    window.evaluate(`[...document.querySelectorAll("button")]
+      .some((button) => button.innerText === ${JSON.stringify(text)})`),
+  );
   await window.click(text);
 }
 
