@@ -116,9 +116,9 @@ class SharedLibrary:
                 self._web.read(self._address, MOST_MANIFEST_BYTES)
             )
         except ValidationError as error:
-            raise OnlineError("The shared library sent something unexpected.") from error
+            raise OnlineError("Klank’s free library sent something unexpected.") from error
         if manifest.format != FORMAT:
-            raise OnlineError("The shared library needs a newer version of Klank.")
+            raise OnlineError("Klank’s free library needs a newer version of Klank.")
         with closing(connect(self._database_path)) as connection:
             if not is_added(connection, manifest.list_sha256):
                 sound_list = self._download_list(manifest, stop)
