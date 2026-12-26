@@ -2,6 +2,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { audioUrl, type Sample } from "../api/client";
+import { useOneSound } from "./useOneSound";
 import { type Playback, usePlayback } from "./usePlayback";
 
 export interface Player {
@@ -54,10 +55,12 @@ export function usePlayer(projectBpm: number | null): Player {
   const stop = useCallback(() => {
     element.current?.pause();
   }, []);
+  const stopOthers = useOneSound(stop);
 
   const play = useCallback(
     (sample: Sample, position = 0) => {
       const { id, duration_ms } = sample;
+      stopOthers();
       current.current = sample;
       const audio = (element.current ??= new Audio());
       audio.onplay = () => {
@@ -82,7 +85,7 @@ export function usePlayer(projectBpm: number | null): Player {
         setFailed(true);
       });
     },
-    [projectBpm, playback],
+    [projectBpm, playback, stopOthers],
   );
 
   const progress = useCallback(() => {
