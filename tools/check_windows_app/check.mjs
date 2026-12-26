@@ -181,6 +181,8 @@ async function checkKit() {
     "Bass Loop 120bpm Am.mp3": ["Bass", "Synth Bass"],
   };
   const files = Object.keys(kinds);
+  // Its name makes it a second kick, and the app is free to pick either one.
+  kinds["Café Kick.wav"] = ["Drums", "Percussion"];
   await window.evaluate(`(async () => {
     const { origin } = new URL(performance.getEntriesByType("resource")
       .find(({ name }) => name.includes("/api/")).name);
