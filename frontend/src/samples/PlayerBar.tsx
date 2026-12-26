@@ -52,20 +52,28 @@ export function PlayerBar({
         <h2 className="truncate text-xl font-bold text-ink" title={sample.filepath ?? undefined}>
           {sample.filename}
         </h2>
+        {/* Always two lines that never wrap. If the bar grew when a sound is pressed, it would cover
+            the last rows, and one of those could not be dragged. */}
         <p className="truncate">
           {TYPE_NAMES[sample.sample_type]}
-          {formatDuration(sample.duration_ms)} · {previewSpeed(sample, projectBpm)}
-          <span>{license}</span>
+          {formatDuration(sample.duration_ms)}
+          {previewSpeed(sample, projectBpm)}
+          {sample.category === null && (
+            <>
+              {" · "}
+              <span>{UNTAGGED_REASONS[sample.analysis_status]}</span>
+            </>
+          )}
+          {sample.category_unsure && (
+            <span>
+              {" · "}Not sure this is {sample.sub_category ?? sample.category}.{" "}
+              <button onClick={onConfirmKind} className="underline">
+                Yes, it is
+              </button>
+            </span>
+          )}
         </p>
-        {sample.category === null && <p>{UNTAGGED_REASONS[sample.analysis_status]}</p>}
-        {sample.category_unsure && (
-          <p>
-            Not sure this is {sample.sub_category ?? sample.category}.{" "}
-            <button onClick={onConfirmKind} className="underline">
-              Yes, it is
-            </button>
-          </p>
-        )}
+        <p className="truncate">{license || "\u00a0"}</p>
         <div className="mt-1.5 flex gap-1.5">
           <button onClick={onFindSimilar} className={ACTION}>
             Find similar
@@ -141,8 +149,8 @@ function ReportButton({ sampleId }: { sampleId: number }) {
 function previewSpeed({ sample_type, bpm }: Sample, projectBpm: number | null): string {
   if (sample_type !== "loop" || projectBpm === null) return "";
   return bpm
-    ? `Previewing at ${String(projectBpm)} BPM · `
-    : "BPM unknown, plays at its own speed · ";
+    ? ` · Previewing at ${String(projectBpm)} BPM`
+    : " · BPM unknown, plays at its own speed";
 }
 
 function useLicense(sampleId: number): string {
