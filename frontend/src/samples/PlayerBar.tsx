@@ -69,7 +69,7 @@ export function PlayerBar({
             </button>
           </p>
         )}
-        <div className="mt-1.5 flex flex-wrap gap-1.5">
+        <div className="mt-1.5 flex gap-1.5">
           <button onClick={onFindSimilar} className={ACTION}>
             Find similar
           </button>
@@ -80,14 +80,14 @@ export function PlayerBar({
             Collect
           </button>
           {goesInKit(sample) && (
-            <button onClick={onMakeKit} className={ACTION}>
+            <button onClick={onMakeKit} className={`${ACTION} max-[800px]:hidden`}>
               Make a kit
             </button>
           )}
         </div>
         {player.failed && <p className="text-red-400">This sound could not be played.</p>}
       </div>
-      <div className="relative h-14 min-w-0 flex-1 max-[900px]:hidden">
+      <div className="relative h-14 min-w-0 flex-1 max-[990px]:hidden">
         <ClickableWaveform
           sampleId={sample.id}
           color={color}
@@ -107,7 +107,8 @@ export function PlayerBar({
           className="flex h-14 shrink-0 cursor-grab items-center rounded-xl px-5 font-bold text-window"
           style={{ backgroundColor: color }}
         >
-          Drag into your project
+          {/* In the usual window, the buttons need the room of the last words. */}
+          Drag<span className="max-[1120px]:hidden">&nbsp;into your project</span>
         </div>
       )}
     </footer>
