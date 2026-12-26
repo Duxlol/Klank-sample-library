@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { errorMessage, fetchRemoval, type Import, type RemovalPreview } from "../api/client";
 import { nameOf } from "../folders/paths";
 import { BUTTON } from "../settings/Setting";
+import { formatNumber, plural, t } from "../language";
 
 interface Props {
   item: Import;
@@ -38,18 +39,22 @@ export function RemoveFolder({ item, removing, onRemove, onKeep }: Props) {
   return (
     <div
       role="group"
-      aria-label={`Remove ${nameOf(item.folder)}`}
+      aria-label={t("Remove {name}", { name: nameOf(item.folder) })}
       className="mb-3 flex flex-col gap-2 rounded-xl bg-bar p-4"
     >
-      <p className="font-semibold">Remove “{nameOf(item.folder)}” from Klank?</p>
+      <p className="font-semibold">
+        {t("Remove “{name}” from Klank?", { name: nameOf(item.folder) })}
+      </p>
       <p className="text-soft">
-        {leaving(preview.sounds)} Your files stay where they are, and nothing on your disk changes.
+        {leaving(preview.sounds)}{" "}
+        {t("Your files stay where they are, and nothing on your disk changes.")}
       </p>
       {preview.remembered > 0 && (
         <p className="text-soft">
-          Klank remembers your own tags, favorites and collections for{" "}
-          {preview.remembered.toLocaleString("en")} of them. They come back if you add the folder
-          again.
+          {t(
+            "Klank remembers your own tags, favorites and collections for {count} of them. They come back if you add the folder again.",
+            { count: formatNumber(preview.remembered) },
+          )}
         </p>
       )}
       <div className="mt-1 flex gap-2">
@@ -58,10 +63,10 @@ export function RemoveFolder({ item, removing, onRemove, onKeep }: Props) {
           onClick={onRemove}
           className="h-9 rounded-lg bg-ink px-3 font-semibold text-window disabled:opacity-50"
         >
-          {removing ? "Removing…" : "Remove the folder"}
+          {removing ? t("Removing…") : t("Remove the folder")}
         </button>
         <button disabled={removing} onClick={onKeep} className={BUTTON}>
-          Keep it
+          {t("Keep it")}
         </button>
       </div>
     </div>
@@ -69,7 +74,12 @@ export function RemoveFolder({ item, removing, onRemove, onKeep }: Props) {
 }
 
 function leaving(sounds: number): string {
-  if (sounds === 0) return "Its sounds stay in your library, because another folder has them too.";
-  const what = sounds === 1 ? "1 sound leaves" : `${sounds.toLocaleString("en")} sounds leave`;
-  return `${what} your library, also from favorites and collections.`;
+  if (sounds === 0) {
+    return t("Its sounds stay in your library, because another folder has them too.");
+  }
+  return plural(
+    sounds,
+    "1 sound leaves your library, also from favorites and collections.",
+    "{count} sounds leave your library, also from favorites and collections.",
+  );
 }

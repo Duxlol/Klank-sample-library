@@ -1,6 +1,7 @@
 import { Glide } from "../Glide";
 import { Shape } from "./KindList";
 import { KINDS, type PickedKind } from "./kinds";
+import { t } from "../language";
 
 interface Props {
   picked: PickedKind | null;
@@ -10,7 +11,7 @@ interface Props {
 /** The kinds of sound in the small window. The picked one shows its smaller groups below. */
 export function KindPicker({ picked, onPick }: Props) {
   return (
-    <nav aria-label="Kinds of sound" className="flex flex-col gap-2.5">
+    <nav aria-label={t("Kinds of sound")} className="flex flex-col gap-2.5">
       <div className="flex gap-1">
         {KINDS.map((kind) => {
           const open = picked?.kind === kind;
@@ -28,7 +29,7 @@ export function KindPicker({ picked, onPick }: Props) {
               style={{ color: open ? kind.color : undefined }}
             >
               <Shape kind={kind} />
-              {kind.name}
+              {t(kind.name)}
             </button>
           );
         })}
@@ -50,7 +51,7 @@ export function KindPicker({ picked, onPick }: Props) {
                   }`}
                   style={{ backgroundColor: chosen ? picked.kind.color : undefined }}
                 >
-                  {part}
+                  {t(part)}
                 </button>
               );
             })}

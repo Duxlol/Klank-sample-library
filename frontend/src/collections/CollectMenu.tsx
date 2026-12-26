@@ -7,6 +7,7 @@ import {
   setInCollection,
 } from "../api/client";
 import { NameForm } from "./NameForm";
+import { t } from "../language";
 
 interface Props {
   sampleId: number;
@@ -45,10 +46,10 @@ export function CollectMenu({ sampleId, collections, onChange }: Props) {
 
   return (
     <section
-      aria-label="Add to collection"
+      aria-label={t("Add to collection")}
       className="absolute right-5 bottom-full z-10 mb-2 flex w-80 flex-col gap-2 rounded-xl bg-ink p-4 text-window shadow-2xl"
     >
-      <h2 className="text-lg font-bold">Add to collection</h2>
+      <h2 className="text-lg font-bold">{t("Add to collection")}</h2>
       {holding && (
         <div className="flex max-h-56 flex-col overflow-y-auto">
           {collections.map(({ id, name }) => (
@@ -71,8 +72,8 @@ export function CollectMenu({ sampleId, collections, onChange }: Props) {
       )}
       {error && <p role="alert">{error}</p>}
       <NameForm
-        label="New collection"
-        button="Create"
+        label={t("New collection")}
+        button={t("Create")}
         onSave={async (name) => {
           const { id } = await createCollection(name);
           await put(id, true);

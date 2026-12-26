@@ -3,6 +3,7 @@ import { AppName } from "./AppName";
 import { FolderChooser } from "./imports/FolderChooser";
 import { MovingLogo } from "./MovingLogo";
 import { UpdateNotice } from "./UpdateNotice";
+import { t } from "./language";
 
 function Screen({ children }: { children: ReactNode }) {
   return (
@@ -27,7 +28,7 @@ export function Opening() {
       <MovingLogo />
       <h1 className="mt-7 text-6xl font-bold tracking-tight">Klank</h1>
       <p role="status" className="mt-5 text-lg text-dim">
-        Opening your library…
+        {t("Opening your library…")}
       </p>
     </main>
   );
@@ -43,20 +44,22 @@ interface EmptyLibraryProps {
 export function EmptyLibrary({ problem, onUseShared, onChoose }: EmptyLibraryProps) {
   return (
     <Screen>
-      <h2 className={TITLE}>Where should your sounds come from?</h2>
+      <h2 className={TITLE}>{t("Where should your sounds come from?")}</h2>
       <p className={TEXT}>
-        Klank has its own library of sounds that are free to use in your music, already sorted by
-        kind, tempo and key. They stay online until you use one.
+        {t(
+          "Klank has its own library of sounds that are free to use in your music, already sorted by kind, tempo and key. They stay online until you use one.",
+        )}
       </p>
       <button onClick={onUseShared} className={MAIN_BUTTON}>
-        Use Klank’s free library
+        {t("Use Klank’s free library")}
       </button>
       <p className={`${TEXT} mt-4`}>
-        You can also add your own folder, now or later. Klank sorts its sounds by their names, and
-        can listen to them too. Your files stay where they are and are never changed.
+        {t(
+          "You can also add your own folder, now or later. Klank sorts its sounds by their names, and can listen to them too. Your files stay where they are and are never changed.",
+        )}
       </p>
       <FolderChooser
-        label="Choose a folder"
+        label={t("Choose a folder")}
         className="h-12 rounded-xl bg-raised px-6 hover:bg-selected disabled:opacity-50"
         disabled={false}
         onChoose={onChoose}
@@ -67,7 +70,9 @@ export function EmptyLibrary({ problem, onUseShared, onChoose }: EmptyLibraryPro
         </p>
       )}
       <p className={TEXT}>
-        You can also drop a folder anywhere in this window. WAV, AIFF, FLAC, MP3 and OGG all work.
+        {t(
+          "You can also drop a folder anywhere in this window. WAV, AIFF, FLAC, MP3 and OGG all work.",
+        )}
       </p>
     </Screen>
   );
@@ -91,24 +96,25 @@ export function NotOpened({ error, onRetry }: NotOpenedProps) {
       error,
       new Date().toISOString(),
       navigator.userAgent,
-      `Tell us about it: ${FEEDBACK_FORM}`,
+      t("Tell us about it: {link}", { link: FEEDBACK_FORM }),
     ].join("\n");
     navigator.clipboard
       .writeText(details)
       .then(() => {
-        setCopied("Copied.");
+        setCopied(t("Copied."));
       })
       .catch(() => {
-        setCopied("The details could not be copied. You can select the text above instead.");
+        setCopied(t("The details could not be copied. You can select the text above instead."));
       });
   };
 
   return (
     <Screen>
-      <h2 className={TITLE}>Your library did not open</h2>
+      <h2 className={TITLE}>{t("Your library did not open")}</h2>
       <p className={TEXT}>
-        The part of the app that reads your sounds stopped working. Your audio files have not been
-        touched.
+        {t(
+          "The part of the app that reads your sounds stopped working. Your audio files have not been touched.",
+        )}
       </p>
       <p role="alert" className="max-w-130 break-words text-red-400 select-text">
         {error}
@@ -116,17 +122,21 @@ export function NotOpened({ error, onRetry }: NotOpenedProps) {
       <div className="flex items-center gap-2">
         {onRetry && (
           <button onClick={onRetry} className={MAIN_BUTTON}>
-            Try again
+            {t("Try again")}
           </button>
         )}
         <button onClick={copy} className="h-12 rounded-xl bg-raised px-6 hover:bg-selected">
-          Copy error details
+          {t("Copy error details")}
         </button>
       </div>
       <p role="status">{copied}</p>
       <p className={TEXT}>
-        {onRetry ? "If it happens again, restart the app." : "Close the app and start it again."}{" "}
-        The error details help to find the cause, and have a link to a form where you can send them.
+        {onRetry
+          ? t("If it happens again, restart the app.")
+          : t("Close the app and start it again.")}{" "}
+        {t(
+          "The error details help to find the cause, and have a link to a form where you can send them.",
+        )}
       </p>
       {/* A newer version may have fixed the cause. */}
       <div className="w-56">

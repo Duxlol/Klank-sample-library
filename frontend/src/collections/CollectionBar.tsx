@@ -13,6 +13,7 @@ import { OpenKit } from "../kit/OpenKit";
 import { FlStudioFolder } from "./FlStudioFolder";
 import { NameForm } from "./NameForm";
 import { SaveCredits } from "./SaveCredits";
+import { formatNumber, t } from "../language";
 
 interface Props {
   collections: Collection[];
@@ -58,7 +59,7 @@ export function CollectionBar({
   };
 
   return (
-    <section aria-label="Your collections" className="flex flex-col gap-3">
+    <section aria-label={t("Your collections")} className="flex flex-col gap-3">
       <div className="flex max-h-29 flex-wrap gap-1.5 overflow-y-auto">
         {collections.map(({ id, name, count }) => (
           <button
@@ -72,7 +73,7 @@ export function CollectionBar({
               id === picked?.id ? "bg-ink text-window" : "bg-raised hover:bg-selected"
             }`}
           >
-            {name} <span className="font-normal">{count.toLocaleString("en")}</span>
+            {name} <span className="font-normal">{formatNumber(count)}</span>
           </button>
         ))}
         <button
@@ -84,7 +85,7 @@ export function CollectionBar({
             asking === "create" ? "bg-selected" : "hover:bg-raised"
           }`}
         >
-          + New collection
+          {t("+ New collection")}
         </button>
       </div>
       <Glide as="fold" gap={3}>
@@ -92,8 +93,8 @@ export function CollectionBar({
           <div className="max-w-120 rounded-xl bg-bar p-3">
             <NameForm
               focused
-              label="Name of the new collection"
-              button="Create"
+              label={t("Name of the new collection")}
+              button={t("Create")}
               onSave={async (name) => {
                 const { id } = await createCollection(name);
                 await onChange();
@@ -120,7 +121,7 @@ export function CollectionBar({
                 }}
                 className={`${BUTTON} bg-raised hover:bg-selected`}
               >
-                Copy to a folder
+                {t("Copy to a folder")}
               </button>
               <button
                 aria-expanded={asking === "credits"}
@@ -129,7 +130,7 @@ export function CollectionBar({
                 }}
                 className={`${BUTTON} bg-raised hover:bg-selected`}
               >
-                Save credits
+                {t("Save credits")}
               </button>
             </>
           )}
@@ -140,7 +141,7 @@ export function CollectionBar({
             }}
             className={`${BUTTON} bg-raised hover:bg-selected`}
           >
-            Rename
+            {t("Rename")}
           </button>
           <button
             aria-expanded={asking === "delete"}
@@ -149,7 +150,7 @@ export function CollectionBar({
             }}
             className={`${BUTTON} bg-raised hover:bg-selected`}
           >
-            Delete
+            {t("Delete")}
           </button>
         </div>
       )}
@@ -164,9 +165,9 @@ export function CollectionBar({
           <div className="max-w-120 rounded-xl bg-bar p-3">
             <NameForm
               focused
-              label="New name"
+              label={t("New name")}
               name={picked.name}
-              button="Save"
+              button={t("Save")}
               onSave={async (name) => {
                 await renameCollection(picked.id, name);
                 await onChange();
@@ -182,12 +183,12 @@ export function CollectionBar({
       <Glide as="fold" gap={3}>
         {picked && asking === "delete" && (
           <div className="flex flex-wrap items-center gap-2">
-            <p>Delete “{picked.name}”? Its sounds stay in your library.</p>
+            <p>{t("Delete “{name}”? Its sounds stay in your library.", { name: picked.name })}</p>
             <button
               onClick={() => void remove(picked)}
               className={`${BUTTON} bg-ink font-semibold text-window`}
             >
-              Delete the collection
+              {t("Delete the collection")}
             </button>
             <button
               onClick={() => {
@@ -195,7 +196,7 @@ export function CollectionBar({
               }}
               className={`${BUTTON} bg-raised hover:bg-selected`}
             >
-              Keep it
+              {t("Keep it")}
             </button>
           </div>
         )}

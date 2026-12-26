@@ -47,6 +47,7 @@ import { usePlayer } from "./usePlayer";
 import { useRowDrag } from "./useRowDrag";
 import type { FirstPage } from "./useNextList";
 import { useSamplePages } from "./useSamplePages";
+import { formatNumber, plural, t } from "../language";
 
 const ROW_HEIGHT = 42;
 const SMALL_ROW_HEIGHT = 54;
@@ -272,8 +273,10 @@ export function SampleList({
     }
     const [first] = online;
     const name =
-      first && online.length === 1 ? shownName(first.filename) : `${String(online.length)} sounds`;
-    if (first) setNotice(`Downloading ${name}…`);
+      first && online.length === 1
+        ? shownName(first.filename)
+        : t("{count} sounds", { count: formatNumber(online.length) });
+    if (first) setNotice(t("Downloading {name}…", { name }));
     const button = watchMouseButton();
     try {
       const originals = await Promise.all(
@@ -292,12 +295,12 @@ export function SampleList({
         setNotice(null);
         await dragFiles(originals, onDropped, paths);
       } else if (match) {
-        setNotice("The copy for your project is ready. Drag it again.");
+        setNotice(t("The copy for your project is ready. Drag it again."));
       } else {
         setNotice(
           online.length === 1
-            ? `${name} is ready. Drag it again.`
-            : `${name} are ready. Drag them again.`,
+            ? t("{name} is ready. Drag it again.", { name })
+            : t("{name} are ready. Drag them again.", { name }),
         );
       }
     } finally {
@@ -311,12 +314,16 @@ export function SampleList({
     player.stop();
     const remember = () => {
       recordDrag(sample.id).catch((reason: unknown) => {
-        setProblem(`The sound could not be added to recently used: ${errorMessage(reason)}`);
+        setProblem(
+          t("The sound could not be added to recently used: {reason}", {
+            reason: errorMessage(reason),
+          }),
+        );
       });
     };
     dragSounds([sample], original ? null : matchFor(sample), remember).catch((reason: unknown) => {
       setNotice(null);
-      setProblem(`The sound could not be dragged: ${errorMessage(reason)}`);
+      setProblem(t("The sound could not be dragged: {reason}", { reason: errorMessage(reason) }));
     });
   };
 
@@ -326,12 +333,16 @@ export function SampleList({
     player.stop();
     const remember = () => {
       recordDrags(found.map(({ id }) => id)).catch((reason: unknown) => {
-        setProblem(`The sounds could not be added to recently used: ${errorMessage(reason)}`);
+        setProblem(
+          t("The sounds could not be added to recently used: {reason}", {
+            reason: errorMessage(reason),
+          }),
+        );
       });
     };
     dragSounds(found, null, remember).catch((reason: unknown) => {
       setNotice(null);
-      setProblem(`The sounds could not be dragged: ${errorMessage(reason)}`);
+      setProblem(t("The sounds could not be dragged: {reason}", { reason: errorMessage(reason) }));
     });
   };
 
@@ -354,7 +365,9 @@ export function SampleList({
         showPickedChanged(changed);
       })
       .catch((reason: unknown) => {
-        setProblem(`The favorites could not be saved: ${errorMessage(reason)}`);
+        setProblem(
+          t("The favorites could not be saved: {reason}", { reason: errorMessage(reason) }),
+        );
       });
   };
 
@@ -395,7 +408,7 @@ export function SampleList({
     correctSample(id, { category, sub_category })
       .then(showCorrected)
       .catch((reason: unknown) => {
-        setProblem(`The kind could not be saved: ${errorMessage(reason)}`);
+        setProblem(t("The kind could not be saved: {reason}", { reason: errorMessage(reason) }));
       });
   };
 
@@ -409,7 +422,9 @@ export function SampleList({
         onChanged?.();
       })
       .catch((reason: unknown) => {
-        setProblem(`The favorite could not be saved: ${errorMessage(reason)}`);
+        setProblem(
+          t("The favorite could not be saved: {reason}", { reason: errorMessage(reason) }),
+        );
       });
   };
 
@@ -421,7 +436,9 @@ export function SampleList({
         onFindSimilar(sample);
       })
       .catch((reason: unknown) => {
-        setProblem(`Similar sounds could not be found: ${errorMessage(reason)}`);
+        setProblem(
+          t("Similar sounds could not be found: {reason}", { reason: errorMessage(reason) }),
+        );
       });
   };
 
@@ -483,7 +500,7 @@ export function SampleList({
           lastPlace.current.scrollTop = event.currentTarget.scrollTop;
         }}
         role="listbox"
-        aria-label="Sounds"
+        aria-label={t("Sounds")}
         aria-multiselectable
         tabIndex={0}
         className="min-h-0 flex-1 overflow-y-auto outline-none [scrollbar-gutter:stable]"
@@ -687,15 +704,17 @@ function isTyping(target: EventTarget | null): boolean {
 }
 
 function summary(total: number | null, notCompared: number, filters: string): string {
-  if (total === null) return "Loading…";
-  if (total === 0 && !filters) return "No sounds yet.";
-  const sounds = total === 1 ? "1 sound" : `${total.toLocaleString("en")} sounds`;
+  if (total === null) return t("Loading…");
+  if (total === 0 && !filters) return t("No sounds yet.");
+  const sounds = plural(total, "1 sound", "{count} sounds");
   const params = new URLSearchParams(filters);
   const description = params.get("description");
   let order = "";
-  if (params.has("similar")) order = ", the closest first";
-  else if (description) order = `, best matches for “${description}” first`;
+  if (params.has("similar")) order = t(", the closest first");
+  else if (description) order = t(", best matches for “{description}” first", { description });
   const missing =
-    notCompared > 0 ? `. ${notCompared.toLocaleString("en")} more could not be compared yet.` : "";
+    notCompared > 0
+      ? t(". {count} more could not be compared yet.", { count: formatNumber(notCompared) })
+      : "";
   return sounds + order + missing;
 }

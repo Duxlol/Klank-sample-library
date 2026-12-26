@@ -1,6 +1,7 @@
 import { isTauri } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { type SyntheticEvent, useState } from "react";
+import { t } from "../language";
 
 interface Props {
   label: string;
@@ -20,7 +21,7 @@ export function FolderChooser({ label, className, disabled, onChoose }: Props) {
         className={className}
         disabled={disabled}
         onClick={() => {
-          onChoose(open({ directory: true, title: "Choose a folder of sounds" }));
+          onChoose(open({ directory: true, title: t("Choose a folder of sounds") }));
         }}
       >
         {label}
@@ -36,7 +37,7 @@ export function FolderChooser({ label, className, disabled, onChoose }: Props) {
   return (
     <form onSubmit={submit} className="flex flex-col gap-2">
       <input
-        aria-label="Folder to import"
+        aria-label={t("Folder to import")}
         placeholder="D:\Samples"
         value={path}
         onChange={(event) => {
@@ -45,7 +46,7 @@ export function FolderChooser({ label, className, disabled, onChoose }: Props) {
         className="rounded-lg bg-field px-3 py-2 placeholder:text-dim"
       />
       <button className={className} disabled={disabled || !path.trim()}>
-        Add
+        {t("Add")}
       </button>
     </form>
   );

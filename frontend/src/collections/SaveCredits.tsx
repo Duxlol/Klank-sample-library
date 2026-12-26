@@ -7,6 +7,7 @@ import {
   type SavedCredits,
   saveCredits,
 } from "../api/client";
+import { plural, t } from "../language";
 
 const BUTTON =
   "h-9 self-start rounded-lg bg-ink px-3 font-semibold text-window disabled:opacity-50";
@@ -34,17 +35,19 @@ export function SaveCredits({ collection }: { collection: Collection }) {
   };
 
   const choose = async () => {
-    const folder = await open({ directory: true, title: "Choose where to save the credits" });
+    const folder = await open({ directory: true, title: t("Choose where to save the credits") });
     if (folder !== null) await save(folder, false);
   };
 
   return (
     <section
-      aria-label="Save credits"
+      aria-label={t("Save credits")}
       className="flex flex-col gap-2 rounded-xl bg-bar p-4 text-soft"
     >
       <p>
-        Saves a text file to paste from, and an Excel file that links each file name to its author.
+        {t(
+          "Saves a text file to paste from, and an Excel file that links each file name to its author.",
+        )}
       </p>
       <button
         disabled={saving}
@@ -55,21 +58,23 @@ export function SaveCredits({ collection }: { collection: Collection }) {
         }}
         className={BUTTON}
       >
-        {saving ? "Saving…" : "Choose a folder"}
+        {saving ? t("Saving…") : t("Choose a folder")}
       </button>
       {taken && (
         <>
           <p role="alert" className="text-ink">
-            <span className="break-all">{taken}</span> already has credits for this collection.
+            <span className="break-all">{taken}</span>{" "}
+            {t("already has credits for this collection.")}
           </p>
           <button onClick={() => void save(taken, true)} className={BUTTON}>
-            Replace them
+            {t("Replace them")}
           </button>
         </>
       )}
       {saved && (
         <p role="status" className="break-all text-ink">
-          Saved {saved.text_file} and {saved.excel_file}. {describeChecks(saved.sounds_to_check)}
+          {t("Saved {text} and {excel}.", { text: saved.text_file, excel: saved.excel_file })}{" "}
+          {describeChecks(saved.sounds_to_check)}
         </p>
       )}
       {error && (
@@ -83,6 +88,9 @@ export function SaveCredits({ collection }: { collection: Collection }) {
 
 function describeChecks(count: number): string {
   if (count === 0) return "";
-  const sounds = count === 1 ? "1 sound has" : `${count.toLocaleString("en")} sounds have`;
-  return `${sounds} an unknown or limited license. Check the end of the text file before you release anything.`;
+  return plural(
+    count,
+    "1 sound has an unknown or limited license. Check the end of the text file before you release anything.",
+    "{count} sounds have an unknown or limited license. Check the end of the text file before you release anything.",
+  );
 }

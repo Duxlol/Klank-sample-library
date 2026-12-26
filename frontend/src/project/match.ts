@@ -1,5 +1,6 @@
 import type { Sample } from "../api/client";
 import { ROOTS } from "../samples/keys";
+import { t } from "../language";
 
 /** What makes a loop fit the project. */
 export interface Match {
@@ -76,7 +77,7 @@ export function describeMatch({ semitones, tempo, bpm }: Match): string {
   if (semitones !== 0) {
     const count = Math.abs(semitones);
     changes.push(
-      `${semitones > 0 ? "+" : "−"}${String(count)} ${count === 1 ? "semitone" : "semitones"}`,
+      `${semitones > 0 ? "+" : "−"}${String(count)} ${count === 1 ? t("semitone") : t("semitones")}`,
     );
   }
   return changes.join(", ");

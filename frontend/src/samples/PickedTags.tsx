@@ -7,6 +7,7 @@ import {
   type Sample,
 } from "../api/client";
 import { KindOptions } from "./KindOptions";
+import { t } from "../language";
 
 interface Props {
   sampleIds: number[];
@@ -50,7 +51,7 @@ export function PickedTags({ sampleIds, tags: suggestions, onSaved, onClose }: P
 
   return (
     <section
-      aria-label="Edit tags"
+      aria-label={t("Edit tags")}
       className="flex flex-col gap-3 border-b border-line bg-bar px-5 py-4 text-sm"
     >
       {error && (
@@ -67,7 +68,7 @@ export function PickedTags({ sampleIds, tags: suggestions, onSaved, onClose }: P
       >
         <div className="flex flex-wrap gap-x-6 gap-y-3">
           <label className="flex flex-col gap-1 font-semibold">
-            Kind
+            {t("Kind")}
             <select
               autoFocus
               value={kind}
@@ -76,13 +77,13 @@ export function PickedTags({ sampleIds, tags: suggestions, onSaved, onClose }: P
               }}
               className={FIELD}
             >
-              <option value="">Leave as it is</option>
-              <option value="|">Unknown</option>
+              <option value="">{t("Leave as it is")}</option>
+              <option value="|">{t("Unknown")}</option>
               <KindOptions />
             </select>
           </label>
           <label className="flex flex-col gap-1 font-semibold">
-            Length
+            {t("Length")}
             <select
               value={type}
               onChange={(event) => {
@@ -90,19 +91,19 @@ export function PickedTags({ sampleIds, tags: suggestions, onSaved, onClose }: P
               }}
               className={FIELD}
             >
-              <option value="">Leave as it is</option>
-              <option value="one_shot">One-shot</option>
-              <option value="loop">Loop</option>
+              <option value="">{t("Leave as it is")}</option>
+              <option value="one_shot">{t("One-shot")}</option>
+              <option value="loop">{t("Loop")}</option>
             </select>
           </label>
         </div>
-        <div role="group" aria-label="Tags" className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 font-semibold">Add tags</span>
+        <div role="group" aria-label={t("Tags")} className="flex flex-wrap items-center gap-1.5">
+          <span className="mr-1 font-semibold">{t("Add tags")}</span>
           {tags.map((tag) => (
             <button
               key={tag}
               type="button"
-              aria-label={`Remove tag ${tag}`}
+              aria-label={t("Remove tag {tag}", { tag })}
               onClick={() => {
                 setTags(tags.filter((other) => other !== tag));
               }}
@@ -118,7 +119,7 @@ export function PickedTags({ sampleIds, tags: suggestions, onSaved, onClose }: P
               <button
                 key={value}
                 type="button"
-                aria-label={`Add tag ${value}`}
+                aria-label={t("Add tag {tag}", { tag: value })}
                 onClick={() => {
                   setTags([...tags, value]);
                 }}
@@ -128,8 +129,8 @@ export function PickedTags({ sampleIds, tags: suggestions, onSaved, onClose }: P
               </button>
             ))}
           <input
-            aria-label="New tag"
-            placeholder="Type a new tag"
+            aria-label={t("New tag")}
+            placeholder={t("Type a new tag")}
             maxLength={100}
             value={newTag}
             onChange={(event) => {
@@ -150,16 +151,16 @@ export function PickedTags({ sampleIds, tags: suggestions, onSaved, onClose }: P
             disabled={saving || (!kind && !type && allTags.length === 0)}
             className="h-9 rounded-lg bg-ink px-4 font-bold text-window disabled:opacity-50"
           >
-            Save for all
+            {t("Save for all")}
           </button>
           <button
             type="button"
             onClick={onClose}
             className="h-9 rounded-lg bg-raised px-3 hover:bg-selected"
           >
-            Cancel
+            {t("Cancel")}
           </button>
-          <span className="text-soft">Their other tags stay as they are.</span>
+          <span className="text-soft">{t("Their other tags stay as they are.")}</span>
         </div>
       </form>
     </section>

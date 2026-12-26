@@ -2,19 +2,20 @@ import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import { errorMessage } from "../api/client";
 import { Setting, Switch } from "./Setting";
+import { t } from "../language";
 
 export function BackgroundSettings() {
   return (
     <>
       <AppSwitch
-        title="Keep running when I close the window"
-        detail="Klank stays next to the clock, and the keys for the small window keep working."
+        title={t("Keep running when I close the window")}
+        detail={t("Klank stays next to the clock, and the keys for the small window keep working.")}
         read="keeps_running"
         change={(keep) => invoke("set_keep_running", { keep })}
       />
       <AppSwitch
-        title="Start Klank with Windows"
-        detail="It starts next to the clock, without a window."
+        title={t("Start Klank with Windows")}
+        detail={t("It starts next to the clock, without a window.")}
         read="starts_with_windows"
         change={(start) => invoke("set_start_with_windows", { start })}
       />

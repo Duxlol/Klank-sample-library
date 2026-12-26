@@ -6,6 +6,7 @@ import { BUTTON } from "../settings/Setting";
 import { FailureList } from "./FailureList";
 import { FolderChooser } from "./FolderChooser";
 import { RemoveFolder } from "./RemoveFolder";
+import { formatNumber, t, translateMessage } from "../language";
 
 interface Props {
   imports: Import[];
@@ -48,7 +49,7 @@ export function ImportPanel({ imports, running, problem, onRun }: Props) {
               </div>
               {item.status === "running" ? (
                 <button className={BUTTON} onClick={() => void onRun(() => stopImport(item.id))}>
-                  Stop
+                  {t("Stop")}
                 </button>
               ) : (
                 <>
@@ -57,7 +58,7 @@ export function ImportPanel({ imports, running, problem, onRun }: Props) {
                     disabled={running || removing}
                     onClick={() => void onRun(() => startImport(item.folder))}
                   >
-                    {item.status === "stopped" ? "Continue" : "Update"}
+                    {item.status === "stopped" ? t("Continue") : t("Update")}
                   </button>
                   <button
                     className={BUTTON}
@@ -67,7 +68,7 @@ export function ImportPanel({ imports, running, problem, onRun }: Props) {
                       setAsking(asking === item.id ? null : item.id);
                     }}
                   >
-                    Remove
+                    {t("Remove")}
                   </button>
                 </>
               )}
@@ -94,7 +95,7 @@ export function ImportPanel({ imports, running, problem, onRun }: Props) {
       )}
       <div className="pt-3">
         <FolderChooser
-          label="Add a folder"
+          label={t("Add a folder")}
           className={BUTTON}
           disabled={running}
           onChoose={(choice) => void onRun(() => startChosen(choice))}
@@ -111,8 +112,10 @@ export async function startChosen(choice: Promise<string | null>): Promise<Impor
 }
 
 function describe(item: Import): string {
-  if (item.status === "failed") return item.error ?? "Failed";
-  if (item.files_total === null) return "Looking for sounds…";
-  const progress = `${String(item.files_done)} of ${String(item.files_total)} files`;
-  return item.status === "stopped" ? `Stopped at ${progress}` : progress;
+  if (item.status === "failed") return item.error ? translateMessage(item.error) : t("Failed");
+  if (item.files_total === null) return t("Looking for sounds…");
+  const numbers = { done: formatNumber(item.files_done), total: formatNumber(item.files_total) };
+  return item.status === "stopped"
+    ? t("Stopped at {done} of {total} files", numbers)
+    : t("{done} of {total} files", numbers);
 }

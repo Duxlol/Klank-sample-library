@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { errorMessage } from "../api/client";
 import { chooseFlStudioFolder, findFlStudioFolder } from "../collections/flStudioFolderChoice";
 import { BUTTON, Setting } from "./Setting";
+import { t } from "../language";
 
 export function FlStudioFolderSetting() {
   const [folder, setFolder] = useState<string | null>(null);
@@ -23,15 +24,15 @@ export function FlStudioFolderSetting() {
   }, []);
 
   return (
-    <Setting title="Folder for copied collections" detail={folder}>
+    <Setting title={t("Folder for copied collections")} detail={folder}>
       <button
-        aria-label="Change the folder for copied collections"
+        aria-label={t("Change the folder for copied collections")}
         onClick={() => {
           show(chooseFlStudioFolder());
         }}
         className={BUTTON}
       >
-        Change
+        {t("Change")}
       </button>
       {error && (
         <p role="alert" className="text-sm text-red-400">

@@ -1,6 +1,7 @@
 import { documentDir, join } from "@tauri-apps/api/path";
 import { open } from "@tauri-apps/plugin-dialog";
 import { fetchFlStudioFolder } from "../api/client";
+import { t } from "../language";
 
 const CHOSEN = "FL Studio folder";
 
@@ -15,7 +16,7 @@ export async function findFlStudioFolder(): Promise<string> {
 
 /** Asks for another folder and remembers it. Gives null when the choice was cancelled. */
 export async function chooseFlStudioFolder(): Promise<string | null> {
-  const folder = await open({ directory: true, title: "Choose a folder for your collections" });
+  const folder = await open({ directory: true, title: t("Choose a folder for your collections") });
   if (folder !== null) localStorage.setItem(CHOSEN, folder);
   return folder;
 }

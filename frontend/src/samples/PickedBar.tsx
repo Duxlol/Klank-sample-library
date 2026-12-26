@@ -1,6 +1,7 @@
 import { isTauri } from "@tauri-apps/api/core";
 import type { Sample } from "../api/client";
 import { shownName } from "./shownName";
+import { plural, t } from "../language";
 
 interface Props {
   samples: Sample[];
@@ -33,20 +34,20 @@ export function PickedBar({
   const areFavorites = samples.every((sample) => sample.is_favorite);
   return (
     <footer
-      aria-label="Selected sounds"
+      aria-label={t("Selected sounds")}
       className={`flex shrink-0 items-center bg-bar ${small ? "gap-3 px-3.5 py-3" : "gap-4 px-5 py-3.5"}`}
     >
       <div className="min-w-0 flex-1 text-sm text-soft">
         <h2 className={`font-bold text-ink ${small ? "text-base" : "text-xl"}`}>
-          {countOf(samples)} selected
+          {plural(samples.length, "1 sound selected", "{count} sounds selected")}
         </h2>
         {/* On the line of the names, so that the bar does not grow and cover the last rows. */}
         <p className="truncate">
           {ownTempo && (
             <span className="text-ink">
               {small
-                ? "Loops keep their own BPM"
-                : "Loops dragged together keep their own BPM and key"}
+                ? t("Loops keep their own BPM")
+                : t("Loops dragged together keep their own BPM and key")}
               {" · "}
             </span>
           )}
@@ -62,7 +63,7 @@ export function PickedBar({
             }}
             className={ACTION}
           >
-            {areFavorites ? "Unfavorite" : "Favorite"}
+            {areFavorites ? t("Unfavorite") : t("Favorite")}
           </button>
           {!small && (
             <>
@@ -72,7 +73,7 @@ export function PickedBar({
                 }}
                 className={ACTION}
               >
-                Edit tags
+                {t("Edit tags")}
               </button>
               <button
                 onClick={() => {
@@ -80,12 +81,12 @@ export function PickedBar({
                 }}
                 className={ACTION}
               >
-                Collect
+                {t("Collect")}
               </button>
             </>
           )}
           <button onClick={onClear} className={ACTION}>
-            {small ? "Clear" : "Clear selection"}
+            {small ? t("Clear") : t("Clear selection")}
           </button>
         </div>
       </div>
@@ -100,13 +101,9 @@ export function PickedBar({
             small ? "h-11 rounded-lg px-3.5" : "h-14 rounded-xl px-5"
           }`}
         >
-          Drag {countOf(onDisk)}
+          {plural(onDisk.length, "Drag 1 sound", "Drag {count} sounds")}
         </div>
       )}
     </footer>
   );
-}
-
-function countOf(samples: Sample[]): string {
-  return samples.length === 1 ? "1 sound" : `${samples.length.toLocaleString("en")} sounds`;
 }

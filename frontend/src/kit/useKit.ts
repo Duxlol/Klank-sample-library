@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { errorMessage, fetchNewKit, type KitPiece, type Sample } from "../api/client";
 import { filled, type Slot } from "./slots";
+import { t } from "../language";
 
 // Enough to see many other sounds before one comes back. The API takes up to 500.
 const MOST_REMEMBERED = 400;
@@ -28,7 +29,7 @@ export function useKit(projectKey: string) {
       setError(null);
       return picked;
     } catch (reason: unknown) {
-      setError(`The kit could not be made: ${errorMessage(reason)}`);
+      setError(t("The kit could not be made: {reason}", { reason: errorMessage(reason) }));
       return null;
     } finally {
       busy.current = false;

@@ -1,6 +1,7 @@
 import { type ReactNode, useRef } from "react";
 import type { FilterCounts, OptionCount } from "../api/client";
 import type { Filters } from "./filters";
+import { t } from "../language";
 
 interface Props {
   filters: Filters;
@@ -15,32 +16,32 @@ const FIELD = "h-9 border-b-2 border-[#8f82a6] bg-window px-1 font-semibold text
 export function FilterSentence({ filters, counts, tags, onChange }: Props) {
   return (
     <div className="flex flex-wrap items-center gap-x-1 gap-y-1 text-soft">
-      Show
+      {t("Show")}
       <Choice
-        label="One-shots or loops"
+        label={t("One-shots or loops")}
         value={filters.type}
         onPick={(type) => {
           onChange({ type: type as Filters["type"] });
         }}
       >
-        <option value="">everything</option>
-        <option value="one_shot">one-shots</option>
-        <option value="loop">loops</option>
+        <option value="">{t("everything")}</option>
+        <option value="one_shot">{t("one-shots")}</option>
+        <option value="loop">{t("loops")}</option>
       </Choice>
-      in
+      {t("in")}
       <Choice
-        label="Key"
+        label={t("Key")}
         value={filters.key}
         onPick={(key) => {
           onChange({ key });
         }}
       >
-        <option value="">any key</option>
+        <option value="">{t("any key")}</option>
         {optionsWith(filters.key, counts?.key ?? [])}
       </Choice>
-      that feels
+      {t("that feels")}
       <Choice
-        label="Tag"
+        label={t("Tag")}
         value={filters.tag}
         // As wide as its longest tag, it would push the BPM to a second line.
         className="w-22"
@@ -48,20 +49,20 @@ export function FilterSentence({ filters, counts, tags, onChange }: Props) {
           onChange({ tag });
         }}
       >
-        <option value="">any way</option>
+        <option value="">{t("any way")}</option>
         {optionsWith(filters.tag, tags)}
       </Choice>
-      from
+      {t("from")}
       <Tempo
-        label="Lowest BPM"
+        label={t("Lowest BPM")}
         value={filters.bpmMin}
         onType={(bpmMin) => {
           onChange({ bpmMin });
         }}
       />
-      to
+      {t("to")}
       <Tempo
-        label="Highest BPM"
+        label={t("Highest BPM")}
         value={filters.bpmMax}
         onType={(bpmMax) => {
           onChange({ bpmMax });
@@ -122,7 +123,7 @@ interface TempoProps {
   placeholder?: string;
 }
 
-export function Tempo({ label, value, onType, placeholder = "any" }: TempoProps) {
+export function Tempo({ label, value, onType, placeholder = t("any") }: TempoProps) {
   return (
     <input
       aria-label={label}

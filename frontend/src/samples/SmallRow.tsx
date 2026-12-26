@@ -1,11 +1,12 @@
 import type { Sample } from "../api/client";
 import { ClickableWaveform } from "./ClickableWaveform";
 import { FavoriteButton } from "./FavoriteButton";
-import { kindColor, untaggedLabel } from "./kinds";
+import { kindColor, kindName, untaggedLabel } from "./kinds";
 import { OnlineMark } from "./OnlineMark";
 import { formatBpm, type RowProps } from "./SampleRow";
 import { shownName } from "./shownName";
 import { formatDuration, percent, timePosition } from "./timeScale";
+import { t } from "../language";
 
 /** A sound in the small window, on two lines. */
 export function SmallRow({ sample, selected, progress, onSelect, onPress, onFavorite }: RowProps) {
@@ -36,7 +37,7 @@ export function SmallRow({ sample, selected, progress, onSelect, onPress, onFavo
               className="shrink-0 rounded-md px-1.5 py-px font-semibold text-window"
               style={{ backgroundColor: color }}
             >
-              {sample.sub_category ?? sample.category}
+              {kindName(sample)}
               {sample.category_unsure && "?"}
             </span>
           )}
@@ -62,7 +63,7 @@ export function SmallRow({ sample, selected, progress, onSelect, onPress, onFavo
 
 /** Such as "10.43 s · 92 BPM · Am", or "Waiting · 10.43 s" for a sound without a kind. */
 function facts(sample: Sample): string {
-  const facts = [sample.is_missing ? "File missing" : formatDuration(sample.duration_ms)];
+  const facts = [sample.is_missing ? t("File missing") : formatDuration(sample.duration_ms)];
   if (!sample.category) facts.unshift(untaggedLabel(sample));
   if (sample.bpm) facts.push(`${formatBpm(sample.bpm)}${sample.bpm_unsure ? "?" : ""} BPM`);
   if (sample.key) {

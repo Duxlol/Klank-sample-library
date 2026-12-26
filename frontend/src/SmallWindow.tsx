@@ -16,6 +16,7 @@ import { SimilarTo } from "./samples/SimilarTo";
 import { SmallFilters } from "./samples/SmallFilters";
 import { useFilters } from "./samples/useFilters";
 import { useNextList } from "./samples/useNextList";
+import { t } from "./language";
 
 /** Stays on top of FL Studio, for finding, playing and dragging a sound. */
 export function SmallWindow() {
@@ -37,7 +38,7 @@ export function SmallWindow() {
             key={timesShown}
             filters={filters}
             onChange={change}
-            placeholder="Search or describe a sound"
+            placeholder={t("Search or describe a sound")}
             autoFocus
           />
           <FiltersButton
@@ -55,7 +56,7 @@ export function SmallWindow() {
         />
         <div hidden={!filtersOpen} className="flex flex-col gap-2.5 folds">
           <SmallFilters filters={filters} onChange={change} />
-          <h2 className="-mb-1.5 text-xs text-dim">My project</h2>
+          <h2 className="-mb-1.5 text-xs text-dim">{t("My project")}</h2>
           <ProjectSentence
             small
             project={filters.project}

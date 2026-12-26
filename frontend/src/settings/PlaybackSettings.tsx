@@ -1,14 +1,18 @@
 import { usePlayback } from "../samples/usePlayback";
 import { Setting, Switch } from "./Setting";
+import { t } from "../language";
 
 export function PlaybackSettings() {
   const [{ volume, repeatLoops }, change] = usePlayback();
   return (
     <>
-      <Setting title="Preview volume" detail="Only for listening here. Your files stay the same.">
+      <Setting
+        title={t("Preview volume")}
+        detail={t("Only for listening here. Your files stay the same.")}
+      >
         <input
           type="range"
-          aria-label="Preview volume"
+          aria-label={t("Preview volume")}
           min={0}
           max={100}
           value={volume}
@@ -18,9 +22,9 @@ export function PlaybackSettings() {
           className="w-44 accent-ink"
         />
       </Setting>
-      <Setting title="Repeat loops" detail="A loop plays on until you stop it.">
+      <Setting title={t("Repeat loops")} detail={t("A loop plays on until you stop it.")}>
         <Switch
-          label="Repeat loops"
+          label={t("Repeat loops")}
           on={repeatLoops}
           onChange={(on) => {
             change({ repeatLoops: on });

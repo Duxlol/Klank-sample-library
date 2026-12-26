@@ -1447,7 +1447,7 @@ test("the error details can be copied, and trying again opens the library", asyn
   const working = fetch;
   vi.stubGlobal("fetch", () => Promise.reject(new TypeError("Failed to fetch")));
   const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue();
-  vi.stubGlobal("navigator", { userAgent: "Test", clipboard: { writeText } });
+  vi.stubGlobal("navigator", { language: "en-US", userAgent: "Test", clipboard: { writeText } });
   render(<App />);
   fireEvent.click(await screen.findByText("Copy error details"));
   expect(await screen.findByText("Copied.")).toBeTruthy();
