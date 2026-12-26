@@ -74,11 +74,19 @@ const PORTUGUESE: Texts = Texts {
     explanation: "O Klank continua aberto ao lado do relógio, para que as teclas da janela pequena sempre funcionem.\n\nPara sair, clique com o botão direito no ícone. Em Ajustes você pode escolher que o Klank feche junto com a janela.",
 };
 
+const GERMAN: Texts = Texts {
+    open: "Klank öffnen",
+    quit: "Beenden",
+    still_running: "Klank läuft weiter",
+    explanation: "Klank läuft neben der Uhr weiter, damit die Tasten für das kleine Fenster immer funktionieren.\n\nZum Beenden klickst du dort mit rechts auf das Symbol. In den Einstellungen kannst du wählen, dass Klank mit dem Fenster beendet wird.",
+};
+
 fn texts(language: &str) -> &'static Texts {
     match language {
         "nl" => &DUTCH,
         "es" => &SPANISH,
         "pt" => &PORTUGUESE,
+        "de" => &GERMAN,
         _ => &ENGLISH,
     }
 }
