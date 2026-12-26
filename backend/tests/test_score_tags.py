@@ -25,7 +25,7 @@ def labeled(
     bpm: float | None = None,
     key: str | None = None,
 ) -> LabeledSound:
-    return LabeledSound("test", "fsd50k", "a.wav", "a", category, sub_category, bpm, key)
+    return LabeledSound("test", "fsd50k", "a.wav", "a", category, sub_category, bpm, key, "")
 
 
 def found(

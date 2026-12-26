@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from app.analysis.results import ANALYSIS_VERSION
 from app.db.analysis import next_waiting, read_progress
 from app.ingest.local_folder import run_import, start_import
+from app.shared import sound_list
 from app.shared.sound_list import add_list, is_added, remove_list
 from tests.library import add_sound
 from tests.shared_library import SharedSound, write_list
@@ -111,6 +112,27 @@ def test_a_new_list_replaces_the_old_one(
     assert names(client, "category=Bass") == ["kick.wav"]
     # It comes back as a favorite if it is ever shared again.
     assert library.execute("SELECT count(*) FROM favorites").fetchone()[0] == 1
+
+
+def test_an_updated_klank_takes_newer_tags_from_the_same_list(
+    tmp_path: Path, library: sqlite3.Connection, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def category() -> str:
+        name: str = library.execute("SELECT category FROM analysis").fetchone()[0]
+        return name
+
+    monkeypatch.setattr(sound_list, "ANALYSIS_VERSION", "old")
+    old = write_list(tmp_path / "old.db", [SharedSound("kick", category="FX", version="old")])
+    add_list(library, old, "first", DOWNLOADS)
+    new = write_list(tmp_path / "new.db", [SharedSound("kick", category="Drums", version="new")])
+    add_list(library, new, "second", DOWNLOADS)
+    assert is_added(library, "second")
+    assert category() == "FX"
+
+    monkeypatch.setattr(sound_list, "ANALYSIS_VERSION", "new")
+    assert not is_added(library, "second")
+    add_list(library, new, "second", DOWNLOADS)
+    assert category() == "Drums"
 
 
 def test_a_stopped_list_is_added_again(
