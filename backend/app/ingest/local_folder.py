@@ -16,10 +16,12 @@ from app.ingest.audio_file import (
     read_audio_file,
 )
 from app.ingest.credits import CREDITS_FILE, import_credits
-from app.matching import MATCHED_FOLDER
 from app.search.words import index_outdated
 
 BATCH_SIZE = 50
+# Holds the app's own copies of loops, which would show up as new sounds.
+# It is named here because the sound collector imports too, without the package that makes copies.
+MATCHED_FOLDER = "Matched by Klank"
 # Windows and most of its programs cannot open longer paths, unless a setting allows it.
 LONGEST_WINDOWS_PATH = 259
 
@@ -237,7 +239,6 @@ def find_audio_files(folder: Path) -> tuple[list[Path], list[Failure]]:
     paths = [
         Path(directory, name)
         for directory, _, names in os.walk(folder, onerror=record)
-        # The app's own copies would show up as new sounds.
         if MATCHED_FOLDER not in Path(directory).parts
         for name in names
         # Zips made on a Mac hold a "._" companion for each file, which is not audio.

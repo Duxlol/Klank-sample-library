@@ -11,9 +11,8 @@ from python_stretch import Signalsmith
 
 from app.analysis.audio import Audio, Samples, load_audio
 from app.fl_studio import LONGEST_PATH
+from app.ingest.local_folder import MATCHED_FOLDER
 
-# Imports skip folders with this name, or every copy would show up as a new sound.
-MATCHED_FOLDER = "Matched by Klank"
 # Longer ones are songs, which would take seconds and much memory.
 MAX_SECONDS = 60
 # What comes before and after a piece decides how cleanly it is stretched.

@@ -7,8 +7,8 @@ import soundfile
 from fastapi.testclient import TestClient
 
 from app.analysis.audio import Audio
-from app.ingest.local_folder import find_audio_files
-from app.matching import MATCHED_FOLDER, Match, stretch
+from app.ingest.local_folder import MATCHED_FOLDER, find_audio_files
+from app.matching import Match, stretch
 from tests.audio import write_tone
 from tests.library import add_sound
 
