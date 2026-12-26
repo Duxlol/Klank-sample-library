@@ -138,8 +138,7 @@ function Library({ imports, shared, running, error, problem, run, started }: Lib
       />
       <div className="mt-3 flex flex-col gap-2">
         <UpdateNotice checks={updateChecks} />
-        {/* A new key looks at the hotkey again, which may have been changed in the settings. */}
-        {isTauri() && <SmallWindowButton key={String(settingsOpen)} />}
+        {isTauri() && <SmallWindowButton />}
         <button
           aria-pressed={settingsOpen}
           onClick={() => {
