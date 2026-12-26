@@ -51,6 +51,7 @@ function sample(id: number, filename: string, changes: Partial<Sample> = {}): Sa
     id,
     filename,
     filepath,
+    is_online: false,
     duration_ms: 500,
     is_missing: false,
     analysis_status: "analyzed",
