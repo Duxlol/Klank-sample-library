@@ -193,9 +193,9 @@ async function checkKit() {
         body: JSON.stringify({ category, sub_category, sample_type: "one_shot" }),
       });
     }
-    document.body.dataset.tagged = "yes";
+    document.body.dataset.kindsSaved = "yes";
   })(); true`);
-  await waitFor("the kinds to be saved", () => window.evaluate(`document.body.dataset.tagged === "yes"`));
+  await waitFor("the kinds to be saved", () => window.evaluate(`document.body.dataset.kindsSaved === "yes"`));
 
   await window.click("Kit maker");
   await waitFor("a kit of these sounds", async () => {
@@ -262,9 +262,9 @@ async function dragMatchedLoop() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ sample_type: "loop", bpm: 120, key: "A minor" }),
     });
-    document.body.dataset.tagged = "yes";
+    document.body.dataset.loopSaved = "yes";
   })()`);
-  await waitFor("the tags to be saved", () => window.evaluate(`document.body.dataset.tagged === "yes"`));
+  await waitFor("the tags to be saved", () => window.evaluate(`document.body.dataset.loopSaved === "yes"`));
   await setProject("140", "C minor");
   // Loads the changed sound, which was dragged last and so comes first here.
   await window.click("Recently used");
