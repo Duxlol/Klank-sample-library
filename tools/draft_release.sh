@@ -50,7 +50,7 @@ rm "$files/$setup.sig"
 
 notes=$(mktemp)
 cat > "$notes" <<END
-Klank $version finds, tags and plays the sounds on your PC, and drags them into FL Studio. It is free, and needs Windows 10 or 11.
+Klank $version finds, tags and plays the sounds on your PC, and drags them into your DAW. It is free, and needs Windows 10 or 11.
 
 ## What's new
 $changes
