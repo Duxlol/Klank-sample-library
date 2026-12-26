@@ -10,6 +10,7 @@
     "allow-show-small-window",
     "allow-keeps-running",
     "allow-set-keep-running",
+    "allow-set-language",
     "allow-starts-with-windows",
     "allow-set-start-with-windows",
     "allow-find-update",

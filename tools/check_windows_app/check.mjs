@@ -167,6 +167,18 @@ async function flip(label, on) {
   await waitFor(`"${label}" to change`, async () => (await window.evaluate(state)) === String(on));
 }
 
+/** Picks a language in the settings, and waits until the menu next to the clock has it too. */
+async function chooseLanguage(code, heading) {
+  await window.evaluate(`{
+    const choice = document.querySelector("main select");
+    choice.value = "${code}";
+    choice.dispatchEvent(new Event("change", { bubbles: true }));
+  }`);
+  await waitFor(`the settings in "${code}"`, () => window.shows(heading));
+  const saved = path.join(appFolder, "data", "language.txt");
+  await waitFor("the menu's language", () => readFileSync(saved, "utf8") === code);
+}
+
 async function waitFor(what, check, seconds = 40) {
   const deadline = Date.now() + seconds * 1000;
   while (Date.now() < deadline) {
@@ -601,6 +613,11 @@ try {
   await flip("Start Klank with Windows", false);
   if (startedWithWindows()) throw new Error("Windows would still start the app");
   console.log("ok: the app can start with Windows, and stop doing so");
+
+  await chooseLanguage("nl", "Instellingen");
+  await window.screenshot(path.join(screenshotFolder, "dutch.png"));
+  await chooseLanguage("en", "Sound folders");
+  console.log("ok: the app can be used in Dutch");
 
   await flip("Keep running when I close the window", false);
   closeWindow();
