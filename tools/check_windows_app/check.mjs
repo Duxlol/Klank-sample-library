@@ -199,11 +199,12 @@ async function dragMatchedLoop() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ sample_type: "loop", bpm: 120, key: "A minor" }),
     });
+    document.body.dataset.tagged = "yes";
   })()`);
+  await waitFor("the tags to be saved", () => window.evaluate(`document.body.dataset.tagged === "yes"`));
   await setProject("140", "C minor");
-  // Loads the changed sound.
+  // Loads the changed sound, which was dragged last and so comes first here.
   await window.click("Recently used");
-  await window.click("All sounds");
   await waitFor("the loop's new tags", () =>
     window.evaluate(`document.querySelector("[role=option]")?.innerText.includes("A min")`),
   );
@@ -218,6 +219,11 @@ async function dragMatchedLoop() {
   await waitFor("the button for the original", () => window.shows("at 140 BPM, +3 semitones"));
   await window.screenshot(path.join(screenshotFolder, "7-matched.png"));
   await setProject("", "");
+  await window.click("All sounds");
+  await waitFor("all sounds after the matched drag", () =>
+    window.evaluate(`document.querySelectorAll("[role=option] [title]")[1]?.innerText === ${JSON.stringify(path.basename(sounds[1]))}`),
+  );
+  await window.press("ArrowDown");
   return copy;
 }
 
