@@ -2,6 +2,8 @@ import { isTauri } from "@tauri-apps/api/core";
 import { useEffect, useEffectEvent } from "react";
 import type { Import } from "../api/client";
 import { ImportPanel } from "../imports/ImportPanel";
+import { SharedLibrarySetting } from "../shared/SharedLibrarySetting";
+import type { SharedLibrary } from "../shared/useSharedLibrary";
 import { BackgroundSettings } from "./BackgroundSettings";
 import { FlStudioFolderSetting } from "./FlStudioFolderSetting";
 import { HotkeySetting } from "./HotkeySetting";
@@ -11,6 +13,7 @@ import { VersionSetting } from "./VersionSetting";
 
 interface Props {
   imports: Import[];
+  shared: SharedLibrary;
   running: boolean;
   problem: string | null;
   onRun: (action: () => Promise<Import | null>) => Promise<void>;
@@ -19,7 +22,15 @@ interface Props {
 }
 
 /** Takes the place of the list of sounds in the full window. */
-export function Settings({ imports, running, problem, onRun, onUpdateFound, onClose }: Props) {
+export function Settings({
+  imports,
+  shared,
+  running,
+  problem,
+  onRun,
+  onUpdateFound,
+  onClose,
+}: Props) {
   const closeWithEsc = useEffectEvent((event: KeyboardEvent) => {
     if (event.key === "Escape") onClose();
   });
@@ -41,6 +52,9 @@ export function Settings({ imports, running, problem, onRun, onUpdateFound, onCl
           Close
         </button>
       </div>
+      <SettingGroup title="Klank’s library">
+        <SharedLibrarySetting {...shared} />
+      </SettingGroup>
       <SettingGroup title="Sound folders">
         <ImportPanel imports={imports} running={running} problem={problem} onRun={onRun} />
       </SettingGroup>

@@ -1,6 +1,13 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import type { AnalysisStatus, Collection, FilterCounts, Import, Sample } from "./api/client";
+import type {
+  AnalysisStatus,
+  Collection,
+  FilterCounts,
+  Import,
+  Sample,
+  SharedLibraryStatus,
+} from "./api/client";
 import { App } from "./App";
 import { SmallWindow } from "./SmallWindow";
 
@@ -41,6 +48,7 @@ let flFolder: string | null;
 let used: number[];
 let imports: Import[];
 let analysis: AnalysisStatus;
+let shared: SharedLibraryStatus;
 let counts: FilterCounts;
 let play: () => Promise<void>;
 let lastPlayer: HTMLMediaElement;
@@ -51,6 +59,7 @@ function sample(id: number, filename: string, changes: Partial<Sample> = {}): Sa
     id,
     filename,
     filepath,
+    is_online: false,
     duration_ms: 500,
     is_missing: false,
     analysis_status: "analyzed",
@@ -234,6 +243,18 @@ function respond(url: URL, init?: RequestInit): Response {
     return Response.json(imports[0]);
   }
   if (path === "/api/imports") return Response.json(imports);
+  if (path === "/api/shared-library") {
+    if (init?.method === "PUT") shared = { ...shared, state: "adding", done: 2000, total: 80000 };
+    if (init?.method === "DELETE") shared = { ...shared, state: "off", sounds: 0 };
+    return Response.json(shared);
+  }
+  if (path.endsWith("/original")) {
+    const index = samples.findIndex((item) => path.includes(`/${String(item.id)}/`));
+    const filepath = "C:\\Music\\Klank\\online.wav";
+    samples[index] = { ...samples[index], filepath, is_online: false } as Sample;
+    return Response.json(samples[index]);
+  }
+  if (path.endsWith("/audio")) return new Response(new Uint8Array(1));
   if (path === "/api/analysis/pause") analysis = { ...analysis, state: "paused" };
   if (path === "/api/analysis/resume") analysis = { ...analysis, state: "running", error: null };
   if (path.startsWith("/api/analysis")) return Response.json(analysis);
@@ -247,6 +268,7 @@ beforeEach(() => {
   imports = [folder({})];
   collections = [];
   collected = [];
+  shared = { state: "off", done: 0, total: 0, error: null, sounds: 0 };
   flFolder = null;
   used = [];
   analysis = {
@@ -1307,11 +1329,11 @@ test("the error details can be copied, and trying again opens the library", asyn
   expect(await screen.findByText("kick a.wav")).toBeTruthy();
 });
 
-test("an empty library asks for the first folder", async () => {
+test("an empty library asks where the sounds come from", async () => {
   imports = [];
   render(<App />);
   expect(screen.getByText("Opening your library…")).toBeTruthy();
-  expect(await screen.findByText("Add your first folder of sounds")).toBeTruthy();
+  expect(await screen.findByText("Where should your sounds come from?")).toBeTruthy();
 
   const path = screen.getByLabelText("Folder to import");
   fireEvent.change(path, { target: { value: "D:\\Nowhere" } });
@@ -1963,4 +1985,84 @@ test("the small window's folded filters are shown as labels that take them away"
   // Without a project, there is nothing that sounds could fit.
   click("Remove A minor");
   expect(screen.queryByRole("group", { name: "Filters in use" })).toBeNull();
+});
+
+test("the shared library can be used without a folder", async () => {
+  imports = [];
+  samples = [];
+  render(<App />);
+  fireEvent.click(await screen.findByRole("button", { name: "Use Klank’s free library" }));
+  expect(
+    await screen.findByText("Adding Klank’s free library: 2,000 of 80,000 sounds"),
+  ).toBeTruthy();
+
+  samples = [sample(1, "online.wav", { filepath: null, is_online: true })];
+  shared = { state: "on", done: 0, total: 0, error: null, sounds: 1 };
+  await screen.findByText("online.wav");
+  expect(screen.queryByText(/Adding Klank/)).toBeNull();
+  fireEvent.click(await screen.findByRole("button", { name: "On my PC" }));
+  await waitFor(() => {
+    expect(requests.some((path) => path.includes("on_this_computer=true"))).toBe(true);
+  });
+});
+
+test("the shared library can be turned off, and tried again after a problem", async () => {
+  shared = { state: "failed", done: 0, total: 0, error: "Are you online?", sounds: 0 };
+  render(<App />);
+  await screen.findByText("kick a.wav");
+  openSettings();
+  const settings = within(screen.getByRole("region", { name: "Klank’s library" }));
+  expect(settings.getByRole("alert").textContent).toBe("Are you online?");
+
+  shared = { ...shared, error: null };
+  fireEvent.click(settings.getByRole("button", { name: "Try again" }));
+  const toggle = await settings.findByRole("switch", { name: "Use Klank’s free library" });
+  expect(toggle.getAttribute("aria-checked")).toBe("true");
+  fireEvent.click(toggle);
+  await waitFor(() => {
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
+  });
+});
+
+test("the previews next to the selected sound are loaded ahead", async () => {
+  samples = [1, 2, 3, 4].map((id) => sample(id, `${String(id)}.wav`, { is_online: id !== 2 }));
+  render(<App />);
+  await screen.findByText("4 sounds");
+  press("ArrowDown");
+  press("ArrowDown");
+  press("ArrowDown");
+  await waitFor(() => {
+    expect(requests).toContain("/api/samples/4/audio");
+  });
+  // This one is on the computer already.
+  expect(requests).not.toContain("/api/samples/2/audio");
+});
+
+test("an online sound is downloaded when it is dragged", async () => {
+  const invoke = vi.fn<(command: string, options?: { item: string[] }) => Promise<unknown>>(
+    (command) => Promise.resolve(command === "plugin:drag|start_drag" ? undefined : HOTKEY),
+  );
+  vi.stubGlobal("isTauri", true);
+  vi.stubGlobal("__TAURI_INTERNALS__", { invoke, transformCallback: () => 1 });
+  const drags = () => invoke.mock.calls.filter(([command]) => command.includes("start_drag"));
+  samples = [1, 2].map((id) =>
+    sample(id, `${String(id)}.wav`, { filepath: null, is_online: true }),
+  );
+  render(<App />);
+
+  dragOut(await screen.findByText("1.wav"));
+  expect(screen.getByText("Downloading 1.wav…")).toBeTruthy();
+  await waitFor(() => {
+    expect(drags().map(([, options]) => options?.item)).toEqual([["C:\\Music\\Klank\\online.wav"]]);
+  });
+
+  // Windows would drop it wherever the mouse is, once the button is up.
+  dragOut(screen.getByText("2.wav"));
+  fireEvent.mouseUp(document.body);
+  await screen.findByText("2.wav is ready. Drag it again.");
+  expect(drags()).toHaveLength(1);
+  dragOut(screen.getByText("2.wav"));
+  await waitFor(() => {
+    expect(drags()).toHaveLength(2);
+  });
 });
