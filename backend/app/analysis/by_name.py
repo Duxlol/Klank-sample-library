@@ -1,17 +1,53 @@
 """Sorts sounds by what their names say, long before the tagger has listened to them."""
 
+import logging
 import sqlite3
+import threading
 from collections.abc import Callable
+from contextlib import closing
 from itertools import batched
+from pathlib import Path
 
 from app.analysis.clues import read_clues
 from app.analysis.results import NAME_CONFIDENCE
 from app.db.analysis import imported_folder, source_tags
+from app.db.database import connect
 from app.db.samples import find_file
 
 # The sound still counts as waiting, so the tagger replaces this when it gets there.
 BY_NAME_VERSION = "names"
 BATCH_SIZE = 200
+
+logger = logging.getLogger(__name__)
+
+
+class NameSorter:
+    """Sorts new sounds in the background. A large folder must not hold up the next import."""
+
+    def __init__(self, database_path: Path) -> None:
+        self._database_path = database_path
+        self._wake = threading.Event()
+        self._closing = threading.Event()
+        self._thread = threading.Thread(target=self._run, daemon=True)
+        self._thread.start()
+
+    def sounds_added(self) -> None:
+        self._wake.set()
+
+    def close(self) -> None:
+        self._closing.set()
+        self._wake.set()
+        self._thread.join()
+
+    def _run(self) -> None:
+        while self._wake.wait() and not self._closing.is_set():
+            self._wake.clear()
+            try:
+                with closing(connect(self._database_path)) as connection:
+                    sort_by_name(connection, self._closing.is_set)
+            except sqlite3.Error:
+                # The next time takes the ones that are left.
+                logger.exception("The sounds could not be sorted by their names")
 
 
 def sort_by_name(
