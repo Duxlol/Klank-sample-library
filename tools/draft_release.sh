@@ -70,7 +70,7 @@ Windows does not know who made them, so your browser or Windows may warn about a
 $(cd "$files" && sha256sum -- *)
 \`\`\`
 
-The first time it tags sounds, the app downloads its AI model (620 MB). After that it works without the internet.
+Klank can also listen to sounds and find their kind, tempo and key. It asks before it downloads what that needs (740 MB, once).
 
 The code is under the MIT License. \`Licenses.txt\` in the app's folder has the licenses of the free software inside. The app also contains Microsoft's Visual C++ files, under [Microsoft's terms](https://learn.microsoft.com/visualstudio/releases/2026/redistribution).
 END
