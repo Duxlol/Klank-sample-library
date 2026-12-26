@@ -1,6 +1,6 @@
 import { isTauri } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
-import { type Credit, fetchCredits, type Sample } from "../api/client";
+import { type Credit, errorMessage, fetchCredits, reportSample, type Sample } from "../api/client";
 import { ClickableWaveform } from "./ClickableWaveform";
 import { kindColor } from "./kinds";
 import { PlayButton } from "./PlayButton";
@@ -76,6 +76,7 @@ export function PlayerBar({
           <button onClick={onCollect} className={ACTION}>
             Collect
           </button>
+          {sample.is_online && <ReportButton key={sample.id} sampleId={sample.id} />}
         </div>
         {player.failed && (
           <p className="text-red-400">
@@ -109,6 +110,31 @@ export function PlayerBar({
         </div>
       )}
     </footer>
+  );
+}
+
+/** Opens a web form, for a sound that has the wrong license or should not be in the library. */
+function ReportButton({ sampleId }: { sampleId: number }) {
+  const [problem, setProblem] = useState<string | null>(null);
+  return (
+    <>
+      <button
+        onClick={() => {
+          reportSample(sampleId).catch((error: unknown) => {
+            setProblem(errorMessage(error));
+          });
+        }}
+        title="Opens a web page to say what is wrong with this sound"
+        className={ACTION}
+      >
+        Report
+      </button>
+      {problem && (
+        <p role="alert" className="self-center text-red-400">
+          {problem}
+        </p>
+      )}
+    </>
   );
 }
 

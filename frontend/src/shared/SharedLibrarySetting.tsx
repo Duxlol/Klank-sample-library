@@ -1,5 +1,6 @@
 import type { SharedLibraryStatus } from "../api/client";
 import { BUTTON, Setting, Switch } from "../settings/Setting";
+import { SharedMakers } from "./SharedMakers";
 import { describeProgress, type SharedLibrary } from "./useSharedLibrary";
 
 export function SharedLibrarySetting({ status, problem, turn }: SharedLibrary) {
@@ -18,6 +19,7 @@ export function SharedLibrarySetting({ status, problem, turn }: SharedLibrary) {
           onChange={(on) => void turn(on)}
         />
       )}
+      {state === "on" && <SharedMakers />}
       {problem && (
         <p role="alert" className="text-sm text-red-400">
           {problem}

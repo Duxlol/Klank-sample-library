@@ -4,6 +4,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 
 from app.api.dependencies import Database, Shared
+from app.shared.credits import Maker, list_makers
 
 router = APIRouter(prefix="/shared-library")
 
@@ -28,6 +29,12 @@ def read_shared_library(database: Database, shared: Shared) -> SharedLibraryStat
         error=status.error,
         sounds=sounds,
     )
+
+
+@router.get("/makers")
+def read_makers(database: Database) -> list[Maker]:
+    """Who to thank for the sounds, with the license and the number of sounds."""
+    return list_makers(database)
 
 
 @router.put("", status_code=202)

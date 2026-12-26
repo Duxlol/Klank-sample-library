@@ -4,6 +4,7 @@ from collections.abc import Iterator
 from io import BytesIO
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 import soundfile
@@ -226,3 +227,40 @@ def test_only_safe_addresses_are_opened() -> None:
     for address in ("http://example.org/a", "file:///etc/passwd", "http://127.0.0.1.example.org/"):
         with pytest.raises(OnlineError, match="not safe"):
             Web().read(address, 10)
+
+
+def test_it_says_who_made_the_sounds(client: TestClient, kick: int) -> None:
+    [maker] = client.get("/api/shared-library/makers").json()
+    assert (maker["author"], maker["license_id"], maker["sounds"]) == ("Ann", "CC-BY-4.0", 2)
+
+
+def test_a_shared_sound_can_be_reported(
+    client: TestClient, kick: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    opened: list[str] = []
+
+    def open_browser(address: str) -> bool:
+        opened.append(address)
+        return True
+
+    monkeypatch.setattr("webbrowser.open", open_browser)
+    assert client.post(f"/api/samples/{kick}/report").status_code == 204
+    [address] = opened
+    fields = parse_qs(urlsplit(address).query)
+    assert address.startswith("https://github.com/klank-sounds/sounds/issues/new?")
+    assert fields["title"] == ["Report: kick.wav"]
+    assert KICK.sha256 in fields["body"][0]
+
+    monkeypatch.setattr("webbrowser.open", lambda _: False)
+    assert client.post(f"/api/samples/{kick}/report").status_code == 503
+
+
+def test_the_users_own_sounds_cannot_be_reported(
+    client: TestClient, kick: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Their names are nobody else's business."""
+    monkeypatch.setattr("webbrowser.open", lambda _: pytest.fail("opened"))
+    client.post(f"/api/samples/{kick}/original")
+    client.delete("/api/shared-library")
+    wait_for(client, "off")
+    assert client.post(f"/api/samples/{kick}/report").status_code == 404

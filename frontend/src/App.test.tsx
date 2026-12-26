@@ -243,6 +243,13 @@ function respond(url: URL, init?: RequestInit): Response {
     return Response.json(imports[0]);
   }
   if (path === "/api/imports") return Response.json(imports);
+  if (path === "/api/shared-library/makers") {
+    return Response.json([
+      { author: "Ann", license_id: "CC-BY-4.0", license_url: null, sounds: 1200 },
+      { author: null, license_id: null, license_url: null, sounds: 1 },
+    ]);
+  }
+  if (path.endsWith("/report")) return new Response(null, { status: 204 });
   if (path === "/api/shared-library") {
     if (init?.method === "PUT") shared = { ...shared, state: "adding", done: 2000, total: 80000 };
     if (init?.method === "DELETE") shared = { ...shared, state: "off", sounds: 0 };
@@ -2058,4 +2065,24 @@ test("the tagger is only downloaded when the user wants it", async () => {
   await waitFor(() => {
     expect(requests).toContain("/api/analysis/resume");
   });
+});
+
+test("the shared library says who made its sounds, and they can be reported", async () => {
+  shared = { state: "on", done: 0, total: 0, error: null, sounds: 2 };
+  samples = [sample(1, "mine.wav"), sample(2, "online.wav", { is_online: true })];
+  render(<App />);
+  fireEvent.mouseDown(await screen.findByText("mine.wav"));
+  const player = within(await screen.findByLabelText("Selected sound"));
+  expect(player.queryByRole("button", { name: "Report" })).toBeNull();
+  fireEvent.mouseDown(screen.getByText("online.wav"));
+  fireEvent.click(await screen.findByRole("button", { name: "Report" }));
+  await waitFor(() => {
+    expect(requests).toContain("/api/samples/2/report");
+  });
+
+  openSettings();
+  fireEvent.click(await screen.findByRole("button", { name: "Who made them" }));
+  const makers = within(screen.getByRole("dialog", { name: "Who made these sounds" }));
+  expect((await makers.findByText("Ann")).parentElement?.textContent).toBe("Ann1,200 · CC-BY-4.0");
+  expect(makers.getByText("Unknown").parentElement?.textContent).toBe("Unknown1 · License unknown");
 });

@@ -1,3 +1,4 @@
+import webbrowser
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Query, Response
@@ -20,6 +21,7 @@ from app.search.descriptions import ModelMissingError
 from app.search.filters import Filters, SampleType
 from app.search.words import index_outdated
 from app.settings import preview_cache_dir
+from app.shared.credits import report_address
 from app.shared.web import OnlineError
 from app.waveform import load_waveform
 
@@ -224,6 +226,16 @@ def fetch_original(sample_id: int, database: Database, online: OnlineFiles) -> S
     if path is None:
         raise HTTPException(404, "The sound's file could not be found.")
     return _details_or_404(database, sample_id)
+
+
+@router.post("/{sample_id}/report", status_code=204)
+def report_sample(sample_id: int, database: Database) -> None:
+    """Open a web form about a sound of the shared library in the user's browser."""
+    address = report_address(database, sample_id)
+    if address is None:
+        raise HTTPException(404, "This sound is not in Klank's shared library.")
+    if not webbrowser.open(address):
+        raise HTTPException(503, "Your browser could not be opened.")
 
 
 @router.get(

@@ -14,6 +14,7 @@ export type ImportFailure = components["schemas"]["ImportFailure"];
 export type OptionCount = components["schemas"]["OptionCount"];
 export type FilterCounts = components["schemas"]["FilterCounts"];
 export type AnalysisStatus = components["schemas"]["AnalysisStatus"];
+export type SharedMaker = components["schemas"]["Maker"];
 export type SharedLibraryStatus = components["schemas"]["SharedLibraryStatus"];
 
 /** The backend refused a request. The message is meant for the person. */
@@ -145,6 +146,11 @@ export function fetchCredits(sampleId: number, signal: AbortSignal) {
   return fetchJson<Credit[]>(`/api/samples/${String(sampleId)}/credits`, { signal });
 }
 
+/** Opens a web form about a sound of the shared library in the browser. */
+export async function reportSample(sampleId: number) {
+  await request(`/api/samples/${String(sampleId)}/report`, { method: "POST" });
+}
+
 export function fetchImports() {
   return fetchJson<Import[]>("/api/imports");
 }
@@ -183,6 +189,10 @@ export function fetchSharedLibrary() {
 
 export function turnSharedLibrary(on: boolean) {
   return fetchJson<SharedLibraryStatus>("/api/shared-library", { method: on ? "PUT" : "DELETE" });
+}
+
+export function fetchSharedMakers() {
+  return fetchJson<SharedMaker[]>("/api/shared-library/makers");
 }
 
 /** The folder that collections were copied to last. */

@@ -223,6 +223,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/samples/{sample_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report Sample
+         * @description Open a web form about a sound of the shared library in the user's browser.
+         */
+        post: operations["report_sample_api_samples__sample_id__report_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/samples/{sample_id}/waveform": {
         parameters: {
             query?: never;
@@ -517,6 +537,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/shared-library/makers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Makers
+         * @description Who to thank for the sounds, with the license and the number of sounds.
+         */
+        get: operations["read_makers_api_shared_library_makers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -714,6 +754,17 @@ export interface components {
         ImportRequest: {
             /** Folder */
             folder: string;
+        };
+        /** Maker */
+        Maker: {
+            /** Author */
+            author: string | null;
+            /** License Id */
+            license_id: string | null;
+            /** License Url */
+            license_url: string | null;
+            /** Sounds */
+            sounds: number;
         };
         /** OptionCount */
         OptionCount: {
@@ -1441,6 +1492,35 @@ export interface operations {
             };
         };
     };
+    report_sample_api_samples__sample_id__report_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sample_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     read_waveform_api_samples__sample_id__waveform_get: {
         parameters: {
             query?: never;
@@ -1999,6 +2079,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SharedLibraryStatus"];
+                };
+            };
+        };
+    };
+    read_makers_api_shared_library_makers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Maker"][];
                 };
             };
         };

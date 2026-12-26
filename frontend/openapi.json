@@ -1806,6 +1806,39 @@
         }
       }
     },
+    "/api/samples/{sample_id}/report": {
+      "post": {
+        "summary": "Report Sample",
+        "description": "Open a web form about a sound of the shared library in the user's browser.",
+        "operationId": "report_sample_api_samples__sample_id__report_post",
+        "parameters": [
+          {
+            "name": "sample_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Sample Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/samples/{sample_id}/waveform": {
       "get": {
         "summary": "Read Waveform",
@@ -2460,6 +2493,29 @@
           }
         }
       }
+    },
+    "/api/shared-library/makers": {
+      "get": {
+        "summary": "Read Makers",
+        "description": "Who to thank for the sounds, with the license and the number of sounds.",
+        "operationId": "read_makers_api_shared_library_makers_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Maker"
+                  },
+                  "type": "array",
+                  "title": "Response Read Makers Api Shared Library Makers Get"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3034,6 +3090,55 @@
           "folder"
         ],
         "title": "ImportRequest"
+      },
+      "Maker": {
+        "properties": {
+          "author": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author"
+          },
+          "license_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "License Id"
+          },
+          "license_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "License Url"
+          },
+          "sounds": {
+            "type": "integer",
+            "title": "Sounds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "author",
+          "license_id",
+          "license_url",
+          "sounds"
+        ],
+        "title": "Maker"
       },
       "OptionCount": {
         "properties": {
