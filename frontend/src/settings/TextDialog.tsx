@@ -24,7 +24,7 @@ export function TextDialog({ title, dialog, children }: Props) {
         // Esc closes only this window, not the settings behind it.
         if (event.key === "Escape") event.stopPropagation();
       }}
-      className="m-auto w-120 max-w-[90vw] rounded-2xl bg-window text-ink backdrop:bg-black/60"
+      className="m-auto w-120 max-w-[90vw] rounded-2xl bg-window text-base text-ink backdrop:bg-black/60"
     >
       <div className="flex max-h-[75vh] flex-col">
         <div className="flex items-center justify-between border-b border-line px-6 py-4">

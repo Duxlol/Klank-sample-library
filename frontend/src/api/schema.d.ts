@@ -1294,7 +1294,7 @@ export interface operations {
                 project_key?: string | null;
                 limit?: number;
                 offset?: number;
-                /** @description Sorted by name without this, or recently used sounds by when they were used. "newest" was added to the library last. */
+                /** @description Without this, the most useful sounds come first. A folder is then sorted by name, and recently used sounds by when they were used. "newest" was added last. */
                 sort?: ("newest" | "bpm" | "random") | null;
                 /** @description Each gives another random order. */
                 seed?: number;

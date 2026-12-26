@@ -148,6 +148,7 @@ export const TEXTS: Record<string, string> = {
   Sort: "Ordenar",
   Order: "Ordem",
   "last used first": "último usado primeiro",
+  "best first": "os melhores primeiro",
   "by name": "por nome",
   "newest first": "mais novos primeiro",
   "by BPM": "por BPM",
@@ -481,6 +482,10 @@ export const TEXTS: Record<string, string> = {
   "How do I get a sound into my project?": "Como coloco um som no meu projeto?",
   "Drag it from the list into your DAW, such as FL Studio. You can also select it and drag the big button at the bottom. To take several sounds, hold Ctrl or Shift while you click them.":
     "Arraste da lista para a sua DAW, como o FL Studio. Você também pode selecionar o som e arrastar o botão grande embaixo. Para levar vários sons, segure Ctrl ou Shift enquanto clica neles.",
+  "What does the optional AI add?": "O que a IA opcional acrescenta?",
+  "It listens to the sounds in your own folders and finds their kind, tempo and key. “Find similar” then also works with them, and you can search with any description. Without it, Klank goes by their names and only understands common words. The free library does not need it. It is a free download of about 740 MB, only once, and it then works without the internet.":
+    "Ela ouve os sons das suas próprias pastas e encontra o tipo, o tempo e o tom deles. “Parecidos” passa a funcionar também com eles, e você pode buscar com qualquer descrição em inglês. Sem ela, o Klank se guia pelos nomes e só entende palavras comuns. A biblioteca grátis não precisa dela. É um download grátis de cerca de 740 MB, uma única vez, e depois ela funciona sem internet.",
+  "Go to this setting": "Ir para este ajuste",
   "How do I use Klank on top of my DAW?": "Como uso o Klank por cima da minha DAW?",
   "Press Ctrl + Shift + Space in any program to show or hide the small window. You can choose other keys in Settings. They only work while Klank is running, and it can keep running next to the clock when you close it.":
     "Aperte Ctrl + Shift + Espaço em qualquer programa para mostrar ou esconder a janela pequena. Você pode escolher outras teclas em Ajustes. Elas só funcionam enquanto o Klank está aberto, e ele pode continuar ao lado do relógio quando você o fecha.",

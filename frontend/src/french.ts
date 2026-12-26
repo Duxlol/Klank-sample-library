@@ -148,6 +148,7 @@ export const TEXTS: Record<string, string> = {
   Sort: "Trier",
   Order: "Ordre",
   "last used first": "derniers utilisés d’abord",
+  "best first": "les meilleurs d’abord",
   "by name": "par nom",
   "newest first": "plus récents d’abord",
   "by BPM": "par BPM",
@@ -486,6 +487,10 @@ export const TEXTS: Record<string, string> = {
   "How do I get a sound into my project?": "Comment mettre un son dans mon projet ?",
   "Drag it from the list into your DAW, such as FL Studio. You can also select it and drag the big button at the bottom. To take several sounds, hold Ctrl or Shift while you click them.":
     "Faites-le glisser de la liste dans votre DAW, comme FL Studio. Vous pouvez aussi le sélectionner et faire glisser le grand bouton en bas. Pour prendre plusieurs sons, maintenez Ctrl ou Maj en cliquant dessus.",
+  "What does the optional AI add?": "Qu’apporte l’IA facultative ?",
+  "It listens to the sounds in your own folders and finds their kind, tempo and key. “Find similar” then also works with them, and you can search with any description. Without it, Klank goes by their names and only understands common words. The free library does not need it. It is a free download of about 740 MB, only once, and it then works without the internet.":
+    "Elle écoute les sons de vos propres dossiers et trouve leur type, leur tempo et leur tonalité. « Sons proches » fonctionne alors aussi avec eux, et vous pouvez chercher avec n’importe quelle description en anglais. Sans elle, Klank se fie à leurs noms et ne comprend que les mots courants. La bibliothèque gratuite n’en a pas besoin. C’est un téléchargement gratuit d’environ 740 Mo, une seule fois, et elle fonctionne ensuite sans internet.",
+  "Go to this setting": "Aller à ce réglage",
   "How do I use Klank on top of my DAW?": "Comment utiliser Klank au-dessus de ma DAW ?",
   "Press Ctrl + Shift + Space in any program to show or hide the small window. You can choose other keys in Settings. They only work while Klank is running, and it can keep running next to the clock when you close it.":
     "Appuyez sur Ctrl + Maj + Espace dans n’importe quel programme pour afficher ou masquer la petite fenêtre. Vous pouvez choisir d’autres touches dans Paramètres. Elles ne marchent que si Klank est lancé, et il peut rester à côté de l’horloge quand vous le fermez.",

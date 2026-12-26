@@ -13,6 +13,10 @@ export function SortChoice({ filters, onChange }: Props) {
   const shuffle = () => {
     onChange({ sort: "random", seed: Math.floor(Math.random() * 2 ** 31) });
   };
+  let usual = t("best first");
+  if (place.view === "recent") usual = t("last used first");
+  // The files of a pack belong together.
+  if (place.view === "folders" && place.path !== null) usual = t("by name");
   return (
     <>
       <Choice
@@ -23,7 +27,7 @@ export function SortChoice({ filters, onChange }: Props) {
           else onChange({ sort: picked as Sort });
         }}
       >
-        <option value="">{place.view === "recent" ? t("last used first") : t("by name")}</option>
+        <option value="">{usual}</option>
         <option value="newest">{t("newest first")}</option>
         <option value="bpm">{t("by BPM")}</option>
         <option value="random">{t("shuffled")}</option>

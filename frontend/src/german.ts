@@ -149,6 +149,7 @@ export const TEXTS: Record<string, string> = {
   Sort: "Sortieren",
   Order: "Reihenfolge",
   "last used first": "zuletzt benutzt zuerst",
+  "best first": "beste zuerst",
   "by name": "nach Name",
   "newest first": "neueste zuerst",
   "by BPM": "nach BPM",
@@ -488,6 +489,10 @@ export const TEXTS: Record<string, string> = {
   "How do I get a sound into my project?": "Wie bekomme ich einen Sound in mein Projekt?",
   "Drag it from the list into your DAW, such as FL Studio. You can also select it and drag the big button at the bottom. To take several sounds, hold Ctrl or Shift while you click them.":
     "Zieh ihn aus der Liste in deine DAW, zum Beispiel FL Studio. Du kannst ihn auch auswählen und den großen Knopf unten ziehen. Für mehrere Sounds hältst du Strg oder Umschalt gedrückt, während du sie anklickst.",
+  "What does the optional AI add?": "Was bringt die optionale KI?",
+  "It listens to the sounds in your own folders and finds their kind, tempo and key. “Find similar” then also works with them, and you can search with any description. Without it, Klank goes by their names and only understands common words. The free library does not need it. It is a free download of about 740 MB, only once, and it then works without the internet.":
+    "Sie hört sich die Sounds in deinen eigenen Ordnern an und findet Art, Tempo und Tonart. „Ähnliche“ funktioniert dann auch mit ihnen, und du kannst mit jeder Beschreibung auf Englisch suchen. Ohne sie richtet sich Klank nach den Namen und versteht nur gängige Wörter. Die kostenlose Bibliothek braucht sie nicht. Es ist ein kostenloser Download von etwa 740 MB, nur einmal, und danach funktioniert sie ohne Internet.",
+  "Go to this setting": "Zu dieser Einstellung",
   "How do I use Klank on top of my DAW?": "Wie benutze ich Klank über meiner DAW?",
   "Press Ctrl + Shift + Space in any program to show or hide the small window. You can choose other keys in Settings. They only work while Klank is running, and it can keep running next to the clock when you close it.":
     "Drücke in einem beliebigen Programm Strg + Umschalt + Leertaste, um das kleine Fenster zu zeigen oder zu verstecken. In den Einstellungen kannst du andere Tasten wählen. Sie funktionieren nur, solange Klank läuft, und es kann neben der Uhr weiterlaufen, wenn du es schließt.",

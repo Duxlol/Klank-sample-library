@@ -160,6 +160,7 @@ export const TEXTS: Record<string, string> = {
   Sort: "Sorteren",
   Order: "Volgorde",
   "last used first": "laatst gebruikt eerst",
+  "best first": "beste eerst",
   "by name": "op naam",
   "newest first": "nieuwste eerst",
   "by BPM": "op BPM",
@@ -520,6 +521,10 @@ export const TEXTS: Record<string, string> = {
   "How do I get a sound into my project?": "Hoe krijg ik een geluid in mijn project?",
   "Drag it from the list into your DAW, such as FL Studio. You can also select it and drag the big button at the bottom. To take several sounds, hold Ctrl or Shift while you click them.":
     "Sleep het uit de lijst naar je DAW, zoals FL Studio. Je kunt het ook selecteren en de grote knop onderaan slepen. Wil je meer geluiden tegelijk, houd dan Ctrl of Shift ingedrukt terwijl je ze aanklikt.",
+  "What does the optional AI add?": "Wat voegt de optionele AI toe?",
+  "It listens to the sounds in your own folders and finds their kind, tempo and key. “Find similar” then also works with them, and you can search with any description. Without it, Klank goes by their names and only understands common words. The free library does not need it. It is a free download of about 740 MB, only once, and it then works without the internet.":
+    "Die luistert naar de geluiden in je eigen mappen en vindt hun soort, tempo en toonsoort. “Lijkt hierop” werkt dan ook met die geluiden, en je kunt zoeken met elke beschrijving in het Engels. Zonder de AI gaat Klank af op hun namen en begrijpt het alleen gewone woorden. De gratis bibliotheek heeft hem niet nodig. Het is een gratis download van ongeveer 740 MB, één keer, en daarna werkt hij zonder internet.",
+  "Go to this setting": "Naar deze instelling",
   "How do I use Klank on top of my DAW?": "Hoe gebruik ik Klank boven mijn DAW?",
   "Press Ctrl + Shift + Space in any program to show or hide the small window. You can choose other keys in Settings. They only work while Klank is running, and it can keep running next to the clock when you close it.":
     "Druk in elk programma op Ctrl + Shift + Spatie om het kleine venster te tonen of te verbergen. Andere toetsen kies je bij Instellingen. Ze werken alleen als Klank actief is, en dat kan naast de klok blijven als je het sluit.",

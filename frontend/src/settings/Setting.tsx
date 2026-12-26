@@ -14,7 +14,7 @@ export function SettingGroup({ title, children }: { title: string; children: Rea
 
 interface SettingProps {
   title: string;
-  detail?: string | null;
+  detail?: ReactNode;
   children: ReactNode;
 }
 
@@ -24,7 +24,7 @@ export function Setting({ title, detail, children }: SettingProps) {
     <div className="flex min-h-15 items-center gap-4 border-b border-line py-2">
       <div className="min-w-0 flex-1">
         <p>{title}</p>
-        {detail && <p className="text-sm break-words text-dim">{detail}</p>}
+        {detail && <div className="text-sm break-words text-dim">{detail}</div>}
       </div>
       <div className="flex flex-col items-end gap-1">{children}</div>
     </div>

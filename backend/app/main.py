@@ -26,6 +26,7 @@ from app.ingest.folder_watch import FolderWatch
 from app.ingest.runner import ImportRunner
 from app.search.descriptions import DescriptionReader
 from app.search.similar import SoundVectors
+from app.search.usefulness import SoundOrder
 from app.settings import (
     analysis_enabled,
     data_dir,
@@ -70,6 +71,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.analysis_runner = analyzer
     app.state.import_runner = importer
     app.state.sound_vectors = SoundVectors()
+    app.state.sound_order = SoundOrder()
     app.state.description_reader = DescriptionReader(model_dir(), tagger)
     yield
     shared.close()
