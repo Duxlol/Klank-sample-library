@@ -67,10 +67,18 @@ const SPANISH: Texts = Texts {
                   puedes elegir que Klank se cierre al cerrar la ventana.",
 };
 
+const PORTUGUESE: Texts = Texts {
+    open: "Abrir o Klank",
+    quit: "Sair",
+    still_running: "O Klank continua aberto",
+    explanation: "O Klank continua aberto ao lado do relógio, para que as teclas da janela pequena sempre funcionem.\n\nPara sair, clique com o botão direito no ícone. Em Ajustes você pode escolher que o Klank feche junto com a janela.",
+};
+
 fn texts(language: &str) -> &'static Texts {
     match language {
         "nl" => &DUTCH,
         "es" => &SPANISH,
+        "pt" => &PORTUGUESE,
         _ => &ENGLISH,
     }
 }
