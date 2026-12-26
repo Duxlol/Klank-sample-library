@@ -87,10 +87,18 @@ export function usePicked({ filters, sampleAt, onProblem }: Options) {
     pickRange(0, total - 1);
   };
 
+  /** Shows the new values of sounds that are picked. */
+  const updatePicked = (changed: Sample[]) => {
+    const byId = new Map(changed.map((sample) => [sample.id, sample]));
+    setPicked(
+      (current) => new Map([...current].map(([id, sample]) => [id, byId.get(id) ?? sample])),
+    );
+  };
+
   /** New sounds may have moved the start of the range. */
   const forgetAnchor = () => {
     anchor.current = null;
   };
 
-  return { picked, toggle, pickRange, pickAll, clearPicked, forgetAnchor };
+  return { picked, toggle, pickRange, pickAll, clearPicked, updatePicked, forgetAnchor };
 }

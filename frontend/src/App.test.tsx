@@ -150,6 +150,29 @@ function respond(url: URL, init?: RequestInit): Response {
       collections: collected.includes(id) ? [1] : [],
     });
   }
+  if (path === "/api/selection/correct" || path === "/api/selection/favorite") {
+    const body = JSON.parse(init?.body as string) as {
+      sample_ids: number[];
+      favorite?: boolean;
+      correction?: Partial<Sample>;
+    };
+    corrections.push(body);
+    if (body.sample_ids.includes(99)) {
+      return Response.json({ detail: "Some of these sounds are gone." }, { status: 404 });
+    }
+    if (body.favorite !== undefined) return new Response(null, { status: 204 });
+    return Response.json(
+      samples
+        .filter(({ id }) => body.sample_ids.includes(id))
+        .map((item) => ({ ...item, ...body.correction })),
+    );
+  }
+  if (path === "/api/selection/collect") {
+    const body = JSON.parse(init?.body as string) as { sample_ids: number[] };
+    collected.push(...body.sample_ids);
+    collections = collections.map((item) => ({ ...item, count: collected.length }));
+    return new Response(null, { status: 204 });
+  }
   if (path === "/api/selection/drags") return new Response(null, { status: 204 });
   if (path.endsWith("/drags")) return new Response(null, { status: 204 });
   if (path.endsWith("/favorite")) {
@@ -2254,5 +2277,84 @@ describe("several sounds", () => {
 
     fireEvent.dragStart(screen.getByText("Drag 3 sounds"));
     expect(items).toEqual([paths, paths]);
+  });
+
+  const pressButton = (name: string) => {
+    fireEvent.click(screen.getByRole("button", { name }));
+  };
+
+  test("become favorites together, and stop being favorites", async () => {
+    samples[0] = sample(1, "a.wav", { is_favorite: true });
+    render(<App />);
+    await screen.findByText("a.wav");
+    click("a.wav");
+    click("b.wav", { ctrlKey: true });
+
+    pressButton("Favorite");
+    await screen.findByRole("button", { name: "Unfavorite" });
+    expect(screen.getByLabelText("Favorite b.wav").getAttribute("aria-pressed")).toBe("true");
+    pressButton("Unfavorite");
+    await screen.findByRole("button", { name: "Favorite" });
+
+    expect(corrections).toEqual([
+      { sample_ids: [1, 2], favorite: true },
+      { sample_ids: [1, 2], favorite: false },
+    ]);
+    expect(names()).toEqual(["a.wav", "b.wav"]);
+  });
+
+  test("get the same kind and tags, and nothing else changes", async () => {
+    render(<App />);
+    await screen.findByText("a.wav");
+    click("a.wav");
+    click("c.wav", { shiftKey: true });
+    pressButton("Edit tags");
+    const save = screen.getByRole<HTMLButtonElement>("button", { name: "Save for all" });
+    expect(save.disabled).toBe(true);
+
+    fireEvent.change(screen.getByLabelText("Kind"), { target: { value: "Drums|Snare" } });
+    pressButton("Add tag warm");
+    fireEvent.change(screen.getByLabelText("New tag"), { target: { value: "mine " } });
+    fireEvent.click(save);
+
+    expect(await within(screen.getByLabelText("Sounds")).findAllByText("Snare")).toHaveLength(3);
+    expect(corrections).toEqual([
+      {
+        sample_ids: [1, 2, 3],
+        correction: { category: "Drums", sub_category: "Snare", add_tags: ["warm", "mine"] },
+      },
+    ]);
+    expect(screen.queryByRole("region", { name: "Edit tags" })).toBeNull();
+    expect(bar()?.textContent).toContain("3 sounds selected");
+  });
+
+  test("say why their tags could not be saved", async () => {
+    samples[3] = sample(99, "gone.wav");
+    render(<App />);
+    await screen.findByText("a.wav");
+    click("c.wav");
+    click("gone.wav", { ctrlKey: true });
+    pressButton("Edit tags");
+    pressButton("Add tag warm");
+    pressButton("Save for all");
+
+    expect((await screen.findByRole("alert")).textContent).toBe("Some of these sounds are gone.");
+    expect(names()).toHaveLength(2);
+  });
+
+  test("go into a collection together", async () => {
+    collections = [{ id: 1, name: "Night drive", count: 0 }];
+    render(<App />);
+    await screen.findByText("a.wav");
+    click("b.wav");
+    click("d.wav", { ctrlKey: true });
+
+    pressButton("Collect");
+    pressButton("Night drive");
+    await screen.findByRole("button", { name: "Night drive Added" });
+
+    expect(collected).toEqual([2, 4]);
+    pressButton("Clear selection");
+    expect(screen.queryByText("Add all to a collection")).toBeNull();
   });
 });

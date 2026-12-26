@@ -160,7 +160,8 @@ def correct_sample(sample_id: int, correction: Correction, database: Database) -
     """Save the user's corrections. They win over the analysis, also when it runs again."""
     current = _details_or_404(database, sample_id)
     try:
-        save_correction(database, sample_id, correction, current.category, current.sub_category)
+        with database:
+            save_correction(database, sample_id, correction, current.category, current.sub_category)
     except InvalidCorrectionError as error:
         raise HTTPException(422, str(error)) from error
     return _details_or_404(database, sample_id)

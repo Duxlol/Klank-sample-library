@@ -1960,6 +1960,112 @@
         }
       }
     },
+    "/api/selection/favorite": {
+      "post": {
+        "summary": "Set Favorites",
+        "operationId": "set_favorites_api_selection_favorite_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FavoriteSelection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/selection/collect": {
+      "post": {
+        "summary": "Collect",
+        "description": "Add the sounds to a collection. Those that are in it already stay.",
+        "operationId": "collect_api_selection_collect_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollectSelection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/selection/correct": {
+      "post": {
+        "summary": "Correct",
+        "description": "Save the same corrections for every sound, or for none if one of them is refused.",
+        "operationId": "correct_api_selection_correct_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectSelection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Sample"
+                  },
+                  "type": "array",
+                  "title": "Response Correct Api Selection Correct Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/selection/drags": {
       "post": {
         "summary": "Record Drags",
@@ -2687,6 +2793,29 @@
         ],
         "title": "CategoryCount"
       },
+      "CollectSelection": {
+        "properties": {
+          "sample_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Sample Ids"
+          },
+          "collection_id": {
+            "type": "integer",
+            "title": "Collection Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sample_ids",
+          "collection_id"
+        ],
+        "title": "CollectSelection"
+      },
       "Collection": {
         "properties": {
           "id": {
@@ -2811,6 +2940,28 @@
           "folder"
         ],
         "title": "CopyRequest"
+      },
+      "CorrectSelection": {
+        "properties": {
+          "sample_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Sample Ids"
+          },
+          "correction": {
+            "$ref": "#/components/schemas/Correction"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sample_ids",
+          "correction"
+        ],
+        "title": "CorrectSelection"
       },
       "Correction": {
         "properties": {
@@ -2980,6 +3131,29 @@
           "folder"
         ],
         "title": "CreditsRequest"
+      },
+      "FavoriteSelection": {
+        "properties": {
+          "sample_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Sample Ids"
+          },
+          "favorite": {
+            "type": "boolean",
+            "title": "Favorite"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sample_ids",
+          "favorite"
+        ],
+        "title": "FavoriteSelection"
       },
       "FilterCounts": {
         "properties": {

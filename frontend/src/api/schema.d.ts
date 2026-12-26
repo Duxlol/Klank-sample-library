@@ -261,6 +261,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/selection/favorite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set Favorites */
+        post: operations["set_favorites_api_selection_favorite_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/selection/collect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Collect
+         * @description Add the sounds to a collection. Those that are in it already stay.
+         */
+        post: operations["collect_api_selection_collect_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/selection/correct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Correct
+         * @description Save the same corrections for every sound, or for none if one of them is refused.
+         */
+        post: operations["correct_api_selection_correct_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/selection/drags": {
         parameters: {
             query?: never;
@@ -583,6 +640,13 @@ export interface components {
             /** Sub Categories */
             sub_categories: components["schemas"]["OptionCount"][];
         };
+        /** CollectSelection */
+        CollectSelection: {
+            /** Sample Ids */
+            sample_ids: number[];
+            /** Collection Id */
+            collection_id: number;
+        };
         /** Collection */
         Collection: {
             /** Id */
@@ -626,6 +690,12 @@ export interface components {
             collection_id: number;
             /** Folder */
             folder: string;
+        };
+        /** CorrectSelection */
+        CorrectSelection: {
+            /** Sample Ids */
+            sample_ids: number[];
+            correction: components["schemas"]["Correction"];
         };
         /**
          * Correction
@@ -686,6 +756,13 @@ export interface components {
              * @default false
              */
             replace: boolean;
+        };
+        /** FavoriteSelection */
+        FavoriteSelection: {
+            /** Sample Ids */
+            sample_ids: number[];
+            /** Favorite */
+            favorite: boolean;
         };
         /** FilterCounts */
         FilterCounts: {
@@ -1538,6 +1615,101 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FolderPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_favorites_api_selection_favorite_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FavoriteSelection"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    collect_api_selection_collect_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollectSelection"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    correct_api_selection_correct_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrectSelection"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sample"][];
                 };
             };
             /** @description Validation Error */

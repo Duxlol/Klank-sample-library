@@ -17,6 +17,7 @@ import {
   recordDrags,
   type Sample,
   setFavorite,
+  setFavorites,
 } from "../api/client";
 import { CollectMenu } from "../collections/CollectMenu";
 import { folderOf } from "../folders/paths";
@@ -25,6 +26,8 @@ import { dragFiles } from "./dragFiles";
 import { KindMenu, type KindOfSample } from "./KindMenu";
 import { ListHeader } from "./ListHeader";
 import { PickedBar } from "./PickedBar";
+import { PickedCollect } from "./PickedCollect";
+import { PickedTags } from "./PickedTags";
 import { PlayerBar } from "./PlayerBar";
 import { SampleRow } from "./SampleRow";
 import { SmallPlayerBar } from "./SmallPlayerBar";
@@ -111,11 +114,13 @@ export function SampleList({
       },
     },
   );
-  const { picked, toggle, pickRange, pickAll, clearPicked, forgetAnchor } = usePicked({
-    filters,
-    sampleAt,
-    onProblem: setProblem,
-  });
+  const { picked, toggle, pickRange, pickAll, clearPicked, updatePicked, forgetAnchor } = usePicked(
+    {
+      filters,
+      sampleAt,
+      onProblem: setProblem,
+    },
+  );
   // eslint-disable-next-line react-hooks/incompatible-library -- the app does not use React Compiler
   const virtualizer = useVirtualizer({
     count: total ?? 0,
@@ -184,6 +189,24 @@ export function SampleList({
     dragFiles(found, remember).catch((reason: unknown) => {
       setProblem(`The sounds could not be dragged: ${errorMessage(reason)}`);
     });
+  };
+
+  const showPickedChanged = (changed: Sample[]) => {
+    replace(...changed);
+    updatePicked(changed);
+    onChanged?.();
+  };
+
+  const favoritePicked = (favorite: boolean) => {
+    const changed = [...picked.values()].map((sample) => ({ ...sample, is_favorite: favorite }));
+    setProblem(null);
+    setFavorites([...picked.keys()], favorite)
+      .then(() => {
+        showPickedChanged(changed);
+      })
+      .catch((reason: unknown) => {
+        setProblem(`The favorites could not be saved: ${errorMessage(reason)}`);
+      });
   };
 
   const isPicked = (index: number) => {
@@ -349,12 +372,43 @@ export function SampleList({
         </div>
       </div>
       {picked.size > 0 && (
-        <PickedBar
-          samples={[...picked.values()]}
-          small={!editing}
-          onDrag={dragPicked}
-          onClear={clearPicked}
-        />
+        <div className="relative shrink-0">
+          {editing && panel === "tags" && (
+            <PickedTags
+              sampleIds={[...picked.keys()]}
+              tags={editing.tags}
+              onSaved={(changed) => {
+                showPickedChanged(changed);
+                setPanel(null);
+                scroller.current?.focus();
+              }}
+              onClose={() => {
+                setPanel(null);
+                scroller.current?.focus();
+              }}
+            />
+          )}
+          {editing && panel === "collect" && (
+            <PickedCollect
+              sampleIds={[...picked.keys()]}
+              collections={editing.collections}
+              onChange={editing.onCollect}
+            />
+          )}
+          <PickedBar
+            samples={[...picked.values()]}
+            small={!editing}
+            onDrag={dragPicked}
+            onFavorite={favoritePicked}
+            onPanel={(opened) => {
+              setPanel(panel === opened ? null : opened);
+            }}
+            onClear={() => {
+              setPanel(null);
+              clearPicked();
+            }}
+          />
+        </div>
       )}
       {selectedSample && !editing && (
         <div className="relative shrink-0">

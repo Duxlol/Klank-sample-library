@@ -81,13 +81,31 @@ export async function recordDrag(sampleId: number) {
   await request(`/api/samples/${String(sampleId)}/drags`, { method: "POST" });
 }
 
-/** Remembers that these sounds were dragged out of the app together. */
-export async function recordDrags(sampleIds: number[]) {
-  await request("/api/selection/drags", {
+function postSelection(action: string, sampleIds: number[], values: object = {}) {
+  return request(`/api/selection/${action}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ sample_ids: sampleIds }),
+    body: JSON.stringify({ sample_ids: sampleIds, ...values }),
   });
+}
+
+export async function setFavorites(sampleIds: number[], favorite: boolean) {
+  await postSelection("favorite", sampleIds, { favorite });
+}
+
+export async function collectSamples(sampleIds: number[], collectionId: number) {
+  await postSelection("collect", sampleIds, { collection_id: collectionId });
+}
+
+/** Saves the same corrections for every sound, and returns the sounds as they are now. */
+export async function correctSamples(sampleIds: number[], correction: Correction) {
+  const response = await postSelection("correct", sampleIds, { correction });
+  return (await response.json()) as Sample[];
+}
+
+/** Remembers that these sounds were dragged out of the app together. */
+export async function recordDrags(sampleIds: number[]) {
+  await postSelection("drags", sampleIds);
 }
 
 export function fetchCollections() {

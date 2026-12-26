@@ -5,15 +5,21 @@ interface Props {
   samples: Sample[];
   small: boolean;
   onDrag: () => void;
+  onFavorite: (favorite: boolean) => void;
+  /** Opens or closes the tags or the collections. */
+  onPanel: (panel: "tags" | "collect") => void;
   onClear: () => void;
 }
+
+const ACTION = "h-8 rounded-lg bg-raised px-3 whitespace-nowrap text-ink hover:bg-selected";
 
 // More names than fit in the widest window.
 const NAMES_SHOWN = 20;
 
 /** The sounds that are selected together, at the bottom of the window. */
-export function PickedBar({ samples, small, onDrag, onClear }: Props) {
+export function PickedBar({ samples, small, onDrag, onFavorite, onPanel, onClear }: Props) {
   const onDisk = samples.filter((sample) => !sample.is_missing);
+  const areFavorites = samples.every((sample) => sample.is_favorite);
   return (
     <footer
       aria-label="Selected sounds"
@@ -31,10 +37,35 @@ export function PickedBar({ samples, small, onDrag, onClear }: Props) {
         </p>
         <div className="mt-1.5 flex gap-1.5">
           <button
-            onClick={onClear}
-            className="h-8 rounded-lg bg-raised px-3 whitespace-nowrap text-ink hover:bg-selected"
+            onClick={() => {
+              onFavorite(!areFavorites);
+            }}
+            className={ACTION}
           >
-            Clear selection
+            {areFavorites ? "Unfavorite" : "Favorite"}
+          </button>
+          {!small && (
+            <>
+              <button
+                onClick={() => {
+                  onPanel("tags");
+                }}
+                className={ACTION}
+              >
+                Edit tags
+              </button>
+              <button
+                onClick={() => {
+                  onPanel("collect");
+                }}
+                className={ACTION}
+              >
+                Collect
+              </button>
+            </>
+          )}
+          <button onClick={onClear} className={ACTION}>
+            {small ? "Clear" : "Clear selection"}
           </button>
         </div>
       </div>
