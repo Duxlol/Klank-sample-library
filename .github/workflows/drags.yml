@@ -1,0 +1,47 @@
+name: Many drags (throwaway)
+on:
+  push:
+    branches: [claude/project-thread-djy8ll-dragtest]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: drags-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  drag:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ["0.3.0", "0.2.0"]
+        copy: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Get the apps
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 51864992238 -R $env:GITHUB_REPOSITORY -n klank-windows -D "$env:RUNNER_TEMP\new"
+          $exe = (Get-ChildItem "$env:RUNNER_TEMP\new" -Recurse -Filter Klank.exe | Select-Object -First 1).DirectoryName
+          Copy-Item -Recurse "$exe\Test Sounds" "$env:RUNNER_TEMP\Test Sounds"
+          if ('${{ matrix.app }}' -eq '0.2.0') {
+            gh release download v0.2.0 -R $env:GITHUB_REPOSITORY -p 'Klank-0.2.0.zip' -D "$env:RUNNER_TEMP"
+            Expand-Archive "$env:RUNNER_TEMP\Klank-0.2.0.zip" "$env:RUNNER_TEMP\old"
+            $exe = (Get-ChildItem "$env:RUNNER_TEMP\old" -Recurse -Filter Klank.exe | Select-Object -First 1).DirectoryName
+          }
+          Move-Item $exe "$env:RUNNER_TEMP\Klank"
+      - shell: powershell
+        run: |
+          $key = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+          New-Item -Force $key | Out-Null
+          Set-ItemProperty $key -Name 'Klank.exe' -Value '--remote-debugging-port=9222'
+      - shell: pwsh
+        env:
+          SAMPLE_LIBRARY_ANALYSIS: "off"
+        run: node tools/check_windows_app/many_drags.mjs "$env:RUNNER_TEMP\Klank" "$env:RUNNER_TEMP\Test Sounds" 130
