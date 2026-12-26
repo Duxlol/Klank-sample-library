@@ -141,16 +141,26 @@ def test_problems_with_the_connection_are_explained(
         client.post(f"/api/samples/{kick}/original"),
     ):
         assert response.status_code == 502
-        assert "error 503" in response.json()["detail"]
+        assert "Error 503" in response.json()["detail"]
 
 
 def test_turning_it_on_can_be_tried_again(client: TestClient, online: FakeOnline) -> None:
     online.is_down = True
     client.put("/api/shared-library")
-    assert "error 503" in wait_for(client, "failed")["error"]
+    assert "Error 503" in wait_for(client, "failed")["error"]
     online.is_down = False
     client.put("/api/shared-library")
     wait_for(client, "on")
+
+
+def test_a_library_that_is_not_online_yet_is_explained(
+    client: TestClient, online: FakeOnline
+) -> None:
+    (online.folder / "library.json").unlink()
+    client.put("/api/shared-library")
+    assert wait_for(client, "failed")["error"] == (
+        "Klank’s free library is not online right now. Try again later."
+    )
 
 
 @pytest.mark.parametrize(

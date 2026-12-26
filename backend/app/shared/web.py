@@ -1,5 +1,6 @@
 """Reads files of Klank's shared library from the internet, whole or in part."""
 
+import logging
 import threading
 import time
 from collections.abc import Iterator
@@ -15,6 +16,8 @@ CHUNK_BYTES = 1 << 18
 # GitHub sends every request on to an address that works for about an hour.
 KEEP_ADDRESS_SECONDS = 1800
 MOST_REDIRECTS = 3
+
+logger = logging.getLogger(__name__)
 
 
 class OnlineError(Exception):
@@ -39,7 +42,7 @@ class Web:
         for chunk in self.stream(url):
             content += chunk
             if len(content) > most_bytes:
-                raise OnlineError("The shared library sent something unexpected.")
+                raise OnlineError("Klank’s free library sent something unexpected.")
         return content
 
     def stream(self, url: str) -> Iterator[bytes]:
@@ -57,7 +60,7 @@ class Web:
             if response.status != HTTPStatus.PARTIAL_CONTENT:
                 # The whole file is up to 2 GB, so it must not be read by accident.
                 response.close()
-                raise OnlineError("The shared library cannot send a single sound right now.")
+                raise OnlineError("Klank’s free library cannot send a single sound right now.")
             content = response.read()
         except urllib3.exceptions.HTTPError as error:
             raise _not_reached() from error
@@ -86,7 +89,8 @@ class Web:
             address = urljoin(address, location)
         if response.status >= HTTPStatus.MULTIPLE_CHOICES:
             response.close()
-            raise OnlineError(f"The shared library answered with error {response.status}.")
+            logger.warning("%s answered with error %s", url, response.status)
+            raise _refused(response.status)
         with self._lock:
             self._addresses[url] = (address, time.monotonic() + KEEP_ADDRESS_SECONDS)
         return response
@@ -100,7 +104,7 @@ class Web:
         parts = urlsplit(url)
         # Tests and trials use a server on this computer.
         if parts.scheme != "https" and (parts.scheme, parts.hostname) != ("http", "127.0.0.1"):
-            raise OnlineError("The shared library has an address that is not safe.")
+            raise OnlineError("Klank’s free library has an address that is not safe.")
         try:
             return self._pool.request(
                 "GET", url, headers=headers, redirect=False, preload_content=False
@@ -109,5 +113,14 @@ class Web:
             raise _not_reached() from error
 
 
+def _refused(status: int) -> OnlineError:
+    # GitHub also says "not found" about a private repository and one without a release.
+    if status == HTTPStatus.NOT_FOUND:
+        return OnlineError("Klank’s free library is not online right now. Try again later.")
+    return OnlineError(
+        f"Klank’s free library has a problem right now. Try again later. (Error {status})"
+    )
+
+
 def _not_reached() -> OnlineError:
-    return OnlineError("The shared library could not be reached. Are you online?")
+    return OnlineError("Klank’s free library could not be reached. Are you online?")
