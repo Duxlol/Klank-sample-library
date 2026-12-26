@@ -255,6 +255,12 @@ function setProject(bpm, key) {
     window.dispatchEvent(new StorageEvent("storage"))`);
 }
 
+/** Chooses between originals and copies for loops, as another window of the app would. */
+function setMatching(on) {
+  return window.evaluate(`localStorage.setItem("match loops", "${on}");
+    window.dispatchEvent(new StorageEvent("storage"))`);
+}
+
 /** Whether a WAV file ends with the part that FL Studio reads the tempo from. */
 function carriesTempo(file) {
   return readFileSync(file).subarray(-32).toString("latin1").startsWith("acid");
@@ -387,6 +393,8 @@ try {
   // Before any row is measured, because the filters wrap in a narrower window and push the rows down.
   makeRoomForDragging(app);
   await sleep(1000);
+  // The names of some loops say their BPM, so they would land as copies.
+  await setMatching(false);
   for (const [index, file] of sounds.entries()) {
     const landed = await dragRow(index);
     if (landed !== file) throw new Error(`Dragging ${file} gave ${landed}`);
@@ -430,7 +438,9 @@ try {
   await window.press("Escape");
   await window.press("ArrowDown");
   console.log("ok: finished drags are remembered as recently used");
+  await setMatching(true);
   console.log("ok: dragged a copy that fits the project:", await dragMatchedLoop());
+  await setMatching(false);
   await checkKit();
   await window.press("ArrowDown");
 
@@ -468,6 +478,7 @@ try {
     };
   }`);
   const smallWindow = window;
+  await setMatching(true);
   const landed = await dragRow(0);
   // It is a loop of 120 BPM by now, and the project's BPM is empty again.
   const withTempo = `${path.parse(sounds[0]).name} - 120 BPM.wav`;
