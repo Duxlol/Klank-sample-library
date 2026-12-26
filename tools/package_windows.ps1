@@ -41,15 +41,30 @@ Write-Host "Visual C++ files: $runtime, $($runtime.VersionInfo.FileVersionRaw)"
 Copy-Item "$($runtime.Directory)/*.dll" $backend -Force
 
 $requirements = Join-Path ([IO.Path]::GetTempPath()) 'sample-library-requirements.txt'
-uv export --project backend --locked --no-dev --group models --output-file $requirements --quiet
+uv export --project backend --locked --no-dev --output-file $requirements --quiet
 uv pip install --target "$backend/packages" --python-version 3.13 --require-hashes --requirements $requirements
 # Command line starters, which the app does not use. They are unsigned .exe files.
 if (Test-Path "$backend/packages/bin") { Remove-Item -Recurse "$backend/packages/bin" }
 uv run --no-project --python 3.13 python -I tools/collect_licenses.py "$backend/packages" "$app/Licenses.txt"
 Copy-Item -Recurse backend/app "$backend/app" -Exclude __pycache__
+# The packages that listen to sounds are ten times the size of all others together. The app
+# downloads them only for people who want that.
+$temporary = [IO.Path]::GetTempPath()
+uv export --project backend --locked --no-dev --no-hashes --output-file "$temporary/app.txt" --quiet
+uv export --project backend --locked --no-dev --no-hashes --group models --output-file "$temporary/tagger.txt" --quiet
+$list = "$PWD/$backend/app/analysis/tagger_packages.json"
+Push-Location backend
+uv run python -m tools.list_tagger_packages "$temporary/app.txt" "$temporary/tagger.txt" $list
+Pop-Location
 # This file is Python's whole search path, so nothing else installed on the PC is ever loaded.
 Set-Content "$backend/python313._pth" 'python313.zip', '.', 'packages'
 
 Push-Location backend
 uv run python -m tools.make_test_sounds "../$app/Test Sounds"
 Pop-Location
+
+# Python prepares each file the first time it loads it, which makes the first start after every
+# update slow.
+# Python would prepare the files again if it compared their dates, which change on the way.
+$tests = '[\\/]tests?[\\/]'
+& "$backend/python.exe" -m compileall -q --invalidation-mode unchecked-hash -x $tests "$backend/app" "$backend/packages"
