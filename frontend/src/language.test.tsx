@@ -1,7 +1,15 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { MESSAGES, TEXTS } from "./dutch";
-import { chooseLanguage, language, plural, t, translateMessage, useLanguage } from "./language";
+import { MESSAGES } from "./dutch";
+import {
+  chooseLanguage,
+  language,
+  plural,
+  t,
+  TRANSLATIONS,
+  translateMessage,
+  useLanguage,
+} from "./language";
 import { LanguageSetting } from "./settings/LanguageSetting";
 
 afterEach(() => {
@@ -51,8 +59,10 @@ test("numbers and messages from the backend are translated", () => {
   );
 });
 
-describe("the Dutch translation", () => {
-  const files = import.meta.glob<string>(["./**/*.{ts,tsx}", "!./**/*.test.*", "!./dutch.ts"], {
+const TRANSLATED = Object.entries(TRANSLATIONS).filter(([code]) => code !== "en");
+
+describe.each(TRANSLATED)("the translation %s", (_, translation) => {
+  const files = import.meta.glob<string>(["./*.tsx", "./*/*.{ts,tsx}", "!./**/*.test.*"], {
     eager: true,
     query: "?raw",
     import: "default",
@@ -65,18 +75,21 @@ describe("the Dutch translation", () => {
       .flatMap(([call]) => [...call.matchAll(/"((?:[^"\\]|\\.)+)"/g)])
       .map(([, text = ""]) => text);
     expect(texts.length).toBeGreaterThan(300);
-    expect(texts.filter((text) => !(text in TEXTS))).toEqual([]);
+    expect(texts.filter((text) => !(text in translation))).toEqual([]);
   });
 
   test("has no text that the app does not use", () => {
     const isUsed = (text: string) => source.includes(`"${text}"`) || source.includes(` ${text}: `);
-    expect(Object.keys(TEXTS).filter((text) => !isUsed(text))).toEqual([]);
+    expect(Object.keys(translation).filter((text) => !(text in MESSAGES) && !isUsed(text))).toEqual(
+      [],
+    );
   });
 
   test("keeps the parts that are filled in", () => {
+    expect(Object.keys(MESSAGES).filter((text) => !(text in translation))).toEqual([]);
     const parts = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
-    for (const [english, dutch] of Object.entries({ ...TEXTS, ...MESSAGES })) {
-      expect(parts(dutch), english).toEqual(parts(english));
+    for (const [english, translated] of Object.entries(translation)) {
+      expect(parts(translated), english).toEqual(parts(english));
     }
   });
 });

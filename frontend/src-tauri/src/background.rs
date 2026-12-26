@@ -58,8 +58,21 @@ const DUTCH: Texts = Texts {
                   Instellingen kun je kiezen dat Klank stopt als je het venster sluit.",
 };
 
+const SPANISH: Texts = Texts {
+    open: "Abrir Klank",
+    quit: "Salir",
+    still_running: "Klank sigue en marcha",
+    explanation: "Klank sigue en marcha junto al reloj, para que las teclas de la ventana pequeña \
+                  siempre funcionen.\n\nPara salir, haz clic derecho en su icono. En Ajustes \
+                  puedes elegir que Klank se cierre al cerrar la ventana.",
+};
+
 fn texts(language: &str) -> &'static Texts {
-    if language == "nl" { &DUTCH } else { &ENGLISH }
+    match language {
+        "nl" => &DUTCH,
+        "es" => &SPANISH,
+        _ => &ENGLISH,
+    }
 }
 
 /// Returns whether the main window starts hidden.
