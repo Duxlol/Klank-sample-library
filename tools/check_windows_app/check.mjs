@@ -152,11 +152,16 @@ async function waitFor(what, check, seconds = 40) {
 const dragScript = ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(import.meta.dirname, "drag.ps1")];
 
 /** Drags a row onto another window. Returns the path of the file that landed, or null. */
-async function dragRow(index, ...options) {
+function dragRow(index, ...options) {
+  return drag(`document.querySelectorAll("[role=option]")[${index}]`, ...options);
+}
+
+/** Drags what this script finds in the window onto another window, like dragRow. */
+async function drag(find, ...options) {
   const { x, y } = await window.evaluate(`(() => {
-    const row = document.querySelectorAll("[role=option]")[${index}];
-    row.scrollIntoView({ block: "nearest" });
-    const { left, top, height } = row.getBoundingClientRect();
+    const element = ${find};
+    element.scrollIntoView({ block: "nearest" });
+    const { left, top, height } = element.getBoundingClientRect();
     return { x: Math.round(left + 40), y: Math.round(top + height / 2) };
   })()`);
   const dropLog = path.join(screenshotFolder, "dropped.txt");
@@ -208,16 +213,17 @@ async function dragMatchedLoop() {
   await waitFor("the loop's new tags", () =>
     window.evaluate(`document.querySelector("[role=option]")?.innerText.includes("A min")`),
   );
-  const copy = await dragRow(0);
+  await window.press("ArrowDown");
+  await waitFor("the button for the copy", () => window.shows("at 140 BPM, +3 semitones"));
+  await window.screenshot(path.join(screenshotFolder, "7-matched.png"));
+  // The filters for the project and this button leave no room for a row in this small a window.
+  const copy = await drag(`document.querySelector("[aria-label='Selected sound'] [draggable]")`);
   const name = `${path.parse(sounds[0]).name} - 140 BPM - Cm.wav`;
   if (!copy?.includes("Matched by Klank") || path.basename(copy) !== name) {
     throw new Error(`Dragging a loop into a project gave ${copy}`);
   }
   if (readFileSync(copy, "latin1").slice(0, 4) !== "RIFF") throw new Error("The copy is not a WAV file");
   if (!readFileSync(sounds[0]).equals(original)) throw new Error("The original changed");
-  await window.press("ArrowDown");
-  await waitFor("the button for the original", () => window.shows("at 140 BPM, +3 semitones"));
-  await window.screenshot(path.join(screenshotFolder, "7-matched.png"));
   await setProject("", "");
   await window.click("All sounds");
   await waitFor("all sounds after the matched drag", () =>
