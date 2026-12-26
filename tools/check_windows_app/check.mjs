@@ -309,6 +309,14 @@ try {
   await waitFor("the typed search", () => window.shows("1 sound\n"));
   sendKeys("^a{BACKSPACE}");
   await waitFor("all sounds in the small window again", () => window.shows(allSounds));
+  // No sound is selected yet, so pressing this one opens the bar at the bottom, right over it.
+  const lastVisible = await window.evaluate(`(() => {
+    const { bottom } = document.querySelector("[role=listbox]").getBoundingClientRect();
+    return [...document.querySelectorAll("[role=option]")]
+      .findLastIndex((row) => row.getBoundingClientRect().bottom <= bottom);
+  })()`);
+  const fromBelow = await dragRow(lastVisible);
+  if (fromBelow !== sounds[lastVisible]) throw new Error(`Dragging the last visible row gave ${fromBelow}`);
   await window.press("ArrowDown");
   await waitFor("the first sound in the small window", () => window.shows("Find similar"));
   await window.screenshot(path.join(screenshotFolder, "3-small.png"));
