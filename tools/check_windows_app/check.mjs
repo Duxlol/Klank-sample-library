@@ -255,6 +255,11 @@ function setProject(bpm, key) {
     window.dispatchEvent(new StorageEvent("storage"))`);
 }
 
+/** Whether a WAV file ends with the part that FL Studio reads the tempo from. */
+function carriesTempo(file) {
+  return readFileSync(file).subarray(-32).toString("latin1").startsWith("acid");
+}
+
 /** Drags the first sound as a loop of 120 BPM in A minor, into a project with another tempo and key. */
 async function dragMatchedLoop() {
   const original = readFileSync(sounds[0]);
@@ -285,7 +290,7 @@ async function dragMatchedLoop() {
   if (!copy?.includes("Matched by Klank") || path.basename(copy) !== name) {
     throw new Error(`Dragging a loop into a project gave ${copy}`);
   }
-  if (readFileSync(copy, "latin1").slice(0, 4) !== "RIFF") throw new Error("The copy is not a WAV file");
+  if (!carriesTempo(copy)) throw new Error("The copy does not carry its tempo");
   if (!readFileSync(sounds[0]).equals(original)) throw new Error("The original changed");
   await setProject("", "");
   await window.click("All sounds");
@@ -464,7 +469,11 @@ try {
   }`);
   const smallWindow = window;
   const landed = await dragRow(0);
-  if (landed !== sounds[0]) throw new Error(`Dragging from the small window gave ${landed}`);
+  // It is a loop of 120 BPM by now, and the project's BPM is empty again.
+  const withTempo = `${path.parse(sounds[0]).name} - 120 BPM.wav`;
+  if (!landed || path.basename(landed) !== withTempo || !carriesTempo(landed)) {
+    throw new Error(`Dragging from the small window gave ${landed}`);
+  }
   if (!(await window.evaluate(`document.body.dataset.stopped === "yes"`))) {
     throw new Error("Dragging did not stop the sound");
   }
