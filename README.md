@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  Klank is a free, open-source sample library for Windows and FL Studio. It tags the sounds in your folders by kind, tempo and key, so you can search them, preview them and drag them into your project.
+  Klank is a free, open-source sample library for Windows. It tags the sounds in your folders by kind, tempo and key, so you can search them, preview them and drag them into your DAW.
 </p>
 
 <p align="center">
@@ -28,8 +28,8 @@
 - **Search:** by name, kind, key or BPM. You can also describe a sound, such as "dusty vinyl snare", and press Enter.
 - **Find similar:** lists the sounds in your library that are closest to the one you selected.
 - **Project tempo and key:** enter or tap your BPM, and loops preview at that tempo. **Fits my project** hides loops that are too far from your tempo, and sounds in a key that doesn't fit.
-- **Drag and drop:** drag a sound onto FL Studio's channel rack, playlist or a sampler channel. FL Studio gets the original file, not a copy.
-- **Favorites and collections:** a collection can be copied to a folder that FL Studio's browser shows.
+- **Drag and drop:** drag a sound from Klank into your project. Your DAW gets the original file, not a copy.
+- **Favorites and collections:** a collection can be copied to a normal folder, which you can add to your DAW's browser.
 - **Credits:** saves a list for a collection, with the author and license of each sound where they are known.
 - **New sounds:** files you add to your folders appear in Klank after a few seconds. *(Coming in the next update. For now, press **Update** next to the folder in Settings.)*
 
@@ -72,7 +72,7 @@ If you don't have sounds yet, the [Sound Collector](tools/collect_sounds/README.
 
 - **Your files:** Klank never changes, moves, deletes or uploads your sounds. It only goes online to download its AI model and to look for updates.
 - **Virus scan:** every build is scanned with Microsoft Defender, and each release lists the checksums of its files.
-- **Other DAWs:** only FL Studio has been tested. Klank drags normal files, so other programs may work too. If you try one, please [report how it went](https://github.com/Duxlol/Klank-sample-library/issues).
+- **DAWs:** Klank drags normal files, so it isn't tied to one DAW. We have only tested it with FL Studio so far. If you use another one, please [report how it went](https://github.com/Duxlol/Klank-sample-library/issues).
 - **Wrong tags:** in a test with 244 sounds, 82% got the right main kind from the audio alone. Clear file names help. The key is often empty, because Klank leaves it out when it isn't sure. You can correct any tag, and Klank keeps your correction.
 - **Mac:** there is no Mac version.
 
@@ -157,7 +157,7 @@ To try the newest build without building it, sign in to GitHub, open the latest 
 
 - [The master plan](open_source_sample_library_master_plan.md) has the full design and the order of work.
 - [docs/decisions.md](docs/decisions.md) has the decisions made along the way, and how well the tags scored.
-- [docs/fl-studio.md](docs/fl-studio.md) has what was tested in FL Studio.
+- [docs/fl-studio.md](docs/fl-studio.md) has the drag and drop tests.
 
 ## License
 
