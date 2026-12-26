@@ -1,13 +1,28 @@
 import { useSyncExternalStore } from "react";
-import { MESSAGES, TEXTS } from "./dutch";
+import * as portuguese from "./portuguese";
+import * as german from "./german";
+import * as french from "./french";
+import * as dutch from "./dutch";
+import * as spanish from "./spanish";
 
 /** To add a language, give it a name here and a file like dutch.ts. */
-export const LANGUAGES = { en: "English", nl: "Nederlands" };
+export const LANGUAGES = {
+  en: "English",
+  nl: "Nederlands",
+  es: "Español",
+  pt: "Português (Brasil)",
+  de: "Deutsch",
+  fr: "Français",
+};
 export type Language = keyof typeof LANGUAGES;
 
-const TRANSLATIONS: Record<Language, Record<string, string>> = {
+export const TRANSLATIONS: Record<Language, Record<string, string>> = {
   en: {},
-  nl: { ...TEXTS, ...MESSAGES },
+  nl: { ...dutch.TEXTS, ...dutch.MESSAGES },
+  es: { ...spanish.TEXTS, ...spanish.MESSAGES },
+  pt: { ...portuguese.TEXTS, ...portuguese.MESSAGES },
+  de: { ...german.TEXTS, ...german.MESSAGES },
+  fr: { ...french.TEXTS, ...french.MESSAGES },
 };
 
 const CHOSEN = "language";

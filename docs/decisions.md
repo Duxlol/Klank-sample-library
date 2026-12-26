@@ -199,6 +199,10 @@ The owner dragged a loop into FL Studio, changed the tempo there, and expected t
 
 So every loop with a known BPM is dragged as a copy, also when no project BPM is set in Klank. The samples then stay the same. A copy at half time carries the BPM of the project, not its own, or FL Studio would double it again.
 
+## 2026-12-26: Spanish, Brazilian Portuguese, German and French
+
+These came next because many producers speak them. They work like Dutch, each with a file of its own in `frontend/src`, and a test checks that every language has every text. Claude translated them, and no native speaker has read them yet.
+
 ## 2026-12-26: Klank in Dutch, without a translation package
 
 The English text itself is the key: `t("Every kind")` looks it up in `frontend/src/dutch.ts`, and shows the English when there is no translation. That needs no dependency, and the code still reads as English. A test finds texts without a translation and translations that nothing uses.

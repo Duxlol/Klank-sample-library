@@ -58,8 +58,45 @@ const DUTCH: Texts = Texts {
                   Instellingen kun je kiezen dat Klank stopt als je het venster sluit.",
 };
 
+const SPANISH: Texts = Texts {
+    open: "Abrir Klank",
+    quit: "Salir",
+    still_running: "Klank sigue en marcha",
+    explanation: "Klank sigue en marcha junto al reloj, para que las teclas de la ventana pequeña \
+                  siempre funcionen.\n\nPara salir, haz clic derecho en su icono. En Ajustes \
+                  puedes elegir que Klank se cierre al cerrar la ventana.",
+};
+
+const PORTUGUESE: Texts = Texts {
+    open: "Abrir o Klank",
+    quit: "Sair",
+    still_running: "O Klank continua aberto",
+    explanation: "O Klank continua aberto ao lado do relógio, para que as teclas da janela pequena sempre funcionem.\n\nPara sair, clique com o botão direito no ícone. Em Ajustes você pode escolher que o Klank feche junto com a janela.",
+};
+
+const GERMAN: Texts = Texts {
+    open: "Klank öffnen",
+    quit: "Beenden",
+    still_running: "Klank läuft weiter",
+    explanation: "Klank läuft neben der Uhr weiter, damit die Tasten für das kleine Fenster immer funktionieren.\n\nZum Beenden klickst du dort mit rechts auf das Symbol. In den Einstellungen kannst du wählen, dass Klank mit dem Fenster beendet wird.",
+};
+
+const FRENCH: Texts = Texts {
+    open: "Ouvrir Klank",
+    quit: "Quitter",
+    still_running: "Klank est toujours lancé",
+    explanation: "Klank reste lancé à côté de l’horloge, pour que les touches de la petite fenêtre marchent toujours.\n\nPour quitter, faites un clic droit sur son icône. Dans Paramètres, vous pouvez choisir que Klank se ferme avec la fenêtre.",
+};
+
 fn texts(language: &str) -> &'static Texts {
-    if language == "nl" { &DUTCH } else { &ENGLISH }
+    match language {
+        "nl" => &DUTCH,
+        "es" => &SPANISH,
+        "pt" => &PORTUGUESE,
+        "de" => &GERMAN,
+        "fr" => &FRENCH,
+        _ => &ENGLISH,
+    }
 }
 
 /// Returns whether the main window starts hidden.
