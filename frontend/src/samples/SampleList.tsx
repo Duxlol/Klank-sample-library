@@ -1,3 +1,4 @@
+import { isTauri } from "@tauri-apps/api/core";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {
   type ReactNode,
@@ -28,6 +29,7 @@ import { SmallPlayerBar } from "./SmallPlayerBar";
 import { SmallRow } from "./SmallRow";
 import { TagEditor } from "./TagEditor";
 import { usePlayer } from "./usePlayer";
+import { useRowDrag } from "./useRowDrag";
 import { useSamplePages } from "./useSamplePages";
 
 const ROW_HEIGHT = 42;
@@ -142,9 +144,7 @@ export function SampleList({
     else player.play(sample, position);
   };
 
-  const drag = (index: number) => {
-    const sample = sampleAt(index);
-    if (!sample) return;
+  const drag = (sample: Sample) => {
     setProblem(null);
     // The press that starts a drag also plays the sound.
     player.stop();
@@ -157,6 +157,8 @@ export function SampleList({
       setProblem(`The sound could not be dragged: ${errorMessage(reason)}`);
     });
   };
+
+  const press = useRowDrag(drag);
 
   const showCorrected = (sample: Sample) => {
     replace(sample);
@@ -263,8 +265,9 @@ export function SampleList({
                 onSelect={(position) => {
                   select(row.index, position);
                 }}
-                onDrag={() => {
-                  drag(row.index);
+                onPress={(event) => {
+                  const sample = sampleAt(row.index);
+                  if (sample && !sample.is_missing && isTauri()) press(sample, event);
                 }}
                 onFavorite={() => {
                   const sample = sampleAt(row.index);
@@ -292,7 +295,7 @@ export function SampleList({
             projectBpm={projectBpm}
             player={player}
             onDrag={() => {
-              if (selected !== null) drag(selected);
+              drag(selectedSample);
             }}
             onFindSimilar={() => {
               findSimilar(selectedSample);
@@ -339,7 +342,7 @@ export function SampleList({
             projectBpm={projectBpm}
             player={player}
             onDrag={() => {
-              if (selected !== null) drag(selected);
+              drag(selectedSample);
             }}
             onFindSimilar={() => {
               findSimilar(selectedSample);
