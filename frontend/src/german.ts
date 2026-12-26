@@ -392,7 +392,7 @@ export const TEXTS: Record<string, string> = {
     "Von dieser Liste nehmen, mit den Tags? Die App löscht nie deine Dateien.",
   "Remove it": "Entfernen",
   "Remove from library": "Aus Bibliothek entfernen",
-  "Four sounds that go together, played at": "Vier Sounds, die zusammenpassen, gespielt mit",
+  "Four sounds that go together, played at": "Vier passende Sounds, gespielt mit",
   "BPM, with a bass in": "BPM, mit einem Bass in",
   "Kits are made from sounds that are tagged. If Klank is still tagging your library, try again in a moment.":
     "Kits werden aus Sounds mit Tags gemacht. Wenn Klank deine Bibliothek noch taggt, versuch es gleich noch einmal.",
