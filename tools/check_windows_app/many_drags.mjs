@@ -1,11 +1,15 @@
 // Throwaway: node many_drags.mjs <app folder> <sounds> <count>
 import { execFileSync, spawn } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { importSounds } from "./steps.mjs";
 import { connect } from "./window.mjs";
 const [folder, soundFolder, count] = process.argv.slice(2);
+const start = path.join(soundFolder, "Long Path ");
+const longSound = readFileSync(path.join(soundFolder, "HiHat Closed.wav"));
+longSound[longSound.length - 1] = 1;
+writeFileSync(`${start}${"x".repeat(259 - start.length - 4)}.wav`, longSound);
 const sounds = readdirSync(soundFolder, { recursive: true }).map((name) => path.join(soundFolder, name)).filter((file) => path.extname(file))
   .sort((a, b) => (path.basename(a) < path.basename(b) ? -1 : 1));
 const out = path.join(process.env.RUNNER_TEMP, "dropped.txt");
@@ -18,7 +22,7 @@ const started = Date.now();
 const app = spawn(path.join(folder, "Klank.exe"), { stdio: ["ignore", "ignore", "ignore"] });
 const window = await connect();
 const until = async (what, code) => { for (let i = 0; i < 160; i++) { if (await window.evaluate(code)) return; await sleep(250); } throw new Error("Timed out: " + what); };
-await until("the empty library", `document.body.innerText.includes("Add your first folder")`);
+await until("the empty library", `document.body?.innerText.includes("Add your first folder")`);
 await window.evaluate(`{ const { origin } = new URL(performance.getEntriesByType("resource").find(({ name }) => name.includes("/api/")).name);
   fetch(origin + "/api/imports", { method: "POST", headers: { "Content-Type": "application/json" }, body: ${JSON.stringify(JSON.stringify({ folder: soundFolder }))} }); }`);
 await sleep(3000);
@@ -31,7 +35,7 @@ await sleep(1000);
 await window.evaluate(`{
   window.dragLog = [];
   const note = (...what) => window.dragLog.push(Date.now() + " page " + what.join(" "));
-  for (const type of ["pointerdown", "mousedown", "pointercancel", "mouseup", "dragstart", "dragend", "dragover", "drop", "blur"])
+  for (const type of ["pointerdown", "mousedown", "pointercancel", "mouseup", "dragstart", "dragend", "dragover", "drop", "blur", "scroll", "resize"])
     addEventListener(type, (event) => { if (type !== "dragover") note(type, event.clientX ?? "", event.clientY ?? "", event.defaultPrevented, event.target?.textContent?.slice(0, 30) ?? "window"); }, true);
   const tauri = window.__TAURI_INTERNALS__;
   const invoke = tauri.invoke;
@@ -46,6 +50,7 @@ await window.evaluate(`{
   };
   try { tauri.invoke = wrapped; } catch {}
   if (tauri.invoke !== wrapped) try { Object.defineProperty(tauri, "invoke", { value: wrapped }); } catch (error) { note("cannot wrap", error); }
+  new MutationObserver((changes) => { for (const { addedNodes, removedNodes } of changes) for (const [what, nodes] of [["added", addedNodes], ["removed", removedNodes]]) for (const node of nodes) note(what, node.nodeName, node.textContent?.slice(0, 40)); }).observe(document.body, { childList: true, subtree: true });
   note("wrapped", tauri.invoke === wrapped);
 }`);
 for (let turn = 0; turn < sounds.length; turn++) {
@@ -61,6 +66,7 @@ for (let turn = 0; turn < sounds.length; turn++) {
   gaps.push([at("asks for") - at("mouse down"), at("target enter") - at("asks for"), at("target written") - at("mouse up")]);
   if (landed !== sounds[index] || late) {
     failed++;
+    console.log("DRAG page", await window.evaluate(`(() => { const list = document.querySelector("[role=listbox]"); const box = list.getBoundingClientRect(); return JSON.stringify({ top: box.top, bottom: box.bottom, scroll: list.scrollTop, all: list.scrollHeight, status: document.querySelector("[role=status]").innerText }); })()`), JSON.stringify({ x, y }));
     console.log(`DRAG FAILED cycle ${cycle}, ${Date.now() - started} ms after the start, row ${index} landed ${landed} late ${late}`);
     const zero = at("mouse down");
     for (const line of log) { const [time, ...rest] = line.split(" "); console.log("DRAG    ", Number(time) - zero, rest.join(" ")); }

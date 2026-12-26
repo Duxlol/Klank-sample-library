@@ -11,12 +11,12 @@ concurrency:
 jobs:
   drag:
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         app: ["0.3.0"]
-        copy: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        copy: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -44,4 +44,4 @@ jobs:
       - shell: pwsh
         env:
           SAMPLE_LIBRARY_ANALYSIS: "off"
-        run: node tools/check_windows_app/many_drags.mjs "$env:RUNNER_TEMP\Klank" "$env:RUNNER_TEMP\Test Sounds" 12
+        run: node tools/check_windows_app/many_drags.mjs "$env:RUNNER_TEMP\Klank" "$env:RUNNER_TEMP\Test Sounds" 13
