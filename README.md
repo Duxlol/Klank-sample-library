@@ -1,7 +1,5 @@
 <p align="center">
   <img src="docs/images/startup.gif" width="800" alt="Klank's startup screen: five colored bars moving like a level meter above the name Klank">
-  <br>
-  <sub>The new startup screen, coming in the next update</sub>
 </p>
 
 <p align="center">
@@ -31,7 +29,7 @@
 - **Drag and drop:** drag a sound from Klank into your project. Your DAW gets the original file, not a copy.
 - **Favorites and collections:** a collection can be copied to a normal folder, which you can add to your DAW's browser.
 - **Credits:** saves a list for a collection, with the author and license of each sound where they are known.
-- **New sounds:** files you add to your folders appear in Klank after a few seconds. *(Coming in the next update. For now, press **Update** next to the folder in Settings.)*
+- **New sounds:** files you add to your folders appear in Klank after a few seconds.
 
 ## The small window
 
@@ -41,11 +39,9 @@ Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd> in any program to op
   <img src="docs/images/small-window.gif" width="340" alt="The small window in use: searching for 92bpm, playing three loops, then picking Drums and Kick">
   &nbsp;
   <img src="docs/images/small-window-filters.png" width="340" alt="The small window with its filters open, showing only sounds that fit a project at 92 BPM in A minor">
-  <br>
-  <sub>The small window as it looks in the next update. The current version already has these filters, always open, but not Find similar.</sub>
 </p>
 
-You can change the keys in the settings. They work while Klank is open. *(Coming in the next update: they also work after you close the main window.)*
+You can change the keys in the settings. They also work after you close the main window, because Klank keeps running next to the clock.
 
 ## Get started
 
@@ -93,13 +89,17 @@ To change to the installed app later, close Klank, run the installer, and choose
 
 Klank was called Sample Library until version 0.1.0. An update replaces the old program and its shortcuts, and leaves your library where it is. That folder keeps its old name. If you pinned the old app to the taskbar, pin Klank again.
 
+### Quit
+
+Closing the main window leaves Klank running next to the clock. Right-click its icon there to quit. The settings have a switch to quit on closing instead, and one to start Klank with Windows.
+
 ### Where your library is
 
 The database and temporary files are in a `data` folder next to the program. Before an update changes the database, Klank saves a copy there as `library.backup.db`. Each new copy replaces the last.
 
 ### Remove
 
-Uninstall Klank in Windows' settings. Your library's database stays unless you tick **Delete the application data**. If you only unzipped the app, close it and delete its folder. Your sounds and the folder with your copied collections stay where they are.
+Uninstall Klank in Windows' settings. Your library's database stays unless you tick **Delete the application data**. If you only unzipped the app, turn off **Start Klank with Windows** in its settings, quit it, and delete its folder. Your sounds and the folder with your copied collections stay where they are.
 
 </details>
 
@@ -153,11 +153,12 @@ To try the newest build without building it, sign in to GitHub, open the latest 
 | `backend/` | Python API, database and audio analysis |
 | `frontend/` | React interface, with the Tauri desktop app in `src-tauri/` |
 | `tools/` | The Sound Collector, and the scripts that build and check the Windows app |
-| `docs/` | Decisions and sound sources |
+| `docs/` | Decisions, sound sources and how releases are made |
 
 - [The master plan](open_source_sample_library_master_plan.md) has the full design and the order of work.
 - [docs/decisions.md](docs/decisions.md) has the decisions made along the way, and how well the tags scored.
 - [docs/fl-studio.md](docs/fl-studio.md) has the drag and drop tests.
+- [docs/releasing.md](docs/releasing.md) has the steps for a new version.
 
 ## License
 
