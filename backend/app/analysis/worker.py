@@ -14,13 +14,15 @@ from contextlib import closing
 from pathlib import Path
 from urllib.error import URLError
 
-from app.analysis.analyze import Analysis, Tagger, Tags, analyze_sound, tag_again
+from app.analysis.analyze import Tagger, analyze_sound, tag_again
 from app.analysis.audio import Audio
 from app.analysis.classify import Classifier, Guess, Vectors
 from app.analysis.model_files import CLAP_FILES, download_model
+from app.analysis.results import Analysis, Tags
 from app.db.analysis import (
     find_earlier_analysis,
     imported_folder,
+    is_in_library,
     next_waiting,
     save_analysis,
     save_failure,
@@ -64,7 +66,10 @@ def analyze_waiting(connection: sqlite3.Connection, tag: Tagger, classify: Class
             results = _analyze_batch(connection, batch, tag, classify, pool)
             # Saved together after the slow part, so the database is never locked for long.
             with connection:
+                connection.execute("BEGIN IMMEDIATE")
                 for sample_id, result in results.items():
+                    if not is_in_library(connection, sample_id):
+                        continue  # The user removed its folder in the meantime.
                     if isinstance(result, Analysis):
                         save_analysis(connection, sample_id, result)
                     elif isinstance(result, Tags):
@@ -120,11 +125,11 @@ def _analyze(path: Path, folder: Path, tags: Sequence[str], tag: Tagger) -> Anal
 
 def _load_tagger(models: Path) -> tuple[Tagger, Classify]:
     # The rest of this file has to work without the optional model packages.
-    from app.analysis.clap import ClapModel
+    from app.analysis.clap import ClapAudioModel, ClapTextModel
 
     # The part that reads text is large and only needed here, so its memory is freed right away.
-    classifier = Classifier(ClapModel(models).embed_texts)
-    model = ClapModel(models, threads=1)
+    classifier = Classifier(ClapTextModel(models).embed_texts)
+    model = ClapAudioModel(models, threads=1)
 
     def tag(audio: Audio) -> tuple[Vectors, Guess]:
         vector = model.embed_audio(audio)
