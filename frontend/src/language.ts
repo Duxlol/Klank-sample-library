@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import * as portuguese from "./portuguese";
 import * as german from "./german";
+import * as french from "./french";
 import * as dutch from "./dutch";
 import * as spanish from "./spanish";
 
@@ -11,6 +12,7 @@ export const LANGUAGES = {
   es: "Español",
   pt: "Português (Brasil)",
   de: "Deutsch",
+  fr: "Français",
 };
 export type Language = keyof typeof LANGUAGES;
 
@@ -20,6 +22,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
   es: { ...spanish.TEXTS, ...spanish.MESSAGES },
   pt: { ...portuguese.TEXTS, ...portuguese.MESSAGES },
   de: { ...german.TEXTS, ...german.MESSAGES },
+  fr: { ...french.TEXTS, ...french.MESSAGES },
 };
 
 const CHOSEN = "language";

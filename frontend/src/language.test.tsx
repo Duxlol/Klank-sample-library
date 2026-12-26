@@ -21,7 +21,7 @@ afterEach(() => {
 test("Klank follows the language of Windows until another one is chosen", () => {
   vi.stubGlobal("navigator", { language: "nl-BE" });
   expect(language()).toBe("nl");
-  vi.stubGlobal("navigator", { language: "fr-FR" });
+  vi.stubGlobal("navigator", { language: "sv-SE" });
   expect(language()).toBe("en");
   chooseLanguage("nl");
   expect(language()).toBe("nl");
