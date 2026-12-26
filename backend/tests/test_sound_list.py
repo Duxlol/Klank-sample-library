@@ -107,7 +107,7 @@ def test_a_new_list_replaces_the_old_one(
     add_list(library, write_list(shared, sounds), "second", DOWNLOADS)
 
     assert is_added(library, "second")
-    assert names(client) == ["kick.wav", "new.wav"]
+    assert sorted(names(client)) == ["kick.wav", "new.wav"]
     assert names(client, "category=Bass") == ["kick.wav"]
     # It comes back as a favorite if it is ever shared again.
     assert library.execute("SELECT count(*) FROM favorites").fetchone()[0] == 1

@@ -1,5 +1,6 @@
 import { isTauri } from "@tauri-apps/api/core";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { TaggerSetting } from "../analysis/TaggerSetting";
 import type { useAnalysis } from "../analysis/useAnalysis";
 import type { Import } from "../api/client";
@@ -16,6 +17,7 @@ import { MatchSetting } from "./MatchSetting";
 import { PlaybackSettings } from "./PlaybackSettings";
 import { BUTTON, Setting, SettingGroup } from "./Setting";
 import { VersionSetting } from "./VersionSetting";
+import { smoothly } from "../smoothly";
 import { t } from "../language";
 
 interface Props {
@@ -41,12 +43,24 @@ export function Settings({
   onClose,
 }: Props) {
   const [explaining, setExplaining] = useState(false);
-  const stopExplaining = () => {
-    setExplaining(false);
+  const explain = (next: boolean) => {
+    smoothly("page", () => {
+      setExplaining(next);
+    });
+  };
+  const aiSetting = useRef<HTMLDivElement>(null);
+  const showAiSetting = () => {
+    smoothly("page", () => {
+      flushSync(() => {
+        setExplaining(false);
+      });
+      aiSetting.current?.scrollIntoView({ block: "center" });
+      aiSetting.current?.querySelector("button")?.focus();
+    });
   };
   const closeWithEsc = useEffectEvent((event: KeyboardEvent) => {
     if (event.key !== "Escape") return;
-    if (explaining) stopExplaining();
+    if (explaining) explain(false);
     else onClose();
   });
   useEffect(() => {
@@ -59,7 +73,16 @@ export function Settings({
     };
   }, []);
 
-  if (explaining) return <HowKlankWorks onClose={stopExplaining} />;
+  if (explaining) {
+    return (
+      <HowKlankWorks
+        onClose={() => {
+          explain(false);
+        }}
+        onShowAi={showAiSetting}
+      />
+    );
+  }
   return (
     <main className="min-w-0 flex-1 overflow-y-auto px-7 py-5.5">
       <div className="flex items-center justify-between">
@@ -75,7 +98,7 @@ export function Settings({
         >
           <button
             onClick={() => {
-              setExplaining(true);
+              explain(true);
             }}
             className="h-9 rounded-lg bg-ink px-4 font-bold whitespace-nowrap text-window"
           >
@@ -89,11 +112,13 @@ export function Settings({
       </SettingGroup>
       <SettingGroup title={t("Sound folders")}>
         <ImportPanel imports={imports} running={running} problem={problem} onRun={onRun} />
-        <TaggerSetting
-          analysis={tagging.analysis}
-          error={tagging.error}
-          onChange={tagging.update}
-        />
+        <div ref={aiSetting}>
+          <TaggerSetting
+            analysis={tagging.analysis}
+            error={tagging.error}
+            onChange={tagging.update}
+          />
+        </div>
       </SettingGroup>
       <SettingGroup title={t("Playing sounds")}>
         <PlaybackSettings />

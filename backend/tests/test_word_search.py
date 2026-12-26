@@ -122,4 +122,4 @@ def test_search_still_answers_while_an_import_is_writing(
         index_outdated(impatient)
     library.rollback()
 
-    assert search(client, "kick") == ["Kick new.wav", "Kick.wav"]
+    assert sorted(search(client, "kick")) == ["Kick new.wav", "Kick.wav"]

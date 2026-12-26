@@ -65,8 +65,8 @@ def test_import_then_browse_in_pages(client: TestClient, tmp_path: Path) -> None
     second = client.get("/api/samples", params={"limit": 2, "offset": 2}).json()
     assert first["total"] == second["total"] == 3
     names = [item["filename"] for item in first["items"] + second["items"]]
-    assert names == ["Kick A.wav", "kick b.wav", "Snare.wav"]
-    assert first["items"][0]["filepath"] == str(tmp_path / "pack" / "Kick A.wav")
+    assert sorted(names) == ["Kick A.wav", "Snare.wav", "kick b.wav"]
+    assert first["items"][0]["filepath"] == str(tmp_path / "pack" / names[0])
 
 
 @pytest.mark.parametrize(

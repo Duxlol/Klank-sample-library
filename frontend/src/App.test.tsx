@@ -1711,12 +1711,33 @@ test("the settings explain how Klank works, and Esc goes back to them first", as
   openSettings();
   fireEvent.click(screen.getByRole("button", { name: "Show me" }));
   expect(screen.getByRole("heading", { name: "How Klank works" })).toBeTruthy();
-  expect(screen.getByText("I can’t find a sound")).toBeTruthy();
+  const question = screen.getByRole("button", { name: "I can’t find a sound" });
+  fireEvent.click(question);
+  expect(question.getAttribute("aria-expanded")).toBe("true");
+  expect(screen.getByText(/Look at what is picked on the left/)).toBeTruthy();
+  fireEvent.click(question);
+  expect(screen.queryByText(/Look at what is picked on the left/)).toBeNull();
 
   press("Escape");
   expect(screen.getByRole("heading", { name: "Settings" })).toBeTruthy();
   press("Escape");
   expect(await screen.findByText("kick a.wav")).toBeTruthy();
+});
+
+test("the explanation of the optional AI goes straight to its setting", async () => {
+  const scrolledTo: Element[] = [];
+  Element.prototype.scrollIntoView = function (this: Element) {
+    scrolledTo.push(this);
+  };
+  render(<App />);
+  await screen.findByText("kick a.wav");
+  openSettings();
+  fireEvent.click(screen.getByRole("button", { name: "Show me" }));
+  fireEvent.click(screen.getByRole("button", { name: "What does the optional AI add?" }));
+  fireEvent.click(screen.getByRole("button", { name: "Go to this setting" }));
+
+  expect(screen.getByRole("heading", { name: "Settings" })).toBeTruthy();
+  expect(scrolledTo.at(-1)?.textContent).toContain("Let Klank listen to your sounds");
 });
 
 test("the arrow keys play nothing while the settings are open, and picking a kind closes them", async () => {
@@ -2686,8 +2707,11 @@ describe("folders", () => {
     expect(await screen.findByText("1 sound")).toBeTruthy();
     expect(screen.getByText("boom.wav")).toBeTruthy();
 
+    expect(screen.getByRole("option", { name: "by name" })).toBeTruthy();
+
     await click("All folders");
     expect(await screen.findByText("3 sounds")).toBeTruthy();
+    expect(screen.getByRole("option", { name: "best first" })).toBeTruthy();
   });
 
   test("leave out sounds that are only online", async () => {
