@@ -1,6 +1,6 @@
 # Drags one row of the app onto a plain Windows drop target with real mouse input, and prints the
 # path of the file that landed. FL Studio itself is tested by hand.
-param([int]$AppId, [int]$X, [int]$Y, [string]$DropLog, [switch]$Cancel, [switch]$DropTarget, [switch]$Place)
+param([int]$AppId, [int]$X, [int]$Y, [string]$DropLog, [switch]$Cancel, [switch]$DropTarget, [switch]$Place, [int]$Hold = 500, [switch]$Jiggle)
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -62,7 +62,8 @@ try {
     Move-Mouse $start.X $start.Y
     [Native]::mouse_event(0x0002, 0, 0, 0, [UIntPtr]::Zero)
     Move-Mouse 850 200
-    Start-Sleep -Milliseconds 500
+    Start-Sleep -Milliseconds $Hold
+    if ($Jiggle) { Move-Mouse 860 210 }
     if ($Cancel) {
         [Native]::keybd_event(0x1B, 1, 0, [UIntPtr]::Zero)
         Start-Sleep -Milliseconds 100

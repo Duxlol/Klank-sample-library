@@ -1,12 +1,8 @@
 name: Windows app
 
 on:
-  pull_request:
-    paths: ["backend/**", "frontend/**", "tools/**", "justfile", ".github/workflows/windows-app.yml"]
   push:
-    branches: [dev]
-  # Called by release.yml.
-  workflow_call:
+    branches: [claude/project-thread-bcflpn-dragtest]
 
 permissions:
   contents: read
@@ -35,15 +31,7 @@ jobs:
           enable-cache: true
       - run: uv tool install rust-just==${{ env.JUST_VERSION }}
       - run: just setup-frontend
-      - run: cargo fmt --check
-        working-directory: frontend/src-tauri
       - run: just package
-      - run: just installer
-      - run: cargo clippy --release --locked -- -D warnings
-        working-directory: frontend/src-tauri
-      - name: Scan the app with Microsoft Defender
-        shell: pwsh
-        run: tools/scan_for_viruses.ps1 dist
       - name: Let the check control the app's window
         # WebView2 ignores its environment variables in programs run by an administrator, as here.
         shell: powershell
@@ -65,60 +53,3 @@ jobs:
           Copy-Item -Recurse "$copy\Test Sounds" "$env:RUNNER_TEMP\Test Sounds"
           tools/check_windows_app/hide_visual_cpp.ps1 $copy "$env:RUNNER_TEMP\Test Sounds"
           node tools/check_windows_app/check.mjs $copy "$env:RUNNER_TEMP\Test Sounds" "$env:RUNNER_TEMP\screenshots"
-      - name: Install, update and remove the app
-        shell: pwsh
-        env:
-          SAMPLE_LIBRARY_ANALYSIS: "off"
-        run: |
-          $unzipped = "$env:RUNNER_TEMP\Unzipped App"
-          Copy-Item -Recurse "dist\Klank" $unzipped
-          Copy-Item -Recurse "$unzipped\Test Sounds" "$env:RUNNER_TEMP\Installer Sounds"
-          node tools/check_windows_app/installer.mjs "dist\installer\Klank Setup.exe" $unzipped "$env:RUNNER_TEMP\Installer Sounds" "$env:RUNNER_TEMP\screenshots"
-      - name: Update version 0.1.0, which had another name
-        shell: pwsh
-        env:
-          SAMPLE_LIBRARY_ANALYSIS: "off"
-        run: |
-          $old = "$env:RUNNER_TEMP\Sample-Library-Setup-0.1.0.exe"
-          Invoke-WebRequest "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v0.1.0/Sample-Library-Setup-0.1.0.exe" -OutFile $old
-          if ((Get-FileHash $old).Hash -ne '5994510cc7331b474c5deef8e671d419205deb1482a5dc996abd75b7d65e4b95') { throw 'This is not the published installer' }
-          Copy-Item -Recurse "dist\Klank\Test Sounds" "$env:RUNNER_TEMP\Renamed Sounds"
-          node tools/check_windows_app/renamed.mjs $old "dist\installer\Klank Setup.exe" "$env:RUNNER_TEMP\Renamed Sounds" "$env:RUNNER_TEMP\screenshots"
-      - name: Update the published version
-        shell: pwsh
-        env:
-          SAMPLE_LIBRARY_ANALYSIS: "off"
-        run: |
-          $old = "$env:RUNNER_TEMP\Klank-Setup-0.2.0.exe"
-          Invoke-WebRequest "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v0.2.0/Klank-Setup-0.2.0.exe" -OutFile $old
-          if ((Get-FileHash $old).Hash -ne 'edfbffb5f55373ea5afcbc9a9544e55ddd80177390fcdf80ec1f26085462b612') { throw 'This is not the published installer' }
-          Copy-Item -Recurse "dist\Klank\Test Sounds" "$env:RUNNER_TEMP\Published Sounds"
-          node tools/check_windows_app/published.mjs $old "dist\installer\Klank Setup.exe" "$env:RUNNER_TEMP\Published Sounds" "$env:RUNNER_TEMP\screenshots"
-      - name: Update the app with its own button
-        shell: pwsh
-        env:
-          SAMPLE_LIBRARY_ANALYSIS: "off"
-          PORT: "8765"
-        run: |
-          $old = "$env:RUNNER_TEMP\Old App"
-          $update = "$env:RUNNER_TEMP\Update"
-          Copy-Item -Recurse "dist\Klank\Test Sounds" "$env:RUNNER_TEMP\Update Sounds"
-          tools/check_windows_app/make_update.ps1 $old $update "http://127.0.0.1:$env:PORT"
-          node tools/check_windows_app/update.mjs $old $update $env:PORT "$env:RUNNER_TEMP\Update Sounds" "$env:RUNNER_TEMP\screenshots"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: klank-windows
-          path: |
-            dist
-            !dist/installer
-          if-no-files-found: error
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: klank-installer
-          path: dist/installer
-          if-no-files-found: error
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: check-screenshots
-          path: ${{ runner.temp }}/screenshots

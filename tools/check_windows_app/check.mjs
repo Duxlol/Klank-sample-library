@@ -208,6 +208,33 @@ async function dragMatchedLoop() {
   await waitFor("the loop's new tags", () =>
     window.evaluate(`document.querySelector("[role=option]")?.innerText.includes("A min")`),
   );
+  await window.evaluate(`{
+    window.seen = [];
+    const note = (what) => window.seen.push(Math.round(performance.now()) + " " + what);
+    for (const type of ["mousedown", "dragstart", "mouseup", "pointerup", "pointercancel", "dragend", "blur"])
+      window.addEventListener(type, () => note(type), true);
+    try {
+      const internals = window.__TAURI_INTERNALS__;
+      const { invoke } = internals;
+      internals.invoke = (name, args, options) => {
+        note("invoke " + name);
+        const answer = invoke(name, args, options);
+        answer.then((value) => note("answer " + name + " " + JSON.stringify(value)), (error) => note("error " + name + " " + error));
+        return answer;
+      };
+    } catch (error) { note("no wrap " + error); }
+  }`);
+  for (const options of [[], [], ["-Jiggle"], ["-Hold", "4000", "-Jiggle"], ["-Hold", "4000"]]) {
+    const landed = await dragRow(0, ...options);
+    await sleep(3000);
+    console.log("TRY", options, landed);
+    console.log(await window.evaluate(`JSON.stringify({
+      seen: window.seen.splice(0),
+      status: document.querySelector("[role=status]").innerText,
+      calls: performance.getEntriesByType("resource").filter(({ name }) => /matched|fl-studio|drags/.test(name)).slice(-4)
+        .map(({ name, startTime, duration, responseStatus }) => [name.split("/api")[1], Math.round(startTime), Math.round(duration), responseStatus]),
+    })`));
+  }
   const copy = await dragRow(0);
   const name = `${path.parse(sounds[0]).name} - 140 BPM - Cm.wav`;
   if (!copy?.includes("Matched by Klank") || path.basename(copy) !== name) {
