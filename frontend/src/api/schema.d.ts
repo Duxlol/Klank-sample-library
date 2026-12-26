@@ -181,6 +181,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/samples/{sample_id}/matched": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make Matched Copy
+         * @description Copy a loop with another tempo or pitch, or find the copy that was made before.
+         */
+        post: operations["make_matched_copy_api_samples__sample_id__matched_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/samples/{sample_id}/audio": {
         parameters: {
             query?: never;
@@ -663,6 +683,20 @@ export interface components {
         ImportRequest: {
             /** Folder */
             folder: string;
+        };
+        /** MatchRequest */
+        MatchRequest: {
+            /** Speed */
+            speed: number;
+            /** Semitones */
+            semitones: number;
+            /** Folder */
+            folder: string;
+        };
+        /** MatchedCopy */
+        MatchedCopy: {
+            /** Filepath */
+            filepath: string;
         };
         /** OptionCount */
         OptionCount: {
@@ -1288,6 +1322,41 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    make_matched_copy_api_samples__sample_id__matched_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sample_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MatchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchedCopy"];
+                };
             };
             /** @description Validation Error */
             422: {

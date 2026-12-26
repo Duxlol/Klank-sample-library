@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, Literal, get_args
 
 from fastapi import APIRouter, HTTPException, Query, Response
 from fastapi.responses import FileResponse
@@ -15,10 +15,11 @@ from app.db.corrections import (
 )
 from app.db.samples import find_file, read_samples, search_samples
 from app.ingest.audio_file import UnreadableAudioError
+from app.matching import MAX_SECONDS, Match, matched_copy
 from app.preview import playable_file
 from app.search.counts import FilterCounts, OptionCount, count_options, count_tags
 from app.search.descriptions import ModelMissingError
-from app.search.filters import Filters, SampleType
+from app.search.filters import Filters, KeyRoot, SampleType
 from app.search.words import index_outdated
 from app.settings import preview_cache_dir
 from app.waveform import load_waveform
@@ -53,6 +54,17 @@ class SampleDetails(Sample):
     """Fields whose value comes from the user."""
     collections: list[int]
     """The ids of the collections that hold this sound."""
+
+
+class MatchRequest(BaseModel):
+    speed: float = Field(ge=0.5, le=2)
+    """Above 1 makes the loop faster."""
+    semitones: int = Field(ge=-12, le=12)
+    folder: str
+
+
+class MatchedCopy(BaseModel):
+    filepath: str
 
 
 class Credit(BaseModel):
@@ -185,6 +197,26 @@ def record_drag(sample_id: int, database: Database) -> None:
         database.execute("INSERT INTO drags (sample_id) VALUES (?)", (sample_id,))
 
 
+@router.post("/{sample_id}/matched")
+def make_matched_copy(sample_id: int, request: MatchRequest, database: Database) -> MatchedCopy:
+    """Copy a loop with another tempo or pitch, or find the copy that was made before."""
+    folder = Path(request.folder)
+    if not folder.is_absolute():
+        raise HTTPException(422, "Choose a folder with its full path.")
+    sample = _details_or_404(database, sample_id)
+    if sample.duration_ms > MAX_SECONDS * 1000:
+        raise HTTPException(422, f"Only loops up to {MAX_SECONDS} seconds can be matched.")
+    path, sha256 = _file_or_404(database, sample_id)
+    match = Match(request.speed, request.semitones, drums=sample.category == "Drums")
+    try:
+        copy = matched_copy(path, sha256, match, _match_label(sample, match), folder)
+    except UnreadableAudioError as error:
+        raise HTTPException(422, str(error)) from error
+    except OSError as error:
+        raise HTTPException(422, error.strerror or str(error)) from error
+    return MatchedCopy(filepath=str(copy))
+
+
 @router.get("/{sample_id}/audio", response_class=FileResponse)
 def read_audio(sample_id: int, database: Database) -> FileResponse:
     """The sound as the window can play it. Supports byte ranges."""
@@ -270,6 +302,26 @@ def _details_or_404(database: Database, sample_id: int) -> SampleDetails:
         corrected=[name for name, stored in STORED_FIELDS.items() if corrected & set(stored)],
         collections=[row["collection_id"] for row in collections],
     )
+
+
+def _match_label(sample: Sample, match: Match) -> str:
+    """Say what changed, such as "140 BPM - Am"."""
+    changes = []
+    if match.speed != 1:
+        changes.append(
+            f"{round(sample.bpm * match.speed, 1):g} BPM"
+            if sample.bpm
+            else f"{match.speed:.0%} speed"
+        )
+    if match.semitones:
+        if sample.key:
+            pitches = get_args(KeyRoot)
+            root, mode = sample.key.split(" ")
+            moved = pitches[(pitches.index(root) + match.semitones) % 12]
+            changes.append(moved + ("m" if mode == "minor" else "maj"))
+        else:
+            changes.append(f"{match.semitones:+} semitones")
+    return " - ".join(changes) or "copy"
 
 
 def _prepare_search(database: Database, filters: Filters) -> None:
