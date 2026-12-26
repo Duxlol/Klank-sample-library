@@ -154,3 +154,27 @@ Version 0.1.0 was published as Sample Library. Windows takes a new name for anot
 ## 2026-12-25: The logo is the original one in the app's colors
 
 The owner compared it with several new drawings. `frontend/public/logo.svg` is the drawing, and `icons/icon.ico` has the same picture in the sizes that Windows uses. The original icon is kept as `docs/logo/original.ico`.
+
+## 2026-12-25: No rewrite in another language to start faster
+
+The owner asked whether Python makes the start slow. Most of the time went to loading packages that only the tagging needs, and version 0.3.0 stops doing that at the start. On a Linux test machine, Python then needs about half a second before it can answer, which is the most a rewrite could save there.
+
+It would mean building about 3,900 lines again, plus 3,500 lines of tests. The tagging depends most on Python, because of `librosa`, and replacing that could change tags. The other parts could move to Rust one at a time, if measurements on a real PC ever ask for it.
+
+## 2026-12-26: Loops are matched to the project with Signalsmith Stretch
+
+Dragging a loop gives the project a copy in its tempo and key. The original is only read. `python-stretch` makes the copy. It wraps Signalsmith Stretch, and both have the MIT license, which allows an app that is given away and takes donations. It adds about 0.1 MB to the installer.
+
+- `pedalboard`, `pylibrb` (Rubber Band) and `pytsmod` use the GPL.
+- `bungee-python` has no Windows version.
+- The stretching in `librosa` sounded much worse in measurements.
+
+On made-up loops with a known right answer, it came close to that answer, and mostly closer than the two tools in `ffmpeg`. It then made 1,974 copies of 141 real loops from the scored sounds, on both Windows and Linux, without a crash or a broken value. At 10% faster or slower, drum loops kept 98% to 99% of their hits, usually without a measurable delay. Other loops kept nearly the same mix of notes. Nobody listened to the copies. These are the weak spots:
+
+- At 25% slower, hits get softer. Drums therefore use shorter pieces, which lose about 2 dB of a hit's punch instead of 6.
+- Voices that move 3 semitones or more sound like another person.
+- A copy can peak higher than its original, up to 10 dB in the worst case. Copies are saved as 32-bit float, so nothing is cut off, but the volume in the project may have to go down.
+
+That is why drums and sounds with an unsure key keep their pitch, a key never moves more than 6 semitones, and a loop plays at half or double tempo when that is closer. One-shots and sounds longer than 60 seconds are never matched.
+
+Copies go to the folder "Matched by Klank" in the folder for collections. They are never deleted, because saved projects point to them. Imports skip that folder.

@@ -32,8 +32,9 @@ export function setBackendUrl(url: string) {
   backendUrl = url;
 }
 
-export function audioUrl(sampleId: number): string {
-  return `${backendUrl}/api/samples/${String(sampleId)}/audio`;
+export function audioUrl(sampleId: number, semitones = 0): string {
+  const shift = semitones === 0 ? "" : `?semitones=${String(semitones)}`;
+  return `${backendUrl}/api/samples/${String(sampleId)}/audio${shift}`;
 }
 
 /**
@@ -77,6 +78,22 @@ export async function setFavorite(sampleId: number, favorite: boolean) {
 /** Remembers that the sound was dragged out of the app just now. */
 export async function recordDrag(sampleId: number) {
   await request(`/api/samples/${String(sampleId)}/drags`, { method: "POST" });
+}
+
+/** Gives the path of a copy with another tempo or pitch, for a project to keep. */
+export async function makeMatchedCopy(
+  sampleId: number,
+  speed: number,
+  semitones: number,
+  folder: string,
+): Promise<string> {
+  const path = `/api/samples/${String(sampleId)}/matched`;
+  const { filepath } = await fetchJson<{ filepath: string }>(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ speed, semitones, folder }),
+  });
+  return filepath;
 }
 
 export function fetchCollections() {

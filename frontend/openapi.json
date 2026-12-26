@@ -1673,10 +1673,60 @@
         }
       }
     },
+    "/api/samples/{sample_id}/matched": {
+      "post": {
+        "summary": "Make Matched Copy",
+        "description": "Copy a loop with another tempo or pitch, or find the copy that was made before.",
+        "operationId": "make_matched_copy_api_samples__sample_id__matched_post",
+        "parameters": [
+          {
+            "name": "sample_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Sample Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MatchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchedCopy"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/samples/{sample_id}/audio": {
       "get": {
         "summary": "Read Audio",
-        "description": "The sound as the window can play it. Supports byte ranges.",
+        "description": "The sound as the window can play it, or higher or lower. Supports byte ranges.",
         "operationId": "read_audio_api_samples__sample_id__audio_get",
         "parameters": [
           {
@@ -1686,6 +1736,18 @@
             "schema": {
               "type": "integer",
               "title": "Sample Id"
+            }
+          },
+          {
+            "name": "semitones",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 12,
+              "minimum": -12,
+              "default": 0,
+              "title": "Semitones"
             }
           }
         ],
@@ -2871,6 +2933,46 @@
           "folder"
         ],
         "title": "ImportRequest"
+      },
+      "MatchRequest": {
+        "properties": {
+          "speed": {
+            "type": "number",
+            "maximum": 2.0,
+            "minimum": 0.5,
+            "title": "Speed"
+          },
+          "semitones": {
+            "type": "integer",
+            "maximum": 12.0,
+            "minimum": -12.0,
+            "title": "Semitones"
+          },
+          "folder": {
+            "type": "string",
+            "title": "Folder"
+          }
+        },
+        "type": "object",
+        "required": [
+          "speed",
+          "semitones",
+          "folder"
+        ],
+        "title": "MatchRequest"
+      },
+      "MatchedCopy": {
+        "properties": {
+          "filepath": {
+            "type": "string",
+            "title": "Filepath"
+          }
+        },
+        "type": "object",
+        "required": [
+          "filepath"
+        ],
+        "title": "MatchedCopy"
       },
       "OptionCount": {
         "properties": {
