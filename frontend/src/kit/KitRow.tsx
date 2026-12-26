@@ -7,6 +7,7 @@ import { shownName } from "../samples/shownName";
 import { formatDuration } from "../samples/timeScale";
 import type { Slot } from "./slots";
 import { useHitLight } from "./useHitLight";
+import { t } from "../language";
 
 interface Props {
   slot: Slot;
@@ -56,7 +57,7 @@ export function KitRow({
   const color = kindColor(slot === "Bass" ? "Bass" : "Drums");
   return (
     <li
-      aria-label={slot}
+      aria-label={t(slot)}
       className="relative flex items-center gap-4 rounded-xl bg-sidebar px-4 py-3"
     >
       <div
@@ -69,7 +70,7 @@ export function KitRow({
         className="relative w-18 shrink-0 rounded-md px-2.5 py-1 text-sm font-semibold text-window"
         style={{ backgroundColor: color }}
       >
-        {slot}
+        {t(slot)}
       </span>
       {sample ? (
         <>
@@ -109,21 +110,21 @@ export function KitRow({
           <div className="relative flex shrink-0 gap-1.5">
             <button
               aria-pressed={kept}
-              title="Stays when you press New kit"
+              title={t("Stays when you press New kit")}
               onClick={onKeep}
               className={`${BUTTON} ${
                 kept ? "bg-ink font-semibold text-window" : "bg-raised hover:bg-selected"
               }`}
             >
-              {kept ? "Kept" : "Keep"}
+              {kept ? t("Kept") : t("Keep")}
             </button>
             <button onClick={onSwap} className={`${BUTTON} bg-raised hover:bg-selected`}>
-              Swap
+              {t("Swap")}
             </button>
           </div>
         </>
       ) : (
-        <p className="py-3 text-soft">{MISSING[slot]}</p>
+        <p className="py-3 text-soft">{t(MISSING[slot])}</p>
       )}
     </li>
   );

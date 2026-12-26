@@ -32,6 +32,7 @@
 - **Kit maker:** picks a kick, snare, hi-hat and bass that go together from your own sounds and the free library, which you can play as a beat, save and drag out.
 - **Favorites and collections:** a collection can be copied to a normal folder, which you can add to your DAW's browser.
 - **Credits:** saves a list for a collection, with the author and license of each sound where they are known.
+- **Languages:** English and Dutch.
 - **New sounds:** files you add to your folders appear in Klank after a few seconds.
 
 ## The kit maker

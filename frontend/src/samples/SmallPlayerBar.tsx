@@ -2,10 +2,11 @@ import type { Sample } from "../api/client";
 import { describeMatch, isLoop, type Match } from "../project/match";
 import { ClickableWaveform } from "./ClickableWaveform";
 import { DragButton } from "./DragButton";
-import { kindColor } from "./kinds";
+import { kindColor, kindName } from "./kinds";
 import { PlayButton } from "./PlayButton";
 import { shownName } from "./shownName";
 import type { Player } from "./usePlayer";
+import { t } from "../language";
 
 interface Props {
   sample: Sample;
@@ -34,18 +35,20 @@ export function SmallPlayerBar({
   onPickKind,
 }: Props) {
   const color = kindColor(sample.category);
-  const kind = sample.sub_category ?? sample.category;
+  const kind = kindName(sample);
   let state: string | null = null;
-  if (sample.bpm && projectBpm !== null && isLoop(sample)) state = `At ${String(projectBpm)} BPM`;
-  if (sample.sample_type === "loop" && sample.bpm === null) state = "BPM unknown";
+  if (sample.bpm && projectBpm !== null && isLoop(sample))
+    state = t("At {change}", { change: `${String(projectBpm)} BPM` });
+  if (sample.sample_type === "loop" && sample.bpm === null) state = t("BPM unknown");
   const change = match && describeMatch(match);
-  if (change) state = `At ${change}`;
-  if (player.failed) state = sample.is_online ? "Could not be downloaded." : "Could not be played.";
-  if (sample.is_missing) state = "The file is missing. The full window can look for it.";
+  if (change) state = t("At {change}", { change });
+  if (player.failed)
+    state = sample.is_online ? t("Could not be downloaded.") : t("Could not be played.");
+  if (sample.is_missing) state = t("The file is missing. The full window can look for it.");
 
   return (
     <footer
-      aria-label="Selected sound"
+      aria-label={t("Selected sound")}
       className="flex shrink-0 flex-col gap-2.5 bg-bar px-3.5 py-3"
     >
       {!sample.is_missing && (
@@ -69,20 +72,20 @@ export function SmallPlayerBar({
             {!sample.is_missing && (
               <>
                 <button
-                  aria-label={`Kind: ${kind ?? "unknown"}. Change it`}
+                  aria-label={t("Kind: {kind}. Change it", { kind: kind ?? t("unknown") })}
                   aria-expanded={pickingKind}
                   onClick={onPickKind}
                   className="flex h-6 shrink-0 items-center gap-1 rounded-md px-2 font-semibold text-window hover:brightness-110"
                   style={{ backgroundColor: color }}
                 >
-                  {kind ? `${kind}${sample.category_unsure ? "?" : ""}` : "Set kind"}
+                  {kind ? `${kind}${sample.category_unsure ? "?" : ""}` : t("Set kind")}
                   <span aria-hidden>{pickingKind ? "▾" : "▴"}</span>
                 </button>
                 <button
                   onClick={onFindSimilar}
                   className="h-6 shrink-0 rounded-md bg-raised px-2 hover:bg-selected"
                 >
-                  Find similar
+                  {t("Find similar")}
                 </button>
               </>
             )}
@@ -92,31 +95,31 @@ export function SmallPlayerBar({
           {match && state && <State text={state} failed={player.failed} />}
           {match && !state && (
             <button onClick={onSetBpm} className="mt-0.5 block text-xs text-soft underline">
-              Set your project's BPM
+              {t("Set your project's BPM")}
             </button>
           )}
         </div>
         {!sample.is_missing && (
           <div className="flex shrink-0 flex-col gap-1">
             <DragButton
-              title={change ? `At ${change}` : undefined}
+              title={change ? t("At {change}", { change }) : undefined}
               onDrag={() => {
                 onDrag(false);
               }}
               className={`rounded-lg px-3.5 font-bold text-window ${match ? "h-8" : "h-11"}`}
               color={color}
             >
-              Drag
+              {t("Drag")}
             </DragButton>
             {match && (
               <DragButton
-                title="Your own file, without any change"
+                title={t("Your own file, without any change")}
                 onDrag={() => {
                   onDrag(true);
                 }}
                 className="h-6 rounded-md bg-raised px-2 text-xs hover:bg-selected"
               >
-                Original
+                {t("Original")}
               </DragButton>
             )}
           </div>

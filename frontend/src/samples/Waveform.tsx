@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { fetchWaveform } from "../api/client";
 import { drawWaveform, type Peaks } from "./drawWaveform";
+import { t } from "../language";
 
 // Rows that only fly past while scrolling should not each ask for a waveform.
 const LOAD_DELAY_MS = 80;
@@ -46,7 +47,7 @@ export function Waveform({ sampleId, color, progress }: Props) {
     };
   }, [peaks, color, progress]);
 
-  if (failed) return <span className="text-xs text-red-400">Can’t be read</span>;
+  if (failed) return <span className="text-xs text-red-400">{t("Can’t be read")}</span>;
   return (
     <canvas
       ref={canvas}

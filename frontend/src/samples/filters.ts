@@ -1,6 +1,7 @@
 import { type Project, projectBpm } from "../project/useProject";
 import { kindFilters, type PickedKind } from "./kinds";
 import { shownName } from "./shownName";
+import { t } from "../language";
 
 /** Which sounds to look through. The filters then narrow these down. */
 export type Place =
@@ -104,14 +105,20 @@ export function toQuery(filters: Filters): string {
 export function filtersInUse(filters: Filters): { label: string; rest: Filters }[] {
   const { search, description, similar, kind, type, key, tag, bpmMin, bpmMax } = filters;
   const all: [string, Partial<Filters>][] = [
-    [`Search: ${description ?? search.trim()}`, { search: "", description: null }],
-    [`Similar to: ${shownName(similar?.filename ?? "")}`, { similar: null }],
-    [`Kind: ${kind?.part ?? kind?.kind.name ?? ""}`, { kind: null }],
-    [type === "loop" ? "Loops" : "One-shots", { type: "" }],
-    [`Key: ${key}`, { key: "" }],
-    [`Tag: ${tag}`, { tag: "" }],
-    [`BPM: ${bpmMin || "any"} to ${bpmMax || "any"}`, { bpmMin: "", bpmMax: "" }],
-    ["Fits my project", { fitsProject: false }],
+    [
+      t("Search: {value}", { value: description ?? search.trim() }),
+      { search: "", description: null },
+    ],
+    [t("Similar to: {value}", { value: shownName(similar?.filename ?? "") }), { similar: null }],
+    [t("Kind: {value}", { value: t(kind?.part ?? kind?.kind.name ?? "") }), { kind: null }],
+    [type === "loop" ? t("Loops") : t("One-shots"), { type: "" }],
+    [t("Key: {value}", { value: key }), { key: "" }],
+    [t("Tag: {value}", { value: tag }), { tag: "" }],
+    [
+      t("BPM: {from} to {to}", { from: bpmMin || t("any"), to: bpmMax || t("any") }),
+      { bpmMin: "", bpmMax: "" },
+    ],
+    [t("Fits my project"), { fitsProject: false }],
   ];
   const now = toQuery(filters);
   return all

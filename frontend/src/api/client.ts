@@ -1,5 +1,6 @@
 import type { Match } from "../project/match";
 import type { components } from "./schema";
+import { t, translateMessage } from "../language";
 
 export type Sample = components["schemas"]["Sample"];
 export type SampleDetails = components["schemas"]["SampleDetails"];
@@ -298,8 +299,8 @@ export function copyToFlStudioFolder(collectionId: number, folder: string) {
 
 export function errorMessage(error: unknown): string {
   // fetch reports an unreachable server as a TypeError with a different text in each browser.
-  if (error instanceof TypeError) return "The backend is not running.";
-  return error instanceof Error ? error.message : String(error);
+  if (error instanceof TypeError) return t("The backend is not running.");
+  return translateMessage(error instanceof Error ? error.message : String(error));
 }
 
 async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
@@ -321,5 +322,5 @@ async function problem(response: Response): Promise<string> {
   } catch {
     // Vite answers with plain text when the backend is down.
   }
-  return `The backend answered with error ${String(response.status)}.`;
+  return t("The backend answered with error {status}.", { status: response.status });
 }

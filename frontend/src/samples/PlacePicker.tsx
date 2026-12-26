@@ -1,4 +1,5 @@
 import type { Place } from "./filters";
+import { t } from "../language";
 
 interface Props {
   view: Place["view"];
@@ -19,7 +20,7 @@ const VIEWS = [
 /** Chooses between the whole library, the favorites, a folder, the collections and the recently used sounds. */
 export function PlacePicker({ view, hasOnline, onPick }: Props) {
   return (
-    <div role="group" aria-label="Sounds to look through" className="flex flex-wrap gap-1.5">
+    <div role="group" aria-label={t("Sounds to look through")} className="flex flex-wrap gap-1.5">
       {VIEWS.filter((option) => option.view !== "here" || hasOnline || view === "here").map(
         (option) => (
           <button
@@ -34,7 +35,7 @@ export function PlacePicker({ view, hasOnline, onPick }: Props) {
                 : "bg-raised hover:bg-selected"
             }`}
           >
-            {option.label}
+            {t(option.label)}
           </button>
         ),
       )}

@@ -1,6 +1,7 @@
 import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import { errorMessage } from "./api/client";
+import { t } from "./language";
 
 interface Offer {
   version: string;
@@ -38,18 +39,23 @@ export function UpdateNotice({ checks = 0 }: { checks?: number }) {
   };
 
   return (
-    <section aria-label="Update" className="text-sm text-soft">
+    <section aria-label={t("Update")} className="text-sm text-soft">
       <button
         onClick={() => void install()}
         disabled={percent !== null}
         className="mb-1 block h-9 w-full rounded-lg bg-ink text-base font-semibold text-window"
       >
-        {percent === null ? "Update available" : describe(percent)}
+        {percent === null ? t("Update available") : describe(percent)}
       </button>
       <p className="px-3">
         {offer.tags_again
-          ? `Version ${offer.version} updates the tags of all your sounds, which can take a while. Your own corrections stay.`
-          : `Version ${offer.version}. The app closes, updates and opens again.`}
+          ? t(
+              "Version {version} updates the tags of all your sounds, which can take a while. Your own corrections stay.",
+              { version: offer.version },
+            )
+          : t("Version {version}. The app closes, updates and opens again.", {
+              version: offer.version,
+            })}
       </p>
       {error && (
         <p role="alert" className="px-3 text-red-400">
@@ -61,5 +67,5 @@ export function UpdateNotice({ checks = 0 }: { checks?: number }) {
 }
 
 function describe(percent: number): string {
-  return percent < 100 ? `Downloading: ${String(percent)}%` : "Installing…";
+  return percent < 100 ? t("Downloading: {percent}%", { percent }) : t("Installing…");
 }

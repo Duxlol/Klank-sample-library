@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { errorMessage } from "../api/client";
 import { BUTTON, Setting } from "./Setting";
 import { WhatChanged } from "./WhatChanged";
+import { t } from "../language";
 
 /** Shows the app's version. An update is offered in the sidebar, so that it can be seen anywhere. */
 export function VersionSetting({ onUpdateFound }: { onUpdateFound: () => void }) {
@@ -25,8 +26,8 @@ export function VersionSetting({ onUpdateFound }: { onUpdateFound: () => void })
       const offer = await invoke<{ version: string } | null>("find_update");
       setResult(
         offer
-          ? `Version ${offer.version} is out. Install it on the left.`
-          : "You have the newest version.",
+          ? t("Version {version} is out. Install it on the left.", { version: offer.version })
+          : t("You have the newest version."),
       );
       if (offer) onUpdateFound();
     } catch (reason) {
@@ -37,11 +38,11 @@ export function VersionSetting({ onUpdateFound }: { onUpdateFound: () => void })
   };
 
   return (
-    <Setting title={`Version ${version}`} detail={result}>
+    <Setting title={t("Version {version}", { version })} detail={result}>
       <div className="flex gap-2">
         <WhatChanged />
         <button disabled={checking} onClick={() => void check()} className={BUTTON}>
-          {checking ? "Checking…" : "Check for updates"}
+          {checking ? t("Checking…") : t("Check for updates")}
         </button>
       </div>
     </Setting>

@@ -2,6 +2,7 @@ import { Glide } from "../Glide";
 import type { FilterCounts } from "../api/client";
 import type { Filters } from "./filters";
 import { countKind, type Kind, KINDS, type PickedKind, UNTAGGED } from "./kinds";
+import { formatNumber, t } from "../language";
 
 interface Props {
   counts: FilterCounts | null;
@@ -23,7 +24,7 @@ export function KindList({ counts, type, picked, onPick }: Props) {
     .reduce((sum, { count }) => sum + count, 0);
 
   return (
-    <nav aria-label="Kinds of sound" className="min-h-0 flex-1 overflow-y-auto">
+    <nav aria-label={t("Kinds of sound")} className="min-h-0 flex-1 overflow-y-auto">
       <button
         aria-pressed={picked === null}
         onClick={() => {
@@ -31,7 +32,7 @@ export function KindList({ counts, type, picked, onPick }: Props) {
         }}
         className={`${BUTTON} h-11 font-semibold ${picked === null ? "bg-raised" : ""}`}
       >
-        <span className="flex-1">Every kind</span> <Count value={total} />
+        <span className="flex-1">{t("Every kind")}</span> <Count value={total} />
       </button>
       {[...KINDS, UNTAGGED].map((kind) => {
         const open = picked?.kind === kind;
@@ -46,7 +47,7 @@ export function KindList({ counts, type, picked, onPick }: Props) {
               style={{ color: open ? kind.color : undefined }}
             >
               <Shape kind={kind} />
-              <span className="flex-1 whitespace-nowrap">{kind.name}</span>{" "}
+              <span className="flex-1 whitespace-nowrap">{t(kind.name)}</span>{" "}
               <Count value={counts && countKind(counts, { kind, part: null })} />
             </button>
             <Glide as="fold">
@@ -62,7 +63,7 @@ export function KindList({ counts, type, picked, onPick }: Props) {
                       className={`${BUTTON} h-7 text-sm ${picked.part === part ? "bg-raised" : ""}`}
                       style={{ color: picked.part === part ? kind.color : undefined }}
                     >
-                      <span className="flex-1">{part}</span>{" "}
+                      <span className="flex-1">{t(part)}</span>{" "}
                       <Count value={counts && countKind(counts, { kind, part })} />
                     </button>
                   ))}
@@ -78,7 +79,9 @@ export function KindList({ counts, type, picked, onPick }: Props) {
 
 function Count({ value }: { value: number | null | undefined }) {
   return (
-    <span className="text-sm font-medium text-dim tabular-nums">{value?.toLocaleString("en")}</span>
+    <span className="text-sm font-medium text-dim tabular-nums">
+      {value != null && formatNumber(value)}
+    </span>
   );
 }
 

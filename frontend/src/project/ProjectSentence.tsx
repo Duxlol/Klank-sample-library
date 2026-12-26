@@ -2,6 +2,7 @@ import { Choice, Tempo } from "../samples/FilterSentence";
 import { KEYS } from "../samples/keys";
 import { type Project, projectBpm } from "./useProject";
 import { useTapTempo } from "./useTapTempo";
+import { t } from "../language";
 
 interface Props {
   project: Project;
@@ -26,9 +27,9 @@ export function ProjectSentence({ project, onChange, fits, onFits, small = false
     <div
       className={`flex flex-wrap items-center gap-y-1 text-soft ${small ? "gap-x-1" : "gap-x-1.5"}`}
     >
-      {!small && "My project is at"}
+      {!small && t("My project is at")}
       <Tempo
-        label="Project BPM"
+        label={t("Project BPM")}
         value={project.bpm}
         onType={(bpm) => {
           onChange({ bpm });
@@ -36,21 +37,21 @@ export function ProjectSentence({ project, onChange, fits, onFits, small = false
       />
       BPM
       <button
-        title="Click along with the beat"
+        title={t("Click along with the beat")}
         onClick={tap}
         className={`${button} bg-raised text-ink hover:bg-selected`}
       >
-        Tap
+        {t("Tap")}
       </button>
-      {!small && "in"}
+      {!small && t("in")}
       <Choice
-        label="Project key"
+        label={t("Project key")}
         value={project.key}
         onPick={(key) => {
           onChange({ key });
         }}
       >
-        <option value="">any key</option>
+        <option value="">{t("any key")}</option>
         {KEYS.map((key) => (
           <option key={key}>{key}</option>
         ))}
@@ -58,7 +59,7 @@ export function ProjectSentence({ project, onChange, fits, onFits, small = false
       <button
         aria-pressed={fits && !isEmpty}
         disabled={isEmpty}
-        title={isEmpty ? "Enter the BPM or the key of your project first" : undefined}
+        title={isEmpty ? t("Enter the BPM or the key of your project first") : undefined}
         onClick={() => {
           onFits(!fits);
         }}
@@ -66,7 +67,7 @@ export function ProjectSentence({ project, onChange, fits, onFits, small = false
           fits && !isEmpty ? "bg-ink font-semibold text-window" : "bg-raised text-ink"
         }`}
       >
-        Fits my project
+        {t("Fits my project")}
       </button>
     </div>
   );

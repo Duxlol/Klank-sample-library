@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { type Filters, isRanked } from "./filters";
 import { SortChoice } from "./SortChoice";
+import { t } from "../language";
 
 interface Props {
   filters: Filters;
@@ -22,11 +23,11 @@ const TYPES = [
 export function SmallFilters({ filters, onChange }: Props) {
   return (
     <div className="flex flex-wrap justify-between gap-1 text-sm">
-      <Group title="Show">
+      <Group title={t("Show")}>
         {PLACES.map(({ view, label }) => (
           <Toggle
             key={view}
-            label={label}
+            label={t(label)}
             on={filters.place.view === view}
             onClick={() => {
               onChange({ place: { view } });
@@ -34,11 +35,11 @@ export function SmallFilters({ filters, onChange }: Props) {
           />
         ))}
       </Group>
-      <Group title="Length">
+      <Group title={t("Length")}>
         {TYPES.map(({ type, label }) => (
           <Toggle
             key={type}
-            label={label}
+            label={t(label)}
             on={filters.type === type}
             onClick={() => {
               onChange({ type: filters.type === type ? "" : type });
@@ -47,7 +48,7 @@ export function SmallFilters({ filters, onChange }: Props) {
         ))}
       </Group>
       {!isRanked(filters) && (
-        <Group title="Order">
+        <Group title={t("Order")}>
           <SortChoice filters={filters} onChange={onChange} />
         </Group>
       )}

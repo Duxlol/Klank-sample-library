@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { fetchSamples } from "../api/client";
 import { type Filters, filtersInUse, toQuery } from "./filters";
+import { plural, t } from "../language";
 
 interface Suggestion {
   label: string;
@@ -14,8 +15,6 @@ interface Props {
 }
 
 const EMPTY = {
-  all: null,
-  missing: null,
   here: "None of your sounds are on this computer yet. Add a folder in Settings, or drag an online sound into your project.",
   favorites: "No favorites yet. Click the heart next to a sound to keep it here.",
   folders: "This folder has no sounds.",
@@ -46,17 +45,20 @@ export function NoMatches({ filters, onChange }: Props) {
 
   if (filtersInUse(filters).length === 0) {
     const { place } = filters;
+    if (place.view === "all" || place.view === "missing") return null;
     const noFolders = place.view === "folders" && place.path === null;
     return (
       <p className="px-5 py-10 text-soft">
-        {noFolders ? "No folders yet. Add one in Settings to browse it here." : EMPTY[place.view]}
+        {noFolders
+          ? t("No folders yet. Add one in Settings to browse it here.")
+          : t(EMPTY[place.view])}
       </p>
     );
   }
   const words = filters.search.trim();
   return (
     <div className="px-5 py-10">
-      <h2 className="text-xl font-bold">No sound matches all of this</h2>
+      <h2 className="text-xl font-bold">{t("No sound matches all of this")}</h2>
       {words && filters.description === null && (
         <button
           onClick={() => {
@@ -64,11 +66,11 @@ export function NoMatches({ filters, onChange }: Props) {
           }}
           className="mt-4 rounded-xl bg-ink px-4 py-2 text-left text-window"
         >
-          <span className="font-semibold">Search by description</span> or press Enter
+          <span className="font-semibold">{t("Search by description")}</span> {t("or press Enter")}
         </button>
       )}
       {suggestions.some(({ count }) => count > 0) && (
-        <p className="mt-4 text-soft">Take one filter away to see more.</p>
+        <p className="mt-4 text-soft">{t("Take one filter away to see more.")}</p>
       )}
       <ul className="mt-4 flex flex-col items-start gap-2">
         {suggestions
@@ -83,7 +85,7 @@ export function NoMatches({ filters, onChange }: Props) {
               >
                 <span className="font-semibold">{label}</span>{" "}
                 <span className="text-soft">
-                  Remove, and see {count === 1 ? "1 sound" : `${count.toLocaleString("en")} sounds`}
+                  {plural(count, "Remove, and see 1 sound", "Remove, and see {count} sounds")}
                 </span>
               </button>
             </li>

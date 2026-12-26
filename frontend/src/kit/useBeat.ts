@@ -5,6 +5,7 @@ import { usePlayback } from "../samples/usePlayback";
 import { useWhenHidden } from "../useWhenHidden";
 import { BeatPlayer } from "./BeatPlayer";
 import type { FilledPiece, Slot } from "./slots";
+import { t } from "../language";
 
 /** Plays a kit as a beat, which goes on while pieces or the tempo change. */
 export function useBeat(pieces: FilledPiece[], bpm: number) {
@@ -38,7 +39,7 @@ export function useBeat(pieces: FilledPiece[], bpm: number) {
 
   const play = useEffectEvent((current: BeatPlayer) => {
     current.play(pieces, bpm).catch((reason: unknown) => {
-      setError(`The kit could not be played: ${errorMessage(reason)}`);
+      setError(t("The kit could not be played: {reason}", { reason: errorMessage(reason) }));
       setPlayer(null);
     });
   });

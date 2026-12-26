@@ -1,4 +1,5 @@
 import type { FilterCounts, Sample } from "../api/client";
+import { t } from "../language";
 
 export interface Kind {
   name: string;
@@ -76,7 +77,17 @@ export const UNTAGGED: Kind = {
 
 /** Why a sound has no kind. */
 export function untaggedLabel({ analysis_status }: Sample): string {
-  return { pending: "Waiting", analyzed: "Unsure", failed: "Unreadable" }[analysis_status];
+  return {
+    pending: t("Waiting"),
+    analyzed: t("Unsure"),
+    failed: t("Unreadable"),
+  }[analysis_status];
+}
+
+/** The most exact name for what a sound is, in the user's language. */
+export function kindName({ sub_category, category }: Sample): string | null {
+  const name = sub_category ?? category;
+  return name && t(name);
 }
 
 /** Each main category has its own color everywhere in the app. */

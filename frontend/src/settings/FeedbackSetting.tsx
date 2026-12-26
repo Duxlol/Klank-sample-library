@@ -8,6 +8,7 @@ import {
 } from "../api/client";
 import { BUTTON, Setting } from "./Setting";
 import { TextDialog } from "./TextDialog";
+import { t } from "../language";
 
 type Page = "form" | "github";
 
@@ -41,23 +42,25 @@ export function FeedbackSetting() {
   };
 
   return (
-    <Setting title="Feedback" detail="Report a problem or share an idea.">
+    <Setting title={t("Feedback")} detail={t("Report a problem or share an idea.")}>
       <button onClick={() => void show()} className={BUTTON}>
-        Send feedback
+        {t("Send feedback")}
       </button>
-      <TextDialog title="Send feedback" dialog={dialog}>
+      <TextDialog title={t("Send feedback")} dialog={dialog}>
         <p className="text-soft">
-          Something broken, or an idea? A short form opens in your browser. You don’t need an
-          account.
+          {t(
+            "Something broken, or an idea? A short form opens in your browser. You don’t need an account.",
+          )}
         </p>
         {links && (
           <>
             <div className="rounded-xl bg-field px-4 py-3">
-              <p className="text-sm text-dim">Already filled in for you</p>
+              <p className="text-sm text-dim">{t("Already filled in for you")}</p>
               <p className="mt-1 font-semibold">{links.versions}</p>
               <p className="mt-2 text-sm text-dim">
-                Klank adds nothing else. You can change it on the page, and nothing is sent until
-                you submit it there.
+                {t(
+                  "Klank adds nothing else. You can change it on the page, and nothing is sent until you submit it there.",
+                )}
               </p>
             </div>
             <div className="flex items-center gap-4">
@@ -65,10 +68,10 @@ export function FeedbackSetting() {
                 onClick={() => void open("form")}
                 className="h-11 rounded-xl bg-ink px-5 font-bold text-window"
               >
-                Open the form
+                {t("Open the form")}
               </button>
               <button onClick={() => void open("github")} className={BUTTON}>
-                Use GitHub instead
+                {t("Use GitHub instead")}
               </button>
             </div>
           </>
@@ -80,13 +83,14 @@ export function FeedbackSetting() {
         )}
         {links && notOpened && (
           <p className="text-sm text-soft">
-            You can copy this link into your browser:
+            {t("You can copy this link into your browser:")}
             <span className="mt-1 block break-all select-all">{links[notOpened]}</span>
           </p>
         )}
         <p className="border-t border-line pt-4 text-sm text-dim">
-          Is something wrong with one sound from Klank’s library? Select it and press Report
-          instead.
+          {t(
+            "Is something wrong with one sound from Klank’s library? Select it and press Report instead.",
+          )}
         </p>
       </TextDialog>
     </Setting>

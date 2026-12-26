@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { errorMessage, fetchFolders, type FolderPage } from "../api/client";
+import { formatNumber, t } from "../language";
 
 interface Props {
   /** The picked folder, or null for all of them. */
@@ -43,11 +44,11 @@ export function FolderBar({ path, onPick, version }: Props) {
   const wanted = name.trim().toLowerCase();
   const shown = folders.filter((folder) => folder.name.toLowerCase().includes(wanted));
   return (
-    <section aria-label="Your folders" className="flex flex-col gap-2.5">
+    <section aria-label={t("Your folders")} className="flex flex-col gap-2.5">
       <div className="flex min-h-9 flex-wrap items-center gap-1.5">
-        <nav aria-label="Open folder" className="flex min-w-0 flex-wrap items-center gap-1.5">
+        <nav aria-label={t("Open folder")} className="flex min-w-0 flex-wrap items-center gap-1.5">
           <Crumb
-            name="All folders"
+            name={t("All folders")}
             current={path === null}
             onClick={() => {
               pick(null);
@@ -70,8 +71,8 @@ export function FolderBar({ path, onPick, version }: Props) {
         </nav>
         {(folders.length > MANY_FOLDERS || name) && (
           <input
-            aria-label="Find a folder"
-            placeholder="Find a folder"
+            aria-label={t("Find a folder")}
+            placeholder={t("Find a folder")}
             value={name}
             onChange={(event) => {
               setName(event.target.value);
@@ -94,12 +95,14 @@ export function FolderBar({ path, onPick, version }: Props) {
                 folder.path === path ? "bg-ink text-window" : "bg-raised hover:bg-selected"
               }`}
             >
-              {folder.name} <span className="font-normal">{folder.count.toLocaleString("en")}</span>
+              {folder.name} <span className="font-normal">{formatNumber(folder.count)}</span>
             </button>
           ))}
         </div>
       )}
-      {wanted && shown.length === 0 && <p className="text-soft">No folder here has that name.</p>}
+      {wanted && shown.length === 0 && (
+        <p className="text-soft">{t("No folder here has that name.")}</p>
+      )}
       {error && (
         <p role="alert" className="text-red-400">
           {error}

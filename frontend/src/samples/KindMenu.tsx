@@ -1,5 +1,6 @@
 import type { Sample } from "../api/client";
 import { KINDS } from "./kinds";
+import { t } from "../language";
 
 export type KindOfSample = Pick<Sample, "category" | "sub_category">;
 
@@ -25,14 +26,14 @@ export function KindMenu({ sample, onPick }: Props) {
         className={`${BUTTON} ${current ? "text-window" : look}`}
         style={current ? { backgroundColor: color } : heading ? { color } : undefined}
       >
-        {name}
+        {t(name)}
       </button>
     );
   };
 
   return (
     <section
-      aria-label="Pick the right kind"
+      aria-label={t("Pick the right kind")}
       className="absolute inset-x-0 bottom-full flex max-h-[calc(100vh-8rem)] flex-col gap-2 overflow-y-auto border-t border-line bg-sidebar px-3.5 py-3 text-xs"
     >
       {KINDS.map(({ name, color, categories, parts }) => {
@@ -45,7 +46,7 @@ export function KindMenu({ sample, onPick }: Props) {
                 option(name, color, { category: name, sub_category: null }, true)
               ) : (
                 <span className={`${BUTTON} inline-flex items-center`} style={{ color }}>
-                  {name}
+                  {t(name)}
                 </span>
               )}
             </div>

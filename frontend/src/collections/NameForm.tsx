@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { errorMessage } from "../api/client";
+import { t } from "../language";
 
 interface Props {
   label: string;
@@ -65,7 +66,7 @@ export function NameForm({ label, name: first = "", button, focused, onSave, onC
             onClick={onCancel}
             className="h-9 rounded-lg bg-raised px-3 hover:bg-selected"
           >
-            Cancel
+            {t("Cancel")}
           </button>
         )}
       </div>

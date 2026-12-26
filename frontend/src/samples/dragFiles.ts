@@ -1,6 +1,7 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
 import type { Sample } from "../api/client";
 import { kindColor } from "./kinds";
+import { t } from "../language";
 
 let lastDragged: string[] = [];
 let droppedInside = false;
@@ -58,7 +59,7 @@ export function dragFiles(
 function drawLabel(samples: Sample[], paths: string[]): string {
   const [first, another] = samples;
   const label = another
-    ? `${String(samples.length)} sounds`
+    ? t("{count} sounds", { count: samples.length })
     : (paths[0]?.split(/[\\/]/).at(-1) ?? "");
   const canvas = document.createElement("canvas");
   canvas.width = 240;

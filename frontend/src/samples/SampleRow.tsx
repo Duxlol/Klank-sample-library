@@ -2,10 +2,11 @@ import type { PointerEvent } from "react";
 import type { Sample } from "../api/client";
 import { ClickableWaveform } from "./ClickableWaveform";
 import { FavoriteButton } from "./FavoriteButton";
-import { kindColor, untaggedLabel } from "./kinds";
+import { kindColor, kindName, untaggedLabel } from "./kinds";
 import { OnlineMark } from "./OnlineMark";
 import { shownName } from "./shownName";
 import { percent, timePosition } from "./timeScale";
+import { t } from "../language";
 
 export interface RowProps {
   sample: Sample | undefined;
@@ -43,7 +44,7 @@ export function SampleRow({ sample, selected, progress, onSelect, onPress, onFav
           className="truncate rounded-md px-2.5 py-1 text-sm font-semibold text-window"
           style={{ backgroundColor: color }}
         >
-          {sample.sub_category ?? sample.category}
+          {kindName(sample)}
           {sample.category_unsure && "?"}
         </span>
       ) : (
@@ -56,7 +57,7 @@ export function SampleRow({ sample, selected, progress, onSelect, onPress, onFav
         {sample.is_online && <OnlineMark />}
       </div>
       {sample.is_missing ? (
-        <span className="text-xs">File missing</span>
+        <span className="text-xs">{t("File missing")}</span>
       ) : (
         <div className="relative h-8" style={{ width: percent(timePosition(sample.duration_ms)) }}>
           <ClickableWaveform

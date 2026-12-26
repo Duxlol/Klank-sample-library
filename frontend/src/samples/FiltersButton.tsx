@@ -1,3 +1,5 @@
+import { t } from "../language";
+
 interface Props {
   open: boolean;
   onClick: () => void;
@@ -7,8 +9,8 @@ interface Props {
 export function FiltersButton({ open, onClick }: Props) {
   return (
     <button
-      aria-label="Filters"
-      title="Filters"
+      aria-label={t("Filters")}
+      title={t("Filters")}
       aria-expanded={open}
       onClick={onClick}
       className={`grid size-11.5 shrink-0 place-items-center rounded-xl ${

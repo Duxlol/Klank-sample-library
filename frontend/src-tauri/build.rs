@@ -22,6 +22,7 @@ fn main() {
             "show_small_window",
             "keeps_running",
             "set_keep_running",
+            "set_language",
             "starts_with_windows",
             "set_start_with_windows",
             "find_update",

@@ -1,3 +1,5 @@
+import { t } from "./language";
+
 interface Props {
   open: boolean;
   onClick: () => void;
@@ -8,8 +10,8 @@ const TEETH = [0, 45, 90, 135, 180, 225, 270, 315];
 export function SettingsButton({ open, onClick }: Props) {
   return (
     <button
-      aria-label="Settings"
-      title="Settings"
+      aria-label={t("Settings")}
+      title={t("Settings")}
       aria-pressed={open}
       onClick={onClick}
       className={`grid size-13 shrink-0 place-items-center rounded-xl hover:bg-selected hover:text-ink ${open ? "bg-selected text-ink" : "bg-raised text-soft"}`}
