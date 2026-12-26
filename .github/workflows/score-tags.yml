@@ -17,4 +17,5 @@ jobs:
         with:
           enable-cache: false
       - run: uv tool install rust-just==1.60.0
-      - run: just eval --github
+      - run: uv run --group models python -m tools.try_words
+        working-directory: backend

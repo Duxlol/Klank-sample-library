@@ -17,8 +17,8 @@ from app.db.samples import find_file, read_samples, search_samples
 from app.ingest.audio_file import UnreadableAudioError
 from app.preview import playable_file
 from app.search.counts import FilterCounts, OptionCount, count_options, count_tags
-from app.search.descriptions import ModelMissingError
 from app.search.filters import Filters, SampleType
+from app.search.known_words import UnknownWordsError
 from app.search.words import index_outdated
 from app.settings import preview_cache_dir
 from app.shared.credits import report_address
@@ -124,8 +124,13 @@ def list_by_description(
     """Sounds sorted by how well they fit a description, such as "dusty vinyl snare"."""
     try:
         target = descriptions.read(query.description)
-    except ModelMissingError as error:
-        raise HTTPException(503, "The AI model has not been downloaded yet.") from error
+    except UnknownWordsError as error:
+        words = ", ".join(f"“{word}”" for word in error.words) or "this description"
+        message = (
+            f"Klank cannot search for {words} yet. Use other words, or let Klank listen to sounds, "
+            "which you can turn on in the settings."
+        )
+        raise HTTPException(503, message) from error
     return _ranked_page(database, vectors, target, query)
 
 
