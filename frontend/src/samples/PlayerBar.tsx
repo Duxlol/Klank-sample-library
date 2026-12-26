@@ -93,29 +93,32 @@ export function PlayerBar({
           }}
         />
       </div>
-      {match && (
+      <div className="flex flex-col gap-1.5">
         <DragButton
-          title="Your own file, without any change"
           onDrag={() => {
-            onDrag(true);
+            onDrag(false);
           }}
-          className="h-14 rounded-xl bg-raised px-4 hover:bg-selected"
+          className="h-14 flex-col rounded-xl px-5 font-bold text-window"
+          color={color}
         >
-          Original
+          Drag into your project
+          {match && (
+            <span className="text-xs font-semibold">at {describeMatch(match, projectBpm)}</span>
+          )}
         </DragButton>
-      )}
-      <DragButton
-        onDrag={() => {
-          onDrag(false);
-        }}
-        className="h-14 flex-col rounded-xl px-5 font-bold text-window"
-        color={color}
-      >
-        Drag into your project
+        {/* In a narrower window it would cover the buttons for editing. */}
         {match && (
-          <span className="text-xs font-semibold">at {describeMatch(match, projectBpm)}</span>
+          <DragButton
+            title="Your own file, without any change"
+            onDrag={() => {
+              onDrag(true);
+            }}
+            className="h-7 rounded-lg bg-raised text-sm hover:bg-selected max-[840px]:hidden"
+          >
+            Original
+          </DragButton>
         )}
-      </DragButton>
+      </div>
     </footer>
   );
 }
