@@ -8,7 +8,8 @@ import { percent, timePosition } from "./timeScale";
 export interface RowProps {
   sample: Sample | undefined;
   selected: boolean;
-  progress: () => number;
+  /** Left out when another sound is playing. */
+  progress: (() => number) | undefined;
   /** Also plays the sound, from this position (0 to 1) or from its start. */
   onSelect: (position?: number) => void;
   /** The start of a click or a drag. */
@@ -46,7 +47,7 @@ export function SampleRow({ sample, selected, progress, onSelect, onPress, onFav
       ) : (
         <span className="truncate px-2.5 text-sm text-dim">{untaggedLabel(sample)}</span>
       )}
-      <span className="truncate font-semibold" title={sample.filepath}>
+      <span className="truncate font-semibold" title={sample.filepath ?? undefined}>
         {sample.filename}
       </span>
       {sample.is_missing ? (
@@ -56,7 +57,7 @@ export function SampleRow({ sample, selected, progress, onSelect, onPress, onFav
           <ClickableWaveform
             sampleId={sample.id}
             color={color}
-            progress={selected ? progress : undefined}
+            progress={progress}
             onPlayFrom={onSelect}
           />
         </div>
