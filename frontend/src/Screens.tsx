@@ -52,8 +52,8 @@ export function EmptyLibrary({ problem, onUseShared, onChoose }: EmptyLibraryPro
         Use Klank’s free library
       </button>
       <p className={`${TEXT} mt-4`}>
-        You can also add your own folder, now or later. The app listens to each sound and sorts it
-        in the same way. Your files stay where they are and are never changed.
+        You can also add your own folder, now or later. Klank sorts its sounds by their names, and
+        can listen to them too. Your files stay where they are and are never changed.
       </p>
       <FolderChooser
         label="Choose a folder"
