@@ -56,6 +56,15 @@ def clues(name: str, tags: tuple[str, ...] = ()) -> Clues:
         ("Talkbox Guitar.flac", "Guitar", None),
         ("White Noise Riser.flac", "FX", "Riser"),
         ("Big Impact.flac", "FX", "Impact"),
+        ("SD13x03 v01.flac", "Drums", "Snare"),
+        ("SD Card Insert.flac", None, None),
+        ("Dusty_kik.flac", "Drums", "Kick"),
+        ("Timpani E3.flac", "Drums", "Percussion"),
+        ("Accordion Csharp.flac", "Keys", None),
+        ("Harp Gliss.flac", "Strings", None),
+        ("Footsteps Gravel.flac", "FX", "Foley"),
+        ("Footstep Snare.flac", "Drums", "Snare"),
+        ("Rain Pad.flac", "Synth", "Pad"),
     ],
 )
 def test_category_from_the_file_name(name: str, category: str, sub_category: str | None) -> None:

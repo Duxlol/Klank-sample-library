@@ -4,11 +4,12 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 
 from app.analysis.audio import Audio, load_audio
+from app.analysis.checked_labels import read_checked_folder
 from app.analysis.classify import Guess, Vectors
 from app.analysis.clues import Clues, read_clues, read_names
 from app.analysis.key import find_key
 from app.analysis.levels import measure_levels
-from app.analysis.results import NAME_CONFIDENCE, Analysis, Key, Tags
+from app.analysis.results import CHECKED_CONFIDENCE, NAME_CONFIDENCE, Analysis, Key, Tags
 from app.analysis.rhythm import Rhythm, measure_rhythm
 from app.analysis.taxonomy import Label
 
@@ -21,8 +22,8 @@ Tagger = Callable[[Audio], tuple[Vectors, Guess]]
 def analyze_sound(path: Path, folder: Path, tags: Sequence[str], tag: Tagger) -> Analysis:
     audio = load_audio(path)
     vector, guess = tag(audio)
-    names = read_clues(path, folder)
-    return combine(names, read_clues(path, folder, tags), guess, audio, vector)
+    names, names_and_tags = read_clues(path, folder), read_clues(path, folder, tags)
+    return combine(read_checked_folder(path), names, names_and_tags, guess, audio, vector)
 
 
 def tag_again(
@@ -30,7 +31,9 @@ def tag_again(
 ) -> Tags | None:
     """New tags from an earlier analysis. None if the audio is needed to find a key."""
     names, names_and_tags = read_names(path, folder), read_names(path, folder, tags)
-    (category, sub_category), confidence = _choose_category(names, names_and_tags, guess)
+    (category, sub_category), confidence = _choose_category(
+        read_checked_folder(path), names, names_and_tags, guess
+    )
     key = Key(*names_and_tags.key, NAME_CONFIDENCE) if names_and_tags.key else None
     if key is None and category not in CATEGORIES_WITHOUT_KEY:
         if old.category in CATEGORIES_WITHOUT_KEY:
@@ -40,9 +43,14 @@ def tag_again(
 
 
 def combine(
-    names: Clues, names_and_tags: Clues, guess: Guess, audio: Audio, vector: Vectors
+    checked: Label | None,
+    names: Clues,
+    names_and_tags: Clues,
+    guess: Guess,
+    audio: Audio,
+    vector: Vectors,
 ) -> Analysis:
-    (category, sub_category), confidence = _choose_category(names, names_and_tags, guess)
+    (category, sub_category), confidence = _choose_category(checked, names, names_and_tags, guess)
     rhythm = measure_rhythm(audio)
     sample_type = names_and_tags.sample_type or rhythm.sample_type
     bpm, bpm_confidence = _choose_bpm(names_and_tags, rhythm, sample_type)
@@ -60,13 +68,15 @@ def combine(
 
 
 def _choose_category(
-    names: Clues, names_and_tags: Clues, guess: Guess
+    checked: Label | None, names: Clues, names_and_tags: Clues, guess: Guess
 ) -> tuple[Label | tuple[None, None], float]:
-    if names.category:
-        # The model may still know the exact type when the name only says "Drums".
-        agrees = guess.category == names.category
-        sub_category = names.sub_category or (guess.sub_category if agrees else None)
-        return (names.category, sub_category), NAME_CONFIDENCE
+    category, sub_category = checked or (names.category, names.sub_category)
+    if category:
+        # The name or the model may still know the exact type when the rest only says "Drums".
+        for other in (names, guess):
+            if sub_category is None and other.category == category:
+                sub_category = other.sub_category
+        return (category, sub_category), CHECKED_CONFIDENCE if checked else NAME_CONFIDENCE
     if guess.category:
         return (guess.category, guess.sub_category), guess.confidence
     # Uploaders often tag sounds with instruments that are not in them, so tags come last.

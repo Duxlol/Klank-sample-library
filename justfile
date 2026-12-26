@@ -95,6 +95,11 @@ describe-words:
 eval *arguments:
     uv run --group models python -m tools.score_tags {{ arguments }}
 
+# Teach the tagger again from about 25,000 labeled sounds. Takes hours the first time
+[working-directory: 'backend']
+train-tagger:
+    uv run --group models python -m tools.train_tagger
+
 [private]
 [working-directory: 'frontend']
 format-frontend:

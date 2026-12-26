@@ -229,3 +229,25 @@ The English text itself is the key: `t("Every kind")` looks it up in `frontend/s
 In 0.5.0, a loop with an unsure BPM ("?") was dragged as the original when no project BPM was set. On the 60 scored loops with a known tempo, listening gave a BPM for 39, and 12 of those were unsure. Half of the unsure ones were right, and the other half were exactly half or double. FL Studio then still keeps the loop on the beat, so unsure BPMs now count.
 
 A sound of at least a second with a BPM in its name also counts as a loop, unless it is a one-shot. Many loops do not have the word "loop" in their name. The other 21 of the 60 got no BPM from listening alone. They land as the original, and the app now says so and asks for their BPM.
+
+## 2026-12-26: The tagger learns from labeled sounds instead of descriptions
+
+The owner asked for a much better tagger. Until now it compared the AI model's vector of a sound with descriptions such as "a snare drum". Now it uses weights learned from 25,122 labeled sounds: mostly FSD50K, which volunteers labeled by listening, and also the Freesound Loop Dataset, the one-shot percussion, TinySOL and EGFxSet. All are CC0, public domain or CC BY. `just train-tagger` makes the weights again. They are 64 KB, and there is no new dependency or model.
+
+The weights start from the old descriptions, so types with few sounds still have those to go by. These are the scores on the test half of `just eval`. Nothing by its uploaders was used for the training.
+
+| Test half | Before | After |
+|---|---|---|
+| Main category, audio alone | 201/244 (82%) | 224/244 (92%) |
+| Exact type, audio alone | 130/190 (68%) | 147/190 (77%) |
+| Main category, audio and names | not measured again | 233/244 (95%) |
+
+A trial with a part of FSD50K that shares no uploader with the rest went from 37% to 95% right main categories on 6,804 sounds. Four in five of those are effects and everyday noises, which the old tagger was worst at. The final weights learned from that part too, so they cannot be scored on it.
+
+- **One limit for all categories.** Vocals no longer need a lower one.
+- **FSD50K's own labels win for its sounds.** The collector saves each in a folder named after its first label. Among the tags, they cannot be told from the uploader's own words.
+- **More names count**, such as "SD" for a snare, accordion, harp, timpani and marimba.
+- **`ANALYSIS_VERSION` is now 4**, and saved AI results of version 3 are reused. In a trial with the first 15,533 sounds of the free library, 12% got another category, and under 1% have to be read again to look for a key.
+- **Klank reads the free library's list again after an update that changes the tagger.** Otherwise a list with newer tags that an older Klank had already read would never count.
+
+Still weak: 808s, risers, plucks, stabs and toms have fewer than 10 scored sounds each, so nothing is proven about them. Synth basses are often called an 808, a bass guitar or a synth. Tempo and key did not change. The training sounds come from Freesound, like the scored ones, so commercial packs may score lower.
