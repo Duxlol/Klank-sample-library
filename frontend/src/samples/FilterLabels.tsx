@@ -1,5 +1,6 @@
 import { type Project, projectBpm } from "../project/useProject";
 import { type Filters, isRanked, type Sort } from "./filters";
+import { t } from "../language";
 
 interface Props {
   filters: Filters;
@@ -23,10 +24,10 @@ export function FilterLabels({ filters, onChange, onProject }: Props) {
     onChange({ place: { view: "all" } });
   };
 
-  if (place.view === "favorites") add("Favorites", showAll);
-  if (place.view === "recent") add("Recent", showAll);
+  if (place.view === "favorites") add(t("Favorites"), showAll);
+  if (place.view === "recent") add(t("Recent"), showAll);
   if (type) {
-    add(type === "loop" ? "Loops" : "One-shots", () => {
+    add(type === "loop" ? t("Loops") : t("One-shots"), () => {
       onChange({ type: "" });
     });
   }
@@ -41,24 +42,24 @@ export function FilterLabels({ filters, onChange, onProject }: Props) {
     });
   }
   if (fitsProject && (bpm !== null || project.key)) {
-    add("Fits my project", () => {
+    add(t("Fits my project"), () => {
       onChange({ fitsProject: false });
     });
   }
 
   if (filters.sort && !isRanked(filters)) {
-    add(SORTS[filters.sort], () => {
+    add(t(SORTS[filters.sort]), () => {
       onChange({ sort: "" });
     });
   }
 
   if (labels.length === 0) return null;
   return (
-    <div role="group" aria-label="Filters in use" className="flex flex-wrap gap-1.5 text-sm">
+    <div role="group" aria-label={t("Filters in use")} className="flex flex-wrap gap-1.5 text-sm">
       {labels.map(({ text, remove }) => (
         <button
           key={text}
-          aria-label={`Remove ${text}`}
+          aria-label={t("Remove {name}", { name: text })}
           onClick={remove}
           className="h-7 rounded-lg bg-selected px-2.5 hover:bg-raised"
         >

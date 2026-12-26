@@ -4,12 +4,13 @@ import { goesInKit } from "../kit/slots";
 import { describeMatch, isLoop, type Match } from "../project/match";
 import { ClickableWaveform } from "./ClickableWaveform";
 import { DragButton } from "./DragButton";
-import { kindColor } from "./kinds";
+import { kindColor, kindName } from "./kinds";
 import { nameOf } from "../folders/paths";
 import { PlayButton } from "./PlayButton";
 import { shownName } from "./shownName";
 import { formatDuration } from "./timeScale";
 import type { Player } from "./usePlayer";
+import { t } from "../language";
 
 interface Props {
   sample: Sample;
@@ -31,7 +32,7 @@ interface Props {
 }
 
 const ACTION = "h-8 rounded-lg bg-raised px-3 whitespace-nowrap text-ink hover:bg-selected";
-const TYPE_NAMES = { one_shot: "One-shot · ", loop: "Loop · ", unknown: "" };
+const TYPE_NAMES = { one_shot: "One-shot", loop: "Loop" };
 
 const UNTAGGED_REASONS = {
   pending: "This sound is still waiting to be tagged.",
@@ -61,7 +62,7 @@ export function PlayerBar({
 
   return (
     <footer
-      aria-label="Selected sound"
+      aria-label={t("Selected sound")}
       className="flex shrink-0 items-center gap-4 bg-bar px-5 py-3.5"
     >
       <PlayButton sample={sample} player={player} className="size-14" />
@@ -75,36 +76,38 @@ export function PlayerBar({
         {/* Always two lines that never wrap. If the bar grew when a sound is pressed, it would cover
             the last rows, and one of those could not be dragged. */}
         <p className="truncate">
-          {TYPE_NAMES[sample.sample_type]}
+          {sample.sample_type !== "unknown" && `${t(TYPE_NAMES[sample.sample_type])} · `}
           {formatDuration(sample.duration_ms)}
           {previewSpeed(sample, change, projectBpm)}
           {match && projectBpm === null && (
             <>
               {" · "}
               <button onClick={onSetBpm} className="underline hover:text-ink">
-                Set your project's BPM to match loops
+                {t("Set your project's BPM to match loops")}
               </button>
             </>
           )}
           {sample.sample_type === "loop" && sample.bpm === null && (
             <>
-              {" · BPM unknown. "}
+              {" · "}
+              {t("BPM unknown.")}{" "}
               <button onClick={onEdit} className="underline hover:text-ink">
-                Set it, so the loop fits your project
+                {t("Set it, so the loop fits your project")}
               </button>
             </>
           )}
           {sample.category === null && (
             <>
               {" · "}
-              <span>{UNTAGGED_REASONS[sample.analysis_status]}</span>
+              <span>{t(UNTAGGED_REASONS[sample.analysis_status])}</span>
             </>
           )}
           {sample.category_unsure && (
             <span>
-              {" · "}Not sure this is {sample.sub_category ?? sample.category}.{" "}
+              {" · "}
+              {t("Not sure this is {kind}.", { kind: kindName(sample) ?? "" })}{" "}
               <button onClick={onConfirmKind} className="underline">
-                Yes, it is
+                {t("Yes, it is")}
               </button>
             </span>
           )}
@@ -113,11 +116,11 @@ export function PlayerBar({
           <p className="min-w-0 truncate">
             {folder !== null && (
               <>
-                in{" "}
+                {t("in")}{" "}
                 <button
                   onClick={onShowFolder}
-                  aria-label={`Show the folder ${nameOf(folder)}`}
-                  title="Show this folder"
+                  aria-label={t("Show the folder {name}", { name: nameOf(folder) })}
+                  title={t("Show this folder")}
                   className="underline hover:text-ink"
                 >
                   {nameOf(folder)}
@@ -131,25 +134,25 @@ export function PlayerBar({
         </div>
         <div className="mt-1.5 flex gap-1.5">
           <button onClick={onFindSimilar} className={ACTION}>
-            Find similar
+            {t("Find similar")}
           </button>
           <button onClick={onEdit} className={ACTION}>
-            Edit tags
+            {t("Edit tags")}
           </button>
           <button onClick={onCollect} className={ACTION}>
-            Collect
+            {t("Collect")}
           </button>
           {goesInKit(sample) && (
             <button onClick={onMakeKit} className={`${ACTION} max-[800px]:hidden`}>
-              Make a kit
+              {t("Make a kit")}
             </button>
           )}
         </div>
         {player.failed && (
           <p className="text-red-400">
             {sample.is_online
-              ? "This sound could not be downloaded. Are you online?"
-              : "This sound could not be played."}
+              ? t("This sound could not be downloaded. Are you online?")
+              : t("This sound could not be played.")}
           </p>
         )}
       </div>
@@ -173,20 +176,21 @@ export function PlayerBar({
         >
           {/* In the usual window, the buttons need the room of the last words. */}
           <span>
-            Drag<span className="max-[1120px]:hidden"> into your project</span>
+            {t("Drag")}
+            <span className="max-[1120px]:hidden"> {t("into your project")}</span>
           </span>
-          {change && <span className="text-xs font-semibold">at {change}</span>}
+          {change && <span className="text-xs font-semibold">{t("at {change}", { change })}</span>}
         </DragButton>
         {/* In a narrower window it would cover the buttons for editing. */}
         {match && (
           <DragButton
-            title="Your own file, without any change"
+            title={t("Your own file, without any change")}
             onDrag={() => {
               onDrag(true);
             }}
             className="h-7 rounded-lg bg-raised text-sm hover:bg-selected max-[840px]:hidden"
           >
-            Original
+            {t("Original")}
           </DragButton>
         )}
       </div>
@@ -206,10 +210,10 @@ function ReportButton({ sampleId }: { sampleId: number }) {
             setProblem(errorMessage(error));
           });
         }}
-        title="Opens a web page to say what is wrong with this sound"
+        title={t("Opens a web page to say what is wrong with this sound")}
         className="shrink-0 underline hover:text-ink"
       >
-        Report
+        {t("Report")}
       </button>
       {problem && (
         <p role="alert" className="truncate text-red-400">
@@ -221,9 +225,9 @@ function ReportButton({ sampleId }: { sampleId: number }) {
 }
 
 function previewSpeed(sample: Sample, change: string | null, projectBpm: number | null): string {
-  if (change) return ` · Previewing at ${change}`;
+  if (change) return ` · ${t("Previewing at {change}", { change })}`;
   if (!isLoop(sample) || !sample.bpm || projectBpm === null) return "";
-  return ` · Previewing at ${String(projectBpm)} BPM`;
+  return ` · ${t("Previewing at {change}", { change: `${String(projectBpm)} BPM` })}`;
 }
 
 function useLicense(sampleId: number): string {
@@ -233,10 +237,10 @@ function useLicense(sampleId: number): string {
     const request = new AbortController();
     fetchCredits(sampleId, request.signal)
       .then((credits) => {
-        setLicense(credits.length > 0 ? credits.map(describe).join(" · ") : "License unknown");
+        setLicense(credits.length > 0 ? credits.map(describe).join(" · ") : t("License unknown"));
       })
       .catch(() => {
-        if (!request.signal.aborted) setLicense("The license could not be loaded");
+        if (!request.signal.aborted) setLicense(t("The license could not be loaded"));
       });
     return () => {
       request.abort();
@@ -247,5 +251,9 @@ function useLicense(sampleId: number): string {
 }
 
 function describe(credit: Credit): string {
-  return `“${credit.title ?? "Untitled"}” by ${credit.author ?? "unknown"}, ${credit.license_id}`;
+  return t("“{title}” by {author}, {license}", {
+    title: credit.title ?? t("Untitled"),
+    author: credit.author ?? t("unknown"),
+    license: credit.license_id,
+  });
 }

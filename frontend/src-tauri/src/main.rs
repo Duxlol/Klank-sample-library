@@ -46,6 +46,7 @@ fn main() {
             small_window::show_small_window,
             background::keeps_running,
             background::set_keep_running,
+            background::set_language,
             background::starts_with_windows,
             background::set_start_with_windows,
             updates::find_update,

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { errorMessage, removeMissingSample, type Sample } from "../api/client";
+import { t } from "../language";
 
 interface Props {
   sample: Sample;
@@ -24,23 +25,25 @@ export function MissingSound({ sample, onRemoved }: Props) {
 
   return (
     <footer
-      aria-label="Selected sound"
+      aria-label={t("Selected sound")}
       className="flex shrink-0 flex-col items-start gap-2 bg-bar px-5 py-3.5 text-sm text-soft"
     >
       <h2 className="max-w-full truncate text-xl font-bold text-ink">
-        {sample.filename} is missing
+        {t("{name} is missing", { name: sample.filename })}
       </h2>
       <p className="max-w-full break-words">
-        Last seen at {sample.filepath}. Its tags, favorites and collections are kept.
+        {t("Last seen at {path}. Its tags, favorites and collections are kept.", {
+          path: sample.filepath ?? "",
+        })}
       </p>
       {asking ? (
         <div className="flex flex-wrap items-center gap-2">
-          <p>Take it off this list, with its tags? The app never deletes your files.</p>
+          <p>{t("Take it off this list, with its tags? The app never deletes your files.")}</p>
           <button
             onClick={() => void remove()}
             className={`${BUTTON} bg-ink font-semibold text-window`}
           >
-            Remove it
+            {t("Remove it")}
           </button>
           <button
             onClick={() => {
@@ -48,7 +51,7 @@ export function MissingSound({ sample, onRemoved }: Props) {
             }}
             className={`${BUTTON} bg-raised text-ink hover:bg-selected`}
           >
-            Keep it
+            {t("Keep it")}
           </button>
         </div>
       ) : (
@@ -58,7 +61,7 @@ export function MissingSound({ sample, onRemoved }: Props) {
           }}
           className={`${BUTTON} bg-raised text-ink hover:bg-selected`}
         >
-          Remove from library
+          {t("Remove from library")}
         </button>
       )}
       {error && (

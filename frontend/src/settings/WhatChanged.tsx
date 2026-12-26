@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import changelog from "../../../CHANGELOG.md?raw";
 import { BUTTON } from "./Setting";
 import { TextDialog } from "./TextDialog";
+import { t } from "../language";
 
 interface Offer {
   version: string;
@@ -27,11 +28,11 @@ export function WhatChanged() {
   return (
     <>
       <button onClick={open} className={BUTTON}>
-        What changed
+        {t("What changed")}
       </button>
-      <TextDialog title="What changed" dialog={dialog}>
+      <TextDialog title={t("What changed")} dialog={dialog}>
         {offer?.notes && (
-          <Version version={offer.version} notes={offer.notes} label="Ready to install" />
+          <Version version={offer.version} notes={offer.notes} label={t("Ready to install")} />
         )}
         {versions(changelog).map(([version, notes]) => (
           <Version key={version} version={version} notes={notes} />
@@ -43,9 +44,9 @@ export function WhatChanged() {
 
 function Version({ version, notes, label }: { version: string; notes: string; label?: string }) {
   return (
-    <section aria-label={`Version ${version}`}>
+    <section aria-label={t("Version {version}", { version })}>
       <h3 className="flex items-center gap-2.5 text-lg font-semibold">
-        Version {version}
+        {t("Version {version}", { version })}
         {label && (
           <span className="rounded-full bg-ink px-2.5 py-0.5 text-sm text-window">{label}</span>
         )}

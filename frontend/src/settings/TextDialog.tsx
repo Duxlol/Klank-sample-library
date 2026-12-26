@@ -1,5 +1,6 @@
 import type { ReactNode, RefObject } from "react";
 import { BUTTON } from "./Setting";
+import { t } from "../language";
 
 interface Props {
   title: string;
@@ -29,7 +30,7 @@ export function TextDialog({ title, dialog, children }: Props) {
         <div className="flex items-center justify-between border-b border-line px-6 py-4">
           <h2 className="text-xl font-bold">{title}</h2>
           <button onClick={close} className={BUTTON}>
-            Close
+            {t("Close")}
           </button>
         </div>
         <div className="flex flex-col gap-6 overflow-y-auto px-6 py-5">{children}</div>

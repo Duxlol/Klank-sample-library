@@ -1,4 +1,5 @@
 import type { Sample } from "../api/client";
+import { t } from "../language";
 
 interface Props {
   sample: Sample;
@@ -9,7 +10,7 @@ interface Props {
 export function FavoriteButton({ sample, selected, onClick }: Props) {
   return (
     <button
-      aria-label={`Favorite ${sample.filename}`}
+      aria-label={t("Favorite {name}", { name: sample.filename })}
       aria-pressed={sample.is_favorite}
       // Tab reaches the heart of the selected sound, not one in every row.
       tabIndex={selected ? 0 : -1}

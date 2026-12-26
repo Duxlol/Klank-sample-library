@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { type Collection, fetchSamples, type KitPiece } from "../api/client";
 import { kitOf, SLOTS } from "./slots";
+import { t } from "../language";
 
 interface Props {
   collection: Collection;
@@ -35,7 +36,7 @@ export function OpenKit({ collection: { id, count }, version, onOpen }: Props) {
       }}
       className="motion-safe:animate-appear h-9 rounded-lg bg-ink px-3 font-semibold whitespace-nowrap text-window"
     >
-      Open in kit maker
+      {t("Open in kit maker")}
     </button>
   );
 }

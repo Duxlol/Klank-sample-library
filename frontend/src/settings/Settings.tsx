@@ -1,5 +1,5 @@
 import { isTauri } from "@tauri-apps/api/core";
-import { useEffect, useEffectEvent } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { TaggerSetting } from "../analysis/TaggerSetting";
 import type { useAnalysis } from "../analysis/useAnalysis";
 import type { Import } from "../api/client";
@@ -10,10 +10,13 @@ import { BackgroundSettings } from "./BackgroundSettings";
 import { FeedbackSetting } from "./FeedbackSetting";
 import { FlStudioFolderSetting } from "./FlStudioFolderSetting";
 import { HotkeySetting } from "./HotkeySetting";
+import { HowKlankWorks } from "./HowKlankWorks";
+import { LanguageSetting } from "./LanguageSetting";
 import { MatchSetting } from "./MatchSetting";
 import { PlaybackSettings } from "./PlaybackSettings";
-import { BUTTON, SettingGroup } from "./Setting";
+import { BUTTON, Setting, SettingGroup } from "./Setting";
 import { VersionSetting } from "./VersionSetting";
+import { t } from "../language";
 
 interface Props {
   imports: Import[];
@@ -37,8 +40,14 @@ export function Settings({
   onUpdateFound,
   onClose,
 }: Props) {
+  const [explaining, setExplaining] = useState(false);
+  const stopExplaining = () => {
+    setExplaining(false);
+  };
   const closeWithEsc = useEffectEvent((event: KeyboardEvent) => {
-    if (event.key === "Escape") onClose();
+    if (event.key !== "Escape") return;
+    if (explaining) stopExplaining();
+    else onClose();
   });
   useEffect(() => {
     const listener = (event: KeyboardEvent) => {
@@ -50,18 +59,35 @@ export function Settings({
     };
   }, []);
 
+  if (explaining) return <HowKlankWorks onClose={stopExplaining} />;
   return (
     <main className="min-w-0 flex-1 overflow-y-auto px-7 py-5.5">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">Settings</h2>
+        <h2 className="text-2xl font-bold">{t("Settings")}</h2>
         <button onClick={onClose} className={BUTTON}>
-          Close
+          {t("Close")}
         </button>
       </div>
-      <SettingGroup title="Klank’s library">
+      <div className="mt-3">
+        <Setting
+          title={t("How Klank works")}
+          detail={t("Can’t find something, or is something unclear? Look here.")}
+        >
+          <button
+            onClick={() => {
+              setExplaining(true);
+            }}
+            className="h-9 rounded-lg bg-ink px-4 font-bold whitespace-nowrap text-window"
+          >
+            {t("Show me")}
+          </button>
+        </Setting>
+        <LanguageSetting />
+      </div>
+      <SettingGroup title={t("Klank’s library")}>
         <SharedLibrarySetting {...shared} />
       </SettingGroup>
-      <SettingGroup title="Sound folders">
+      <SettingGroup title={t("Sound folders")}>
         <ImportPanel imports={imports} running={running} problem={problem} onRun={onRun} />
         <TaggerSetting
           analysis={tagging.analysis}
@@ -69,7 +95,7 @@ export function Settings({
           onChange={tagging.update}
         />
       </SettingGroup>
-      <SettingGroup title="Playing sounds">
+      <SettingGroup title={t("Playing sounds")}>
         <PlaybackSettings />
       </SettingGroup>
       {isTauri() && (

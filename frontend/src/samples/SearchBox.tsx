@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { Filters } from "./filters";
+import { t } from "../language";
 
 interface Props {
   filters: Filters;
@@ -11,7 +12,7 @@ interface Props {
 export function SearchBox({
   filters,
   onChange,
-  placeholder = "Search a name or describe a sound",
+  placeholder = t("Search a name or describe a sound"),
   autoFocus = false,
 }: Props) {
   const input = useRef<HTMLInputElement>(null);
@@ -41,9 +42,11 @@ export function SearchBox({
     <input
       ref={input}
       type="search"
-      aria-label="Search"
+      aria-label={t("Search")}
       aria-keyshortcuts="Control+F /"
-      title="Ctrl+F or / to search, Enter to search by description, Esc to stop the sound and go to the list"
+      title={t(
+        "Ctrl+F or / to search, Enter to search by description, Esc to stop the sound and go to the list",
+      )}
       placeholder={placeholder}
       value={filters.search}
       onChange={(event) => {

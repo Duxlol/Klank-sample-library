@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { errorMessage, fetchSamples, type Sample } from "../api/client";
+import { t } from "../language";
 
 // The backend takes no more at once.
 export const MOST_PICKED = 500;
@@ -33,7 +34,7 @@ export function usePicked({ filters, sampleAt, onProblem }: Options) {
   }, []);
 
   const tooMany = () => {
-    onProblem(`You can select up to ${String(MOST_PICKED)} sounds at once.`);
+    onProblem(t("You can select up to {count} sounds at once.", { count: MOST_PICKED }));
   };
 
   /**

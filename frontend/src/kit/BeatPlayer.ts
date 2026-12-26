@@ -2,6 +2,7 @@ import { errorMessage, fetchAudio, type Sample } from "../api/client";
 import { evenVolume } from "../samples/usePlayer";
 import { type Beat, beatsSinceHit, type Part, renderBeat } from "./beat";
 import type { FilledPiece, Slot } from "./slots";
+import { t } from "../language";
 
 /** Repeats a kit as a simple beat. Closing it frees its memory. */
 export class BeatPlayer {
@@ -84,7 +85,9 @@ export class BeatPlayer {
 
   private async read({ id, filename }: Sample): Promise<AudioBuffer> {
     const content = await fetchAudio(id).catch((reason: unknown) => {
-      throw new Error(`${filename} could not be read. ${errorMessage(reason)}`);
+      throw new Error(
+        t("{name} could not be read. {reason}", { name: filename, reason: errorMessage(reason) }),
+      );
     });
     return this.context.decodeAudioData(content);
   }

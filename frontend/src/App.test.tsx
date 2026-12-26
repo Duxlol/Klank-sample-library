@@ -1447,7 +1447,7 @@ test("the error details can be copied, and trying again opens the library", asyn
   const working = fetch;
   vi.stubGlobal("fetch", () => Promise.reject(new TypeError("Failed to fetch")));
   const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue();
-  vi.stubGlobal("navigator", { userAgent: "Test", clipboard: { writeText } });
+  vi.stubGlobal("navigator", { language: "en-US", userAgent: "Test", clipboard: { writeText } });
   render(<App />);
   fireEvent.click(await screen.findByText("Copy error details"));
   expect(await screen.findByText("Copied.")).toBeTruthy();
@@ -1703,6 +1703,20 @@ test("the hotkey can be changed, and an unusable one is refused", async () => {
   fireEvent.click(button);
   press("Escape", button);
   expect(screen.getAllByText("Ctrl+Alt+L")).toHaveLength(2);
+});
+
+test("the settings explain how Klank works, and Esc goes back to them first", async () => {
+  render(<App />);
+  await screen.findByText("kick a.wav");
+  openSettings();
+  fireEvent.click(screen.getByRole("button", { name: "Show me" }));
+  expect(screen.getByRole("heading", { name: "How Klank works" })).toBeTruthy();
+  expect(screen.getByText("I can’t find a sound")).toBeTruthy();
+
+  press("Escape");
+  expect(screen.getByRole("heading", { name: "Settings" })).toBeTruthy();
+  press("Escape");
+  expect(await screen.findByText("kick a.wav")).toBeTruthy();
 });
 
 test("the arrow keys play nothing while the settings are open, and picking a kind closes them", async () => {

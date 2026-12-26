@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { errorMessage, fetchFailures, type ImportFailure } from "../api/client";
+import { plural, translateMessage } from "../language";
 
 export function FailureList({ importId, count }: { importId: number; count: number }) {
   const [failures, setFailures] = useState<ImportFailure[]>([]);
@@ -20,12 +21,12 @@ export function FailureList({ importId, count }: { importId: number; count: numb
         if (event.currentTarget.open) load();
       }}
     >
-      <summary>{count === 1 ? "1 problem" : `${String(count)} problems`}</summary>
+      <summary>{plural(count, "1 problem", "{count} problems")}</summary>
       {error && <p>{error}</p>}
       <ul className="break-words text-dim">
         {failures.map((failure) => (
           <li key={failure.filepath}>
-            {failure.filepath}: {failure.error}
+            {failure.filepath}: {translateMessage(failure.error)}
           </li>
         ))}
       </ul>

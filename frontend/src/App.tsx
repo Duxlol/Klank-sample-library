@@ -39,6 +39,7 @@ import { type SharedLibrary, useSharedLibrary } from "./shared/useSharedLibrary"
 import { smoothly } from "./smoothly";
 import { SmallWindowButton } from "./SmallWindowButton";
 import { UpdateNotice } from "./UpdateNotice";
+import { plural, t } from "./language";
 
 export function App() {
   const folders = useImports();
@@ -47,7 +48,7 @@ export function App() {
   const dropping = useFolderDrop((paths) => {
     void run(() => {
       const [folder, another] = paths;
-      if (!folder || another) throw new Error("Drop one folder at a time.");
+      if (!folder || another) throw new Error(t("Drop one folder at a time."));
       return startImport(folder);
     });
   });
@@ -72,7 +73,7 @@ export function App() {
       <Glide as="rise" className="pointer-events-none fixed inset-0 z-20">
         {dropping && (
           <div className="absolute inset-3 grid place-items-center rounded-2xl border-2 border-dashed border-ink bg-window/90 text-2xl font-bold">
-            Drop the folder to add its sounds
+            {t("Drop the folder to add its sounds")}
           </div>
         )}
       </Glide>
@@ -187,8 +188,11 @@ function Library({ imports, shared, running, error, problem, run, started }: Lib
         </div>
         {failed > 0 && !running && (
           <p className="px-3 text-sm text-amber-400">
-            {failed === 1 ? "1 file" : `${failed.toLocaleString("en")} files`} could not be added.
-            See Settings.
+            {plural(
+              failed,
+              "1 file could not be added. See Settings.",
+              "{count} files could not be added. See Settings.",
+            )}
           </p>
         )}
       </div>
@@ -285,7 +289,7 @@ function Library({ imports, shared, running, error, problem, run, started }: Lib
                 }}
                 className="shrink-0 underline"
               >
-                Clear all
+                {t("Clear all")}
               </button>
             )}
           </div>
@@ -345,7 +349,9 @@ function Library({ imports, shared, running, error, problem, run, started }: Lib
             has found its first sounds, and when it ends. Old answers are then never shown. */}
         {!hasList ? (
           <p className="px-5 py-10 text-soft">
-            Collections keep sounds together, for a track or a mood. Make your first one above.
+            {t(
+              "Collections keep sounds together, for a track or a mood. Make your first one above.",
+            )}
           </p>
         ) : (
           <div data-part="sounds" data-loading={isLoading || undefined}>

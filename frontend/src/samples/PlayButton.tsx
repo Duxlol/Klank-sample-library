@@ -1,6 +1,7 @@
 import type { Sample } from "../api/client";
 import { kindColor } from "./kinds";
 import type { Player } from "./usePlayer";
+import { t } from "../language";
 
 interface Props {
   sample: Sample;
@@ -12,7 +13,7 @@ interface Props {
 export function PlayButton({ sample, player, className }: Props) {
   return (
     <button
-      aria-label={player.playing ? "Stop" : "Play"}
+      aria-label={player.playing ? t("Stop") : t("Play")}
       onClick={() => {
         if (player.playing) player.stop();
         else player.play(sample);

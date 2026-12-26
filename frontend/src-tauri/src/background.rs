@@ -7,7 +7,7 @@ use std::{
 };
 
 use tauri::{
-    App, AppHandle, Emitter, Manager, State, WebviewWindow, WindowEvent,
+    App, AppHandle, Emitter, Manager, State, WebviewWindow, WindowEvent, Wry,
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
 };
@@ -26,6 +26,77 @@ pub struct Background {
     file: PathBuf,
     /// Tells the new version to show its window, however the old one was started.
     updated: PathBuf,
+    language: PathBuf,
+    texts: &'static Texts,
+    open_item: MenuItem<Wry>,
+    quit_item: MenuItem<Wry>,
+}
+
+/// What Windows shows outside the page. The page translates everything else.
+struct Texts {
+    open: &'static str,
+    quit: &'static str,
+    still_running: &'static str,
+    explanation: &'static str,
+}
+
+const ENGLISH: Texts = Texts {
+    open: "Open Klank",
+    quit: "Quit",
+    still_running: "Klank is still running",
+    explanation: "Klank keeps running next to the clock, so that the keys for the small window \
+                  always work.\n\nTo quit, right-click its icon there. In Settings you can choose \
+                  to quit when you close the window.",
+};
+
+const DUTCH: Texts = Texts {
+    open: "Klank openen",
+    quit: "Afsluiten",
+    still_running: "Klank is nog actief",
+    explanation: "Klank blijft actief naast de klok, zodat de toetsen voor het kleine venster \
+                  altijd werken.\n\nKlik daar met rechts op het icoon om Klank af te sluiten. Bij \
+                  Instellingen kun je kiezen dat Klank stopt als je het venster sluit.",
+};
+
+const SPANISH: Texts = Texts {
+    open: "Abrir Klank",
+    quit: "Salir",
+    still_running: "Klank sigue en marcha",
+    explanation: "Klank sigue en marcha junto al reloj, para que las teclas de la ventana pequeña \
+                  siempre funcionen.\n\nPara salir, haz clic derecho en su icono. En Ajustes \
+                  puedes elegir que Klank se cierre al cerrar la ventana.",
+};
+
+const PORTUGUESE: Texts = Texts {
+    open: "Abrir o Klank",
+    quit: "Sair",
+    still_running: "O Klank continua aberto",
+    explanation: "O Klank continua aberto ao lado do relógio, para que as teclas da janela pequena sempre funcionem.\n\nPara sair, clique com o botão direito no ícone. Em Ajustes você pode escolher que o Klank feche junto com a janela.",
+};
+
+const GERMAN: Texts = Texts {
+    open: "Klank öffnen",
+    quit: "Beenden",
+    still_running: "Klank läuft weiter",
+    explanation: "Klank läuft neben der Uhr weiter, damit die Tasten für das kleine Fenster immer funktionieren.\n\nZum Beenden klickst du dort mit rechts auf das Symbol. In den Einstellungen kannst du wählen, dass Klank mit dem Fenster beendet wird.",
+};
+
+const FRENCH: Texts = Texts {
+    open: "Ouvrir Klank",
+    quit: "Quitter",
+    still_running: "Klank est toujours lancé",
+    explanation: "Klank reste lancé à côté de l’horloge, pour que les touches de la petite fenêtre marchent toujours.\n\nPour quitter, faites un clic droit sur son icône. Dans Paramètres, vous pouvez choisir que Klank se ferme avec la fenêtre.",
+};
+
+fn texts(language: &str) -> &'static Texts {
+    match language {
+        "nl" => &DUTCH,
+        "es" => &SPANISH,
+        "pt" => &PORTUGUESE,
+        "de" => &GERMAN,
+        "fr" => &FRENCH,
+        _ => &ENGLISH,
+    }
 }
 
 /// Returns whether the main window starts hidden.
@@ -35,11 +106,15 @@ pub fn set_up(app: &App, data: &Path) -> tauri::Result<bool> {
     let updated = data.join("updated.txt");
     let was_updated = fs::remove_file(&updated).is_ok();
 
-    let open = MenuItem::with_id(app, "open", "Open Klank", true, None::<&str>)?;
-    let quit_item = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
+    // The page saves it here, because the menu can be used before the page is ready.
+    let language = data.join("language.txt");
+    let texts = texts(&fs::read_to_string(&language).unwrap_or_default());
+
+    let open_item = MenuItem::with_id(app, "open", texts.open, true, None::<&str>)?;
+    let quit_item = MenuItem::with_id(app, "quit", texts.quit, true, None::<&str>)?;
     let mut tray = TrayIconBuilder::with_id(TRAY)
         .tooltip("Klank")
-        .menu(&Menu::with_items(app, &[&open, &quit_item])?)
+        .menu(&Menu::with_items(app, &[&open_item, &quit_item])?)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id().as_ref() {
             "open" => show(app),
@@ -66,6 +141,10 @@ pub fn set_up(app: &App, data: &Path) -> tauri::Result<bool> {
         keep_running,
         file,
         updated,
+        language,
+        texts,
+        open_item,
+        quit_item,
     }));
     Ok(keeps && !was_updated && std::env::args().any(|argument| argument == HIDDEN))
 }
@@ -90,7 +169,7 @@ pub fn follow(window: &WebviewWindow) {
             if background.keep_running.is_none() {
                 // Without the file, the note only comes once more.
                 let _ = background.save(true);
-                explain(main.app_handle());
+                explain(main.app_handle(), background.texts);
             }
         }
         // The hidden small window would keep the app running.
@@ -99,14 +178,10 @@ pub fn follow(window: &WebviewWindow) {
     });
 }
 
-fn explain(app: &AppHandle) {
+fn explain(app: &AppHandle, texts: &Texts) {
     app.dialog()
-        .message(
-            "Klank keeps running next to the clock, so that the keys for the small window \
-             always work.\n\nTo quit, right-click its icon there. In Settings you can choose to \
-             quit when you close the window.",
-        )
-        .title("Klank is still running")
+        .message(texts.explanation)
+        .title(texts.still_running)
         .show(|_| ());
 }
 
@@ -160,6 +235,25 @@ pub fn set_keep_running(
     background
         .save(keep)
         .map_err(|error| format!("This works until the app closes, but was not saved: {error}"))
+}
+
+/// Uses the page's language, such as "nl", for the menu next to the clock.
+#[tauri::command]
+pub fn set_language(
+    background: State<'_, Mutex<Background>>,
+    language: &str,
+) -> Result<(), String> {
+    let mut background = background.lock().map_err(|error| error.to_string())?;
+    background.texts = texts(language);
+    background
+        .open_item
+        .set_text(background.texts.open)
+        .map_err(|error| error.to_string())?;
+    background
+        .quit_item
+        .set_text(background.texts.quit)
+        .map_err(|error| error.to_string())?;
+    fs::write(&background.language, language).map_err(|error| error.to_string())
 }
 
 #[tauri::command]

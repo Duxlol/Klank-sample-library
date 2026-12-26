@@ -13,6 +13,7 @@ import { SaveKit } from "./SaveKit";
 import { filled } from "./slots";
 import { useBeat } from "./useBeat";
 import type { KitState } from "./useKit";
+import { t } from "../language";
 
 const USUAL_BPM = 120;
 const BETWEEN_SLIDES_MS = 50;
@@ -67,7 +68,7 @@ export function KitMaker({ kit, project, onProject, onSaved, onClose }: Props) {
     }
     const [first, another] = samples;
     const name = first && !another ? first.filename : null;
-    setNotice({ about: samples, text: `Downloading ${name ?? "your kit"}…` });
+    setNotice({ about: samples, text: t("Downloading {name}…", { name: name ?? t("your kit") }) });
     const button = watchMouseButton();
     try {
       const originals = await Promise.all(
@@ -83,7 +84,10 @@ export function KitMaker({ kit, project, onProject, onSaved, onClose }: Props) {
         setNotice(null);
         await dragFiles(originals, onDropped);
       } else {
-        setNotice({ about: samples, text: `${name ?? "Your kit"} is ready. Drag it again.` });
+        setNotice({
+          about: samples,
+          text: t("{name} is ready. Drag it again.", { name: name ?? t("Your kit") }),
+        });
       }
     } finally {
       button.stop();
@@ -96,12 +100,16 @@ export function KitMaker({ kit, project, onProject, onSaved, onClose }: Props) {
     player.stop();
     const remember = () => {
       Promise.all(samples.map(({ id }) => recordDrag(id))).catch((reason: unknown) => {
-        setProblem(`The kit could not be added to recently used: ${errorMessage(reason)}`);
+        setProblem(
+          t("The kit could not be added to recently used: {reason}", {
+            reason: errorMessage(reason),
+          }),
+        );
       });
     };
     dragSounds(samples, remember).catch((reason: unknown) => {
       setNotice(null);
-      setProblem(`The kit could not be dragged: ${errorMessage(reason)}`);
+      setProblem(t("The kit could not be dragged: {reason}", { reason: errorMessage(reason) }));
     });
   };
 
@@ -147,7 +155,9 @@ export function KitMaker({ kit, project, onProject, onSaved, onClose }: Props) {
   const failed =
     player.failed && !beat.playing && parts.find(({ sample }) => sample.id === lastPlayed);
   const failure = failed
-    ? `This sound could not be ${failed.sample.is_online ? "downloaded. Are you online?" : "played."}`
+    ? failed.sample.is_online
+      ? t("This sound could not be downloaded. Are you online?")
+      : t("This sound could not be played.")
     : null;
   const shownProblem = problem ?? kit.error ?? beat.error ?? failure;
   // Another kit may have taken its place during the download.
@@ -157,30 +167,30 @@ export function KitMaker({ kit, project, onProject, onSaved, onClose }: Props) {
     <main className="flex min-w-0 flex-1 flex-col">
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-7 py-5.5">
         <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-bold">Kit maker</h2>
+          <h2 className="text-2xl font-bold">{t("Kit maker")}</h2>
           <button onClick={onClose} className={BUTTON}>
-            Close
+            {t("Close")}
           </button>
         </div>
         <div className="flex flex-wrap items-center gap-x-1.5 text-soft">
-          Four sounds that go together, played at
+          {t("Four sounds that go together, played at")}
           <Tempo
-            label="Project BPM"
+            label={t("Project BPM")}
             value={project.bpm}
             placeholder={String(USUAL_BPM)}
             onType={(bpm) => {
               onProject({ bpm });
             }}
           />
-          BPM, with a bass in
+          {t("BPM, with a bass in")}
           <Choice
-            label="Project key"
+            label={t("Project key")}
             value={project.key}
             onPick={(key) => {
               onProject({ key });
             }}
           >
-            <option value="">any key</option>
+            <option value="">{t("any key")}</option>
             {KEYS.map((key) => (
               <option key={key}>{key}</option>
             ))}
@@ -227,17 +237,18 @@ export function KitMaker({ kit, project, onProject, onSaved, onClose }: Props) {
         </ul>
         {pieces && parts.length === 0 && (
           <p className="text-soft">
-            Kits are made from sounds that are tagged. If Klank is still tagging your library, try
-            again in a moment.
+            {t(
+              "Kits are made from sounds that are tagged. If Klank is still tagging your library, try again in a moment.",
+            )}
           </p>
         )}
       </div>
       <footer
-        aria-label="Kit"
+        aria-label={t("Kit")}
         className="relative flex shrink-0 items-center gap-2 bg-bar px-5 py-3.5"
       >
         <button
-          aria-label={beat.playing ? "Stop the kit" : "Play the kit"}
+          aria-label={beat.playing ? t("Stop the kit") : t("Play the kit")}
           disabled={parts.length === 0}
           onClick={toggleBeat}
           className="mr-2 grid size-14 shrink-0 place-items-center rounded-full bg-ink text-window disabled:opacity-50"
@@ -253,10 +264,10 @@ export function KitMaker({ kit, project, onProject, onSaved, onClose }: Props) {
           }}
           className={`${BUTTON} h-11 px-5 font-semibold`}
         >
-          New kit
+          {t("New kit")}
         </button>
         <button disabled={!kit.canGoBack} onClick={kit.goBack} className={`${BUTTON} h-11`}>
-          Back
+          {t("Back")}
         </button>
         <button
           aria-expanded={saving}
@@ -266,7 +277,7 @@ export function KitMaker({ kit, project, onProject, onSaved, onClose }: Props) {
           }}
           className={`${BUTTON} h-11`}
         >
-          Save kit
+          {t("Save kit")}
         </button>
         <Glide as="rise" className="absolute inset-x-0 top-0 z-10">
           {saving && (
@@ -275,7 +286,10 @@ export function KitMaker({ kit, project, onProject, onSaved, onClose }: Props) {
               onSaved={(name) => {
                 setSaving(false);
                 setProblem(null);
-                setNotice({ about: samples, text: `Saved as “${name}”, under Collections.` });
+                setNotice({
+                  about: samples,
+                  text: t("Saved as “{name}”, under Collections.", { name }),
+                });
                 onSaved();
               }}
             />
@@ -290,7 +304,7 @@ export function KitMaker({ kit, project, onProject, onSaved, onClose }: Props) {
             }}
             className="ml-auto flex h-14 shrink-0 cursor-grab items-center rounded-xl bg-ink px-5 font-bold text-window"
           >
-            Drag the whole kit
+            {t("Drag the whole kit")}
           </div>
         )}
       </footer>

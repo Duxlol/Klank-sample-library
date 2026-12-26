@@ -199,6 +199,19 @@ The owner dragged a loop into FL Studio, changed the tempo there, and expected t
 
 So every loop with a known BPM is dragged as a copy, also when no project BPM is set in Klank. The samples then stay the same. A copy at half time carries the BPM of the project, not its own, or FL Studio would double it again.
 
+## 2026-12-26: Spanish, Brazilian Portuguese, German and French
+
+These came next because many producers speak them. They work like Dutch, each with a file of its own in `frontend/src`, and a test checks that every language has every text. Claude translated them, and no native speaker has read them yet.
+
+## 2026-12-26: Klank in Dutch, without a translation package
+
+The English text itself is the key: `t("Every kind")` looks it up in `frontend/src/dutch.ts`, and shows the English when there is no translation. That needs no dependency, and the code still reads as English. A test finds texts without a translation and translations that nothing uses.
+
+- **Another language** needs a file like `dutch.ts` and one line in `language.ts`. The few texts of the menu next to the clock are in `background.rs`.
+- **The backend stays English.** The page translates its messages, so the API did not change. A new message only needs a line under `MESSAGES`.
+- **Stored values stay English**, such as "Vocals", which is only shown as "Zang". Words that producers use in English stay too, such as kick and loop, and so do keys such as "A minor".
+- **Not translated:** the patch notes, the installer, messages from Windows, and descriptions in the search box. The AI and the list of common words only know English, and the Dutch texts say so.
+
 ## 2026-12-26: More loops carry their tempo
 
 In 0.5.0, a loop with an unsure BPM ("?") was dragged as the original when no project BPM was set. On the 60 scored loops with a known tempo, listening gave a BPM for 39, and 12 of those were unsure. Half of the unsure ones were right, and the other half were exactly half or double. FL Studio then still keeps the loop on the beat, so unsure BPMs now count.

@@ -1,6 +1,7 @@
 import { type KeyboardEvent, useState } from "react";
 import { BUTTON, Setting } from "./Setting";
 import { useHotkey } from "./useHotkey";
+import { t } from "../language";
 
 /** Shows and changes the keys that open the small window from FL Studio. */
 export function HotkeySetting() {
@@ -20,9 +21,9 @@ export function HotkeySetting() {
   };
 
   return (
-    <Setting title="Keys for the small window" detail="Show or hide it from any program.">
+    <Setting title={t("Keys for the small window")} detail={t("Show or hide it from any program.")}>
       <button
-        aria-label={choosing ? undefined : `Hotkey ${keys}, change`}
+        aria-label={choosing ? undefined : t("Hotkey {keys}, change", { keys })}
         onClick={() => {
           setChoosing(!choosing);
         }}
@@ -32,11 +33,11 @@ export function HotkeySetting() {
         }}
         className={BUTTON}
       >
-        {choosing ? "Press new keys, such as Ctrl+Alt+L" : keys}
+        {choosing ? t("Press new keys, such as Ctrl+Alt+L") : keys}
       </button>
       {!works && (
         <p className="text-sm text-red-400">
-          Another program uses these keys. Click them to change.
+          {t("Another program uses these keys. Click them to change.")}
         </p>
       )}
       {error && (

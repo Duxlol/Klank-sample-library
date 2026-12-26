@@ -9,6 +9,7 @@ import {
 } from "../api/client";
 import { KEYS } from "./keys";
 import { KindOptions } from "./KindOptions";
+import { t } from "../language";
 
 interface Props {
   sampleId: number;
@@ -46,7 +47,7 @@ export function TagEditor({ sampleId, tags, onSaved, onClose }: Props) {
 
   return (
     <section
-      aria-label="Edit tags"
+      aria-label={t("Edit tags")}
       className="flex shrink-0 flex-col gap-3 border-b border-line bg-bar px-5 py-4"
     >
       {error && (
@@ -118,7 +119,7 @@ function Form({ details, suggestions, onSave, onClose }: FormProps) {
     >
       <div className="flex flex-wrap gap-x-6 gap-y-3">
         <label className="flex flex-col gap-1 font-semibold">
-          Kind
+          {t("Kind")}
           <select
             autoFocus
             value={kind}
@@ -127,12 +128,12 @@ function Form({ details, suggestions, onSave, onClose }: FormProps) {
             }}
             className={FIELD}
           >
-            <option value="|">Unknown</option>
+            <option value="|">{t("Unknown")}</option>
             <KindOptions />
           </select>
         </label>
-        <div role="group" aria-label="Length" className="flex flex-col gap-1">
-          <span className="font-semibold">Length</span>
+        <div role="group" aria-label={t("Length")} className="flex flex-col gap-1">
+          <span className="font-semibold">{t("Length")}</span>
           <div className="flex gap-1.5">
             {(["one_shot", "loop"] as const).map((value) => (
               <button
@@ -144,7 +145,7 @@ function Form({ details, suggestions, onSave, onClose }: FormProps) {
                 }}
                 className={`${BUTTON} ${ON_OR_OFF(type === value)}`}
               >
-                {value === "loop" ? "Loop" : "One-shot"}
+                {value === "loop" ? t("Loop") : t("One-shot")}
               </button>
             ))}
           </div>
@@ -154,7 +155,7 @@ function Form({ details, suggestions, onSave, onClose }: FormProps) {
             BPM
             <input
               inputMode="decimal"
-              placeholder="none"
+              placeholder={t("none")}
               value={bpm}
               onChange={(event) => {
                 setBpm(event.target.value);
@@ -164,8 +165,8 @@ function Form({ details, suggestions, onSave, onClose }: FormProps) {
             />
           </label>
           {[
-            { label: "Half", factor: 0.5 },
-            { label: "Double", factor: 2 },
+            { label: t("Half"), factor: 0.5 },
+            { label: t("Double"), factor: 2 },
           ].map(({ label, factor }) => (
             <button
               key={label}
@@ -181,7 +182,7 @@ function Form({ details, suggestions, onSave, onClose }: FormProps) {
           ))}
         </div>
         <label className="flex flex-col gap-1 font-semibold">
-          Key
+          {t("Key")}
           <select
             value={key}
             onChange={(event) => {
@@ -189,20 +190,20 @@ function Form({ details, suggestions, onSave, onClose }: FormProps) {
             }}
             className={FIELD}
           >
-            <option value="">Unknown</option>
+            <option value="">{t("Unknown")}</option>
             {KEYS.map((name) => (
               <option key={name}>{name}</option>
             ))}
           </select>
         </label>
       </div>
-      <div role="group" aria-label="Tags" className="flex flex-wrap items-center gap-1.5">
-        <span className="mr-1 font-semibold">Tags</span>
+      <div role="group" aria-label={t("Tags")} className="flex flex-wrap items-center gap-1.5">
+        <span className="mr-1 font-semibold">{t("Tags")}</span>
         {tags.map((tag) => (
           <button
             key={tag}
             type="button"
-            aria-label={`Remove tag ${tag}`}
+            aria-label={t("Remove tag {tag}", { tag })}
             onClick={() => {
               setTags(tags.filter((other) => other !== tag));
             }}
@@ -218,7 +219,7 @@ function Form({ details, suggestions, onSave, onClose }: FormProps) {
             <button
               key={value}
               type="button"
-              aria-label={`Add tag ${value}`}
+              aria-label={t("Add tag {tag}", { tag: value })}
               onClick={() => {
                 setTags([...tags, value]);
               }}
@@ -228,8 +229,8 @@ function Form({ details, suggestions, onSave, onClose }: FormProps) {
             </button>
           ))}
         <input
-          aria-label="New tag"
-          placeholder="Type a new tag"
+          aria-label={t("New tag")}
+          placeholder={t("Type a new tag")}
           maxLength={100}
           value={newTag}
           onChange={(event) => {
@@ -250,10 +251,10 @@ function Form({ details, suggestions, onSave, onClose }: FormProps) {
           disabled={saving || !isTempo}
           className="h-9 rounded-lg bg-ink px-4 font-bold text-window disabled:opacity-50"
         >
-          Save
+          {t("Save")}
         </button>
         <button type="button" onClick={onClose} className={`${BUTTON} bg-raised`}>
-          Cancel
+          {t("Cancel")}
         </button>
         {details.corrected.length > 0 && (
           <button
@@ -262,11 +263,11 @@ function Form({ details, suggestions, onSave, onClose }: FormProps) {
             onClick={() => void save({ automatic: details.corrected as Correction["automatic"] })}
             className="h-9 px-2 underline"
           >
-            Undo my corrections
+            {t("Undo my corrections")}
           </button>
         )}
         <span className="text-soft">
-          What you set here always wins. The app never overwrites it.
+          {t("What you set here always wins. The app never overwrites it.")}
         </span>
       </div>
     </form>
