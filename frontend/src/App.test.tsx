@@ -320,6 +320,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+/** Presses the mouse on a row and moves it. */
+function dragOut(row: Element) {
+  fireEvent.pointerDown(row, { button: 0 });
+  fireEvent.pointerMove(document.body, { buttons: 1, clientX: 30 });
+}
+
 function press(key: string, target: Element = document.body) {
   fireEvent.keyDown(target, { key });
 }
@@ -688,8 +694,7 @@ test("dragging a sound in the desktop app drags its original file", async () => 
   if (!row) throw new Error("The sound has no row");
 
   invoke.mockResolvedValueOnce(undefined);
-  const browserDragContinued = fireEvent.dragStart(row);
-  expect(browserDragContinued).toBe(false);
+  dragOut(row);
   expect(invoke.mock.lastCall?.[0]).toBe("plugin:drag|start_drag");
   expect(invoke.mock.lastCall?.[1].item).toEqual(["D:\\Pack\\kick.wav"]);
 
@@ -697,13 +702,13 @@ test("dragging a sound in the desktop app drags its original file", async () => 
   expect(remembered()).toEqual(["/api/samples/1/drags"]);
 
   invoke.mockResolvedValueOnce(undefined);
-  fireEvent.dragStart(row);
+  dragOut(row);
   endDrag("Cancel");
   expect(remembered()).toHaveLength(1);
 
   // Letting go over this window is not a request to import the sound, and does not use it.
   invoke.mockResolvedValueOnce(undefined);
-  fireEvent.dragStart(row);
+  dragOut(row);
   act(() => {
     dropOnWindow({ payload: { type: "enter", paths: ["D:\\Pack\\kick.wav"] } });
   });
@@ -715,11 +720,34 @@ test("dragging a sound in the desktop app drags its original file", async () => 
   expect(remembered()).toHaveLength(1);
 
   invoke.mockRejectedValueOnce("no such file");
-  fireEvent.dragStart(row);
+  dragOut(row);
   expect(await screen.findByText("The sound could not be dragged: no such file")).toBeTruthy();
 
-  const missing = screen.getByText("gone.wav").closest("[role=option]");
-  expect(missing?.getAttribute("draggable")).toBe("false");
+  invoke.mockClear();
+  dragOut(screen.getByText("gone.wav"));
+  expect(invoke).not.toHaveBeenCalled();
+});
+
+test("a drag takes the pressed sound, even when something else is under the mouse by then", async () => {
+  vi.stubGlobal("isTauri", true);
+  const invoke = vi.fn<(command: string, args: { item: string[] }) => Promise<unknown>>();
+  invoke.mockResolvedValue(HOTKEY);
+  vi.stubGlobal("__TAURI_INTERNALS__", { invoke, transformCallback: () => 1 });
+  render(<App />);
+  const row = await screen.findByText("snare.wav");
+  invoke.mockClear();
+
+  // A click whose release was missed, and a hand that shakes a little.
+  fireEvent.pointerDown(row, { button: 0, clientX: 50, clientY: 600 });
+  fireEvent.pointerMove(row, { buttons: 0, clientX: 90, clientY: 600 });
+  fireEvent.pointerDown(row, { button: 0, clientX: 50, clientY: 600 });
+  fireEvent.pointerMove(row, { buttons: 1, clientX: 52, clientY: 601 });
+  expect(invoke).not.toHaveBeenCalled();
+
+  fireEvent.pointerMove(document.body, { buttons: 1, clientX: 60, clientY: 601 });
+  fireEvent.pointerMove(document.body, { buttons: 1, clientX: 90, clientY: 601 });
+  expect(invoke).toHaveBeenCalledOnce();
+  expect(invoke.mock.lastCall?.[1].item).toEqual([expect.stringContaining("snare.wav")]);
 });
 
 test.each([
@@ -738,7 +766,7 @@ test.each([
   fireEvent.mouseDown(row);
   expect(played).toEqual(["/api/samples/1/audio"]);
   expect(pause).not.toHaveBeenCalled();
-  fireEvent.dragStart(row);
+  dragOut(row);
   expect(pause).toHaveBeenCalledOnce();
 });
 
@@ -2031,18 +2059,18 @@ test("an online sound is downloaded when it is dragged", async () => {
   );
   render(<App />);
 
-  fireEvent.dragStart(await screen.findByText("1.wav"));
+  dragOut(await screen.findByText("1.wav"));
   expect(screen.getByText("Downloading 1.wav…")).toBeTruthy();
   await waitFor(() => {
     expect(drags().map(([, options]) => options?.item)).toEqual([["C:\\Music\\Klank\\online.wav"]]);
   });
 
   // Windows would drop it wherever the mouse is, once the button is up.
-  fireEvent.dragStart(screen.getByText("2.wav"));
+  dragOut(screen.getByText("2.wav"));
   fireEvent.mouseUp(document.body);
   await screen.findByText("2.wav is ready. Drag it again.");
   expect(drags()).toHaveLength(1);
-  fireEvent.dragStart(screen.getByText("2.wav"));
+  dragOut(screen.getByText("2.wav"));
   await waitFor(() => {
     expect(drags()).toHaveLength(2);
   });
