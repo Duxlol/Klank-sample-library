@@ -1,5 +1,6 @@
 """The order of the list: useful sounds first, series of notes together, noises last."""
 
+import os
 import sqlite3
 
 import pytest
@@ -166,8 +167,9 @@ def test_a_large_library_is_not_read_again_for_every_change(
 
 
 def test_a_folder_stays_in_order_of_name(client: TestClient, library: sqlite3.Connection) -> None:
-    add_sound(library, "/pack/a door", category="FX", sub_category="Foley")
-    add_hit(library, "/pack/b kick")
+    door, kick = (os.path.join("pack", name) for name in ("a door", "b kick"))  # noqa: PTH118
+    add_sound(library, door, category="FX", sub_category="Foley")
+    add_hit(library, kick)
 
-    assert found(client, "folder=/pack") == ["/pack/a door", "/pack/b kick"]
-    assert found(client) == ["/pack/b kick", "/pack/a door"]
+    assert found(client, "folder=pack") == [door, kick]
+    assert found(client) == [kick, door]
