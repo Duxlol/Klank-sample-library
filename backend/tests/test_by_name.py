@@ -1,10 +1,12 @@
 import sqlite3
+import threading
 import time
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
+from app.analysis import by_name
 from app.analysis.by_name import sort_by_name
 from app.db.analysis import read_progress
 from app.db.samples import read_samples
@@ -73,3 +75,28 @@ def test_an_import_sorts_by_name_right_away(client: TestClient, tmp_path: Path) 
         assert time.monotonic() < deadline
         time.sleep(0.02)
     assert (items[0]["sub_category"], items[0]["analysis_status"]) == ("Snare", "pending")
+
+
+def test_sorting_does_not_hold_up_the_next_import(
+    client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    sorting, go_on = threading.Event(), threading.Event()
+
+    def slow_sort(*_: object) -> None:
+        sorting.set()
+        go_on.wait(10)
+
+    monkeypatch.setattr(by_name, "sort_by_name", slow_sort)
+    for name in ("One", "Two"):
+        (tmp_path / name).mkdir()
+        write_tone(tmp_path / name / f"{name}.wav")
+    client.post("/api/imports", json={"folder": str(tmp_path / "One")})
+    assert sorting.wait(10)
+    runner = client.app.state.import_runner  # type: ignore[attr-defined]
+    deadline = time.monotonic() + 5
+    while runner.is_running():
+        assert time.monotonic() < deadline
+        time.sleep(0.02)
+    response = client.post("/api/imports", json={"folder": str(tmp_path / "Two")})
+    go_on.set()
+    assert response.status_code == 202
