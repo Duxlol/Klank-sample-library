@@ -2059,18 +2059,18 @@ test("an online sound is downloaded when it is dragged", async () => {
   );
   render(<App />);
 
-  fireEvent.dragStart(await screen.findByText("1.wav"));
+  dragOut(await screen.findByText("1.wav"));
   expect(screen.getByText("Downloading 1.wav…")).toBeTruthy();
   await waitFor(() => {
     expect(drags().map(([, options]) => options?.item)).toEqual([["C:\\Music\\Klank\\online.wav"]]);
   });
 
   // Windows would drop it wherever the mouse is, once the button is up.
-  fireEvent.dragStart(screen.getByText("2.wav"));
+  dragOut(screen.getByText("2.wav"));
   fireEvent.mouseUp(document.body);
   await screen.findByText("2.wav is ready. Drag it again.");
   expect(drags()).toHaveLength(1);
-  fireEvent.dragStart(screen.getByText("2.wav"));
+  dragOut(screen.getByText("2.wav"));
   await waitFor(() => {
     expect(drags()).toHaveLength(2);
   });
