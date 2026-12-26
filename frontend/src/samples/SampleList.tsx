@@ -15,6 +15,7 @@ import {
   fetchOriginal,
   fetchSamples,
   loadAhead,
+  makeMatchedCopy,
   type OptionCount,
   recordDrag,
   recordDrags,
@@ -25,6 +26,8 @@ import {
 import { CollectMenu } from "../collections/CollectMenu";
 import { folderOf } from "../folders/paths";
 import { MissingSound } from "../missing/MissingSound";
+import { findFlStudioFolder } from "../collections/flStudioFolderChoice";
+import { type Match, matchOf } from "../project/match";
 import { dragFiles, watchMouseButton } from "./dragFiles";
 import { KindMenu, type KindOfSample } from "./KindMenu";
 import { ListHeader } from "./ListHeader";
@@ -37,6 +40,7 @@ import { SmallPlayerBar } from "./SmallPlayerBar";
 import { SmallRow } from "./SmallRow";
 import { TagEditor } from "./TagEditor";
 import { usePicked } from "./usePicked";
+import { usePlayback } from "./usePlayback";
 import { usePlayer } from "./usePlayer";
 import { useRowDrag } from "./useRowDrag";
 import { useSamplePages } from "./useSamplePages";
@@ -52,6 +56,8 @@ interface Props {
   filters: string;
   /** Loops are played at this BPM. */
   projectBpm: number | null;
+  /** Loops are played and dragged in this key. Empty for any key. */
+  projectKey: string;
   /** The list loads its sounds again when this changes, and keeps its place. */
   version: number | string;
   /** Shown when no sound passes the filters. */
@@ -76,9 +82,15 @@ interface Editing {
   onRemoved: () => void;
 }
 
+/** The path of a copy that fits the project. */
+async function copyOf({ id }: Sample, { speed, semitones }: Match): Promise<string> {
+  return makeMatchedCopy(id, speed, semitones, await findFlStudioFolder());
+}
+
 export function SampleList({
   filters,
   projectBpm,
+  projectKey,
   version,
   children,
   onChanged,
@@ -92,7 +104,8 @@ export function SampleList({
   /** About a drag of an online sound. */
   const [notice, setNotice] = useState<string | null>(null);
   const [panel, setPanel] = useState<"tags" | "collect" | null>(null);
-  const player = usePlayer(projectBpm);
+  const player = usePlayer(projectBpm, projectKey);
+  const [{ matchLoops }] = usePlayback();
   const scroller = useRef<HTMLDivElement>(null);
   const rowHeight = editing ? ROW_HEIGHT : SMALL_ROW_HEIGHT;
 
@@ -188,16 +201,19 @@ export function SampleList({
     else player.play(sample, position);
   };
 
-  /** Downloads those that are only online first. */
-  const dragOriginals = async (samples: Sample[], onDropped: () => void) => {
+  const matchFor = (sample: Sample) =>
+    matchLoops ? matchOf(sample, projectBpm, projectKey) : null;
+
+  /** Downloads what is only online first, and makes a copy that fits the project if there is a match. */
+  const dragSounds = async (samples: Sample[], match: Match | null, onDropped: () => void) => {
     const online = samples.filter((sample) => sample.is_online);
-    if (online.length === 0) {
+    if (online.length === 0 && !match) {
       await dragFiles(samples, onDropped);
       return;
     }
     const [first] = online;
     const name = first && online.length === 1 ? first.filename : `${String(online.length)} sounds`;
-    setNotice(`Downloading ${name}…`);
+    if (first) setNotice(`Downloading ${name}…`);
     const button = watchMouseButton();
     try {
       const originals = await Promise.all(
@@ -209,10 +225,14 @@ export function SampleList({
           return downloaded;
         }),
       );
+      const [loop] = originals;
+      const paths = match && loop ? [await copyOf(loop, match)] : undefined;
       // Windows would drop the files at once if the button is up already.
       if (button.isDown()) {
         setNotice(null);
-        await dragFiles(originals, onDropped);
+        await dragFiles(originals, onDropped, paths);
+      } else if (match) {
+        setNotice("The copy for your project is ready. Drag it again.");
       } else {
         setNotice(
           online.length === 1
@@ -225,7 +245,7 @@ export function SampleList({
     }
   };
 
-  const dragOne = (sample: Sample) => {
+  const dragOne = (sample: Sample, original = false) => {
     setProblem(null);
     // The press that starts a drag also plays the sound.
     player.stop();
@@ -234,7 +254,7 @@ export function SampleList({
         setProblem(`The sound could not be added to recently used: ${errorMessage(reason)}`);
       });
     };
-    dragOriginals([sample], remember).catch((reason: unknown) => {
+    dragSounds([sample], original ? null : matchFor(sample), remember).catch((reason: unknown) => {
       setNotice(null);
       setProblem(`The sound could not be dragged: ${errorMessage(reason)}`);
     });
@@ -249,7 +269,7 @@ export function SampleList({
         setProblem(`The sounds could not be added to recently used: ${errorMessage(reason)}`);
       });
     };
-    dragOriginals(found, remember).catch((reason: unknown) => {
+    dragSounds(found, null, remember).catch((reason: unknown) => {
       setNotice(null);
       setProblem(`The sounds could not be dragged: ${errorMessage(reason)}`);
     });
@@ -496,8 +516,9 @@ export function SampleList({
             sample={selectedSample}
             projectBpm={projectBpm}
             player={player}
-            onDrag={() => {
-              dragOne(selectedSample);
+            match={matchFor(selectedSample)}
+            onDrag={(original) => {
+              dragOne(selectedSample, original);
             }}
             onFindSimilar={() => {
               findSimilar(selectedSample);
@@ -543,8 +564,9 @@ export function SampleList({
             sample={selectedSample}
             projectBpm={projectBpm}
             player={player}
-            onDrag={() => {
-              dragOne(selectedSample);
+            match={matchFor(selectedSample)}
+            onDrag={(original) => {
+              dragOne(selectedSample, original);
             }}
             onFindSimilar={() => {
               findSimilar(selectedSample);

@@ -1,8 +1,9 @@
-import { isTauri } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import { type Credit, errorMessage, fetchCredits, reportSample, type Sample } from "../api/client";
-import { ClickableWaveform } from "./ClickableWaveform";
 import { goesInKit } from "../kit/slots";
+import { describeMatch, type Match } from "../project/match";
+import { ClickableWaveform } from "./ClickableWaveform";
+import { DragButton } from "./DragButton";
 import { kindColor } from "./kinds";
 import { nameOf } from "../folders/paths";
 import { PlayButton } from "./PlayButton";
@@ -13,7 +14,9 @@ interface Props {
   sample: Sample;
   projectBpm: number | null;
   player: Player;
-  onDrag: () => void;
+  /** What changes when the loop is dragged. Null drags the original. */
+  match: Match | null;
+  onDrag: (original: boolean) => void;
   onFindSimilar: () => void;
   /** Null for a sound that is only online. */
   folder: string | null;
@@ -39,6 +42,7 @@ export function PlayerBar({
   sample,
   projectBpm,
   player,
+  match,
   onDrag,
   onFindSimilar,
   folder,
@@ -66,7 +70,7 @@ export function PlayerBar({
         <p className="truncate">
           {TYPE_NAMES[sample.sample_type]}
           {formatDuration(sample.duration_ms)}
-          {previewSpeed(sample, projectBpm)}
+          {previewSpeed(sample, match, projectBpm)}
           {sample.category === null && (
             <>
               {" · "}
@@ -134,20 +138,35 @@ export function PlayerBar({
           }}
         />
       </div>
-      {isTauri() && (
-        <div
-          draggable
-          onDragStart={(event) => {
-            event.preventDefault();
-            onDrag();
+      <div className="flex flex-col gap-1.5">
+        <DragButton
+          onDrag={() => {
+            onDrag(false);
           }}
-          className="flex h-14 shrink-0 cursor-grab items-center rounded-xl px-5 font-bold text-window"
-          style={{ backgroundColor: color }}
+          className="h-14 flex-col rounded-xl px-5 font-bold text-window"
+          color={color}
         >
           {/* In the usual window, the buttons need the room of the last words. */}
-          Drag<span className="max-[1120px]:hidden">&nbsp;into your project</span>
-        </div>
-      )}
+          <span>
+            Drag<span className="max-[1120px]:hidden"> into your project</span>
+          </span>
+          {match && (
+            <span className="text-xs font-semibold">at {describeMatch(match, projectBpm)}</span>
+          )}
+        </DragButton>
+        {/* In a narrower window it would cover the buttons for editing. */}
+        {match && (
+          <DragButton
+            title="Your own file, without any change"
+            onDrag={() => {
+              onDrag(true);
+            }}
+            className="h-7 rounded-lg bg-raised text-sm hover:bg-selected max-[840px]:hidden"
+          >
+            Original
+          </DragButton>
+        )}
+      </div>
     </footer>
   );
 }
@@ -177,7 +196,12 @@ function ReportButton({ sampleId }: { sampleId: number }) {
   );
 }
 
-function previewSpeed({ sample_type, bpm }: Sample, projectBpm: number | null): string {
+function previewSpeed(
+  { sample_type, bpm }: Sample,
+  match: Match | null,
+  projectBpm: number | null,
+): string {
+  if (match) return ` · Previewing at ${describeMatch(match, projectBpm)}`;
   if (sample_type !== "loop" || projectBpm === null) return "";
   return bpm
     ? ` · Previewing at ${String(projectBpm)} BPM`

@@ -34,15 +34,19 @@ export function watchMouseButton(): { isDown: () => boolean; stop: () => void } 
 }
 
 /**
- * Drags the original files out of the window, as File Explorer would.
+ * Drags files out of the window, as File Explorer would: the originals, or copies of them.
  * Calls onDropped when they land in another program.
  */
-export function dragFiles(samples: Sample[], onDropped: () => void): Promise<void> {
-  lastDragged = samples.flatMap(({ filepath }) => filepath ?? []);
+export function dragFiles(
+  samples: Sample[],
+  onDropped: () => void,
+  paths = samples.flatMap(({ filepath }) => filepath ?? []),
+): Promise<void> {
+  lastDragged = paths;
   droppedInside = false;
   return invoke("plugin:drag|start_drag", {
-    item: lastDragged,
-    image: drawLabel(samples),
+    item: paths,
+    image: drawLabel(samples, paths),
     // It cannot tell which program took the files.
     onEvent: new Channel<{ result: "Dropped" | "Cancel" }>(({ result }) => {
       if (result === "Dropped" && !droppedInside) onDropped();
@@ -51,9 +55,11 @@ export function dragFiles(samples: Sample[], onDropped: () => void): Promise<voi
 }
 
 /** The picture under the mouse while dragging. */
-function drawLabel(samples: Sample[]): string {
+function drawLabel(samples: Sample[], paths: string[]): string {
   const [first, another] = samples;
-  const label = another ? `${String(samples.length)} sounds` : (first?.filename ?? "");
+  const label = another
+    ? `${String(samples.length)} sounds`
+    : (paths[0]?.split(/[\\/]/).at(-1) ?? "");
   const canvas = document.createElement("canvas");
   canvas.width = 240;
   canvas.height = 28;

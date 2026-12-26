@@ -1,6 +1,8 @@
 # Dragging sounds into FL Studio
 
-Every drag hands over the original file from its own folder, never a temporary copy, so a saved project can find it again.
+A drag hands over the original file from its own folder. A loop that has another tempo or key than the project under "My project" is copied first, and the copy is dragged. The **Original** button always gives the original.
+
+The copies stay in "Matched by Klank", inside the folder for copied collections. Klank never deletes them, so a saved project can find both kinds of files again.
 
 ## Checked automatically
 

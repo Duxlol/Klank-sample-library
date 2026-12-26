@@ -28,7 +28,7 @@ export function KitMaker({ kit, project, onProject, onClose }: Props) {
   const { pieces, kept } = kit;
   const parts = filled(pieces ?? []);
   const beat = useBeat(parts, projectBpm(project) ?? USUAL_BPM);
-  const player = usePlayer(null);
+  const player = usePlayer(null, "");
   const [lastPlayed, setLastPlayed] = useState<number | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
 

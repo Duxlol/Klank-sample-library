@@ -294,3 +294,11 @@ def test_a_kit_cannot_start_from_a_sound_that_is_only_online(client: TestClient,
     client.post(f"/api/samples/{kick}/original")
     pieces = client.get("/api/kits/new", params={"keep": kick}).json()["pieces"]
     assert [piece["sample"]["id"] for piece in pieces if piece["sample"]] == [kick]
+
+
+def test_an_online_loop_is_heard_in_another_key(client: TestClient, kick: int) -> None:
+    shifted = client.get(f"/api/samples/{kick}/audio?semitones=3")
+    assert shifted.headers["content-type"] == "audio/wav"
+    assert soundfile.info(BytesIO(shifted.content)).frames == 4410
+    body = {"speed": 1.1, "semitones": 0, "folder": str(Path("/").absolute())}
+    assert client.post(f"/api/samples/{kick}/matched", json=body).status_code == 404

@@ -81,6 +81,7 @@ export function SmallWindow() {
         filters={query}
         version={timesShown}
         projectBpm={projectBpm(filters.project)}
+        projectKey={filters.project.key}
         onFindSimilar={findSimilar}
       >
         <NoMatches filters={settled} onChange={setFilters} />

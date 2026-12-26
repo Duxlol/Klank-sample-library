@@ -42,6 +42,7 @@ const HOTKEY = ["Ctrl+Shift+Space", true];
 const played: string[] = [];
 const requests: string[] = [];
 const corrections: unknown[] = [];
+const matches: unknown[] = [];
 let samples: Sample[];
 let collections: Collection[];
 let collected: number[];
@@ -177,6 +178,13 @@ function respond(url: URL, init?: RequestInit): Response {
     return new Response(null, { status: 204 });
   }
   if (path === "/api/selection/drags") return new Response(null, { status: 204 });
+  if (path.endsWith("/matched")) {
+    matches.push(JSON.parse(init?.body as string));
+    if (path.includes("/2/")) {
+      return Response.json({ detail: "The disk is full." }, { status: 422 });
+    }
+    return Response.json({ filepath: "D:\\Klank\\Matched by Klank\\1a\\loop - 110 BPM.wav" });
+  }
   if (path.endsWith("/drags")) return new Response(null, { status: 204 });
   if (path.endsWith("/favorite")) {
     if (path.includes("/3/"))
@@ -321,6 +329,7 @@ beforeEach(() => {
   played.length = 0;
   requests.length = 0;
   corrections.length = 0;
+  matches.length = 0;
   imports = [folder({})];
   collections = [];
   collected = [];
@@ -1804,6 +1813,121 @@ test("without an update, or without internet, nothing is offered", async () => {
   expect(warn).toHaveBeenCalledOnce();
 });
 
+describe("dragging loops in the project's BPM and key", () => {
+  const invoke = vi.fn<(command: string, args: { item: string[] }) => Promise<void>>();
+  const dragged = () =>
+    invoke.mock.calls
+      .filter(([command]) => command === "plugin:drag|start_drag")
+      .map(([, { item }]) => item[0]);
+
+  beforeEach(() => {
+    invoke.mockReset().mockResolvedValue();
+    vi.stubGlobal("isTauri", true);
+    vi.stubGlobal("__TAURI_INTERNALS__", { invoke, transformCallback: () => 1 });
+    localStorage.setItem("FL Studio folder", "D:\\Klank");
+    localStorage.setItem("project BPM", "110");
+    localStorage.setItem("project key", "A minor");
+  });
+
+  const loop = { sample_type: "loop", category: "Synth", bpm: 100 } as const;
+
+  test.each([
+    ["the same notes in another mode", { ...loop, key: "C major" }, 0],
+    ["up", { ...loop, key: "G minor" }, 2],
+    ["down, because that is shorter", { ...loop, key: "D minor" }, -5],
+    ["an unsure key", { ...loop, key: "G minor", key_unsure: true }, 0],
+    ["drums", { ...loop, category: "Drums", key: "G minor" }, 0],
+    ["no key", loop, 0],
+  ])("the pitch moves the shortest way: %s", async (_, changes, semitones) => {
+    samples = [sample(1, "loop.wav", changes)];
+    render(<SmallWindow />);
+    dragOut(await screen.findByRole("option"));
+
+    await waitFor(() => {
+      expect(dragged()).toEqual(["D:\\Klank\\Matched by Klank\\1a\\loop - 110 BPM.wav"]);
+    });
+    expect(matches).toEqual([{ speed: 1.1, semitones, folder: "D:\\Klank" }]);
+  });
+
+  test.each([
+    ["a one-shot", { ...loop, sample_type: "one_shot" }],
+    ["a loop that fits already", { ...loop, bpm: 55, key: "A minor" }],
+    ["a loop without BPM or key", { ...loop, bpm: null }],
+    ["a song", { ...loop, duration_ms: 61_000 }],
+  ] as const)("the original is dragged for %s", async (_, changes) => {
+    samples = [sample(1, "sound.wav", changes)];
+    render(<SmallWindow />);
+    dragOut(await screen.findByRole("option"));
+
+    expect(dragged()).toEqual(["D:\\Pack\\sound.wav"]);
+    press("ArrowDown");
+    expect(screen.queryByText("Original")).toBeNull();
+  });
+
+  test("a loop that is let go too early, or cannot be copied, says so and is not dragged", async () => {
+    samples = [sample(1, "a.wav", loop), sample(2, "b.wav", loop)];
+    render(<SmallWindow />);
+    const [first, second] = await screen.findAllByRole("option");
+    if (!first || !second) throw new Error("The list is empty");
+
+    dragOut(first);
+    fireEvent.mouseUp(window);
+    expect(
+      await screen.findByText("The copy for your project is ready. Drag it again."),
+    ).toBeTruthy();
+    dragOut(second);
+    expect(await screen.findByText(/The disk is full/)).toBeTruthy();
+    expect(dragged()).toEqual([]);
+  });
+
+  test("the preview has the project's key too, and skips loops that are passed quickly", async () => {
+    samples = [1, 2, 3].map((id) => sample(id, `${String(id)}.wav`, { ...loop, key: "G minor" }));
+    render(<SmallWindow />);
+    await screen.findAllByRole("option");
+    press("ArrowDown");
+    press("ArrowDown");
+    press("ArrowDown");
+    expect(played).toEqual([]);
+    await waitFor(() => {
+      expect(played).toEqual(["/api/samples/3/audio?semitones=2"]);
+    });
+    expect(speedOfLastSound()).toBeCloseTo(1.1);
+
+    press("ArrowUp");
+    press("Escape");
+    await new Promise((done) => setTimeout(done, 120));
+    expect(played).toHaveLength(1);
+  });
+
+  test("the settings can turn it off", async () => {
+    samples = [sample(1, "loop.wav", { ...loop, key: "G minor" })];
+    render(<App />);
+    fireEvent.click(await screen.findByText("loop.wav"));
+    press("ArrowDown");
+    expect(screen.getByText("at 110 BPM, +2 semitones")).toBeTruthy();
+
+    fireEvent.click(screen.getByText("Settings"));
+    fireEvent.click(screen.getByLabelText("Match loops to my project when I drag them"));
+    press("Escape");
+    dragOut(await screen.findByText("loop.wav"));
+
+    expect(dragged()).toEqual(["D:\\Pack\\loop.wav"]);
+  });
+
+  test("an online loop is downloaded first", async () => {
+    samples = [sample(1, "loop.wav", { ...loop, filepath: null, is_online: true })];
+    render(<SmallWindow />);
+    dragOut(await screen.findByRole("option"));
+    expect(screen.getByText("Downloading loop.wav…")).toBeTruthy();
+
+    await waitFor(() => {
+      expect(dragged()).toEqual(["D:\\Klank\\Matched by Klank\\1a\\loop - 110 BPM.wav"]);
+    });
+    const order = requests.filter((path) => /original|matched/.test(path));
+    expect(order).toEqual(["/api/samples/1/original", "/api/samples/1/matched"]);
+  });
+});
+
 test("the small window finds, plays and drags sounds", async () => {
   samples = [
     sample(1, "loop.wav", { sample_type: "loop", bpm: 100, key: "A minor", duration_ms: 4800 }),
@@ -1822,9 +1946,17 @@ test("the small window finds, plays and drags sounds", async () => {
   expect(speedOfLastSound()).toBeCloseTo(1.1);
   const bar = within(screen.getByRole("contentinfo", { name: "Selected sound" }));
   expect(bar.getByText("At 110 BPM")).toBeTruthy();
-  fireEvent.dragStart(bar.getByText("Drag"));
+  fireEvent.dragStart(bar.getByText("Original"));
   expect(invoke.mock.lastCall?.[0]).toBe("plugin:drag|start_drag");
   expect(invoke.mock.lastCall?.[1].item).toEqual(["D:\\Pack\\loop.wav"]);
+
+  localStorage.setItem("FL Studio folder", "D:\\Klank");
+  fireEvent.dragStart(bar.getByText("Drag"));
+  await waitFor(() => {
+    expect(invoke.mock.lastCall?.[1].item).toEqual([
+      "D:\\Klank\\Matched by Klank\\1a\\loop - 110 BPM.wav",
+    ]);
+  });
 
   fireEvent.change(screen.getByLabelText("Search"), { target: { value: "kick" } });
   expect(await screen.findByText("1 sound")).toBeTruthy();
