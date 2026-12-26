@@ -156,8 +156,7 @@ function Library({ imports, shared, running, error, problem, run, started }: Lib
         >
           Kit maker
         </button>
-        {/* A new key looks at the hotkey again, which may have been changed in the settings. */}
-        {isTauri() && <SmallWindowButton key={String(settingsOpen)} />}
+        {isTauri() && <SmallWindowButton />}
         <button
           aria-pressed={settingsOpen}
           onClick={() => {
