@@ -1511,20 +1511,22 @@ test("recently used sounds have their own list, and can be collected from it", a
 
 test("the hotkey can be changed, and an unusable one is refused", async () => {
   let keys = "Ctrl+Shift+Space";
+  let works = false;
   vi.stubGlobal("isTauri", true);
   vi.stubGlobal("__TAURI_INTERNALS__", {
     invoke: (command: string, args: { keys: string }) => {
-      if (command === "hotkey") return Promise.resolve([keys, false]);
+      if (command === "hotkey") return Promise.resolve([keys, works]);
       if (command !== "set_hotkey") return Promise.resolve(null);
       // Tauri rejects with the command's text, not with an error object.
       // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
       if (args.keys === "Ctrl+Alt+Delete") return Promise.reject("Not these.");
       keys = args.keys;
+      works = true;
       return Promise.resolve();
     },
   });
   render(<App />);
-  expect(await screen.findByText(/^Another program uses its hotkey/)).toBeTruthy();
+  expect(await screen.findByText(/^Another program uses Ctrl\+Shift\+Space/)).toBeTruthy();
   openSettings();
   const button = await screen.findByRole("button", { name: "Hotkey Ctrl+Shift+Space, change" });
   expect(screen.getByText(/^Another program uses these keys/)).toBeTruthy();
@@ -1535,18 +1537,20 @@ test("the hotkey can be changed, and an unusable one is refused", async () => {
   fireEvent.keyDown(button, { key: "s", code: "KeyS", ctrlKey: true });
   expect(keys).toBe("Ctrl+Shift+Space");
   fireEvent.keyDown(button, { key: "l", code: "KeyL", ...held });
-  expect(await screen.findByText("Ctrl+Alt+L")).toBeTruthy();
-  expect(screen.queryByText(/^Another program uses these keys/)).toBeNull();
+  expect(await screen.findByRole("button", { name: "Hotkey Ctrl+Alt+L, change" })).toBeTruthy();
+  expect(screen.queryByText(/^Another program uses/)).toBeNull();
+  // The button in the sidebar shows them too.
+  expect(screen.getByRole("button", { name: "Small window Ctrl+Alt+L" })).toBeTruthy();
 
   fireEvent.click(button);
   fireEvent.keyDown(button, { key: "Delete", code: "Delete", ...held });
   expect((await screen.findByRole("alert")).textContent).toBe("Not these.");
-  expect(screen.getByText("Ctrl+Alt+L")).toBeTruthy();
+  expect(screen.getAllByText("Ctrl+Alt+L")).toHaveLength(2);
 
   // Esc only gives up on choosing keys, and the settings stay open.
   fireEvent.click(button);
   press("Escape", button);
-  expect(screen.getByText("Ctrl+Alt+L")).toBeTruthy();
+  expect(screen.getAllByText("Ctrl+Alt+L")).toHaveLength(2);
 });
 
 test("the arrow keys play nothing while the settings are open, and picking a kind closes them", async () => {
