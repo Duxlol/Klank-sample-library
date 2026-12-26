@@ -71,6 +71,7 @@ interface Editing {
   onCollect: () => Promise<void>;
   /** Shows the sounds in this folder. */
   onShowFolder: (path: string) => void;
+  onMakeKit: (sample: Sample) => void;
   /** A missing sound was removed from the library. */
   onRemoved: () => void;
 }
@@ -557,6 +558,9 @@ export function SampleList({
             }}
             onCollect={() => {
               setPanel(panel === "collect" ? null : "collect");
+            }}
+            onMakeKit={() => {
+              editing.onMakeKit(selectedSample);
             }}
             onConfirmKind={() => {
               saveKind(selectedSample.id, selectedSample);

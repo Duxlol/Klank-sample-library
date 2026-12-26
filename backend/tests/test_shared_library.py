@@ -283,3 +283,14 @@ def test_removing_the_folder_with_the_originals_keeps_the_shared_library(
     assert sounds(client)["kick.wav"]["is_online"]
     assert client.get("/api/samples", params={"folder": folder}).json()["total"] == 0
     assert Path(original).exists()
+
+
+def test_a_kit_cannot_start_from_a_sound_that_is_only_online(client: TestClient, kick: int) -> None:
+    client.patch(f"/api/samples/{kick}", json={"category": "Drums", "sub_category": "Kick"})
+    refused = client.get("/api/kits/new", params={"keep": kick})
+    assert refused.status_code == 422
+    assert "download it first" in refused.json()["detail"]
+
+    client.post(f"/api/samples/{kick}/original")
+    pieces = client.get("/api/kits/new", params={"keep": kick}).json()["pieces"]
+    assert [piece["sample"]["id"] for piece in pieces if piece["sample"]] == [kick]

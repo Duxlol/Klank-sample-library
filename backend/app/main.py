@@ -18,6 +18,7 @@ from app.api import (
     folders,
     health,
     imports,
+    kits,
     samples,
     selection,
     shared_library,
@@ -107,6 +108,7 @@ app.include_router(folders.router, prefix="/api")
 app.include_router(selection.router, prefix="/api")
 app.include_router(imports.router, prefix="/api")
 app.include_router(collections.router, prefix="/api")
+app.include_router(kits.router, prefix="/api")
 app.include_router(analysis.router, prefix="/api")
 app.include_router(fl_studio.router, prefix="/api")
 app.include_router(shared_library.router, prefix="/api")

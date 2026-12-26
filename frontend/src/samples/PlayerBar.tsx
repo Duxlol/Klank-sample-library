@@ -2,6 +2,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import { type Credit, errorMessage, fetchCredits, reportSample, type Sample } from "../api/client";
 import { ClickableWaveform } from "./ClickableWaveform";
+import { goesInKit } from "../kit/slots";
 import { kindColor } from "./kinds";
 import { nameOf } from "../folders/paths";
 import { PlayButton } from "./PlayButton";
@@ -19,6 +20,7 @@ interface Props {
   onShowFolder: () => void;
   onEdit: () => void;
   onCollect: () => void;
+  onMakeKit: () => void;
   /** The user says that the unsure kind is right. */
   onConfirmKind: () => void;
 }
@@ -43,6 +45,7 @@ export function PlayerBar({
   onShowFolder,
   onEdit,
   onCollect,
+  onMakeKit,
   onConfirmKind,
 }: Props) {
   const license = useLicense(sample.id);
@@ -107,6 +110,11 @@ export function PlayerBar({
             Collect
           </button>
           {sample.is_online && <ReportButton key={sample.id} sampleId={sample.id} />}
+          {goesInKit(sample) && (
+            <button onClick={onMakeKit} className={`${ACTION} max-[800px]:hidden`}>
+              Make a kit
+            </button>
+          )}
         </div>
         {player.failed && (
           <p className="text-red-400">
@@ -116,7 +124,7 @@ export function PlayerBar({
           </p>
         )}
       </div>
-      <div className="relative h-14 min-w-0 flex-1 max-[900px]:hidden">
+      <div className="relative h-14 min-w-0 flex-1 max-[990px]:hidden">
         <ClickableWaveform
           sampleId={sample.id}
           color={color}
@@ -136,7 +144,8 @@ export function PlayerBar({
           className="flex h-14 shrink-0 cursor-grab items-center rounded-xl px-5 font-bold text-window"
           style={{ backgroundColor: color }}
         >
-          Drag into your project
+          {/* In the usual window, the buttons need the room of the last words. */}
+          Drag<span className="max-[1120px]:hidden">&nbsp;into your project</span>
         </div>
       )}
     </footer>

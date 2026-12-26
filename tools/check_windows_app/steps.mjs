@@ -66,12 +66,16 @@ export function makeRoomForDragging(app) {
   execFileSync("powershell", [...dragScript, "-AppId", app.pid, "-Place"], { stdio: "inherit" });
 }
 
-/** Drags a row onto another window. Returns the path of the file that landed, or null. */
-export async function dragRowOf(window, app, folder, index, ...options) {
+export function dragRowOf(window, app, folder, index, ...options) {
+  return dragElement(window, app, folder, "[role=option]", index, ...options);
+}
+
+/** Drags an element onto another window. Returns the paths of the files that landed, one per line, or null. */
+export async function dragElement(window, app, folder, selector, index = 0, ...options) {
   const { x, y } = await window.evaluate(`(() => {
-    const row = document.querySelectorAll("[role=option]")[${index}];
-    row.scrollIntoView({ block: "nearest" });
-    const { left, top, height } = row.getBoundingClientRect();
+    const element = document.querySelectorAll("${selector}")[${index}];
+    element.scrollIntoView({ block: "nearest" });
+    const { left, top, height } = element.getBoundingClientRect();
     return { x: Math.round(left + 40), y: Math.round(top + height / 2) };
   })()`);
   const dropLog = path.join(folder, "dropped.txt");

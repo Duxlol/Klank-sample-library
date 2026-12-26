@@ -11,6 +11,8 @@ import { startChosen } from "./imports/ImportPanel";
 import { ImportProgress } from "./imports/ImportProgress";
 import { useFolderDrop } from "./imports/useFolderDrop";
 import { useImports } from "./imports/useImports";
+import { KitMaker } from "./kit/KitMaker";
+import { useKit } from "./kit/useKit";
 import { MissingNotice } from "./missing/MissingNotice";
 import { useMissingCount } from "./missing/useMissingCount";
 import { ProjectSentence } from "./project/ProjectSentence";
@@ -80,6 +82,8 @@ function Library({ imports, shared, running, error, problem, run, started }: Lib
   const { filters, settled, change, findSimilar, setFilters, changeProject } = useFilters();
   const query = toQuery(settled);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [kitOpen, setKitOpen] = useState(false);
+  const kit = useKit(filters.project.key);
   const [updateChecks, setUpdateChecks] = useState(0);
 
   // Changes when the backend found sounds by itself, or found that some are gone.
@@ -132,15 +136,26 @@ function Library({ imports, shared, running, error, problem, run, started }: Lib
       <KindList
         counts={counts}
         type={settled.type}
-        // The settings are open instead of a kind.
-        picked={settingsOpen ? undefined : filters.kind}
+        // The settings or the kit maker are open instead of a kind.
+        picked={settingsOpen || kitOpen ? undefined : filters.kind}
         onPick={(kind) => {
           change({ kind });
           setSettingsOpen(false);
+          setKitOpen(false);
         }}
       />
       <div className="mt-3 flex flex-col gap-2">
         <UpdateNotice checks={updateChecks} />
+        <button
+          aria-pressed={kitOpen && !settingsOpen}
+          onClick={() => {
+            setKitOpen(settingsOpen || !kitOpen);
+            setSettingsOpen(false);
+          }}
+          className={`h-9 rounded-lg hover:bg-selected ${kitOpen && !settingsOpen ? "bg-selected" : "bg-raised"}`}
+        >
+          Kit maker
+        </button>
         {/* A new key looks at the hotkey again, which may have been changed in the settings. */}
         {isTauri() && <SmallWindowButton key={String(settingsOpen)} />}
         <button
@@ -179,6 +194,21 @@ function Library({ imports, shared, running, error, problem, run, started }: Lib
           }}
           onClose={() => {
             setSettingsOpen(false);
+          }}
+        />
+      </div>
+    );
+  }
+  if (kitOpen) {
+    return (
+      <div className="flex h-screen">
+        {sidebar}
+        <KitMaker
+          kit={kit}
+          project={filters.project}
+          onProject={changeProject}
+          onClose={() => {
+            setKitOpen(false);
           }}
         />
       </div>
@@ -306,6 +336,10 @@ function Library({ imports, shared, running, error, problem, run, started }: Lib
               },
               onShowFolder: (path) => {
                 setFilters({ ...NO_FILTERS, place: { view: "folders", path } });
+              },
+              onMakeKit: (sample) => {
+                void kit.startFrom(sample);
+                setKitOpen(true);
               },
               onRemoved: () => {
                 setRemoved((count) => count + 1);
