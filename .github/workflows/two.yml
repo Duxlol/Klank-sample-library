@@ -7,11 +7,11 @@ permissions:
 jobs:
   two:
     runs-on: windows-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        off: ["", "HardwareMediaKeyHandling", "MediaSessionService", "AudioFocusEnforcement", "HardwareMediaKeyHandling,MediaSessionService,AudioFocusEnforcement"]
+        open: [button, keys]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -21,13 +21,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SAMPLE_LIBRARY_ANALYSIS: "off"
-          OFF: ${{ matrix.off }}
         run: |
           gh run download 51897649254 -R $env:GITHUB_REPOSITORY -n klank-windows -D "$env:RUNNER_TEMP\new"
           $exe = (Get-ChildItem "$env:RUNNER_TEMP\new" -Recurse -Filter Klank.exe | Select-Object -First 1).DirectoryName
           $key = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
           New-Item -Force $key | Out-Null
           $arguments = '--remote-debugging-port=9222'
-          if ($env:OFF) { $arguments += " --disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,$env:OFF" }
           Set-ItemProperty $key -Name 'Klank.exe' -Value $arguments
-          node tools/check_windows_app/two.mjs $exe
+          node tools/check_windows_app/two.mjs $exe ${{ matrix.open }}
