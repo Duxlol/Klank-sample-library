@@ -1,7 +1,7 @@
 name: Many drags (throwaway)
 on:
   push:
-    branches: [claude/project-thread-djy8ll-dragtest]
+    branches: [claude/project-thread-djy8ll-dragtest2]
 permissions:
   contents: read
   actions: read
@@ -9,14 +9,33 @@ concurrency:
   group: drags-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - run: uv tool install rust-just==1.60.0
+      - run: just setup-frontend
+      - run: just package
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: klank-windows
+          path: dist
   drag:
+    needs: build
     runs-on: windows-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        app: ["0.3.0", "0.2.0"]
-        copy: [1, 2, 3, 4]
+        app: ["fixed"]
+        copy: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -27,7 +46,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download 51864992238 -R $env:GITHUB_REPOSITORY -n klank-windows -D "$env:RUNNER_TEMP\new"
+          gh run download $env:GITHUB_RUN_ID -R $env:GITHUB_REPOSITORY -n klank-windows -D "$env:RUNNER_TEMP\new"
           $exe = (Get-ChildItem "$env:RUNNER_TEMP\new" -Recurse -Filter Klank.exe | Select-Object -First 1).DirectoryName
           Copy-Item -Recurse "$exe\Test Sounds" "$env:RUNNER_TEMP\Test Sounds"
           if ('${{ matrix.app }}' -eq '0.2.0') {
