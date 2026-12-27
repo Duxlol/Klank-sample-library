@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  Klank is a free, open-source sample library for Windows. It has an online library of more than 15,000 free, tagged sounds, so you don't need any sounds of your own. You can also add your own folders, and search, preview and drag everything into your DAW (e.g. Ableton Live, Reaper, Pro Tools, FL Studio).
+  Klank is a free, open-source sample library for Windows. It has an online library of more than 78,000 free, tagged sounds, so you don't need any sounds of your own. You can also add your own folders, and search, preview and drag everything into your DAW (e.g. Ableton Live, Reaper, Pro Tools, FL Studio).
 </p>
 
 <p align="center">
@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://duxlol.github.io/Klank-sample-library/">Website</a>
+  <a href="https://duxlol.github.io/Klank-sample-library/">Website</a> ·
   <a href="#what-it-does">What it does</a> ·
   <a href="#get-started">Get started</a> ·
   <a href="#good-to-know">Good to know</a> ·
