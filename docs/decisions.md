@@ -251,3 +251,9 @@ A trial with a part of FSD50K that shares no uploader with the rest went from 37
 - **Klank reads the free library's list again after an update that changes the tagger.** Otherwise a list with newer tags that an older Klank had already read would never count.
 
 Still weak: 808s, risers, plucks, stabs and toms have fewer than 10 scored sounds each, so nothing is proven about them. Synth basses are often called an 808, a bass guitar or a synth. Tempo and key did not change. The training sounds come from Freesound, like the scored ones, so commercial packs may score lower.
+
+## 2026-12-27: A website on GitHub Pages
+
+The owner wants people, for example from Reddit, to find Klank. The page is plain HTML in `website/`, without a build step or a new dependency, and GitHub Pages hosts it for free. It is published from `main`, so it only changes when `dev` goes into `main`. That does not make a new release, because the version stays the same.
+
+The beat on the page plays sounds that the page makes itself, so it needs no audio files. The font comes from Google Fonts.
