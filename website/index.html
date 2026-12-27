@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Klank, a free sample library for Windows</title>
+<meta name="description" content="Klank is a free, open-source sample library for Windows. Search more than 70,000 free sounds and drag them into FL Studio. No account, credits or subscription.">
+<meta property="og:title" content="Klank, a free sample library for Windows">
+<meta property="og:description" content="Search more than 70,000 free sounds and drag them into FL Studio. No account, credits or subscription.">
+<meta property="og:url" content="https://duxlol.github.io/Klank-sample-library/">
+<meta property="og:image" content="https://duxlol.github.io/Klank-sample-library/main-window.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap">
+<style>
+:root{color-scheme:dark;--side:max(5vw,16px,calc(50vw - 620px));--night:#1a1622;--window:#211c2b;--raised:#3a3249;--ink:#f3eef8;--soft:#d6cce4;--orange:#f49a72;--yellow:#e2c257;--pink:#ee8ebc;--blue:#74aaf5;--teal:#4fc9d6}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--window);color:var(--ink);font:17px/1.55 "Instrument Sans","Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,p,ol,dl,dd{margin:0}
+h1,h2{font-stretch:82%;font-weight:700;line-height:1.05;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(38px,5.4vw,68px);max-width:15ch}
+h2{font-size:clamp(32px,4vw,50px)}
+h3{font-size:20px;line-height:1.3}
+p{max-width:62ch;text-wrap:pretty}
+a{color:inherit;text-underline-offset:3px}
+img,video{display:block;max-width:100%;height:auto}
+kbd{font:600 .9em "Instrument Sans",sans-serif;padding:2px 8px;border-radius:6px;background:var(--night);color:var(--ink);white-space:nowrap}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 3px var(--night)}
+.in{max-width:1240px;margin:auto}
+.band{padding:clamp(56px,7vw,104px) var(--side)}
+.day{background:var(--ink);color:var(--night)}
+
+nav{display:flex;align-items:center;gap:8px 28px;padding:16px var(--side)}
+nav a{text-decoration:none;padding:10px 0}nav a:hover{text-decoration:underline}
+nav .name{display:flex;align-items:center;gap:12px;font-weight:700;font-size:22px;margin-right:auto}
+nav img{width:40px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:12px 26px;border-radius:14px;background:var(--orange);color:var(--night);font-weight:700;font-size:18px;text-decoration:none}
+.btn:hover{background:#ffb08b}
+.btn.dark{background:var(--night);color:var(--ink)}.btn.dark:hover{background:var(--raised)}
+.copy{display:none;background:var(--raised);color:var(--ink)}.copy:hover{background:#4a4060}
+.go{display:flex;flex-wrap:wrap;gap:12px}
+.hero{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:28px 64px;align-items:end;padding:clamp(20px,3.2vw,48px) var(--side) clamp(28px,3vw,44px)}
+.hero .say{display:grid;gap:22px;font-size:18px}
+small{font-size:15px;color:var(--soft)}
+
+.deck{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;padding:0 var(--side) 20px}
+.deck button{min-height:48px;padding:8px 20px;border-radius:12px;background:var(--raised);font-weight:600}
+.deck button:hover{background:#4a4060}
+.deck #play{display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--night);font-weight:700}
+#play i{width:14px;height:16px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+#play[aria-pressed=true] i{clip-path:polygon(0 0,35% 0,35% 100%,65% 100%,65% 0,100% 0,100% 100%,0 100%)}
+.deck label{display:flex;align-items:center;gap:10px}
+.deck small{margin-left:auto}
+input[type=range]{accent-color:currentColor;height:44px;width:150px;cursor:pointer}
+.lane{display:grid;grid-template-columns:172px minmax(0,1fr);gap:20px;align-items:center;padding:9px var(--side);background:var(--c);color:var(--night)}
+.lane div:first-child{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lane b{display:block;font-size:19px;line-height:1.2}.lane span{font-size:14px;line-height:1.2;display:block}
+.lane .swap{min-height:44px;padding:0 14px;border-radius:10px;background:var(--night);color:var(--c);font-weight:600;font-size:15px}
+.pads{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:6px}
+.pads button{height:clamp(50px,7.6vh,70px);padding:0 6px;border-radius:10px;background:rgb(26 22 34/.13);color:var(--c);overflow:hidden}
+.pads button:nth-child(8n+5),.pads button:nth-child(8n+6),.pads button:nth-child(8n+7),.pads button:nth-child(8n+8){background:rgb(26 22 34/.22)}
+.pads button:hover{background:rgb(26 22 34/.4)}
+.pads button[aria-pressed=true]{background:var(--night)}
+.pads svg{display:none;width:100%;height:100%}.pads [aria-pressed=true] svg{display:block}
+.pads .now{box-shadow:inset 0 0 0 3px #fff}
+.pads .now[aria-pressed=true]{background:#fff;color:var(--night)}
+
+.find{display:grid;gap:36px}
+.find img{width:100%;border-radius:14px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 48px}
+.three h3{margin-bottom:6px}
+
+.fit{background:var(--yellow);color:var(--night)}
+.fit .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:36px 72px;align-items:center}
+.stack{display:grid;gap:18px;justify-items:start}
+.fit label{display:grid;font-weight:600}.fit input{width:min(320px,100%)}
+.fit output{font-size:clamp(44px,5vw,64px);font-weight:700;font-stretch:82%;line-height:1}
+.bars{overflow:hidden;border-radius:16px;background:var(--night);color:var(--ink);padding:22px 0 26px}
+.bars p{padding:0 22px;font-size:15px;color:var(--soft)}
+.track{position:relative;height:96px;margin:8px 0 18px;background:repeating-linear-gradient(90deg,#6a5f80 0 2px,transparent 2px 10%)}
+.track:last-child{margin-bottom:0}
+.track svg{position:absolute;inset:8px auto 8px 0;height:80px;color:var(--yellow)}
+.track.off svg{color:#a89bbd}
+
+.mini{background:var(--pink);color:var(--night)}
+.mini .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:36px 72px;align-items:center}
+.mini figure{margin:0 auto;width:min(400px,100%)}
+.mini video{width:100%;border-radius:18px;box-shadow:18px 18px 0 rgb(26 22 34/.18)}
+.mini .play{margin-top:26px;min-height:44px;padding:0 18px;border-radius:10px;background:var(--night);color:var(--ink);font-weight:600}
+
+.vs{display:grid;grid-template-columns:1fr 1fr}
+.vs>div{padding:clamp(48px,6vw,88px) var(--side)}
+.vs>div:first-child{background:var(--teal);color:var(--night)}
+.vs>div:last-child{background:var(--night)}
+.vs ul{margin:22px 0 0;padding:0;list-style:none;max-width:520px}
+.vs li{padding:13px 0;border-top:1px solid color-mix(in srgb,currentColor 35%,transparent)}
+.vs h2{font-size:clamp(28px,3vw,40px)}
+.vs small{display:block;margin-top:20px;max-width:520px}
+
+.start{display:grid;gap:40px}
+.start ol{padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 48px}
+.pic{height:190px;border-radius:14px;margin-bottom:18px;display:grid;place-items:center;padding:16px}
+.pic>*{box-shadow:0 0 0 1px rgb(26 22 34/.1),10px 10px 0 rgb(26 22 34/.16)}
+.file{display:flex;align-items:center;gap:14px;background:#fff;border-radius:10px;padding:14px 18px;font-weight:600;line-height:1.3}.file img{width:44px}.file small{display:block;color:#5b5268}
+.warn{width:min(270px,100%);background:#0b5cad;color:#fff;padding:14px 16px;font-size:14px;line-height:1.4}.warn b{display:block;font-size:16px;margin-bottom:4px}.warn u{font-weight:700}.warn span{display:block;width:max-content;margin:12px 0 0 auto;border:2px solid #fff;padding:3px 12px;font-weight:600}
+.pick{width:min(260px,100%);border-radius:12px;background:var(--window);padding:14px;display:grid;gap:8px;text-align:center;font-weight:600;font-size:15px}.pick span{padding:10px;border-radius:9px;background:var(--raised);color:var(--ink)}.pick span:first-child{background:var(--orange);color:var(--night)}
+
+dl{display:grid;grid-template-columns:1fr 1fr;gap:34px 72px;margin-top:40px}
+dt{font-weight:700;font-size:20px;line-height:1.3;margin-bottom:6px}dd{color:var(--soft)}
+
+.end{background:var(--orange);color:var(--night)}
+.end .in{display:flex;flex-wrap:wrap;gap:28px;align-items:center;justify-content:space-between}
+.end .copy{background:#fff5;color:var(--night)}
+footer{background:var(--night);padding:32px var(--side);font-size:15px;color:var(--soft)}
+footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}footer a{padding:8px 0}footer p{margin-right:auto;padding:8px 0}
+
+@media(max-width:900px){
+ .hero,.fit .in,.mini .in{grid-template-columns:minmax(0,1fr)}
+ .three,.start ol{grid-template-columns:minmax(0,1fr)}
+ .lane{grid-template-columns:minmax(0,1fr);gap:8px;padding-block:12px}
+ .deck small{margin:0;flex-basis:100%}
+ .copy{display:inline-flex}
+}
+@media(max-width:640px){
+ nav a:not(.name,.keep){display:none}
+ .pads{grid-template-columns:repeat(8,minmax(0,1fr))}.pads button{height:44px;padding:0 3px;border-radius:8px}
+ .vs,dl{grid-template-columns:minmax(0,1fr)}
+ .btn{width:100%}
+ .find{margin-inline:0}.shot{overflow-x:auto;margin-right:-16px}.shot img{width:760px;max-width:none}
+ .mini video{box-shadow:none}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<nav aria-label="Main">
+ <a class="name" href="#top"><img src="logo.svg" alt="">Klank</a>
+ <a href="#app">The app</a><a href="#compare">Or FL Cloud?</a><a href="#questions">Questions</a>
+ <a class="keep" href="https://github.com/Duxlol/Klank-sample-library">GitHub</a>
+</nav>
+<main id="top">
+<header class="hero">
+ <h1>More than 70,000 free sounds to drag into FL Studio</h1>
+ <div class="say">
+  <p>Klank is a free, open-source sample library for Windows. Search, listen, and drag what you like into your project. There is no account, no credits and no subscription.</p>
+  <div class="go">
+   <a class="btn" href="https://github.com/Duxlol/Klank-sample-library/releases/latest">Download for Windows</a>
+   <button class="btn copy">Copy the link for your PC</button>
+  </div>
+  <small>Windows 10 or 11. The download is 28 MB.</small>
+ </div>
+</header>
+
+<section aria-label="Play with a beat">
+ <div class="deck">
+  <button id="play" aria-pressed="false"><i></i><span>Play this beat</span></button>
+  <button id="fresh">New kit</button>
+  <label for="bpm">Tempo <input id="bpm" type="range" min="80" max="170" value="124"><output id="bpmOut" for="bpm">124 BPM</output></label>
+  <small>Click the squares to change it. These sounds are made by this page. The kit maker in Klank picks real samples.</small>
+ </div>
+ <div id="lanes"></div>
+</section>
+
+<section class="band day" id="app"><div class="in find">
+ <h2>Find a sound without digging through folders</h2>
+ <div class="shot"><img src="main-window.png" width="2360" height="1600" alt="Klank's main window: a list of sounds with their kind, waveform, tempo and key. A drum loop is playing at 120 BPM."></div>
+ <div class="three">
+  <div><h3>Type what you hear in your head</h3><p>Search by name, or describe the sound, such as “dusty vinyl snare”. You can also filter by kind, key and BPM.</p></div>
+  <div><h3>Get more like this one</h3><p>Found something close? “Find similar” lists the sounds nearest to it, from the whole library.</p></div>
+  <div><h3>Add your own folders</h3><p>Klank sorts the samples you already have into kicks, 808s, pads and more. It never changes, moves or uploads your files.</p></div>
+ </div>
+</div></section>
+
+<section class="band fit"><div class="in">
+ <div class="stack">
+  <h2>Loops land in your tempo and key</h2>
+  <p>Tell Klank your project's BPM and key. Loops play that way in the preview, and land that way when you drag them in. The untouched original is one button away.</p>
+  <label for="proj">Your project<output id="projOut" for="proj">110 BPM</output><input id="proj" type="range" min="90" max="160" value="110"></label>
+ </div>
+ <div class="bars" role="img" aria-label="A two-bar loop made at 130 BPM does not line up with the project's beats. The copy Klank makes does.">
+  <p>The loop as it was made, at 130 BPM</p><div class="track off"></div>
+  <p>The copy you drag out of Klank</p><div class="track"></div>
+ </div>
+</div></section>
+
+<section class="band mini"><div class="in">
+ <div class="stack">
+  <h2>It opens on top of FL Studio</h2>
+  <p>Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd> in any program and a small window appears. Search, play, drag the sound in, and press the keys again to hide it.</p>
+ </div>
+ <figure><video id="vid" src="small-window.mp4" poster="small-window.jpg" width="800" height="1280" muted loop playsinline aria-label="Klank's small window: searching for house, playing three loops, then picking Drums and Kick"></video><button class="play" id="vidBtn">Play video</button></figure>
+</div></section>
+
+<section class="vs" id="compare">
+ <div><h2>Klank is for you if</h2><ul>
+  <li>You ran out of things to use in free FL Cloud and don't want to pay every month.</li>
+  <li>You need drum hits, instrument notes and odd sounds that are free to use.</li>
+  <li>You have folders full of samples and can never find the right one.</li>
+  <li>You want to use it next to FL Cloud or Splice. They work fine together.</li></ul></div>
+ <div><h2>A paid service is better if</h2><ul>
+  <li>You mostly want finished, studio-made loops and vocals. Klank has some, but far fewer.</li>
+  <li>You want packs by producers and labels you know.</li>
+  <li>You work on a Mac. Klank is only for Windows.</li></ul>
+  <small>FL Cloud's paid plans start at $9.99 a month, <a href="https://www.image-line.com/fl-cloud/vs/splice">according to Image-Line</a> in December 2026.</small></div>
+</section>
+
+<section class="band day" id="start"><div class="in start">
+ <h2>Your first sound is three steps away</h2>
+ <ol>
+  <li><div class="pic" style="background:var(--blue)"><div class="file"><img src="logo.svg" alt=""><div>Klank-Setup.exe<small>28 MB</small></div></div></div><h3>Download and open Klank-Setup</h3><p>You don't need to be an administrator on the PC.</p></li>
+  <li><div class="pic" style="background:var(--yellow)"><div class="warn" aria-hidden="true"><b>Windows protected your PC</b><u>More info</u><span>Run anyway</span></div></div><h3>Get past the Windows warning</h3><p>Windows doesn't know Klank, because a signing certificate costs money. Click “More info”, then “Run anyway”.</p></li>
+  <li><div class="pic" style="background:var(--pink)"><div class="pick" aria-hidden="true"><span>Use Klank's free library</span><span>Choose a folder</span></div></div><h3>Pick the free library</h3><p>The sounds are there right away. Klank only downloads the full file when you drag one out.</p></li>
+ </ol>
+</div></section>
+
+<section class="band" id="questions"><div class="in">
+ <h2>Fair questions</h2>
+ <dl>
+  <div><dt>What's the catch?</dt><dd>There is no paid version, no ads and no account. Klank is still young, so you may run into bugs.</dd></div>
+  <div><dt>Can I use the sounds in music I sell?</dt><dd>Yes. Every sound in the library is CC0, public domain or CC BY. CC BY sounds need a credit, and Klank can save the list of names for you.</dd></div>
+  <div><dt>Is it safe to install?</dt><dd>All the code is <a href="https://github.com/Duxlol/Klank-sample-library">public on GitHub</a>. Every version is scanned with Microsoft Defender, and its checksums are on the download page.</dd></div>
+  <div><dt>Where do the sounds come from?</dt><dd>From open collections, such as Freesound recordings published for research and the VCSL and VSCO 2 instruments. Klank shows the maker and the license.</dd></div>
+  <div><dt>Does it work with other DAWs?</dt><dd>Klank drags normal audio files, so it should work in Ableton Live, Reaper and others. So far it has only been tested in FL Studio.</dd></div>
+  <div><dt>Are the tags always right?</dt><dd>No. In a test, Klank picked the right main kind for 92% of the sounds just by listening. You can correct any tag, and it keeps your correction.</dd></div>
+ </dl>
+</div></section>
+
+<section class="band end"><div class="in">
+ <h2>Try it on your next beat</h2>
+ <div class="go"><a class="btn dark" href="https://github.com/Duxlol/Klank-sample-library/releases/latest">Download for Windows</a><button class="btn copy">Copy the link for your PC</button></div>
+</div></section>
+</main>
+<footer><div class="in"><p>Klank is not connected to Image-Line or Splice.</p>
+ <a href="https://github.com/Duxlol/Klank-sample-library/releases">All versions</a><a href="https://github.com/Duxlol/Klank-sample-library/issues">Report a problem</a><a href="https://github.com/Duxlol/Klank-sample-library/blob/main/LICENSE">MIT License</a>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id), RATE=44100;
+// The sounds are made here, so the page needs no audio files.
+let seed=7;const noise=()=>{seed=seed*16807%2147483647;return seed/1073741823.5-1};
+const make=(sec,f)=>{const a=new Float32Array(RATE*sec|0);for(let i=0;i<a.length;i++)a[i]=f(i/RATE)*Math.min(1,(a.length-i)/400);return a};
+const kick=(sec,lo,hi,drop,click)=>{let p=0;return make(sec,t=>{p+=(lo+hi*Math.exp(-t*drop))/RATE;return .95*Math.tanh(1.6*Math.sin(p*6.2832))*Math.exp(-t*4/sec)+click*noise()*Math.exp(-t*300)})};
+const snare=(sec,hz,body)=>{let l=0;return make(sec,t=>{const n=noise();const h=n-l;l=n*.6+l*.4;return .55*h*Math.exp(-t*5/sec)+body*Math.sin(6.2832*hz*t)*Math.exp(-t*22)})};
+const clap=sec=>make(sec,t=>.6*noise()*(t<.03?Math.exp(-(t%.01)*260):Math.exp(-(t-.03)*24)));
+const hat=(sec,k)=>{let a=0,b=0;return make(sec,t=>{const n=noise(),h=n-2*a+b;b=a;a=n;return .2*h*Math.exp(-t*k)})};
+const bass=(sec,fold)=>{let y=0;return make(sec,t=>{const s=Math.sin(6.2832*55*t),w=fold?2*(55*t%1)-1:s+.35*Math.sin(6.2832*110*t);y+=(w-y)*(fold?.06+.2*Math.exp(-t*12):.6);return .62*Math.tanh(y*1.5)*Math.min(1,t*300)*Math.exp(-t*2.2/sec)})};
+const kits=[
+ {name:'Kick',c:'orange',on:[0,4,8,12],s:[['Round',kick(.42,46,150,32,.1)],['Short',kick(.22,58,220,45,.3)],['Heavy',kick(.6,40,120,22,.15)]]},
+ {name:'Snare',c:'yellow',on:[4,12,15],s:[['Clap',clap(.26)],['Tight',snare(.18,210,.5)],['Loose',snare(.36,175,.4)]]},
+ {name:'Hi-hat',c:'pink',on:[2,6,7,10,14],s:[['Closed',hat(.09,60)],['Open',hat(.3,14)],['Soft',hat(.14,34)]]},
+ {name:'Bass',c:'blue',on:[0,3,6,10,11,14],s:[['Sub',bass(.3,0)],['Saw',bass(.26,1)],['Long',bass(.5,0)]]}];
+const NOTES=[0,0,0,3,0,0,5,0,0,0,7,5,0,0,-2,0];
+
+const wave=(a,n)=>{let d='',step=a.length/n,top=0;const p=[...Array(n)].map((_,i)=>{let m=0;for(let j=i*step|0;j<(i+1)*step;j++)m=Math.max(m,Math.abs(a[j]));top=Math.max(top,m);return m});
+ p.forEach((v,i)=>{const h=Math.max(2,v/top*46);d+=`M${i*4+1.5} ${50-h}V${50+h}`});
+ return `<svg viewBox="0 0 ${n*4} 100" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" stroke="currentColor" stroke-width="2.4"/></svg>`};
+
+kits.forEach(k=>{k.i=0;k.on=new Set(k.on)});
+$('lanes').innerHTML=kits.map((k,r)=>`<div class="lane" style="--c:var(--${k.c})"><div><p><b>${k.name}</b><span></span></p><button class="swap" data-r="${r}" aria-label="Swap the ${k.name.toLowerCase()}">Swap</button></div><div class="pads">${[...Array(16)].map((_,s)=>`<button data-r="${r}" data-s="${s}" aria-label="${k.name}, step ${s+1}" aria-pressed="${k.on.has(s)}"></button>`).join('')}</div></div>`).join('');
+const lanes=[...document.querySelectorAll('.lane')], pads=lanes.map(l=>[...l.querySelectorAll('.pads button')]);
+const show=r=>{const k=kits[r],[n,a]=k.s[k.i];lanes[r].querySelector('span').textContent=n;const w=wave(a,14);pads[r].forEach(p=>p.innerHTML=w)};
+kits.forEach((_,r)=>show(r));
+
+let ctx,out,timer=0,step=0,next=0,queue=[],frame=0,lit=-1;
+const audio=()=>{if(!ctx){ctx=new AudioContext();out=ctx.createDynamicsCompressor();out.connect(ctx.destination);
+ kits.forEach(k=>k.s.forEach(s=>{const b=ctx.createBuffer(1,s[1].length,RATE);b.copyToChannel(s[1],0);s[2]=b}))}
+ ctx.resume()};
+const hit=(r,at,s=0)=>{const n=ctx.createBufferSource(),g=ctx.createGain();n.buffer=kits[r].s[kits[r].i][2];if(r===3)n.playbackRate.value=2**(NOTES[s]/12);g.gain.value=[.85,.6,.45,.6][r];n.connect(g).connect(out);n.start(at)};
+const plan=()=>{while(next<ctx.currentTime+.12){kits.forEach((k,r)=>k.on.has(step)&&hit(r,next,step));queue.push([next,step]);next+=15/$('bpm').value;step=(step+1)%16}};
+const light=s=>{if(s===lit)return;pads.forEach(p=>{p[lit]?.classList.remove('now');p[s]?.classList.add('now')});lit=s};
+const draw=()=>{while(queue[0]?.[0]<=ctx.currentTime)light(queue.shift()[1]);frame=requestAnimationFrame(draw)};
+const stop=()=>{clearInterval(timer);cancelAnimationFrame(frame);timer=0;queue=[];light(-1);label()};
+const label=()=>{$('play').setAttribute('aria-pressed',!!timer);$('play').lastElementChild.textContent=timer?'Stop':'Play this beat'};
+$('play').onclick=()=>{if(timer)return stop();audio();step=0;next=ctx.currentTime+.06;timer=setInterval(plan,30);plan();draw();label()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer)stop()});
+$('bpm').oninput=e=>$('bpmOut').textContent=e.target.value+' BPM';
+$('fresh').onclick=()=>kits.forEach((k,r)=>{k.i=(k.i+1+(Math.random()*2|0))%3;show(r)});
+$('lanes').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=+b.dataset.r,k=kits[r];audio();
+ if(b.className==='swap'){k.i=(k.i+1)%3;show(r);if(!timer)hit(r,ctx.currentTime);return}
+ const s=+b.dataset.s,on=!k.on.has(s);on?k.on.add(s):k.on.delete(s);b.setAttribute('aria-pressed',on);if(on&&!timer)hit(r,ctx.currentTime,s)};
+
+// Two bars of a drum loop, drawn from the same sounds. The grid shows ten beats.
+const loop=new Float32Array(RATE*4);[[0,0],[1,1],[1.75,0],[2,0],[3,1],[4,0],[5,1],[5.5,0],[6.5,0],[7,1]].forEach(([b,r])=>kits[r].s[r?1:0][1].forEach((v,i)=>{const at=(b*RATE/2|0)+i;if(at<loop.length)loop[at]+=v}));
+for(let b=0;b<8;b+=.5)kits[2].s[0][1].forEach((v,i)=>loop[(b*RATE/2|0)+i]+=v*.8);
+const tracks=document.querySelectorAll('.track');tracks.forEach(t=>t.innerHTML=wave(loop,150));
+const fit=()=>{const p=+$('proj').value;$('projOut').textContent=p+' BPM';tracks[0].firstChild.style.width=80*p/130+'%';tracks[1].firstChild.style.width='80%'};
+$('proj').oninput=fit;fit();
+
+const vid=$('vid'),still=matchMedia('(prefers-reduced-motion: reduce)');
+vid.onplay=vid.onpause=()=>$('vidBtn').textContent=vid.paused?'Play video':'Pause video';
+$('vidBtn').onclick=()=>vid.paused?vid.play():vid.pause();
+if(!still.matches)vid.play().catch(()=>{});
+still.onchange=()=>still.matches&&vid.pause();
+
+document.querySelectorAll('.copy').forEach(b=>b.onclick=async()=>{const url='https://github.com/Duxlol/Klank-sample-library';
+ try{await navigator.clipboard.writeText(url);b.textContent='Link copied'}catch{b.textContent='github.com/Duxlol/Klank-sample-library'}});
+}
+</script></body></html>
