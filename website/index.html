@@ -38,6 +38,7 @@ nav img{width:40px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:12px 26px;border-radius:14px;background:var(--orange);color:var(--night);font-weight:700;font-size:18px;text-decoration:none}
 .btn:hover{background:#ffb08b}
 .btn.dark{background:var(--night);color:var(--ink)}.btn.dark:hover{background:var(--raised)}
+.code{background:var(--ink)}.code:hover{background:#fff}
 .copy{display:none;background:var(--raised);color:var(--ink)}.copy:hover{background:#4a4060}
 .go{display:flex;flex-wrap:wrap;gap:12px}
 .hero{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:28px 64px;align-items:end;padding:clamp(20px,3.2vw,48px) var(--side) clamp(28px,3vw,44px)}
@@ -144,9 +145,10 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}footer a{padding:8px 0}foote
   <p>Klank is a free, open-source sample library for Windows. Search, listen, and drag what you like into your project. There is no account, no credits and no subscription.</p>
   <div class="go">
    <a class="btn" href="https://github.com/Duxlol/Klank-sample-library/releases/latest">Download for Windows</a>
+   <a class="btn code" href="https://github.com/Duxlol/Klank-sample-library"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>See the code</a>
    <button class="btn copy">Copy the link for your PC</button>
   </div>
-  <small>Windows 10 or 11. The download is 28 MB.</small>
+  <small>For Windows 10 and 11, 28 MB. Klank is open source, so anyone can read exactly what it does.</small>
  </div>
 </header>
 
@@ -155,7 +157,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}footer a{padding:8px 0}foote
   <button id="play" aria-pressed="false"><i></i><span>Play this beat</span></button>
   <button id="fresh">New kit</button>
   <label for="bpm">Tempo <input id="bpm" type="range" min="80" max="170" value="124"><output id="bpmOut" for="bpm">124 BPM</output></label>
-  <small>Click the squares to change it. These sounds are made by this page. The kit maker in Klank picks real samples.</small>
+  <small>Click the squares. This page makes the sounds, Klank's kit maker uses real ones.</small>
  </div>
  <div id="lanes"></div>
 </section>
@@ -226,7 +228,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}footer a{padding:8px 0}foote
 
 <section class="band end"><div class="in">
  <h2>Try it on your next beat</h2>
- <div class="go"><a class="btn dark" href="https://github.com/Duxlol/Klank-sample-library/releases/latest">Download for Windows</a><button class="btn copy">Copy the link for your PC</button></div>
+ <div class="go"><a class="btn dark" href="https://github.com/Duxlol/Klank-sample-library/releases/latest">Download for Windows</a><a class="btn code" href="https://github.com/Duxlol/Klank-sample-library"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>See the code</a><button class="btn copy">Copy the link for your PC</button></div>
 </div></section>
 </main>
 <footer><div class="in"><p>Klank is not connected to Image-Line or Splice.</p>
