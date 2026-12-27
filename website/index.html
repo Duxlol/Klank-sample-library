@@ -91,7 +91,10 @@ input[type=range]{accent-color:currentColor;height:44px;width:150px;cursor:point
 .mini .play{margin-top:26px;min-height:44px;padding:0 18px;border-radius:10px;background:var(--night);color:var(--ink);font-weight:600}
 
 .vs{display:grid;grid-template-columns:1fr 1fr}
-.vs>div{padding:clamp(48px,6vw,88px) var(--side)}
+/* Only the outer sides follow the window, or a wide one leaves no room for the text. */
+.vs>div{padding:clamp(48px,6vw,88px) clamp(16px,5vw,72px)}
+.vs>div:first-child{padding-left:var(--side)}
+.vs>div:last-child{padding-right:var(--side)}
 .vs>div:first-child{background:var(--teal);color:var(--night)}
 .vs>div:last-child{background:var(--night)}
 .vs ul{margin:22px 0 0;padding:0;list-style:none;max-width:520px}
@@ -186,7 +189,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}footer a{padding:8px 0}foote
 
 <section class="band mini"><div class="in">
  <div class="stack">
-  <h2>It opens on top of FL Studio</h2>
+  <h2>It opens on top of your DAW</h2>
   <p>Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd> in any program and a small window appears. Search, play, drag the sound in, and press the keys again to hide it.</p>
  </div>
  <figure><video id="vid" src="small-window.mp4" poster="small-window.jpg" width="800" height="1280" muted loop playsinline aria-label="Klank's small window: searching for house, playing three loops, then picking Drums and Kick"></video><button class="play" id="vidBtn">Play video</button></figure>
