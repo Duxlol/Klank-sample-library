@@ -11,6 +11,7 @@
 </p>
 
 <p align="center">
+  <a href="https://duxlol.github.io/Klank-sample-library/">Website</a>
   <a href="#what-it-does">What it does</a> ·
   <a href="#get-started">Get started</a> ·
   <a href="#good-to-know">Good to know</a> ·
@@ -22,7 +23,7 @@
 
 ## What it does
 
-- **Free library:** more than 15,000 sounds, already tagged. About 50,000 more are being added right now. You hear a small preview right away, and Klank only downloads the original when you drag the sound into your project.
+- **Free library:** more than 78,000 sounds, already tagged. You hear a preview right away, and Klank only downloads the original when you drag the sound into your project.
 - **Licenses:** every sound in the free library is CC0, public domain or CC BY. CC BY sounds need a credit, and the settings show who made each one.
 - **Your own sounds:** add your folders, and Klank gives each sound a kind, such as kick, 808, pad or riser, and a tempo and key where it can find them.
 - **Search:** by name, kind, key or BPM. You can also describe a sound, such as "dusty vinyl snare", and press Enter. Common words work right away, and the optional AI understands any description.
@@ -79,7 +80,7 @@ Your own sounds are first sorted by their names. To also listen to them, Klank a
 - **Your files:** Klank never changes, moves, deletes or uploads your sounds. It only goes online for its free library, to download its AI and to look for updates.
 - **Virus scan:** every build is scanned with Microsoft Defender, and each release lists the checksums of its files.
 - **DAWs:** Klank drags normal files, so it isn't tied to one DAW. We have only tested it with FL Studio so far. If you use another one, please [report how it went](https://github.com/Duxlol/Klank-sample-library/issues).
-- **Wrong tags:** in a test with 244 sounds, 82% got the right main kind from the audio alone. Clear file names help. The key is often empty, because Klank leaves it out when it isn't sure. You can correct any tag, and Klank keeps your correction.
+- **Wrong tags:** in a test with 244 sounds, 92% got the right main kind from the audio alone. Clear file names help. The key is often empty, because Klank leaves it out when it isn't sure. You can correct any tag, and Klank keeps your correction.
 - **Mac:** there is no Mac version.
 
 <details>
