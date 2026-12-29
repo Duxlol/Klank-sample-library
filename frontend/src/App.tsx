@@ -93,6 +93,7 @@ function Library({ imports, shared, running, error, problem, run, started }: Lib
   const [kitOpen, setKitOpen] = useState(false);
   // Only set while the settings or the kit maker are open instead of the list.
   const [listPlace, setListPlace] = useState<(ListPlace & { list: string }) | null>(null);
+  const [newSeen, setNewSeen] = useState(0);
   const kit = useKit(filters.project.key);
   const [updateChecks, setUpdateChecks] = useState(0);
 
@@ -108,12 +109,14 @@ function Library({ imports, shared, running, error, problem, run, started }: Lib
   const libraryVersion = [started, running, hasNewSounds, removed].join("/");
   // With this, the list keeps its place. A new libraryVersion starts it again.
   const online = shared.status?.sounds ?? 0;
+  const newSounds = shared.status?.new_sounds ?? 0;
   const soundsVersion = [
     found,
     tagging.analysis?.analyzed ?? 0,
-    // Not each time that some were added, because there are thousands.
     shared.status?.state,
-    online > 0,
+    // Not each time that some were added while it is turned on, because there are thousands.
+    shared.status?.state === "on" ? online : online > 0,
+    newSounds,
   ].join("/");
   // The sidebar shows what every kind would give, so the picked kind is left out.
   const { counts, tags } = useCounts(
@@ -162,6 +165,12 @@ function Library({ imports, shared, running, error, problem, run, started }: Lib
       <KindList
         counts={counts}
         type={settled.type}
+        newSounds={shared.status?.state === "on" ? newSounds - newSeen : 0}
+        onShowNew={() => {
+          setNewSeen(newSounds);
+          setFilters({ ...NO_FILTERS, sort: "newest" });
+          show("sounds");
+        }}
         // The settings or the kit maker are open instead of a kind.
         picked={settingsOpen || kitOpen ? undefined : filters.kind}
         onPick={(kind) => {

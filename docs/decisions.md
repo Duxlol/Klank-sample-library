@@ -258,6 +258,12 @@ The owner wants people, for example from Reddit, to find Klank. The page is plai
 
 The beat on the page plays sounds that the page makes itself, so it needs no audio files. The font comes from Google Fonts.
 
+## 2026-12-29: New free sounds show up within about an hour
+
+Klank reads the small file of the free library at start and every hour, instead of every 24 hours. The whole list is only downloaded when it changed. The window asks the backend for news every minute, so the list and its numbers need no restart.
+
+The owner chose a small "312 new" label next to "Every kind" over a card and a bar. Large numbers are shortened to "62k new", because the row has no more room, and languages with a longer name for that row show "+62k". The number lives in memory, so quitting Klank forgets it. Remembering it would need a database change.
+
 ## 2026-12-29: Plain numbers in names count as BPM
 
 Many packs write `Loop_Am_120` without "bpm". Klank now reads such a number when the name or folder says that the sound is a loop, or the name has a key. It has to be the only number from 60 to 200, and not be part of a word, such as `P101`.

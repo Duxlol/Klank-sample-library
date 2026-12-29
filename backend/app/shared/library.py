@@ -17,13 +17,13 @@ from pydantic import BaseModel, ValidationError
 
 from app.db.database import connect
 from app.shared.files import SharedFiles
-from app.shared.sound_list import add_list, is_added, remove_list
+from app.shared.sound_list import add_list, count_new, is_added, remove_list
 from app.shared.web import OnlineError, Web
 
 # The version of the list that this app can read.
 FORMAT = 1
 MOST_MANIFEST_BYTES = 100_000
-SECONDS_BETWEEN_LOOKS = 24 * 3600
+SECONDS_BETWEEN_LOOKS = 3600
 
 logger = logging.getLogger(__name__)
 
@@ -59,6 +59,7 @@ class SharedLibrary:
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
         self.status = SharedStatus("off")
+        self.new_sounds = 0
 
     def start(self) -> None:
         """Look for a newer list if the library was turned on before."""
@@ -124,6 +125,8 @@ class SharedLibrary:
                 sound_list = self._download_list(manifest, stop)
                 if sound_list is None:
                     return
+                # The first time, all of them are new, which is nothing to tell.
+                new = count_new(connection, sound_list) if self.status.state == "on" else 0
                 finished = add_list(
                     connection,
                     sound_list,
@@ -135,6 +138,7 @@ class SharedLibrary:
                 sound_list.unlink()
                 if not finished:
                     return
+                self.new_sounds += new
         if not stop.is_set():
             self.status = SharedStatus("on")
 

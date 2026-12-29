@@ -29,6 +29,18 @@ def _name(list_sha256: str) -> str:
     return f"{list_sha256} {ANALYSIS_VERSION}"
 
 
+def count_new(connection: sqlite3.Connection, sound_list: Path) -> int:
+    """How many sounds of the list are not in the library yet, also not as the user's own."""
+    connection.execute("ATTACH ? AS list", (str(sound_list),))
+    try:
+        count: int = connection.execute(
+            "SELECT count(*) FROM list.sounds WHERE sha256 NOT IN (SELECT sha256 FROM main.samples)"
+        ).fetchone()[0]
+    finally:
+        connection.execute("DETACH list")
+    return count
+
+
 def add_list(
     connection: sqlite3.Connection,
     sound_list: Path,
