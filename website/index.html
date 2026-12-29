@@ -131,7 +131,6 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}footer a{padding:8px 0}foote
  .pads{grid-template-columns:repeat(8,minmax(0,1fr))}.pads button{height:44px;padding:0 3px;border-radius:8px}
  .vs,dl{grid-template-columns:minmax(0,1fr)}
  .btn{width:100%}
- .find{margin-inline:0}.shot{overflow-x:auto;margin-right:-16px}.shot img{width:760px;max-width:none}
  .mini video{box-shadow:none}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -167,7 +166,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}footer a{padding:8px 0}foote
 
 <section class="band day" id="app"><div class="in find">
  <h2>Find a sound without digging through folders</h2>
- <div class="shot"><img src="main-window.png" width="2360" height="1600" alt="Klank's main window: a list of sounds with their kind, waveform, tempo and key. A drum loop is playing at 120 BPM."></div>
+ <picture><source media="(max-width:640px)" srcset="main-window-phone.png" width="1640" height="1800"><img src="main-window.png" width="2360" height="1600" alt="Klank's main window: a list of sounds with their kind, waveform, tempo and key. A drum loop is playing at 120 BPM."></picture>
  <div class="three">
   <div><h3>Type what you hear in your head</h3><p>Search by name, or describe the sound, such as “dusty vinyl snare”. You can also filter by kind, key and BPM.</p></div>
   <div><h3>Get more like this one</h3><p>Found something close? “Find similar” lists the sounds nearest to it, from the whole library.</p></div>
