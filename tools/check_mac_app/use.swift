@@ -1,0 +1,120 @@
+// Uses Klank's window as a person would: plays a sound, and drags its file onto another window.
+// swift use.swift <process id of Klank> <file of a sound in its list> <picture of the screen to make>
+import AppKit
+import ApplicationServices
+
+let app = AXUIElementCreateApplication(pid_t(CommandLine.arguments[1])!)
+let sound = URL(fileURLWithPath: CommandLine.arguments[2])
+let picture = CommandLine.arguments[3]
+var landed: [String] = []
+
+final class DropTarget: NSView {
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation { .copy }
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        let files = sender.draggingPasteboard.readObjects(forClasses: [NSURL.self]) as? [URL] ?? []
+        landed = files.map(\.path)
+        return true
+    }
+}
+
+func fail(_ reason: String) -> Never {
+    takePicture()
+    print("ERROR:", reason)
+    exit(1)
+}
+
+func takePicture() {
+    let capture = Process()
+    capture.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+    capture.arguments = ["-x", picture]
+    try? capture.run()
+    capture.waitUntilExit()
+}
+
+func value(_ element: AXUIElement, _ name: String) -> AnyObject? {
+    var found: AnyObject?
+    AXUIElementCopyAttributeValue(element, name as CFString, &found)
+    return found
+}
+
+/// The first element in the window with this text or label.
+func find(_ text: String, in element: AXUIElement = app) -> AXUIElement? {
+    let names = [kAXValueAttribute, kAXTitleAttribute, kAXDescriptionAttribute]
+    if names.contains(where: { value(element, $0) as? String == text }) { return element }
+    for child in value(element, kAXChildrenAttribute) as? [AXUIElement] ?? [] {
+        if let found = find(text, in: child) { return found }
+    }
+    return nil
+}
+
+func waitFor(_ text: String, seconds: Double = 40) -> AXUIElement {
+    let deadline = Date().addingTimeInterval(seconds)
+    while Date() < deadline {
+        if let found = find(text) { return found }
+        usleep(100_000)
+    }
+    fail("\"\(text)\" did not appear")
+}
+
+func middle(_ element: AXUIElement) -> CGPoint {
+    var place = CGPoint.zero, size = CGSize.zero
+    guard let position = value(element, kAXPositionAttribute), let extent = value(element, kAXSizeAttribute),
+        AXValueGetValue(position as! AXValue, .cgPoint, &place),
+        AXValueGetValue(extent as! AXValue, .cgSize, &size)
+    else { fail("an element has no place") }
+    return CGPoint(x: place.x + size.width / 2, y: place.y + size.height / 2)
+}
+
+func mouse(_ kind: CGEventType, _ place: CGPoint) {
+    CGEvent(mouseEventSource: nil, mouseType: kind, mouseCursorPosition: place, mouseButton: .left)?
+        .post(tap: .cghidEventTap)
+    usleep(40_000)
+}
+
+func use(_ target: CGPoint) {
+    guard AXIsProcessTrusted() else { fail("this program may not control the computer") }
+    let row = middle(waitFor(sound.lastPathComponent))
+    mouse(.mouseMoved, row)
+    mouse(.leftMouseDown, row)
+    mouse(.leftMouseUp, row)
+    _ = waitFor("Stop")
+    print("ok: a click plays the sound")
+    takePicture()
+    // Only a sound that really plays comes to its end.
+    _ = waitFor("Play", seconds: 10)
+    print("ok: the sound played to its end")
+
+    for attempt in ["first", "second"] {
+        landed = []
+        // The bar for the selected sound may have moved the list.
+        let start = middle(waitFor(sound.lastPathComponent))
+        mouse(.mouseMoved, start)
+        mouse(.leftMouseDown, start)
+        for step in 1...30 {
+            let part = CGFloat(step) / 30
+            mouse(.leftMouseDragged, CGPoint(x: start.x + (target.x - start.x) * part, y: start.y + (target.y - start.y) * part))
+        }
+        for step in 0..<10 { mouse(.leftMouseDragged, CGPoint(x: target.x + CGFloat(step % 2), y: target.y)) }
+        mouse(.leftMouseUp, target)
+        sleep(1)
+        if landed != [sound.path] { fail("the \(attempt) drag gave \(landed)") }
+        print("ok: the \(attempt) drag gave the original file")
+    }
+    exit(0)
+}
+
+let application = NSApplication.shared
+application.setActivationPolicy(.accessory)
+let screen = NSScreen.screens[0].frame
+// At the bottom right, above everything.
+let window = NSWindow(
+    contentRect: NSRect(x: screen.width - 180, y: 90, width: 160, height: 160),
+    styleMask: .borderless, backing: .buffered, defer: false)
+let view = DropTarget(frame: NSRect(x: 0, y: 0, width: 160, height: 160))
+view.registerForDraggedTypes([.fileURL])
+window.contentView = view
+window.backgroundColor = .systemTeal
+window.level = .floating
+window.orderFrontRegardless()
+Thread.detachNewThread { use(CGPoint(x: screen.width - 100, y: screen.height - 170)) }
+application.run()

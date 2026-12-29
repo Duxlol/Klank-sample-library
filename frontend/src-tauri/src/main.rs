@@ -3,12 +3,17 @@
 mod backend;
 mod background;
 mod hotkey;
+#[cfg_attr(not(windows), path = "sleep_elsewhere.rs")]
 mod sleep;
 mod small_window;
 mod updates;
 
 use std::{
-    error::Error, fs, os::windows::process::CommandExt, path::Path, process::Command, sync::Mutex,
+    error::Error,
+    fs,
+    path::{Path, PathBuf},
+    process::Command,
+    sync::Mutex,
 };
 
 use backend::Backend;
@@ -53,19 +58,41 @@ fn main() {
             updates::install_update
         ])
         .setup(set_up)
-        .run(tauri::generate_context!())
-        .expect("the app failed to start");
+        .build(tauri::generate_context!())
+        .expect("the app failed to start")
+        .run(|_app, _event| {
+            // A click on the icon in the Dock.
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Reopen { .. } = _event {
+                background::show(_app);
+            }
+        });
 }
 
 /// Everything the app writes goes into `data` next to the program, so deleting its folder
 /// removes all of it.
-fn set_up(app: &mut tauri::App) -> Result<(), Box<dyn Error>> {
+#[cfg(windows)]
+fn folders(_app: &tauri::App) -> Result<(PathBuf, PathBuf), Box<dyn Error>> {
     let program = std::env::current_exe()?;
     let folder = program.parent().ok_or("the program has no folder")?;
-    let data = folder.join("data");
+    Ok((folder.into(), folder.join("data")))
+}
+
+/// An update replaces the whole app on a Mac, and a file added inside breaks its signature. So
+/// the library is in "Library/Application Support/Klank", where Mac apps keep their files.
+#[cfg(not(windows))]
+fn folders(app: &tauri::App) -> Result<(PathBuf, PathBuf), Box<dyn Error>> {
+    Ok((
+        app.path().resource_dir()?,
+        app.path().data_dir()?.join("Klank"),
+    ))
+}
+
+fn set_up(app: &mut tauri::App) -> Result<(), Box<dyn Error>> {
+    let (folder, data) = folders(app)?;
     fs::create_dir_all(&data)?;
 
-    app.manage(Mutex::new(Backend::start(folder, &data)));
+    app.manage(Mutex::new(Backend::start(&folder, &data)));
     hotkey::set_up(app, &data);
     let hidden = background::set_up(app, &data)?;
     let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
@@ -91,16 +118,30 @@ fn backend_url(backend: State<'_, Mutex<Backend>>) -> Result<String, String> {
     backend.url()
 }
 
-/// Shows a folder in File Explorer, selected, so that it can be dragged from there.
+/// Shows a folder in File Explorer or Finder, selected, so that it can be dragged from there.
 #[tauri::command]
 fn show_folder(path: &str) -> Result<(), String> {
     if !Path::new(path).is_dir() {
         return Err("The folder is not there any more.".into());
     }
-    Command::new("explorer")
-        // Explorer has its own rules for quotes. A folder's name cannot contain one.
-        .raw_arg(format!("/select,\"{path}\""))
+    file_manager(path)
         .spawn()
         .map_err(|error| error.to_string())?;
     Ok(())
+}
+
+#[cfg(windows)]
+fn file_manager(path: &str) -> Command {
+    use std::os::windows::process::CommandExt;
+    let mut command = Command::new("explorer");
+    // Explorer has its own rules for quotes. A folder's name cannot contain one.
+    command.raw_arg(format!("/select,\"{path}\""));
+    command
+}
+
+#[cfg(not(windows))]
+fn file_manager(path: &str) -> Command {
+    let mut command = Command::new("open");
+    command.args(["-R", path]);
+    command
 }

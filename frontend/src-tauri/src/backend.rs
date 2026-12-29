@@ -7,7 +7,7 @@ use std::{
 };
 
 /// The Python program that holds the library. It closes itself when its input closes, which
-/// Windows does for us however this app ends, so it never keeps running alone.
+/// the system does for us however this app ends, so it never keeps running alone.
 pub struct Backend {
     child: io::Result<Child>,
     url: Option<String>,
@@ -34,7 +34,7 @@ impl Backend {
         let port: u16 = port
             .trim()
             .parse()
-            .map_err(|_| "the backend stopped. See data\\backend.log")?;
+            .map_err(|_| "the backend stopped. See backend.log in the folder of the library")?;
         let url = format!("http://127.0.0.1:{port}");
         self.url = Some(url.clone());
         Ok(url)
@@ -45,7 +45,8 @@ fn spawn(folder: &Path, data: &Path) -> io::Result<Child> {
     let started = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default();
-    let mut command = Command::new(folder.join("backend").join("python.exe"));
+    let backend = folder.join("backend");
+    let mut command = python(&backend);
     command
         .args(["-m", "app.desktop"])
         .env("SAMPLE_LIBRARY_DATA_DIR", data)
@@ -57,11 +58,27 @@ fn spawn(folder: &Path, data: &Path) -> io::Result<Child> {
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(File::create(data.join("backend.log"))?);
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-        command.creation_flags(CREATE_NO_WINDOW);
-    }
     command.spawn()
+}
+
+/// Only finds the app's own packages, because of the file python313._pth.
+#[cfg(windows)]
+fn python(backend: &Path) -> Command {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    let mut command = Command::new(backend.join("python.exe"));
+    command.creation_flags(CREATE_NO_WINDOW);
+    command
+}
+
+/// The worker for the tagging gets these settings too, because it is started by this Python.
+#[cfg(not(windows))]
+fn python(backend: &Path) -> Command {
+    let mut command = Command::new(backend.join("python/bin/python3"));
+    command
+        .env("PYTHONPATH", format!("{0}:{0}/packages", backend.display()))
+        .env("PYTHONNOUSERSITE", "1")
+        // Files that Python adds inside the app would break its signature.
+        .env("PYTHONDONTWRITEBYTECODE", "1");
+    command
 }

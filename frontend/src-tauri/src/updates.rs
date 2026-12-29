@@ -26,14 +26,18 @@ pub async fn find_update(app: AppHandle, found: State<'_, Found>) -> Result<Opti
     let folder = program.parent().ok_or("the program has no folder")?;
     // Windows only remembers the folder of the last installation, which can be another copy of
     // the app. The installer wants its folder last and without quotes, even when it has spaces.
-    let update = app
+    let checked = app
         .updater_builder()
         .installer_arg(format!("/D={}", folder.display()))
         .build()
         .map_err(describe)?
         .check()
-        .await
-        .map_err(describe)?;
+        .await;
+    let update = match checked {
+        // The newest version is only there for other systems.
+        Err(Error::TargetNotFound(_) | Error::TargetsNotFound(_)) => None,
+        checked => checked.map_err(describe)?,
+    };
     let offer = update.as_ref().map(|update| Offer {
         version: update.version.clone(),
         notes: update.body.clone(),

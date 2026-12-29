@@ -1,0 +1,53 @@
+name: Mac app
+
+on:
+  pull_request:
+    paths: ["backend/**", "frontend/**", "tools/**", "justfile", ".github/workflows/mac-app.yml"]
+  push:
+    branches: [dev, claude/project-thread-bj7jk2]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-app-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  JUST_VERSION: "1.60.0"
+
+jobs:
+  build:
+    name: Build and check the Mac app
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - run: uv tool install rust-just==${{ env.JUST_VERSION }}
+      - run: just setup-frontend
+      - run: just package-mac
+      - run: cargo clippy --release --locked -- -D warnings
+        working-directory: frontend/src-tauri
+      - name: Use the app
+        run: tools/check_mac_app/check.sh "$PWD/dist/Klank.app" "$RUNNER_TEMP/screenshots"
+      - name: Pack the app
+        # Unlike the upload, this keeps links and permissions.
+        run: ditto -c -k --keepParent dist/Klank.app dist/Klank-Mac.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: klank-mac
+          path: dist/Klank-Mac.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: mac-screenshots
+          path: ${{ runner.temp }}/screenshots

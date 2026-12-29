@@ -46,6 +46,11 @@ package:
 installer:
     pwsh -File tools/package_installer.ps1
 
+# Build the Mac app in dist/Klank.app. Needs a Mac with an Apple chip, and Rust.
+[macos]
+package-mac:
+    tools/package_mac.sh
+
 [working-directory: 'backend']
 setup-backend:
     uv sync --locked
