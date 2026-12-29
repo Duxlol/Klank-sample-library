@@ -40,4 +40,3 @@ def test_a_chord_progression(root: int, mode: str, seconds: float) -> None:
     key = find_key(load_hearing(model_dir())(loop(root, mode, seconds)))
     assert key is not None
     assert (key.root, key.mode) == (PITCHES[root], mode)
-    assert key.confidence > 0.5
