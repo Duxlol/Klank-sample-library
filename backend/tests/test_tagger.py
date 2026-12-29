@@ -30,7 +30,7 @@ def share(folder: Path, name: str, contents: dict[str, str]) -> ModelFile:
 @pytest.fixture
 def files(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TaggerFiles:
     model = share(tmp_path / "web", "model.onnx", {"": "model"})
-    monkeypatch.setattr(tagger, "CLAP_FILES", (model,))
+    monkeypatch.setattr(tagger, "MODEL_FILES", (model,))
     return with_package(tmp_path, "1")
 
 

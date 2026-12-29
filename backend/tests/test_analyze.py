@@ -6,16 +6,17 @@ import pytest
 from app.analysis.analyze import analyze_sound
 from app.analysis.audio import Audio
 from app.analysis.classify import Guess, Vectors
+from app.analysis.key import Heard
 from app.analysis.results import Analysis
 from tests.audio import write_tone
 
 VECTOR = np.ones(512, dtype=np.float32)
 
 
-def hear_an_a(audio: Audio) -> Vectors:
+def hear_an_a(audio: Audio) -> Heard:
     notes = np.zeros((10, 88), dtype=np.float32)
     notes[:, 0] = 0.8
-    return notes
+    return Heard(notes, np.zeros(24, dtype=np.float32))
 
 
 def analyze(path: Path, guess: Guess, tags: tuple[str, ...] = ()) -> Analysis:
