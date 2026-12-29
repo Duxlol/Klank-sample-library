@@ -297,3 +297,25 @@ On the loops of the test half of `just eval`, which nothing was chosen on, 16 of
 - **A wrong BPM also goes into FL Studio** with a dragged loop. The Original button gives the loop without it.
 - **Beat This**, an AI model for beats, was tried and got fewer right than Klank already did.
 - **`ANALYSIS_VERSION` is now 5** and everything is listened to again, because the measurements changed.
+
+## 2026-12-29: Finding the key from the notes in a sound
+
+Klank compared all the pitches in a sound with what is typical for each key, and overtones and drums blurred those. Now a small AI model first hears which notes are played, and the key follows from the notes. The owner approved a free model for this if it was clearly better.
+
+This is by listening alone, on 191 loops that are not drums and have a key from their uploader:
+
+| | Before | Now |
+|---|---|---|
+| Right key, or the root as a lone note | 52 (27%) | 95 (50%) |
+| A fifth off, relative or parallel, which shares most notes | 32 (17%) | 35 (18%) |
+| Wrong | 15 (8%) | 24 (13%) |
+| Empty | 92 (48%) | 37 (19%) |
+
+On the test half of `just eval`, which nothing was chosen on, 5 of 29 were right before and 15 now, with 3 wrong and 11 empty.
+
+- **The model is Spotify's Basic Pitch** (Apache-2.0), 0.23 MB, kept in `backend/app/analysis` with its license. It runs with the ONNX Runtime that the tagger already has, so there is no new dependency. It takes about half a second per loop.
+- **S-KEY**, an AI model made for keys, was right on 54% too, but its weights are for non-commercial research only.
+- **Lone notes:** when 70% of what is heard is one pitch, the sound gets just that note, as an 808 does. Of 339 single notes of 113 instruments in VCSL, 290 are recognized as one, and 283 of those are the right note.
+- **How sure it has to be:** 30%. Below 50% the app shows a "?". Of the 67 loops above that, 54 are right.
+- **Noise stays empty:** a sound needs a note for at least a tenth of its length.
+- Half of the keys being right is less than the three in four we hoped for. A key in the name still counts first.

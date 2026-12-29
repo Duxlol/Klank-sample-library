@@ -37,13 +37,17 @@ def tone(semitones_above_a: float, seconds: float = 1.0) -> np.ndarray:
 
 def noise_hits(seconds: float) -> np.ndarray:
     time = np.arange(round(RATE * seconds)) / RATE
-    noise: np.ndarray = np.random.default_rng(0).normal(size=time.size)
-    return noise * np.exp(-(time % 0.5) * 25)
+    noise = np.random.default_rng(0).normal(size=time.size)
+    hits: np.ndarray = noise * np.exp(-(time % 0.5) * 25)
+    return hits
 
 
 def chords(seconds: float = 1.0) -> np.ndarray:
     minor = [(0, 3, 7), (5, 8, 12), (7, 10, 14), (0, 3, 7)]
-    return np.concatenate([sum(tone(step, seconds) for step in chord) for chord in minor])
+    waves: np.ndarray = np.concatenate(
+        [np.sum([tone(step, seconds) for step in chord], axis=0) for chord in minor]
+    )
+    return waves
 
 
 @pytest.mark.parametrize("semitones", range(-21, 24, 4))
