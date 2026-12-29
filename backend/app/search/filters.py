@@ -60,8 +60,8 @@ KEY_ROOT = effective("key_root")
 KEY_MODE = effective("key_mode")
 CATEGORY_UNSURE = unsure("category", "category_confidence", 0.6)
 BPM_UNSURE = unsure("bpm", "bpm_confidence", 0.6)
-# This one says how well the notes fit the key. Below 0.7, no key is stored at all.
-KEY_UNSURE = unsure("key_root", "key_confidence", 0.8, "coalesce(analysis.key_root, analysis.note)")
+# Of the keys above this, 8 in 10 were right. Below it, fewer than half.
+KEY_UNSURE = unsure("key_root", "key_confidence", 0.5, "coalesce(analysis.key_root, analysis.note)")
 # A correction to a note has a root without a mode. The analysis has a column of its own for notes.
 NOTE = """CASE WHEN samples.id NOT IN (
     SELECT sample_id FROM user_overrides WHERE field = 'key_root')

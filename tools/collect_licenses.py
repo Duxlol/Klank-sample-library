@@ -74,13 +74,19 @@ def javascript_packages() -> Iterator[Component]:
             yield Component(name, package["version"], package.get("license", ""), texts)
 
 
+def bundled_models() -> Iterator[Component]:
+    text = ROOT / "backend/app/analysis/notes_model_license.txt"
+    yield Component("Basic Pitch model", "0.4.0", "Apache-2.0", [text])
+
+
 def write(components: list[Component], output: Path) -> None:
     components = sorted(components, key=lambda component: component.name.lower())
     parts = [
         (
             "Klank contains this free software. The licenses follow after the list.\n"
             "Python's own license is in backend/LICENSE.txt. The source code of each package is on\n"
-            "pypi.org, crates.io or npmjs.com, under the same name and version."
+            "pypi.org, crates.io or npmjs.com, under the same name and version. The Basic Pitch model\n"
+            "is in the package basic-pitch on pypi.org."
         ),
         "\n".join(f"{c.name} {c.version}: {c.license or 'see below'}" for c in components),
     ]
@@ -97,12 +103,17 @@ def write(components: list[Component], output: Path) -> None:
 
 def main() -> None:
     packages, output = Path(sys.argv[1]), Path(sys.argv[2])
-    found = [*python_packages(packages), *rust_packages(), *javascript_packages()]
+    found = [
+        *python_packages(packages),
+        *rust_packages(),
+        *javascript_packages(),
+        *bundled_models(),
+    ]
     unknown = [c.name for c in found if not c.license and not c.texts]
     if unknown:
         raise SystemExit(f"No license found for: {', '.join(unknown)}")
     write(found, output)
-    print(f"Wrote the licenses of {len(found)} packages")
+    print(f"Wrote the licenses of {len(found)} parts")
 
 
 if __name__ == "__main__":

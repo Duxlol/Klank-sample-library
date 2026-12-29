@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-from app.analysis.analyze import Tagger, analyze_sound, tag_again
+from app.analysis.analyze import Hear, Tagger, analyze_sound, tag_again
 from app.analysis.audio import Audio
 from app.analysis.classify import WEIGHTS, Classifier, Guess, Vectors
 from app.analysis.results import Analysis, Tags
@@ -42,12 +42,14 @@ def main(database: Path, models: Path) -> None:
         analyze_waiting(connection, *_load_tagger(models))
 
 
-def analyze_waiting(connection: sqlite3.Connection, tag: Tagger, classify: Classify) -> None:
+def analyze_waiting(
+    connection: sqlite3.Connection, tag: Tagger, classify: Classify, hear: Hear
+) -> None:
     pool = ThreadPoolExecutor(SOUNDS_AT_ONCE)
     try:
         last_id = 0
         while batch := next_waiting(connection, last_id, BATCH_SIZE):
-            results = _analyze_batch(connection, batch, tag, classify, pool)
+            results = _analyze_batch(connection, batch, tag, classify, hear, pool)
             # Saved together after the slow part, so the database is never locked for long.
             with connection:
                 connection.execute("BEGIN IMMEDIATE")
@@ -71,6 +73,7 @@ def _analyze_batch(
     batch: list[int],
     tag: Tagger,
     classify: Classify,
+    hear: Hear,
     pool: ThreadPoolExecutor,
 ) -> dict[int, Analysis | Tags | str]:
     """Return each sound's result or what went wrong. Leaves out sounds whose file is not there."""
@@ -87,7 +90,7 @@ def _analyze_batch(
                 if new_tags := tag_again(path, folder, tags, guess, earlier.tags):
                     results[sample_id] = new_tags
                     continue
-            jobs[pool.submit(_analyze, path, folder, tags, tag)] = sample_id
+            jobs[pool.submit(_analyze, path, folder, tags, tag, hear)] = sample_id
     for job in as_completed(jobs):
         report()
         result = job.result()
@@ -96,9 +99,11 @@ def _analyze_batch(
     return results
 
 
-def _analyze(path: Path, folder: Path, tags: Sequence[str], tag: Tagger) -> Analysis | str | None:
+def _analyze(
+    path: Path, folder: Path, tags: Sequence[str], tag: Tagger, hear: Hear
+) -> Analysis | str | None:
     try:
-        return analyze_sound(path, folder, tags, tag)
+        return analyze_sound(path, folder, tags, tag, hear)
     except Exception as error:
         if not path.is_file():
             return None  # Its drive was unplugged after the batch began.
@@ -107,9 +112,10 @@ def _analyze(path: Path, folder: Path, tags: Sequence[str], tag: Tagger) -> Anal
         return str(error) or type(error).__name__
 
 
-def _load_tagger(models: Path) -> tuple[Tagger, Classify]:
+def _load_tagger(models: Path) -> tuple[Tagger, Classify, Hear]:
     # The rest of this file has to work without the optional model packages.
     from app.analysis.clap import ClapAudioModel
+    from app.analysis.notes import NoteModel
 
     classifier = Classifier(np.load(WEIGHTS))
     model = ClapAudioModel(models, threads=1)
@@ -118,4 +124,4 @@ def _load_tagger(models: Path) -> tuple[Tagger, Classify]:
         vector = model.embed_audio(audio)
         return vector, classifier.classify(vector)
 
-    return tag, classifier.classify
+    return tag, classifier.classify, NoteModel().hear

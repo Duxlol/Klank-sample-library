@@ -167,7 +167,7 @@ def test_weak_guesses_are_unsure_until_the_user_decides(
         bpm_confidence=0.5,
         key_root="A",
         key_mode="minor",
-        key_confidence=0.72,
+        key_confidence=0.42,
     )
     strong = add_sound(library, "strong.wav", category="Guitar", category_confidence=0.9)
     unknown = add_sound(library, "unknown.wav", category_confidence=0.2)
