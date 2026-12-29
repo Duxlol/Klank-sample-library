@@ -4,12 +4,21 @@ on:
 permissions:
   contents: read
 jobs:
-  score:
+  fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false
-      - run: cd backend && uv run --group models python -m tools.explore_loops
+      - run: |
+          sudo apt-get install -yq aria2 >/dev/null
+          aria2c -q -x8 -s8 -k20M --max-tries=20 --retry-wait=10 -d /tmp -o loops.zip https://zenodo.org/api/records/3967852/files/FSL10K.zip/content
+          ls -la /tmp/loops.zip; df -h /tmp
+          cd backend && uv run --group models python -m tools.explore_loops /tmp/loops.zip /tmp/loops
+          du -sh /tmp/loops
+      - uses: actions/cache/save@v4
+        with:
+          path: /tmp/loops
+          key: labeled-loops-1
