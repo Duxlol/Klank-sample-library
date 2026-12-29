@@ -319,3 +319,19 @@ On the test half of `just eval`, which nothing was chosen on, 5 of 29 were right
 - **How sure it has to be:** 30%. Below 50% the app shows a "?". Of the 67 loops above that, 54 are right.
 - **Noise stays empty:** a sound needs a note for at least a tenth of its length.
 - Half of the keys being right is less than the three in four we hoped for. A key in the name still counts first.
+
+## 2026-12-29: Loops use the BPM and key of their pack
+
+A loop without a BPM or key in its own names now gets the one that the names of the other sounds in its folder agree on. That counts more than listening. The owner approved this, and measuring showed that it helps the loops that Klank is sure of too.
+
+Of the Freesound loops with a trusted BPM, 573 are in a pack whose other names agree:
+
+| | By listening | From the pack |
+|---|---|---|
+| Right within 1 BPM | 403 (70%) | 556 (97%) |
+
+For keys only 22 loops could be checked, and the pack was right for all of them.
+
+- **What counts as agreeing:** at least 4 names give a BPM, 80% of those give the same one, and those are at least half of the sounds in the folder. The last rule was not measured. It keeps a few names from deciding for a large folder of mixed sounds.
+- **Only loops.** A single hit in a pack often has another key and has no BPM.
+- **Only the same folder,** because many people keep all their packs in one place.

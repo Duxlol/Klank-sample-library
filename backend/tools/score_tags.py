@@ -188,9 +188,12 @@ def analyze(sound: LabeledSound, folder: Path, model: "Model") -> Result:
     # The downloads have numbers for names. Another ending keeps this from looking for a .wav file.
     name = Path(sound.title.replace("/", " ")).stem + ".title"
     clues = read_clues(Path("sounds", name), Path("sounds"))
-    from_audio = combine(None, Clues(), Clues(), guess, audio, vector, model.hear)
+    from_audio = combine(None, Clues(), Clues(), Clues(), guess, audio, vector, model.hear)
     return Result(
-        sound, shares, from_audio, combine(None, clues, clues, guess, audio, vector, model.hear)
+        sound,
+        shares,
+        from_audio,
+        combine(None, clues, clues, Clues(), guess, audio, vector, model.hear),
     )
 
 
