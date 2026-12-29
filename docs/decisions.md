@@ -277,3 +277,23 @@ An 808 in F# is neither major nor minor, so it had no key at all. It now shows `
 - **A column of its own**, because `key_root` is only allowed together with `key_mode`. Klank 0.5.5 and older would fail on a list that breaks that rule. They ignore the new column.
 - **"Fits my project"** accepts a note that is in the project's key. A lone note never changes the pitch of a loop, because the right move is unknown.
 - **Names:** `F#`, `Bb` and `C3` are read. A lone `A` is not, because "Kick A" is a version, and neither is a number in front, as in "B3 Dubstep Loop".
+
+## 2026-12-29: The BPM is the most likely one, not only a perfect one
+
+Klank only gave a loop a BPM when its rhythm filled the file with whole bars. An echo after the last beat was enough to leave it empty. Now it compares every tempo from 60 to 200 on six clues, such as how alike the loop is to itself a beat or a bar later, and whether whole bars fill the file. Tempos near 120 get a head start. The weights of the clues are eight numbers in `rhythm.py`, learned from loops in the Freesound Loop Dataset. No dependency was added.
+
+This is by listening alone, on 767 loops by 285 uploaders. Each was scored with weights that did not learn from its uploader:
+
+| | Before | Now |
+|---|---|---|
+| Right within 1 BPM | 354 (46%) | 520 (68%) |
+| Half or double | 49 (6%) | 52 (7%) |
+| Wrong | 39 (5%) | 62 (8%) |
+| Empty | 325 (42%) | 133 (17%) |
+
+On the loops of the test half of `just eval`, which nothing was chosen on, 16 of 27 were right before and 24 now. The other 3 are half or double.
+
+- **How sure it has to be:** 40%, or 20% when the name or folder says that the sound is a loop. Below 60% the app shows a "?". Of 152 sounds that are not called loops, 17 reach 40%, and most of those do have a beat. Before, 10 got a BPM.
+- **A wrong BPM also goes into FL Studio** with a dragged loop. The Original button gives the loop without it.
+- **Beat This**, an AI model for beats, was tried and got fewer right than Klank already did.
+- **`ANALYSIS_VERSION` is now 5** and everything is listened to again, because the measurements changed.

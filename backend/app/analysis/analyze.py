@@ -51,7 +51,7 @@ def combine(
     vector: Vectors,
 ) -> Analysis:
     (category, sub_category), confidence = _choose_category(checked, names, names_and_tags, guess)
-    rhythm = measure_rhythm(audio)
+    rhythm = measure_rhythm(audio, names_and_tags.sample_type == "loop")
     sample_type = names_and_tags.sample_type or rhythm.sample_type
     bpm, bpm_confidence = _choose_bpm(names_and_tags, rhythm, sample_type)
     return Analysis(

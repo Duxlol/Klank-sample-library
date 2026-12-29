@@ -39,7 +39,7 @@ export function matchOf(
   const exact = matchingSpeed(sample, projectBpm);
   const speed = Math.abs(exact - 1) < SAME_SPEED ? 1 : exact;
   const semitones = matchingSemitones(sample, projectKey);
-  // An unsure BPM counts too: when it is wrong, it is nearly always half or double, which still fits.
+  // An unsure BPM counts too, because most are right, or half or double, which still fits.
   const tempo = bpm ? (projectBpm ?? bpm) : null;
   if (speed === 1 && semitones === 0 && tempo === null) return null;
   return { speed, semitones, tempo, bpm: bpm && projectBpm !== null ? bpm * exact : null };

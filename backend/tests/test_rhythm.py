@@ -36,8 +36,16 @@ def house_beat(bpm: float, beats: float) -> np.ndarray:
     return place(kicks + hats, beats * beat)
 
 
-@pytest.mark.parametrize("bpm", [92.5, 100, 124, 140])
-@pytest.mark.parametrize("bars", [1, 2, 8])
+# A single bar at 92.5 is left out, because it could as well be two bars at 185.
+@pytest.mark.parametrize(
+    ("bpm", "bars"),
+    [
+        (100, 1),
+        (124, 1),
+        (140, 1),
+        *((bpm, bars) for bpm in (92.5, 100, 124, 140) for bars in (2, 8)),
+    ],
+)
 def test_loop_tempo_comes_from_its_length(bpm: float, bars: int) -> None:
     rhythm = measure_rhythm(audio(house_beat(bpm, bars * 4)))
     assert rhythm.sample_type == "loop"
@@ -54,14 +62,32 @@ def test_evenly_spaced_notes_are_not_counted_double() -> None:
 
 
 @pytest.mark.parametrize("beats", [8.4, 9.3, 10.5])
-def test_a_beat_that_does_not_fill_the_file_is_not_a_loop(beats: float) -> None:
-    assert measure_rhythm(audio(house_beat(120, beats))) == Rhythm("unknown")
+def test_a_beat_that_does_not_fill_whole_bars_has_a_tempo(beats: float) -> None:
+    assert measure_rhythm(audio(house_beat(120, beats))).bpm == pytest.approx(120, abs=0.05)
 
 
-def test_uneven_hits_are_not_a_loop() -> None:
-    starts = np.random.default_rng(3).uniform(0, 4, 12)
+def test_an_echo_after_the_last_beat_does_not_hide_the_tempo() -> None:
+    echo = fading_tone(220, 1.3, 4)
+    samples = np.concatenate([house_beat(124, 16), 0.3 * echo])
+    assert measure_rhythm(audio(samples)).bpm == pytest.approx(124, abs=0.05)
+
+
+def test_uneven_hits_have_no_tempo() -> None:
+    # Not a length that whole beats of a common tempo fill, which counts as a clue of its own.
+    seconds = 5.1
+    starts = np.random.default_rng(3).uniform(0, seconds, 12)
     hits = [(float(start), hat()) for start in starts]
-    assert measure_rhythm(audio(place(hits, 4))) == Rhythm("unknown")
+    assert measure_rhythm(audio(place(hits, seconds))) == Rhythm("unknown")
+
+
+def test_a_sound_called_a_loop_needs_less_proof() -> None:
+    starts = np.random.default_rng(3).uniform(0, 5.1, 12)
+    samples = audio(place([(float(start), hat()) for start in starts], 5.1))
+    assert measure_rhythm(samples).bpm is None
+    named = measure_rhythm(samples, is_named_loop=True)
+    assert named.bpm is not None
+    assert named.bpm_confidence is not None
+    assert named.bpm_confidence < 0.6  # Shown with a question mark.
 
 
 def test_one_shots() -> None:

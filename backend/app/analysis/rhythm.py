@@ -1,6 +1,5 @@
 """Tells loops from one-shots and finds a loop's tempo."""
 
-import math
 from dataclasses import dataclass
 from typing import Literal
 
@@ -10,9 +9,9 @@ import numpy as np
 from app.analysis.audio import Audio
 
 RATE = 22050
-HOP = 128
+HOP = 256
 PADDING_SECONDS = 0.1
-# Past this length, a loop has more beats than the search below can tell apart.
+# Anything longer is a song or a recording session.
 MAX_LOOP_SECONDS = 60
 
 MIN_LOOP_SECONDS = 1.0
@@ -21,13 +20,15 @@ MIN_BPM = 60
 MAX_BPM = 200
 COMMON_BPM = 120
 BEATS_PER_BAR = 4
-# How far, in steps, the rhythm may be from filling the file exactly.
-MAX_STEP_ERROR = 0.15
-BINS_PER_STEP = 20
-# Hits usually fall on beats, half beats or quarter beats.
-BEAT_DIVISIONS = (1, 2, 4)
-# A few hits line up by chance far more easily than many do (Rayleigh's test).
-MIN_PULSE_EVIDENCE = 3
+# How much each clue in _clues() says about a tempo, learned from about 800 loops with a known BPM.
+CLUE_WEIGHTS = (3.623, 5.776, 1.935, 1.601, 2.478, 2.785, -0.172, -2.947)
+# Two tempos this close are the same answer.
+SAME_BPM = 1
+# A likely tempo makes a sound a loop. A less likely one is still better than none.
+MIN_LOOP_CONFIDENCE = 0.6
+MIN_CONFIDENCE = 0.4
+# Noises and voices rarely have a tempo, but a sound that is called a loop always does.
+MIN_NAMED_LOOP_CONFIDENCE = 0.2
 
 Curve = np.ndarray[tuple[int, ...], np.dtype[np.float64]]
 
@@ -39,7 +40,7 @@ class Rhythm:
     bpm_confidence: float | None = None
 
 
-def measure_rhythm(audio: Audio) -> Rhythm:
+def measure_rhythm(audio: Audio, is_named_loop: bool = False) -> Rhythm:
     if not audio.is_complete or audio.seconds > MAX_LOOP_SECONDS or not audio.channels.any():
         return Rhythm("unknown")
     if audio.seconds < MIN_LOOP_SECONDS:
@@ -51,11 +52,11 @@ def measure_rhythm(audio: Audio) -> Rhythm:
     if len(hits) <= 1:
         return Rhythm("one_shot" if _fades_out(mono) else "unknown")
 
-    hits_until_the_end = times[hits[-1]] > audio.seconds / 2
-    if len(hits) >= MIN_LOOP_HITS and hits_until_the_end:
-        beats, pulse = _find_beats(strength, audio.seconds)
-        if beats and len(hits) * pulse**2 >= MIN_PULSE_EVIDENCE:
-            return Rhythm("loop", 60 * beats / audio.seconds, pulse)
+    if is_named_loop or (len(hits) >= MIN_LOOP_HITS and times[hits[-1]] > audio.seconds / 2):
+        bpm, confidence = _find_tempo(strength, times, audio.seconds)
+        if confidence >= (MIN_NAMED_LOOP_CONFIDENCE if is_named_loop else MIN_CONFIDENCE):
+            is_loop = confidence >= MIN_LOOP_CONFIDENCE
+            return Rhythm("loop" if is_loop else "unknown", bpm, confidence)
     return Rhythm("unknown")
 
 
@@ -75,33 +76,56 @@ def _fades_out(mono: np.ndarray) -> bool:
     return volumes[-1] < max(volumes) / 10
 
 
-def _find_beats(strength: Curve, seconds: float) -> tuple[int | None, float]:
-    """Find how many beats fill the file, if its rhythm fits a whole number of bars.
+def _find_tempo(strength: Curve, times: Curve, seconds: float) -> tuple[float, float]:
+    """Compare every possible tempo, and return the best one with how likely it is."""
+    # Most tempos are whole numbers. Others still fill the file with whole bars, and its length
+    # then gives the exact tempo.
+    beats = np.arange(BEATS_PER_BAR, seconds * MAX_BPM / 60 + 1, BEATS_PER_BAR)
+    filling = 60 * beats / seconds
+    filling = filling[(filling >= MIN_BPM) & (filling <= MAX_BPM)]
+    tempos = np.concatenate([np.arange(MIN_BPM, MAX_BPM + 1, dtype=np.float64), filling])
 
-    The length then gives the exact tempo, which is more precise than measuring between hits.
-    """
-    # Each bin is a twentieth of a step, so a rhythm that misses the end lands between steps.
-    length = round(seconds * RATE / HOP * BINS_PER_STEP)
-    pulses = np.abs(np.fft.rfft(strength, length)) / strength.sum()
-    slowest = max(1, int(seconds * MIN_BPM / 60)) * BINS_PER_STEP - BINS_PER_STEP // 2
-    fastest = int(seconds * MAX_BPM / 60) * max(BEAT_DIVISIONS) * BINS_PER_STEP
-    best = slowest + int(pulses[slowest : fastest + 1].argmax())
-    steps = round(best / BINS_PER_STEP)
-    if abs(best / BINS_PER_STEP - steps) > MAX_STEP_ERROR:
-        return None, 0.0
-    # Evenly spaced hits also line up with two or three times as many steps.
-    for divisor in (3, 2):
-        fewer = steps // divisor
-        if steps % divisor == 0 and pulses[fewer * BINS_PER_STEP] > pulses[best] / 2:
-            steps = fewer
+    scores = _clues(tempos, strength, times, seconds) @ np.array(CLUE_WEIGHTS)
+    likely = np.exp(scores - scores.max())
+    likely /= likely.sum()
+    is_same = np.abs(tempos[:, np.newaxis] - tempos) <= SAME_BPM
+    together = is_same @ likely
+    group = is_same[together.argmax()]
+    best = np.where(group, likely, 0).argmax()
+    return round(float(tempos[best]), 2), min(1.0, float(together.max()))
 
-    fitting = [
-        beats
-        for beats in (steps / division for division in BEAT_DIVISIONS)
-        if beats % BEATS_PER_BAR == 0 and MIN_BPM <= 60 * beats / seconds <= MAX_BPM
-    ]
-    if not fitting:
-        return None, 0.0
-    # Half and double the tempo fit just as well, so take the one closest to a common tempo.
-    beats = min(fitting, key=lambda beats: abs(math.log2(60 * beats / seconds / COMMON_BPM)))
-    return int(beats), float(pulses[best])
+
+def _clues(tempos: Curve, strength: Curve, times: Curve, seconds: float) -> Curve:
+    """One row for each tempo, with a column for each clue."""
+    frames = len(strength)
+    waves = np.exp(-2j * np.pi * np.outer(tempos / 60, times))
+    share = strength / strength.sum()
+    centered = strength - strength.mean()
+    spectrum = np.abs(np.fft.rfft(centered, 2 * frames)) ** 2
+    likeness = np.fft.irfft(spectrum)[:frames]
+    # Long shifts compare less of the sound, so they count more, up to four times.
+    likeness *= frames / np.maximum(frames - np.arange(frames), frames / 4) / likeness[0]
+
+    def repeats(beats: float) -> Curve:
+        """How alike the rhythm is to itself this many beats later."""
+        shifts = beats * 60 / tempos * RATE / HOP
+        nearby = np.floor(shifts).astype(int)[:, np.newaxis] + np.arange(-1, 3)
+        alike = likeness[np.clip(nearby, 0, frames - 1)].max(axis=1)
+        return np.where(shifts < 0.75 * frames, np.maximum(alike, 0), 0)
+
+    bars = seconds * tempos / 60 / BEATS_PER_BAR
+    beats_off = BEATS_PER_BAR * np.abs(bars - np.round(bars))
+    octaves = np.log2(tempos / COMMON_BPM)
+    return np.stack(
+        [
+            np.abs(waves @ share),  # Hits on the beats
+            np.abs(waves**4 @ share),  # Hits on quarter beats
+            repeats(0.5),
+            repeats(1),
+            repeats(4),
+            np.where(np.round(bars) >= 1, np.exp(-20 * beats_off), 0),  # Whole bars fill the file
+            octaves,
+            octaves**2,
+        ],
+        axis=1,
+    )
