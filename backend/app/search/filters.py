@@ -12,6 +12,8 @@ KeyMode = Literal["major", "minor"]
 SampleType = Literal["one_shot", "loop", "unknown"]
 
 KEY_PATTERN = f"^({'|'.join(get_args(KeyRoot))}) ({'|'.join(get_args(KeyMode))})$"
+# A sound can also have just a note.
+KEY_OR_NOTE_PATTERN = KEY_PATTERN.replace(" (", "( (").replace(")$", "))?$")
 
 # How far a loop can be slowed down or sped up before it clearly sounds different.
 MOST_STRETCH = 0.1
@@ -41,9 +43,10 @@ def effective(field: str) -> str:
         ELSE analysis.{field} END"""  # noqa: S608
 
 
-def unsure(field: str, confidence: str, minimum: float) -> str:
+def unsure(field: str, confidence: str, minimum: float, value: str | None = None) -> str:
     """SQL for whether a sound's value is a guess of the analysis that may well be wrong."""
-    return f"""(analysis.{field} IS NOT NULL AND coalesce(analysis.{confidence} < {minimum}, 0)
+    return f"""({value or f"analysis.{field}"} IS NOT NULL
+        AND coalesce(analysis.{confidence} < {minimum}, 0)
         AND NOT EXISTS (SELECT 1 FROM user_overrides
                         WHERE sample_id = samples.id AND field = '{field}'))"""  # noqa: S608
 
@@ -58,8 +61,12 @@ KEY_MODE = effective("key_mode")
 CATEGORY_UNSURE = unsure("category", "category_confidence", 0.6)
 BPM_UNSURE = unsure("bpm", "bpm_confidence", 0.6)
 # This one says how well the notes fit the key. Below 0.7, no key is stored at all.
-KEY_UNSURE = unsure("key_root", "key_confidence", 0.8)
-KEY = f"({KEY_ROOT}) || ' ' || ({KEY_MODE})"
+KEY_UNSURE = unsure("key_root", "key_confidence", 0.8, "coalesce(analysis.key_root, analysis.note)")
+# A correction to a note has a root without a mode. The analysis has a column of its own for notes.
+NOTE = """CASE WHEN samples.id NOT IN (
+    SELECT sample_id FROM user_overrides WHERE field = 'key_root')
+    THEN analysis.note END"""
+KEY = f"coalesce(({KEY_ROOT}) || coalesce(' ' || ({KEY_MODE}), ''), {NOTE})"
 
 
 class Filters(BaseModel):
@@ -74,8 +81,8 @@ class Filters(BaseModel):
     sample_type: list[SampleType] = []
     bpm_min: float | None = Field(default=None, gt=0)
     bpm_max: float | None = Field(default=None, gt=0)
-    key: list[Annotated[str, Field(pattern=KEY_PATTERN)]] = Field(
-        default=[], description='Such as "C# minor".'
+    key: list[Annotated[str, Field(pattern=KEY_OR_NOTE_PATTERN)]] = Field(
+        default=[], description='Such as "C# minor", or "C#" for sounds with just a note.'
     )
     tags: list[str] = []
     license: list[str] = Field(default=[], description='A license id, or "unknown".')
@@ -170,7 +177,7 @@ def matching(filters: Filters) -> Condition:
     if filters.project_bpm is not None:
         conditions.append(_fits_tempo(filters.project_bpm))
     if filters.project_key is not None:
-        fits, values = _one_of(KEY, related_keys(filters.project_key))
+        fits, values = _one_of(KEY, fitting_keys(filters.project_key))
         conditions.append((f"({KEY}) IS NULL OR {fits}", values))
     return (
         " AND ".join(f"({sql})" for sql, _ in conditions),
@@ -208,6 +215,15 @@ def related_keys(key: str) -> list[str]:
     return [f"{pitches[pitch % 12]} major" for pitch in majors] + [
         f"{pitches[(pitch - 3) % 12]} minor" for pitch in majors
     ]
+
+
+def fitting_keys(project_key: str) -> list[str]:
+    """Return the related keys, and the lone notes that are in the key itself."""
+    pitches = get_args(KeyRoot)
+    root, mode = project_key.split(" ")
+    major = pitches.index(root) + (3 if mode == "minor" else 0)
+    notes = [pitches[(major + step) % 12] for step in (0, 2, 4, 5, 7, 9, 11)]
+    return related_keys(project_key) + notes
 
 
 def _licensed(licenses: list[str]) -> Condition:

@@ -73,22 +73,29 @@ def source_tags(connection: sqlite3.Connection, sample_id: int) -> list[str]:
     return [row["name"] for row in rows]
 
 
+def key_columns(key: Key | None) -> tuple[str | None, str | None]:
+    return (key.root, key.mode) if key and key.mode else (None, None)
+
+
+def note_column(key: Key | None) -> str | None:
+    return key.root if key and key.mode is None else None
+
+
 def save_analysis(connection: sqlite3.Connection, sample_id: int, result: Analysis) -> None:
     key, levels = result.key, result.levels
     connection.execute(
         """
         INSERT OR REPLACE INTO analysis (sample_id, sample_type, bpm, bpm_confidence,
             key_root, key_mode, key_confidence, category, sub_category, category_confidence,
-            peak_db, loudness, leading_silence_ms, trailing_silence_ms, analysis_version)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            peak_db, loudness, leading_silence_ms, trailing_silence_ms, analysis_version, note)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             sample_id,
             result.sample_type,
             result.bpm,
             result.bpm_confidence,
-            key and key.root,
-            key and key.mode,
+            *key_columns(key),
             key and key.confidence,
             result.category,
             result.sub_category,
@@ -98,6 +105,7 @@ def save_analysis(connection: sqlite3.Connection, sample_id: int, result: Analys
             levels.leading_silence_ms,
             levels.trailing_silence_ms,
             ANALYSIS_VERSION,
+            note_column(key),
         ),
     )
     connection.execute(
@@ -119,7 +127,7 @@ def find_earlier_analysis(connection: sqlite3.Connection, sample_id: int) -> Ear
     row = connection.execute(
         """
         SELECT vector, category, sub_category, category_confidence,
-            key_root, key_mode, key_confidence
+            key_root, key_mode, key_confidence, note
         FROM analysis JOIN embeddings USING (sample_id)
         WHERE sample_id = ? AND analysis_version = ? AND model_id = ?
             AND length(vector) = 2048 -- not one of the shared library, which are rounded
@@ -128,7 +136,8 @@ def find_earlier_analysis(connection: sqlite3.Connection, sample_id: int) -> Ear
     ).fetchone()
     if row is None:
         return None
-    key = Key(row["key_root"], row["key_mode"], row["key_confidence"]) if row["key_root"] else None
+    root = row["key_root"] or row["note"]
+    key = Key(root, row["key_mode"], row["key_confidence"]) if root else None
     tags = Tags(row["category"], row["sub_category"], row["category_confidence"], key)
     return EarlierAnalysis(np.frombuffer(row["vector"], "<f4"), tags)
 
@@ -138,15 +147,15 @@ def save_tags(connection: sqlite3.Connection, sample_id: int, tags: Tags) -> Non
     connection.execute(
         """
         UPDATE analysis SET category = ?, sub_category = ?, category_confidence = ?,
-            key_root = ?, key_mode = ?, key_confidence = ?, analysis_version = ?
+            key_root = ?, key_mode = ?, note = ?, key_confidence = ?, analysis_version = ?
         WHERE sample_id = ?
         """,
         (
             tags.category,
             tags.sub_category,
             tags.category_confidence,
-            key and key.root,
-            key and key.mode,
+            *key_columns(key),
+            note_column(key),
             key and key.confidence,
             ANALYSIS_VERSION,
             sample_id,

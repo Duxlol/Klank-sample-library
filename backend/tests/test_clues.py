@@ -172,14 +172,17 @@ def test_bpm(name: str, bpm: float | None) -> None:
         ("vox bb maj.flac", ("A#", "major")),
         ("i am here.flac", None),
         ("Kick A.flac", None),
-        ("Bass F#.flac", None),
+        ("Bass F#.flac", ("F#", None)),
+        ("Pad_Bb3.flac", ("A#", None)),
+        ("Loop F# to G#.flac", None),
+        ("Bb/Pad Am.flac", ("A", "minor")),
         ("FM Bell.flac", None),
         ("I am here.flac", None),
         ("Amber.flac", None),
         ("Am to Dm.flac", None),
     ],
 )
-def test_key(name: str, key: tuple[str, str] | None) -> None:
+def test_key(name: str, key: tuple[str, str | None] | None) -> None:
     assert clues(name).key == key
 
 

@@ -4,7 +4,7 @@ import gzip
 from contextlib import closing
 from pathlib import Path
 
-from test_packs import AddSound, add_sound, folder, pack_all
+from test_packs import AddSound, add_sound, folder, pack_all, tag
 
 import shared_list
 from app.db.database import connect, migrate
@@ -48,6 +48,37 @@ def test_klank_adds_every_sound_with_its_place_and_credit(
         assert (row["category"], row["license_id"], row["tag"]) == ("Drums", "CC-BY-4.0", "kick")
         assert row["author"] == f"author of {row['filename'][0]}"
         assert row["vector_size"] == 512
+
+
+def test_a_lone_note_reaches_klank(folder: Path, add_sound: AddSound, tmp_path: Path) -> None:
+    add_sound("heard", 0.1)
+    add_sound("corrected", 0.5)
+    library_path = folder.parent / "library.db"
+    tag(folder, library_path)
+    with closing(connect(library_path)) as connection, connection:
+        connection.execute("UPDATE analysis SET note = 'F#'")
+        connection.executemany(
+            "INSERT INTO user_overrides SELECT id, ?, ? FROM samples"
+            " WHERE filename = 'corrected.wav'",
+            [("key_root", "C"), ("key_mode", None)],
+        )
+    pack_all(folder)
+    plain = tmp_path / "plain.db"
+    plain.write_bytes(gzip.decompress((tmp_path / shared_list.LIST_NAME).read_bytes()))
+
+    with closing(connect(tmp_path / "klank.db")) as klank:
+        migrate(klank)
+        add_list(klank, plain, "hash", "https://example.org/")
+        rows = klank.execute(
+            "SELECT filename, key_root, key_mode, note"
+            " FROM samples JOIN analysis ON sample_id = samples.id ORDER BY filename"
+        ).fetchall()
+
+    # Older versions refuse a root without a mode.
+    assert [tuple(row) for row in rows] == [
+        ("corrected.wav", None, None, "C"),
+        ("heard.wav", None, None, "F#"),
+    ]
 
 
 def test_klank_understands_the_manifest(tmp_path: Path) -> None:

@@ -26,7 +26,8 @@ Mode = Literal["major", "minor"]
 @dataclass(frozen=True)
 class Key:
     root: str
-    mode: Mode
+    # Empty for a lone note, which fits both.
+    mode: Mode | None
     confidence: float
 
 

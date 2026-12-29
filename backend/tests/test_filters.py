@@ -85,7 +85,7 @@ def test_filters(client: TestClient, query: str, names: list[str]) -> None:
 
 @pytest.mark.parametrize(
     "query",
-    ["key=H minor", "key=A", "bpm_min=0", "bpm_max=fast", "sample_type=riff", "limit=0"],
+    ["key=H minor", "key=H", "bpm_min=0", "bpm_max=fast", "sample_type=riff", "limit=0"],
 )
 def test_wrong_values_are_refused(client: TestClient, query: str) -> None:
     for address in ("", "/counts", "/tag-counts"):
@@ -214,9 +214,32 @@ def test_sounds_in_related_keys_fit_a_project(
     assert set(fits) == fitting | {"no key"}
 
 
+def test_a_sound_can_have_just_a_note(client: TestClient, library: sqlite3.Connection) -> None:
+    add_sound(library, "808", note="F#", key_confidence=0.5)
+    add_sound(library, "pad", key_root="F#", key_mode="minor")
+
+    assert client.get("/api/samples?q=808").json()["items"][0]["key"] == "F#"
+    assert client.get("/api/samples?q=808").json()["items"][0]["key_unsure"]
+    assert found(client, "key=F%23") == ["808"]
+    counts = client.get("/api/samples/counts").json()["key"]
+    assert counts == [{"value": "F#", "count": 1}, {"value": "F# minor", "count": 1}]
+
+
+def test_a_note_fits_a_project_when_it_is_in_its_key(
+    client: TestClient, library: sqlite3.Connection
+) -> None:
+    for root in get_args(KeyRoot):
+        add_sound(library, root, note=root)
+
+    fits = found(client, "project_key=E%20minor")
+
+    assert set(fits) == {"E", "F#", "G", "A", "B", "C", "D"}
+
+
 def test_a_project_needs_a_real_tempo_and_key(client: TestClient) -> None:
     assert client.get("/api/samples?project_bpm=0").status_code == 422
     assert client.get("/api/samples?project_key=H%20minor").status_code == 422
+    assert client.get("/api/samples?project_key=A").status_code == 422
 
 
 def test_sorts_by_when_sounds_were_added(client: TestClient, library: sqlite3.Connection) -> None:

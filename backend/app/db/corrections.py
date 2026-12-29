@@ -6,7 +6,7 @@ from typing import Annotated, Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from app.analysis.taxonomy import TAXONOMY
-from app.search.filters import KEY_PATTERN, SampleType
+from app.search.filters import KEY_OR_NOTE_PATTERN, SampleType
 
 TagName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 Resettable = Literal["category", "sample_type", "bpm", "key"]
@@ -33,7 +33,9 @@ class Correction(BaseModel):
     sub_category: str | None = None
     sample_type: SampleType = "unknown"
     bpm: float | None = Field(default=None, gt=0, lt=1000)
-    key: str | None = Field(default=None, pattern=KEY_PATTERN, description='Such as "C# minor".')
+    key: str | None = Field(
+        default=None, pattern=KEY_OR_NOTE_PATTERN, description='Such as "C# minor" or "C#".'
+    )
     automatic: set[Resettable] = Field(
         default=set(),
         description='Fields to return to the automatic value. "category" includes sub_category.',
@@ -73,8 +75,8 @@ def save_correction(
     if "bpm" in changed:
         values["bpm"] = None if correction.bpm is None else str(correction.bpm)
     if "key" in changed:
-        root, mode = correction.key.split() if correction.key else (None, None)
-        values["key_root"], values["key_mode"] = root, mode
+        root, _, mode = (correction.key or "").partition(" ")
+        values["key_root"], values["key_mode"] = root or None, mode or None
 
     for field in correction.automatic:
         for stored in STORED_FIELDS[field]:
