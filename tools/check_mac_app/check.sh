@@ -38,7 +38,10 @@ echo "ok: the backend stops with the app"
 
 open "$app"
 wait_for "the backend" has_port
-"$(dirname "$sounds")/use" "$(pgrep -x Klank)" "$sounds/Kick Deep.wav" "$screenshots/playing.png"
+if ! "$(dirname "$sounds")/use" "$(pgrep -x Klank)" "$sounds/Kick Deep.wav" "$screenshots/playing.png"; then
+  cat "$library/backend.log"
+  exit 1
+fi
 close_app
 grep 'Start: ' "$library/backend.log"
 codesign --verify --deep --strict "$app"

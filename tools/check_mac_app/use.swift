@@ -17,8 +17,19 @@ final class DropTarget: NSView {
     }
 }
 
+/// Every text and label that the window tells programs such as screen readers.
+func describe(_ element: AXUIElement, depth: Int = 0) {
+    var names: CFArray?
+    let answer = AXUIElementCopyAttributeNames(element, &names)
+    let texts = [kAXRoleAttribute, kAXTitleAttribute, kAXDescriptionAttribute, kAXValueAttribute]
+        .compactMap { value(element, $0) as? String }
+    print(String(repeating: " ", count: depth), texts, answer == .success ? "" : "error \(answer.rawValue)")
+    for child in value(element, kAXChildrenAttribute) as? [AXUIElement] ?? [] { describe(child, depth: depth + 1) }
+}
+
 func fail(_ reason: String) -> Never {
     takePicture()
+    describe(app)
     print("ERROR:", reason)
     exit(1)
 }
