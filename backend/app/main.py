@@ -88,7 +88,8 @@ app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost
 # The desktop app's window has its own address, so the browser engine needs this permission.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://tauri.localhost"],
+    # On Windows and on a Mac.
+    allow_origins=["http://tauri.localhost", "tauri://localhost"],
     allow_methods=["DELETE", "GET", "PATCH", "POST", "PUT"],
     allow_headers=["Content-Type"],
 )

@@ -263,3 +263,12 @@ The beat on the page plays sounds that the page makes itself, so it needs no aud
 Klank reads the small file of the free library at start and every hour, instead of every 24 hours. The whole list is only downloaded when it changed. The window asks the backend for news every minute, so the list and its numbers need no restart.
 
 The owner chose a small "312 new" label next to "Every kind" over a card and a bar. Large numbers are shortened to "62k new", because the row has no more room, and languages with a longer name for that row show "+62k". The number lives in memory, so quitting Klank forgets it. Remembering it would need a database change.
+
+## 2026-12-29: A Mac version, first as a trial app
+
+The owner wants Klank on Macs too, without Apple's $99 a year. People therefore have to choose Open Anyway the first time. It needs an Apple chip and macOS 14, because `onnxruntime` has no version for other Macs.
+
+- **The library is in `~/Library/Application Support/Klank`**, not next to the program. An update replaces the whole app on a Mac, and a file added inside breaks its signature.
+- **Python comes from `python-build-standalone`**, the builds that `uv` uses. Python.org only has an installer for Macs.
+- **Rows are dragged with mouse events, not pointer events.** Safari's engine leaves out the first `pointerdown` after a drag, so every second drag did nothing.
+- **A press on a window behind another program counts** (`accept_first_mouse`). Otherwise the first press after a drop would only bring Klank to the front.

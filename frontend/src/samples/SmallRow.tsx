@@ -9,7 +9,7 @@ import { formatDuration, percent, timePosition } from "./timeScale";
 import { t } from "../language";
 
 /** A sound in the small window, on two lines. */
-export function SmallRow({ sample, selected, progress, onSelect, onPress, onFavorite }: RowProps) {
+export function SmallRow({ sample, selected, progress, onSelect, onFavorite }: RowProps) {
   if (!sample) return <div className="h-full border-b border-line" />;
   const color = kindColor(sample.category);
   return (
@@ -19,7 +19,6 @@ export function SmallRow({ sample, selected, progress, onSelect, onPress, onFavo
       onMouseDown={() => {
         onSelect();
       }}
-      onPointerDown={onPress}
       className={`grid h-full select-none grid-cols-[minmax(0,1fr)_5.25rem_1.75rem] items-center gap-2.5 border-b border-line pr-2 pl-3.5 ${
         selected ? "bg-selected" : "hover:bg-raised"
       } ${sample.is_missing ? "opacity-50" : ""}`}

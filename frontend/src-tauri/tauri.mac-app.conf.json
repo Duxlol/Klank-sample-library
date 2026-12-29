@@ -1,0 +1,18 @@
+{
+  "mainBinaryName": "Klank",
+  "bundle": {
+    "active": true,
+    "targets": ["app"],
+    "icon": ["icons/icon.png"],
+    "category": "Music",
+    "resources": {
+      "../../dist/mac/backend": "backend",
+      "../../dist/mac/Test Sounds": "Test Sounds",
+      "../../dist/mac/Licenses.txt": "Licenses.txt"
+    },
+    "macOS": {
+      "minimumSystemVersion": "14.0",
+      "signingIdentity": "-"
+    }
+  }
+}

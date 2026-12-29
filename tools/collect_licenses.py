@@ -1,6 +1,6 @@
-"""Writes the licenses of all free software inside the Windows app to one file.
+"""Writes the licenses of all free software inside the desktop app to one file.
 
-python collect_licenses.py <folder of installed Python packages> <output file>
+python collect_licenses.py <folder of installed Python packages> <output file> [Rust target]
 """
 
 import json
@@ -51,9 +51,9 @@ def python_packages(folder: Path) -> Iterator[Component]:
         yield Component(details["Name"], package.version, license, sorted(texts))
 
 
-def rust_packages() -> Iterator[Component]:
+def rust_packages(target: str) -> Iterator[Component]:
     folder = ROOT / "frontend/src-tauri"
-    platform = ["--filter-platform", "x86_64-pc-windows-msvc"]
+    platform = ["--filter-platform", target]
     command = ["cargo", "metadata", "--format-version", "1", "--locked", *platform]
     output = subprocess.run(command, cwd=folder, check=True, capture_output=True).stdout
     metadata = json.loads(output)
@@ -97,7 +97,8 @@ def write(components: list[Component], output: Path) -> None:
 
 def main() -> None:
     packages, output = Path(sys.argv[1]), Path(sys.argv[2])
-    found = [*python_packages(packages), *rust_packages(), *javascript_packages()]
+    target = sys.argv[3] if sys.argv[3:] else "x86_64-pc-windows-msvc"
+    found = [*python_packages(packages), *rust_packages(target), *javascript_packages()]
     unknown = [c.name for c in found if not c.license and not c.texts]
     if unknown:
         raise SystemExit(f"No license found for: {', '.join(unknown)}")
