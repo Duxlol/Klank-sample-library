@@ -37,7 +37,7 @@ HOME = "https://signaturesounds.org/"
 
 @dataclass(frozen=True)
 class Pack:
-    """`words` are what the name of its zip has, without spaces and other signs."""
+    """`words` are in the name of its zip, which is often not the name on the site."""
 
     name: str
     words: tuple[str, ...]
@@ -55,9 +55,9 @@ def _pack(name: str, words: str, page: str) -> Pack:
 # Each page said CC0 on 2026-12-29. Three packs are only on the home page.
 # "Trap Vault 808s" and "Kick Drums 2" come before the packs whose words they also have.
 SIGNATURE_PACKS = (
-    _pack("FUTURA Future House", "futura", "futura-future-house"),
+    _pack("FUTURA Future House", "future house", "futura-future-house"),
     _pack("Folk Guitar Loops", "folk guitar", "folk-guitar-loops-and-midi"),
-    _pack("Synthetic Guitar Loops", "synthetic guitar", "synthetic-guitar-loops"),
+    _pack("Synthetic Guitar Loops", "plucked energetic", "synthetic-guitar-loops"),
     _pack(
         "Grand Piano Loops",
         "grand piano",
@@ -87,7 +87,7 @@ SIGNATURE_PACKS = (
     ),
     _pack(
         "Forest Organics Drum Kit",
-        "forest organics",
+        "forest kit",
         "forest-organics-drum-kit-free-download-cc0-wav-sample-pack-",
     ),
     _pack(
@@ -97,12 +97,12 @@ SIGNATURE_PACKS = (
     ),
     _pack(
         "Multi-Genre Kick Drums 2",
-        "multigenre kick vol2",
+        "multi kick vol2",
         "multi-genre-kick-drums-vol-2-free-download-cc0-wav-sample-pack-",
     ),
     _pack(
         "Multi-Genre Kick Drums",
-        "multigenre kick",
+        "multi genre kick",
         "multi-genre-kick-drums-free-download-cc0-wav-sample-pack-",
     ),
     _pack(

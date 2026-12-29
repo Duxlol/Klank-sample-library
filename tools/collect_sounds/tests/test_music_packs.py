@@ -89,28 +89,39 @@ def test_producer_space_stops_when_a_pack_is_gone(archive: FakeArchive) -> None:
         list(PRODUCER_SPACE.sounds({}))
 
 
-@pytest.mark.parametrize(
-    ("file", "pack"),
-    [
-        ("Trap_Vault_808s_Signaturesounds.org", "Trap Vault 808s"),
-        ("Trap Vault (Drum Loops)", "Trap Vault Drum Loops"),
-        ("Multi-Genre Kick Drums", "Multi-Genre Kick Drums"),
-        ("Multi-Genre+Kick+Drums+Vol.+2 (1)", "Multi-Genre Kick Drums 2"),
-        ("Spanish Guitar Loops", None),
-    ],
-)
+# The names that the zips had when the owner downloaded them.
+ZIPS = {
+    "Burial+Kicks": "Burial-Style Kick Drums",
+    "Forest+Kit": "Forest Organics Drum Kit",
+    "Fred+Again+Styled+Drum+Kit": "Fred Again Style Drum Kit",
+    "Future+House+WWW.SignatureSamples.Co.Uk": "FUTURA Future House",
+    "Grand+Pianos": "Grand Piano Loops",
+    "Home+Made+Drum+Kit+#1+2+(1)": "Homemade Drum Kit",
+    "Kick+Drums+-+Multiple+Genres": "Multi-Genre Kick Drums",
+    "Multi+kick+vol.2": "Multi-Genre Kick Drums 2",
+    "SS_Celestial_Choirs_CC0": "Celestial Choir Loops",
+    "SS_Folk_Guitar_Loops_Midi_CC0": "Folk Guitar Loops",
+    "SS_Industrial_Drum_Loops_CC0": "Industrial Drum Loops",
+    "SS_Japanese_Style_Loops_Midi_CC0": "Japanese Styles Loops",
+    "SS_Plucked_Loops_Energetic_CC0": "Synthetic Guitar Loops",
+    "SS_Vintage_Kick_4x4_Loops_CC0": "4X4 Kick Loops",
+    "SS_Warm_House_Loops_CC0": "Warm House Loops",
+    "SS_Wartime_Drums_CC0": "Wartime Drum Loops",
+    "SS_Zither_Loops_Key_CC0+": "Zither Loops",
+    "Trap+808+SignatureSounds.Org": "Trap Vault 808s",
+    "Trap+Vault+Drum+Loop+Signaturesounds.org": "Trap Vault Drum Loops",
+}
+
+
+@pytest.mark.parametrize(("file", "pack"), [*ZIPS.items(), ("SS_Spanish_Guitar_Loops", None)])
 def test_zips_are_recognized_by_name(tmp_path: Path, file: str, pack: str | None) -> None:
     make_zip(tmp_path / f"{file}.zip", "a.wav")
     names = [source.name for source in signature_sources(tmp_path)]
     assert names == ([f"Signature Sounds/{pack}"] if pack else [])
 
 
-def test_every_pack_is_recognized_by_its_own_name(tmp_path: Path) -> None:
-    for pack in SIGNATURE_PACKS:
-        make_zip(tmp_path / f"{pack.name}.zip", "a.wav")
-    # "Multi-Genre Kick Drums 2" is called "Vol. 2" on the site.
-    (tmp_path / "Multi-Genre Kick Drums 2.zip").rename(tmp_path / "Multi-Genre Kick Vol. 2.zip")
-    assert len(signature_sources(tmp_path)) == len(SIGNATURE_PACKS)
+def test_there_is_a_zip_for_every_pack() -> None:
+    assert sorted(ZIPS.values()) == sorted(pack.name for pack in SIGNATURE_PACKS)
 
 
 def test_zips_give_their_sounds_with_credits(tmp_path: Path) -> None:
@@ -131,13 +142,13 @@ def test_zips_give_their_sounds_with_credits(tmp_path: Path) -> None:
 
 def test_a_broken_or_empty_zip_does_not_stop_the_others(tmp_path: Path) -> None:
     (tmp_path / "Folk Guitar.zip").write_bytes(b"not a zip")
-    make_zip(tmp_path / "Futura.zip", "read me.txt")
+    make_zip(tmp_path / "Future House.zip", "read me.txt")
     make_zip(tmp_path / "Zither.zip", "a.wav")
     assert not collect.run(tmp_path / "out", signature_sources(tmp_path))
     assert len(Catalog(tmp_path / "out").records) == 1
     # A later run gets the ones that were replaced, and any that were added.
     make_zip(tmp_path / "Folk Guitar.zip", "b.wav")
-    make_zip(tmp_path / "Futura.zip", "c.wav")
+    make_zip(tmp_path / "Future House.zip", "c.wav")
     make_zip(tmp_path / "Warm House.zip", "d.wav")
     assert collect.run(tmp_path / "out", signature_sources(tmp_path))
     assert len(Catalog(tmp_path / "out").records) == 4
