@@ -22,10 +22,19 @@ BPM = re.compile(
     r"|(?<![a-z])bpm[ _-]?(\d{2,3}(?:\.\d+)?)(?![\d.]*\d)",
     re.IGNORECASE,
 )
+# Many packs leave out the "bpm", as in "Loop_Am_120". Numbers such as 007 only count files.
+PLAIN_NUMBER = re.compile(r"(?<![\d.])([1-9]\d{1,2})(?![\d.]*\d)")
+# Loops are rarely slower or faster, and numbers outside this range usually mean something else.
+MIN_PLAIN_BPM = 60
+MAX_PLAIN_BPM = 200
 # A lone letter or "F#" is not enough: "Kick A" is a version, and "F#" could be major or minor.
 KEY = re.compile(
     r"(?<![A-Za-z#])([A-G])(#|b|(?i:sharp|flat))?"
     r"(?:(m)|[ _-]?(?i:(maj|min)(?:or)?))(?![A-Za-z])"
+)
+# Small letters need the whole word, because "am" and "em" are words too.
+SMALL_KEY = re.compile(
+    r"(?<![A-Za-z#])([a-g])(#|b|sharp|flat)?()[ _-]?(maj|min)(?:or)?(?![A-Za-z])"
 )
 PITCHES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 
@@ -79,11 +88,14 @@ def read_names(path: Path, imported_folder: Path, tags: Iterable[str] = ()) -> C
     category, sub_category = _read_category(names, sample_type) or (
         _read_category([list(tags)], sample_type) or (None, None)
     )
+    bpm = _first(_read_bpm(texts) for texts in levels)
+    if bpm is None and (sample_type == "loop" or _read_key([path.stem])):
+        bpm = _read_plain_bpm(path.stem)
     return Clues(
         category=category,
         sub_category=sub_category,
         sample_type=sample_type,
-        bpm=_first(_read_bpm(texts) for texts in levels),
+        bpm=bpm,
         key=_first(_read_key(texts) for texts in levels),
     )
 
@@ -107,12 +119,20 @@ def _read_bpm(texts: Iterable[str]) -> float | None:
     return _only(found)
 
 
+def _read_plain_bpm(name: str) -> float | None:
+    numbers = {float(number) for number in PLAIN_NUMBER.findall(name)}
+    return _only({number for number in numbers if MIN_PLAIN_BPM <= number <= MAX_PLAIN_BPM})
+
+
 def _read_key(texts: Iterable[str]) -> Key | None:
     found: set[Key] = set()
     for text in texts:
-        for letter, accidental, short_minor, mode in KEY.findall(text):
+        for letter, accidental, short_minor, mode in (
+            *KEY.findall(text),
+            *SMALL_KEY.findall(text),
+        ):
             shift = {"": 0, "#": 1, "sharp": 1, "b": -1, "flat": -1}[accidental.lower()]
-            root = PITCHES[(PITCHES.index(letter) + shift) % 12]
+            root = PITCHES[(PITCHES.index(letter.upper()) + shift) % 12]
             is_minor = short_minor or mode.lower() == "min"
             found.add((root, "minor" if is_minor else "major"))
     return _only(found)
