@@ -3,6 +3,8 @@
 import base64
 import gzip
 import json
+import struct
+import zlib
 import os
 import sys
 import time
@@ -22,6 +24,7 @@ from app.analysis.key import find_key
 from app.analysis.model_files import CLAP_FILES, download_model
 from app.analysis.rhythm import measure_rhythm
 from app.settings import model_dir
+from tools.labeled_sounds import LOOPS_URL, download
 
 torch.set_num_threads(1)
 folder, extra, part, parts = Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
@@ -33,12 +36,30 @@ def show(tag: str, value: object) -> None:
         print(f"@@{tag}{part} {text[i : i + 30000]}", flush=True)
 
 
-if part == 0:
-    meta = json.loads((folder / "metadata.json").read_text())
-    show("META", {i: [m["name"], m["username"], m["tags"], (m.get("annotations") or {}).get("bpm"),
-                      m.get("pack_name")] for i, m in meta.items()})
-    show("NOTES", json.loads((folder / "notes.json").read_text()))
-    print("SKEY", (extra / "config.json").read_text())
+print("SKEY", (extra / "config.json").read_text())
+
+
+def fetch(item: list) -> Path | None:
+    i, offset, size = item
+    path = folder / f"{i}.wav"
+    try:
+        data, _ = download(LOOPS_URL, f"bytes={offset}-{offset + size + 2000}")
+        method, packed = struct.unpack("<H", data[8:10])[0], struct.unpack("<I", data[18:22])[0]
+        start = 30 + sum(struct.unpack("<HH", data[26:30]))
+        body = data[start : start + packed] if packed else data[start:]
+        path.write_bytes(zlib.decompressobj(-15).decompress(body) if method == 8 else body[:size])
+        return path
+    except Exception as error:
+        print("BAD fetch", i, repr(error)[:200])
+        return None
+
+
+folder.mkdir(parents=True, exist_ok=True)
+picked = json.loads(Path("tools/picked.json").read_text())[part::parts]
+begin = time.monotonic()
+with ThreadPoolExecutor(8) as pool:
+    paths = [p for p in pool.map(fetch, picked) if p]
+print("FETCHED", len(paths), time.monotonic() - begin, flush=True)
 from app.analysis.clap import ClapAudioModel
 
 download_model(model_dir(), CLAP_FILES[:1], lambda done, total: None)
@@ -53,7 +74,7 @@ took = {"key": 0.0, "skey": 0.0, "beats": 0.0}
 def measure(path: Path) -> list[object] | None:
     try:
         audio = load_audio(path)
-        y = audio.mono[: 60 * 22050]
+        y = librosa.resample(audio.mono, orig_sr=audio.rate, target_sr=22050)[: 60 * 22050]
         guess = choose(classifier.shares(clap.embed_audio(audio)))
         key, rhythm = find_key(audio), measure_rhythm(audio)
         padded = np.pad(y, (0, max(0, 3 * 22050 - len(y))))
@@ -76,7 +97,7 @@ def measure(path: Path) -> list[object] | None:
         took["beats"] += time.monotonic() - begin
         level = np.sqrt(np.mean(y**2) + 1e-12)
         ends = [int(np.flatnonzero(np.abs(y) > level * f)[-1]) for f in (0.05, 0.2)]
-        return [path.stem, len(y), guess.category, guess.sub_category, round(guess.confidence, 2),
+        return [path.stem, audio.seconds, guess.category, guess.sub_category, round(guess.confidence, 2),
                 [rhythm.sample_type, rhythm.bpm, rhythm.bpm_confidence],
                 key and [key.root, key.mode, round(key.confidence, 3)], notes,
                 [round(float(p), 4) for p in np.ravel(probs)],
@@ -86,7 +107,6 @@ def measure(path: Path) -> list[object] | None:
         return None
 
 
-paths = sorted(folder.glob("*.flac"))[part::parts]
 begin = time.monotonic()
 with ThreadPoolExecutor(4) as pool:
     rows = [row for row in pool.map(measure, paths) if row]
