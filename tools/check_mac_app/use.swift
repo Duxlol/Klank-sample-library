@@ -2,10 +2,12 @@
 // swift use.swift <process id of Klank> <file of a sound in its list> <picture of the screen to make>
 import AppKit
 import ApplicationServices
+import Vision
 
 let app = AXUIElementCreateApplication(pid_t(CommandLine.arguments[1])!)
 let sound = URL(fileURLWithPath: CommandLine.arguments[2])
 let picture = CommandLine.arguments[3]
+let screen = NSScreen.screens[0].frame
 var landed: [String] = []
 
 final class DropTarget: NSView {
@@ -68,14 +70,21 @@ func waitFor(_ text: String, seconds: Double = 40) -> AXUIElement {
     fail("\"\(text)\" did not appear")
 }
 
-/// Near the left side, where a row has no buttons.
-func grip(_ element: AXUIElement) -> CGPoint {
-    var place = CGPoint.zero, size = CGSize.zero
-    guard let position = value(element, kAXPositionAttribute), let extent = value(element, kAXSizeAttribute),
-        AXValueGetValue(position as! AXValue, .cgPoint, &place),
-        AXValueGetValue(extent as! AXValue, .cgSize, &size)
-    else { fail("an element has no place") }
-    return CGPoint(x: place.x + 40, y: place.y + size.height / 2)
+/// Reads the screen as a person does, because the places in the window's description can be wrong.
+func placeOnScreen(_ text: String) -> CGPoint {
+    let reading = VNRecognizeTextRequest()
+    reading.usesLanguageCorrection = false
+    let deadline = Date().addingTimeInterval(20)
+    while Date() < deadline {
+        takePicture()
+        try? VNImageRequestHandler(url: URL(fileURLWithPath: picture)).perform([reading])
+        let found = (reading.results ?? []).filter { $0.topCandidates(1).first?.string.contains(text) == true }
+        // The list is above the bar with the selected sound.
+        if let box = found.map(\.boundingBox).max(by: { $0.midY < $1.midY }) {
+            return CGPoint(x: box.midX * screen.width, y: (1 - box.midY) * screen.height)
+        }
+    }
+    fail("\"\(text)\" is not on the screen")
 }
 
 func mouse(_ kind: CGEventType, _ place: CGPoint) {
@@ -86,13 +95,13 @@ func mouse(_ kind: CGEventType, _ place: CGPoint) {
 
 func use(_ target: CGPoint) {
     guard AXIsProcessTrusted() else { fail("this program may not control the computer") }
-    let row = grip(waitFor(sound.lastPathComponent))
+    _ = waitFor(sound.lastPathComponent)
+    let row = placeOnScreen(sound.lastPathComponent)
     mouse(.mouseMoved, row)
     mouse(.leftMouseDown, row)
     mouse(.leftMouseUp, row)
     _ = waitFor("Stop")
     print("ok: a click plays the sound")
-    takePicture()
     // Only a sound that really plays comes to its end.
     _ = waitFor("Play", seconds: 10)
     print("ok: the sound played to its end")
@@ -100,7 +109,7 @@ func use(_ target: CGPoint) {
     for attempt in ["first", "second"] {
         landed = []
         // The bar for the selected sound may have moved the list.
-        let start = grip(waitFor(sound.lastPathComponent))
+        let start = placeOnScreen(sound.lastPathComponent)
         mouse(.mouseMoved, start)
         mouse(.leftMouseDown, start)
         for step in 1...30 {
@@ -118,7 +127,6 @@ func use(_ target: CGPoint) {
 
 let application = NSApplication.shared
 application.setActivationPolicy(.accessory)
-let screen = NSScreen.screens[0].frame
 // At the bottom right, above everything.
 let window = NSWindow(
     contentRect: NSRect(x: screen.width - 180, y: 90, width: 160, height: 160),
