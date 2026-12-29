@@ -120,7 +120,7 @@ Uninstall Klank in Windows' settings. Your library's database stays unless you t
 
 ## For developers
 
-Klank is a Python and FastAPI backend with a React interface, in a Tauri desktop app. Sounds and tags are in SQLite, and an open [CLAP model](https://huggingface.co/laion/clap-htsat-unfused) compares sounds with words and with each other.
+Klank is a Python and FastAPI backend with a React interface, in a Tauri desktop app. Sounds and tags are in SQLite, and an open [CLAP model](https://huggingface.co/laion/clap-htsat-unfused) compares sounds with words and with each other. Keys come from the notes that Spotify's open [Basic Pitch model](https://github.com/spotify/basic-pitch) hears.
 
 ### Run it from source
 

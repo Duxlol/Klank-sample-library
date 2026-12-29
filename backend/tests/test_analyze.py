@@ -12,11 +12,17 @@ from tests.audio import write_tone
 VECTOR = np.ones(512, dtype=np.float32)
 
 
+def hear_an_a(audio: Audio) -> Vectors:
+    notes = np.zeros((10, 88), dtype=np.float32)
+    notes[:, 0] = 0.8
+    return notes
+
+
 def analyze(path: Path, guess: Guess, tags: tuple[str, ...] = ()) -> Analysis:
     def tag(audio: Audio) -> tuple[Vectors, Guess]:
         return VECTOR, guess
 
-    return analyze_sound(path, path.parent, tags, tag)
+    return analyze_sound(path, path.parent, tags, tag, hear_an_a)
 
 
 @pytest.mark.parametrize(
@@ -70,3 +76,16 @@ def test_a_key_in_the_name_is_used_as_it_is(tmp_path: Path) -> None:
     result = analyze(write_tone(tmp_path / "Bass F#m.wav"), Guess("Bass", None, 0.9))
     assert result.key is not None
     assert (result.key.root, result.key.mode) == ("F#", "minor")
+
+
+@pytest.mark.parametrize(
+    ("guess", "root"),
+    [
+        (Guess("Bass", "808/Sub", 0.9), "A"),
+        (Guess("Drums", "Tom", 0.9), None),
+        (Guess("FX", "Riser", 0.9), None),
+    ],
+)
+def test_drums_and_effects_have_no_key(tmp_path: Path, guess: Guess, root: str | None) -> None:
+    result = analyze(write_tone(tmp_path / "untitled.wav"), guess)
+    assert (result.key and result.key.root) == root

@@ -16,7 +16,7 @@ from app.analysis.audio import Audio, load_audio
 from app.analysis.classify import WEIGHTS, Classifier, Guess, Shares, Vectors, choose
 from app.analysis.clues import Clues, read_clues
 from app.analysis.model_files import CLAP_FILES, download_model
-from app.analysis.results import Analysis
+from app.analysis.results import Analysis, Key
 from app.settings import data_dir, model_dir
 from tools.labeled_sounds import LabeledSound, fetch_sounds, read_list
 
@@ -74,7 +74,7 @@ def score(results: Sequence[Result], analysis_of: Callable[[Result], Analysis]) 
         if s.sub_category
     )
     bpm = Tally.of((True, _bpm_matches(s.bpm, a.bpm)) for s, a in pairs if s.bpm)
-    key = Tally.of((s.key, a.key and f"{a.key.root} {a.key.mode}") for s, a in pairs if s.key)
+    key = Tally.of((True, _key_matches(s.key, a.key)) for s, a in pairs if s.key)
     # Everything in the loop collection is a loop.
     loop = Tally.of(
         ("loop", None if a.sample_type == "unknown" else a.sample_type)
@@ -92,6 +92,12 @@ def score(results: Sequence[Result], analysis_of: Callable[[Result], Analysis]) 
 
 def _bpm_matches(truth: float, answer: float | None) -> bool | None:
     return None if answer is None else abs(answer - truth) <= BPM_TOLERANCE
+
+
+def _key_matches(truth: str, answer: Key | None) -> bool | None:
+    """A lone note counts when it is the root, because the tagger claims nothing about the mode."""
+    root, mode = truth.split()
+    return None if answer is None else answer.root == root and answer.mode in (mode, None)
 
 
 def score_categories(pairs: Sequence[tuple[str, str | None]]) -> list[str]:
@@ -138,8 +144,8 @@ def list_mistakes(results: Sequence[Result]) -> list[str]:
             lines.append(f"{sound.category}/{sound.sub_category} -> {answer}: {sound.title}")
         if sound.bpm and not _bpm_matches(sound.bpm, found.bpm):
             lines.append(f"{sound.bpm:g} BPM -> {found.sample_type} {found.bpm}: {sound.title}")
-        if sound.key and (found.key is None or f"{found.key.root} {found.key.mode}" != sound.key):
-            answer = f"{found.key.root} {found.key.mode}" if found.key else "none"
+        if sound.key and not _key_matches(sound.key, found.key):
+            answer = f"{found.key.root} {found.key.mode or ''}" if found.key else "none"
             lines.append(f"{sound.key} -> {answer} ({found.category}): {sound.title}")
     return lines
 
@@ -182,17 +188,21 @@ def analyze(sound: LabeledSound, folder: Path, model: "Model") -> Result:
     # The downloads have numbers for names. Another ending keeps this from looking for a .wav file.
     name = Path(sound.title.replace("/", " ")).stem + ".title"
     clues = read_clues(Path("sounds", name), Path("sounds"))
-    from_audio = combine(None, Clues(), Clues(), guess, audio, vector)
-    return Result(sound, shares, from_audio, combine(None, clues, clues, guess, audio, vector))
+    from_audio = combine(None, Clues(), Clues(), guess, audio, vector, model.hear)
+    return Result(
+        sound, shares, from_audio, combine(None, clues, clues, guess, audio, vector, model.hear)
+    )
 
 
 class Model:
     def __init__(self, folder: Path) -> None:
         # The rest of this file has to work without the optional model packages.
         from app.analysis.clap import ClapAudioModel
+        from app.analysis.notes import NoteModel
 
         self.classifier = Classifier(np.load(WEIGHTS))
         self._clap = ClapAudioModel(folder)
+        self.hear = NoteModel().hear
 
     def embed(self, audio: Audio) -> Vectors:
         return self._clap.embed_audio(audio)

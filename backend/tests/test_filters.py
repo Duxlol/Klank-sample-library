@@ -215,7 +215,7 @@ def test_sounds_in_related_keys_fit_a_project(
 
 
 def test_a_sound_can_have_just_a_note(client: TestClient, library: sqlite3.Connection) -> None:
-    add_sound(library, "808", note="F#", key_confidence=0.5)
+    add_sound(library, "808", note="F#", key_confidence=0.4)
     add_sound(library, "pad", key_root="F#", key_mode="minor")
 
     assert client.get("/api/samples?q=808").json()["items"][0]["key"] == "F#"
