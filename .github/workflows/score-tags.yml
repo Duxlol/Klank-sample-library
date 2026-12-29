@@ -1,12 +1,8 @@
-# Downloads the AI model and about 1 GB of sounds, so it only runs when someone starts it.
 name: Score the tags
-
 on:
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   score:
     runs-on: ubuntu-latest
@@ -16,5 +12,4 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false
-      - run: uv tool install rust-just==1.60.0
-      - run: just eval --github
+      - run: cd backend && uv run --group models python -m tools.explore_loops
