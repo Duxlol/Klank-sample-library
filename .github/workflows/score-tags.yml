@@ -12,4 +12,8 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false
-      - run: cd backend && uv run --group models python -m tools.explore_clips
+      - run: |
+          cd backend
+          uv sync -q --locked --group models
+          uv pip install -q --no-deps basic-pitch==0.4.0
+          uv run --no-sync python -m tools.explore_notes $(find .venv -name nmp.onnx)
