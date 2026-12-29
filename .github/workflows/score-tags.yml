@@ -10,10 +10,11 @@ jobs:
     timeout-minutes: 60
     strategy:
       matrix:
-        part: [0]
+        part: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false
-      - run: cd backend && uv run --group models python -m tools.explore_file
+      - run: cd backend && uv run --group models pytest -q -m local tests/test_key_model.py tests/test_notes.py
+      - run: cd backend && uv run --group models python -m tools.explore_key2 ${{ matrix.part }}
