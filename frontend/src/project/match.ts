@@ -54,8 +54,10 @@ export function matchingSpeed(sample: Sample, projectBpm: number | null): number
 
 /** The shortest way to the notes of the project's key. */
 function matchingSemitones({ category, key, key_unsure }: Sample, projectKey: string): number {
+  // Of a lone note, the right move is unknown.
+  if (!key?.includes(" ")) return 0;
   // Drums sound worse in another pitch, and moving by a wrong guess makes a loop fit less.
-  if (!key || key_unsure || !projectKey || category === "Drums") return 0;
+  if (key_unsure || !projectKey || category === "Drums") return 0;
   const up = (majorRoot(projectKey) - majorRoot(key) + 12) % 12;
   return up < 6 ? up : up - 12;
 }

@@ -9,8 +9,8 @@ from itertools import batched
 from pathlib import Path
 
 from app.analysis.clues import read_clues
-from app.analysis.results import NAME_CONFIDENCE
-from app.db.analysis import imported_folder, source_tags
+from app.analysis.results import NAME_CONFIDENCE, Key
+from app.db.analysis import imported_folder, key_columns, note_column, source_tags
 from app.db.database import connect
 from app.db.samples import find_file
 
@@ -70,8 +70,8 @@ def sort_by_name(
                 """
                 INSERT OR IGNORE INTO analysis (sample_id, category, sub_category,
                     category_confidence, sample_type, bpm, bpm_confidence, key_root, key_mode,
-                    key_confidence, analysis_version)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    key_confidence, note, analysis_version)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 rows,
             )
@@ -91,7 +91,7 @@ def _read(
     except OSError:
         return None  # Its drive was unplugged just now.
     bpm = None if clues.sample_type == "one_shot" else clues.bpm
-    root, mode = clues.key or (None, None)
+    key = Key(*clues.key, NAME_CONFIDENCE) if clues.key else None
     return (
         sample_id,
         clues.category,
@@ -100,8 +100,8 @@ def _read(
         clues.sample_type or "unknown",
         bpm,
         bpm and NAME_CONFIDENCE,
-        root,
-        mode,
-        root and NAME_CONFIDENCE,
+        *key_columns(key),
+        key.confidence if key else None,
+        note_column(key),
         BY_NAME_VERSION,
     )

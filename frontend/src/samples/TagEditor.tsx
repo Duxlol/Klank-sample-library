@@ -7,7 +7,7 @@ import {
   type OptionCount,
   type SampleDetails,
 } from "../api/client";
-import { KEYS } from "./keys";
+import { KEYS, ROOTS } from "./keys";
 import { KindOptions } from "./KindOptions";
 import { t } from "../language";
 
@@ -191,7 +191,10 @@ function Form({ details, suggestions, onSave, onClose }: FormProps) {
             className={FIELD}
           >
             <option value="">{t("Unknown")}</option>
-            {KEYS.map((name) => (
+            {ROOTS.flatMap((root) => [
+              root,
+              ...KEYS.filter((name) => name.startsWith(`${root} `)),
+            ]).map((name) => (
               <option key={name}>{name}</option>
             ))}
           </select>

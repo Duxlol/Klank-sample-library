@@ -67,7 +67,7 @@ function facts(sample: Sample): string {
   if (!sample.category) facts.unshift(untaggedLabel(sample));
   if (sample.bpm) facts.push(`${formatBpm(sample.bpm)}${sample.bpm_unsure ? "?" : ""} BPM`);
   if (sample.key) {
-    const key = sample.key.replace(" minor", "m").replace(" major", "");
+    const key = sample.key.replace(" minor", "m").replace(" major", "maj");
     facts.push(key + (sample.key_unsure ? "?" : ""));
   }
   return facts.join(" · ");

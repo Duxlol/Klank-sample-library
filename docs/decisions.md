@@ -269,3 +269,11 @@ The owner chose a small "312 new" label next to "Every kind" over a card and a b
 Many packs write `Loop_Am_120` without "bpm". Klank now reads such a number when the name or folder says that the sound is a loop, or the name has a key. It has to be the only number from 60 to 200, and not be part of a word, such as `P101`.
 
 In the 9,493 names of the Freesound Loop Dataset, this read 133 more tempos, and 129 matched the BPM in its data. That flatters, because some of those BPMs come from the same names.
+
+## 2026-12-29: A sound can have just a note
+
+An 808 in F# is neither major nor minor, so it had no key at all. It now shows `F#`. The owner approved one new column for this, `note` in `analysis`.
+
+- **A column of its own**, because `key_root` is only allowed together with `key_mode`. Klank 0.5.5 and older would fail on a list that breaks that rule. They ignore the new column.
+- **"Fits my project"** accepts a note that is in the project's key. A lone note never changes the pitch of a loop, because the right move is unknown.
+- **Names:** `F#`, `Bb` and `C3` are read. A lone `A` is not, because "Kick A" is a version, and neither is a number in front, as in "B3 Dubstep Loop".

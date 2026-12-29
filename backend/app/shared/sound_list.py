@@ -107,6 +107,9 @@ def _add_sounds(connection: sqlite3.Connection, first: int, last: int) -> None:
         """,
         limits,
     )
+    # Lists from before Klank knew lone notes do not have this column.
+    columns = {row["name"] for row in connection.execute("PRAGMA list.table_info(sounds)")}
+    note = "sounds.note" if "note" in columns else "NULL"
     connection.execute("DROP TABLE IF EXISTS temp.added")
     connection.execute(
         """
@@ -130,8 +133,9 @@ def _add_sounds(connection: sqlite3.Connection, first: int, last: int) -> None:
     )
     connection.execute(
         f"""
-        INSERT OR REPLACE INTO analysis (sample_id, {ANALYSIS})
-        SELECT sample_id, {ANALYSIS} FROM temp.added JOIN list.sounds ON sounds.id = sound_id
+        INSERT OR REPLACE INTO analysis (sample_id, {ANALYSIS}, note)
+        SELECT sample_id, {ANALYSIS}, {note}
+        FROM temp.added JOIN list.sounds ON sounds.id = sound_id
         WHERE is_better
         """  # noqa: S608
     )

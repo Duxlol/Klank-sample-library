@@ -67,8 +67,14 @@ async function makeOldLibrary() {
   const migrations = path.join(backend, "app/db/migrations");
   const newest = readdirSync(migrations).filter((name) => name.endsWith(".sql")).sort().at(-1);
   const sql = readFileSync(path.join(migrations, newest), "utf8");
-  if (/ALTER TABLE/.test(sql)) throw new Error(`Teach this check how to undo ${newest}`);
-  const undo = [...sql.matchAll(/CREATE TABLE (\w+)/g)].map(([, table]) => `DROP TABLE ${table};`);
+  const columns = [...sql.matchAll(/ALTER TABLE (\w+) ADD COLUMN (\w+)/g)];
+  if (columns.length !== [...sql.matchAll(/ALTER TABLE/g)].length) {
+    throw new Error(`Teach this check how to undo ${newest}`);
+  }
+  const undo = [
+    ...[...sql.matchAll(/CREATE TABLE (\w+)/g)].map(([, table]) => `DROP TABLE ${table};`),
+    ...columns.map(([, table, column]) => `ALTER TABLE ${table} DROP COLUMN ${column};`),
+  ];
   undo.reverse().push(`PRAGMA user_version = ${Number.parseInt(newest, 10) - 1};`);
   const run = "import sqlite3, sys; sqlite3.connect(sys.argv[1]).executescript(sys.argv[2])";
   const library = path.join(data, "library.db");

@@ -398,9 +398,9 @@ def _match_label(sample: Sample, match: Match) -> str:
     if match.semitones:
         if sample.key:
             pitches = get_args(KeyRoot)
-            root, mode = sample.key.split(" ")
+            root, _, mode = sample.key.partition(" ")
             moved = pitches[(pitches.index(root) + match.semitones) % 12]
-            changes.append(moved + ("m" if mode == "minor" else "maj"))
+            changes.append(moved + {"minor": "m", "major": "maj"}.get(mode, ""))
         else:
             changes.append(f"{match.semitones:+} semitones")
     return " - ".join(changes) or (f"{sample.bpm:g} BPM" if sample.bpm else "copy")

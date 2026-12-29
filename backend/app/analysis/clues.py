@@ -10,7 +10,8 @@ from app.analysis.taxonomy import CLEAR_WORDS, MISLEADING_WORDS, VAGUE_WORDS, La
 from app.analysis.wav_tempo import read_wav_tempo
 
 SampleType = Literal["one_shot", "loop"]
-Key = tuple[str, Literal["major", "minor"]]
+# A lone note, such as that of an 808, is neither major nor minor.
+Key = tuple[str, Literal["major", "minor"] | None]
 
 MIN_BPM = 40
 MAX_BPM = 300
@@ -28,7 +29,6 @@ PLAIN_NUMBER = re.compile(r"(?<![A-Za-z\d.#])([1-9]\d{1,2})(?![\d.]*\d|'|th\b)")
 # Loops are rarely slower or faster, and numbers outside this range usually mean something else.
 MIN_PLAIN_BPM = 60
 MAX_PLAIN_BPM = 200
-# A lone letter or "F#" is not enough: "Kick A" is a version, and "F#" could be major or minor.
 KEY = re.compile(
     r"(?<![A-Za-z#])([A-G])(#|b|(?i:sharp|flat))?"
     r"(?:(m)|[ _-]?(?i:(maj|min)(?:or)?))(?![A-Za-z])"
@@ -37,6 +37,11 @@ KEY = re.compile(
 SMALL_KEY = re.compile(
     r"(?<![A-Za-z#])([a-g])(#|b|sharp|flat)?()[ _-]?(maj|min)(?:or)?(?![A-Za-z])"
 )
+# The note of a sound, such as "808 F#" or "Pad Bb3". A lone "A" is often just a version.
+NOTE = re.compile(r"(?<![A-Za-z#])([A-G])(#|b)\d?(?![A-Za-z0-9#])")
+# "Pad C3" is a note too, but not the numbering in "B3 Dubstep Loop" and "Kick A1".
+NATURAL_NOTE = re.compile(r"(?<=[ _-])([A-G])()[0-7](?![A-Za-z0-9#])")
+WITHOUT_NATURAL_NOTES = {"Drums", "Vocals", "FX"}
 PITCHES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 
 
@@ -97,7 +102,8 @@ def read_names(path: Path, imported_folder: Path, tags: Iterable[str] = ()) -> C
         sub_category=sub_category,
         sample_type=sample_type,
         bpm=bpm,
-        key=_first(_read_key(texts) for texts in levels),
+        key=_first(_read_key(texts) for texts in levels)
+        or _first(_read_note(texts, category not in WITHOUT_NATURAL_NOTES) for texts in levels),
     )
 
 
@@ -137,6 +143,17 @@ def _read_key(texts: Iterable[str]) -> Key | None:
             is_minor = short_minor or mode.lower() == "min"
             found.add((root, "minor" if is_minor else "major"))
     return _only(found)
+
+
+def _read_note(texts: Iterable[str], with_naturals: bool) -> Key | None:
+    notes = {
+        PITCHES[(PITCHES.index(letter) + {"#": 1, "b": -1, "": 0}[accidental]) % 12]
+        for text in texts
+        for pattern in ((NOTE, NATURAL_NOTE) if with_naturals else (NOTE,))
+        for letter, accidental in pattern.findall(text)
+    }
+    note = _only(notes)
+    return (note, None) if note else None
 
 
 def _read_sample_type(texts: Iterable[str]) -> SampleType | None:
