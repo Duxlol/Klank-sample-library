@@ -17,7 +17,7 @@ def fit(rows,vecs,made=0,tune=None,steps=400):
     tt.STEPS=steps
     X=list(vecs);L=[(r[4],r[5]) for r in rows]
     if made:
-        keep=[i for i,m in enumerate(MR) if int(m[0].split('/')[-1])<made]; X+=[MV[i] for i in keep]; L+=[(MR[i][1],MR[i][2]) for i in keep]
+        keep=[i for i,m in enumerate(MR) if int(m[0].split('/')[-1])<made and m[2] in ONLY]; X+=[MV[i] for i in keep]; L+=[(MR[i][1],MR[i][2]) for i in keep]
     for s,v in tune or []: X+=[v]*3; L+=[(s['category'],s['sub_category'])]*3
     return Classifier(tt.train(np.array(X,dtype=np.float32),L,W))
 def score(C,items):
@@ -32,8 +32,9 @@ part=int(sys.argv[1])
 print("ROWS",len(TR),len(MR),len(SR))
 ok=[i for i,r in enumerate(TR) if r[1] not in scored_files and r[3] not in test_auth]
 tune=[(s['category'],s['sub_category'],SV[i]) for i,s in enumerate(SR) if s['split']=='tune' and s['category']]
-CONFIGS=[(0,5.0,.3),(60,5.0,.3),(250,5.0,.3),(250,5.0,1.0),(250,5.0,.1),(0,5.0,1.0)]
-made,tt.FREEDOM_OF_CATEGORIES,tt.FREEDOM_OF_TYPES=CONFIGS[part]
+BASS={'808/Sub','Synth Bass'}; SYN=BASS|{'Pluck','Stab/Chord'}; UP=SYN|{'Riser'}
+CONFIGS=[(30,BASS),(60,BASS),(60,SYN),(60,UP),(60,UP|{'Sweep'}),(120,UP),(30,UP),(120,SYN)]
+made,ONLY=CONFIGS[part]; tt.FREEDOM_OF_CATEGORIES,tt.FREEDOM_OF_TYPES=5.0,.3
 cat,sub,tcat,tsub=Counter(),defaultdict(Counter),Counter(),defaultdict(Counter)
 for f in range(3):
     rows=[i for i in ok if fold(TR[i][3])!=f]; held=[i for i in ok if fold(TR[i][3])==f]
@@ -46,5 +47,5 @@ tot=lambda s:(sum(v['right'] for v in s.values()),sum(sum(v.values()) for v in s
 print("@@",CONFIGS[part],"held category",cat[True],sum(cat.values()),"type",tot(sub),"| tune category",tcat[True],sum(tcat.values()),"type",tot(tsub))
 for name,s in (("held",sub),("tune",tsub)):
     for k in sorted(s): 
-        n=sum(s[k].values()); print("@@",CONFIGS[part][0],CONFIGS[part][2],name,k,f"{s[k]['right']}/{n}", [x for x in s[k].most_common(5) if x[0]!='right'][:3] if k in RARE else '')
-false=Counter()
+        n=sum(s[k].values()); print("@@",part,0,name,k,f"{s[k]['right']}/{n}", [x for x in s[k].most_common(5) if x[0]!='right'][:3] if k in RARE else '')
+_,m=score(C,[(r[1],r[2],MV[i]) for i,r in enumerate(MR) if int(r[0].split('/')[-1])>=150]); print('@@ made',part,{k[1]:(v['right'],sum(v.values())) for k,v in m.items()})
