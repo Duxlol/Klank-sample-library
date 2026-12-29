@@ -7,17 +7,9 @@ jobs:
   measure:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [0, 1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false
-      - run: |
-          cd backend
-          uv sync -q --locked --group models
-          uv pip install -q --no-deps basic-pitch==0.4.0
-          uv run --no-sync python -m tools.explore_features /tmp/loops /tmp ${{ matrix.part }} 3 $(find .venv -name nmp.onnx)
+      - run: cd backend && uv run --group models python -m tools.explore_clips
