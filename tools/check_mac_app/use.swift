@@ -106,23 +106,39 @@ func use(_ target: CGPoint) {
     _ = waitFor("Play", seconds: 10)
     print("ok: the sound played to its end")
 
-    for attempt in ["first", "second"] {
+    func state() -> String {
+        "stop: \(find("Stop") != nil), front: \(NSWorkspace.shared.frontmostApplication?.localizedName ?? "-"), buttons: \(NSEvent.pressedMouseButtons)"
+    }
+    func drag(_ name: String, pause: UInt32) {
         landed = []
-        // The bar for the selected sound may have moved the list.
         let start = placeOnScreen(sound.lastPathComponent)
         mouse(.mouseMoved, start)
+        print(name, "from", start, state())
         mouse(.leftMouseDown, start)
+        usleep(pause)
+        print("  pressed", state())
         for step in 1...30 {
             let part = CGFloat(step) / 30
             mouse(.leftMouseDragged, CGPoint(x: start.x + (target.x - start.x) * part, y: start.y + (target.y - start.y) * part))
+            if step == 10 { print("  under way", state()) }
         }
         for step in 0..<10 { mouse(.leftMouseDragged, CGPoint(x: target.x + CGFloat(step % 2), y: target.y)) }
         mouse(.leftMouseUp, target)
-        sleep(1)
-        if landed != [sound.path] { fail("the \(attempt) drag gave \(landed)") }
-        print("ok: the \(attempt) drag gave the original file")
+        sleep(2)
+        print("  landed", landed.count, state())
     }
-    exit(0)
+    drag("1 plain", pause: 0)
+    drag("2 again", pause: 0)
+    drag("3 again", pause: 0)
+    drag("4 again", pause: 500_000)
+    let spot = placeOnScreen(sound.lastPathComponent)
+    mouse(.mouseMoved, spot); mouse(.leftMouseDown, spot); mouse(.leftMouseUp, spot)
+    usleep(100_000)
+    print("clicked", state())
+    sleep(2)
+    drag("5 after a click", pause: 0)
+    drag("6 again", pause: 0)
+    fail("only looking")
 }
 
 let application = NSApplication.shared
