@@ -71,7 +71,7 @@ class GitHub:
                 sent = self._send_file(release, path)
                 break
             except (OSError, HTTPException) as error:
-                if wait is None or isinstance(error, urllib.error.HTTPError) and error.code < 500:
+                if wait is None or _is_refusal(error):
                     raise PublishError(f"{path.name} was not uploaded: {_reason(error)}") from error
             time.sleep(wait)
             self._remove_leftover(release, path.name)
@@ -152,6 +152,11 @@ class _ShownFile(io.FileIO):
         if not self.closed:
             self._progress.end()
         super().close()
+
+
+def _is_refusal(error: Exception) -> bool:
+    # GitHub sometimes answers 408, a timeout, to a large file. Trying again helps then.
+    return isinstance(error, urllib.error.HTTPError) and error.code < 500 and error.code != 408
 
 
 def _reason(error: Exception) -> str:
