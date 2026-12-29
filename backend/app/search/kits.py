@@ -23,7 +23,7 @@ from app.search.filters import (
     SAMPLE_TYPE,
     SOUNDS,
     SUB_CATEGORY,
-    related_keys,
+    fitting_keys,
 )
 from app.search.similar import VECTOR_LENGTH, unit_vector
 from app.search.words import JOINED
@@ -250,14 +250,14 @@ def _read_candidates(
         """,  # noqa: S608
         sample_ids,
     )
-    fitting_keys = related_keys(project_key) if project_key else []
+    good_keys = fitting_keys(project_key) if project_key else []
     found = {}
     for row in rows:
         own_score = UNSURE_KIND * row["unsure"] + TOO_LONG * (
             (row["duration_ms"] or 0) > LONGEST_MS[slot]
         )
         if project_key and row["key"]:
-            own_score += FITS_KEY if row["key"] in fitting_keys else -FITS_KEY
+            own_score += FITS_KEY if row["key"] in good_keys else -FITS_KEY
         text = f"{row['filename'].rpartition('.')[0]} {row['tags'] or ''}"
         words = set(WORD.findall(JOINED.sub(" ", text).lower())) - KIND_WORDS
         # A sound that is only online has no path.

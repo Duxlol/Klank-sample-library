@@ -138,13 +138,13 @@
               "type": "array",
               "items": {
                 "type": "string",
-                "pattern": "^(C|C#|D|D#|E|F|F#|G|G#|A|A#|B) (major|minor)$"
+                "pattern": "^(C|C#|D|D#|E|F|F#|G|G#|A|A#|B)( (major|minor))?$"
               },
-              "description": "Such as \"C# minor\".",
+              "description": "Such as \"C# minor\", or \"C#\" for sounds with just a note.",
               "default": [],
               "title": "Key"
             },
-            "description": "Such as \"C# minor\"."
+            "description": "Such as \"C# minor\", or \"C#\" for sounds with just a note."
           },
           {
             "name": "tags",
@@ -497,13 +497,13 @@
               "type": "array",
               "items": {
                 "type": "string",
-                "pattern": "^(C|C#|D|D#|E|F|F#|G|G#|A|A#|B) (major|minor)$"
+                "pattern": "^(C|C#|D|D#|E|F|F#|G|G#|A|A#|B)( (major|minor))?$"
               },
-              "description": "Such as \"C# minor\".",
+              "description": "Such as \"C# minor\", or \"C#\" for sounds with just a note.",
               "default": [],
               "title": "Key"
             },
-            "description": "Such as \"C# minor\"."
+            "description": "Such as \"C# minor\", or \"C#\" for sounds with just a note."
           },
           {
             "name": "tags",
@@ -796,13 +796,13 @@
               "type": "array",
               "items": {
                 "type": "string",
-                "pattern": "^(C|C#|D|D#|E|F|F#|G|G#|A|A#|B) (major|minor)$"
+                "pattern": "^(C|C#|D|D#|E|F|F#|G|G#|A|A#|B)( (major|minor))?$"
               },
-              "description": "Such as \"C# minor\".",
+              "description": "Such as \"C# minor\", or \"C#\" for sounds with just a note.",
               "default": [],
               "title": "Key"
             },
-            "description": "Such as \"C# minor\"."
+            "description": "Such as \"C# minor\", or \"C#\" for sounds with just a note."
           },
           {
             "name": "tags",
@@ -1099,13 +1099,13 @@
               "type": "array",
               "items": {
                 "type": "string",
-                "pattern": "^(C|C#|D|D#|E|F|F#|G|G#|A|A#|B) (major|minor)$"
+                "pattern": "^(C|C#|D|D#|E|F|F#|G|G#|A|A#|B)( (major|minor))?$"
               },
-              "description": "Such as \"C# minor\".",
+              "description": "Such as \"C# minor\", or \"C#\" for sounds with just a note.",
               "default": [],
               "title": "Key"
             },
-            "description": "Such as \"C# minor\"."
+            "description": "Such as \"C# minor\", or \"C#\" for sounds with just a note."
           },
           {
             "name": "tags",
@@ -1441,13 +1441,13 @@
               "type": "array",
               "items": {
                 "type": "string",
-                "pattern": "^(C|C#|D|D#|E|F|F#|G|G#|A|A#|B) (major|minor)$"
+                "pattern": "^(C|C#|D|D#|E|F|F#|G|G#|A|A#|B)( (major|minor))?$"
               },
-              "description": "Such as \"C# minor\".",
+              "description": "Such as \"C# minor\", or \"C#\" for sounds with just a note.",
               "default": [],
               "title": "Key"
             },
-            "description": "Such as \"C# minor\"."
+            "description": "Such as \"C# minor\", or \"C#\" for sounds with just a note."
           },
           {
             "name": "tags",
@@ -3463,14 +3463,14 @@
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^(C|C#|D|D#|E|F|F#|G|G#|A|A#|B) (major|minor)$"
+                "pattern": "^(C|C#|D|D#|E|F|F#|G|G#|A|A#|B)( (major|minor))?$"
               },
               {
                 "type": "null"
               }
             ],
             "title": "Key",
-            "description": "Such as \"C# minor\"."
+            "description": "Such as \"C# minor\" or \"C#\"."
           },
           "automatic": {
             "items": {
@@ -4485,6 +4485,10 @@
           "sounds": {
             "type": "integer",
             "title": "Sounds"
+          },
+          "new_sounds": {
+            "type": "integer",
+            "title": "New Sounds"
           }
         },
         "type": "object",
@@ -4493,7 +4497,8 @@
           "done",
           "total",
           "error",
-          "sounds"
+          "sounds",
+          "new_sounds"
         ],
         "title": "SharedLibraryStatus"
       },

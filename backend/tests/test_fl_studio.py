@@ -63,7 +63,7 @@ def test_copies_have_readable_names(
             bpm=87.5,
             key_root="D",
             key_mode="minor",
-            key_confidence=0.7,
+            key_confidence=0.4,
         ),
         add_file(library, pack / "kick.wav"),
     ]

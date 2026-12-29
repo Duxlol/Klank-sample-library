@@ -107,6 +107,25 @@ def _read_part(remote: RemoteFile, start: int, end: int) -> bytes:
     return _with_retries(remote, read)
 
 
+def fetch_small(remote: RemoteFile) -> bytes:
+    """Return a file that fits in memory, once it has arrived intact."""
+    data = read_range(remote, 0, remote.size)
+    if hashlib.md5(data, usedforsecurity=False).hexdigest() != remote.md5:
+        raise DownloadError(f"{remote.name}: the download was damaged")
+    return data
+
+
+def fetch_page(url: str) -> bytes:
+    """Return a page whose size is not known beforehand."""
+
+    def read() -> bytes:
+        with _open(url, None) as response:
+            data: bytes = response.read()
+        return data
+
+    return _with_retries(RemoteFile(url, url, 0), read)
+
+
 def _add_missing_parts(remote: RemoteFile, partial: Path, report: Report) -> None:
     done = partial.stat().st_size if partial.exists() else 0
     with partial.open("ab") as output:

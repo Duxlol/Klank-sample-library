@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-from app.search.filters import BPM, CATEGORY, KEY_MODE, KEY_ROOT, SAMPLE_TYPE, SUB_CATEGORY
+from app.search.filters import BPM, CATEGORY, KEY_MODE, KEY_ROOT, NOTE, SAMPLE_TYPE, SUB_CATEGORY
 
 FORMAT = 1
 LIST_NAME = "list.db.gz"
@@ -45,6 +45,7 @@ CREATE TABLE sounds (
     key_root TEXT,
     key_mode TEXT,
     key_confidence REAL,
+    note TEXT, -- instead of a key, which older versions of Klank only accept with a mode
     category TEXT,
     sub_category TEXT,
     category_confidence REAL,
@@ -88,7 +89,9 @@ def _corrected(field: str, confidence: str) -> str:
 
 CORRECTED = f"""
     {SAMPLE_TYPE}, {BPM}, {_corrected("bpm", "bpm_confidence")},
-    {KEY_ROOT}, {KEY_MODE}, {_corrected("key_root", "key_confidence")},
+    iif(({KEY_MODE}) IS NULL, NULL, {KEY_ROOT}), {KEY_MODE},
+    {_corrected("key_root", "key_confidence")},
+    iif(({KEY_MODE}) IS NULL, coalesce({KEY_ROOT}, {NOTE}), NULL),
     {CATEGORY}, {SUB_CATEGORY}, {_corrected("category", "category_confidence")}
 """
 COPIED = f"""

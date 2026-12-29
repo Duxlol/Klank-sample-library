@@ -39,6 +39,10 @@ def test_saves_only_what_was_sent(client: TestClient, organ: int) -> None:
     assert after == {**before, "bpm": 92.5, "key": "C# major", "corrected": ["bpm", "key"]}
 
 
+def test_a_key_can_be_corrected_to_a_note(client: TestClient, organ: int) -> None:
+    assert correct(client, organ, key="C#")["key"] == "C#"
+
+
 def test_a_value_can_be_none_and_automatic_again(client: TestClient, organ: int) -> None:
     nothing = correct(client, organ, bpm=None, key=None)
     assert (nothing["bpm"], nothing["key"], nothing["corrected"]) == (None, None, ["bpm", "key"])
@@ -87,7 +91,7 @@ def test_a_corrected_type_keeps_its_category_when_the_analysis_changes(
         {"category": None, "sub_category": "Chop"},
         {"bpm": 0},
         {"bpm": "fast"},
-        {"key": "A"},
+        {"key": "H"},
         {"sample_type": None},
         {"add_tags": ["  "]},
         {"add_tags": ["Dusty"], "remove_tags": ["dusty"]},
@@ -163,7 +167,7 @@ def test_weak_guesses_are_unsure_until_the_user_decides(
         bpm_confidence=0.5,
         key_root="A",
         key_mode="minor",
-        key_confidence=0.72,
+        key_confidence=0.42,
     )
     strong = add_sound(library, "strong.wav", category="Guitar", category_confidence=0.9)
     unknown = add_sound(library, "unknown.wav", category_confidence=0.2)

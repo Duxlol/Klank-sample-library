@@ -17,13 +17,17 @@ from app.analysis.taxonomy import Label
 CATEGORIES_WITHOUT_KEY = {"Drums", "FX"}
 
 Tagger = Callable[[Audio], tuple[Vectors, Guess]]
+# The notes in a sound, as `NoteModel.hear` describes them.
+Hear = Callable[[Audio], Vectors]
 
 
-def analyze_sound(path: Path, folder: Path, tags: Sequence[str], tag: Tagger) -> Analysis:
+def analyze_sound(
+    path: Path, folder: Path, tags: Sequence[str], tag: Tagger, hear: Hear
+) -> Analysis:
     audio = load_audio(path)
     vector, guess = tag(audio)
     names, names_and_tags = read_clues(path, folder), read_clues(path, folder, tags)
-    return combine(read_checked_folder(path), names, names_and_tags, guess, audio, vector)
+    return combine(read_checked_folder(path), names, names_and_tags, guess, audio, vector, hear)
 
 
 def tag_again(
@@ -49,9 +53,10 @@ def combine(
     guess: Guess,
     audio: Audio,
     vector: Vectors,
+    hear: Hear,
 ) -> Analysis:
     (category, sub_category), confidence = _choose_category(checked, names, names_and_tags, guess)
-    rhythm = measure_rhythm(audio)
+    rhythm = measure_rhythm(audio, names_and_tags.sample_type == "loop")
     sample_type = names_and_tags.sample_type or rhythm.sample_type
     bpm, bpm_confidence = _choose_bpm(names_and_tags, rhythm, sample_type)
     return Analysis(
@@ -61,7 +66,7 @@ def combine(
         sample_type=sample_type,
         bpm=bpm,
         bpm_confidence=bpm_confidence,
-        key=_choose_key(names_and_tags, audio, category),
+        key=_choose_key(names_and_tags, audio, category, hear),
         levels=measure_levels(audio),
         vector=vector,
     )
@@ -95,7 +100,7 @@ def _choose_bpm(
     return rhythm.bpm, rhythm.bpm_confidence
 
 
-def _choose_key(clues: Clues, audio: Audio, category: str | None) -> Key | None:
+def _choose_key(clues: Clues, audio: Audio, category: str | None, hear: Hear) -> Key | None:
     if clues.key:
         return Key(*clues.key, NAME_CONFIDENCE)
-    return None if category in CATEGORIES_WITHOUT_KEY else find_key(audio)
+    return None if category in CATEGORIES_WITHOUT_KEY else find_key(hear(audio))

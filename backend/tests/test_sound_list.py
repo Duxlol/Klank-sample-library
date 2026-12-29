@@ -9,7 +9,7 @@ from app.analysis.results import ANALYSIS_VERSION
 from app.db.analysis import next_waiting, read_progress
 from app.ingest.local_folder import run_import, start_import
 from app.shared import sound_list
-from app.shared.sound_list import add_list, is_added, remove_list
+from app.shared.sound_list import add_list, count_new, is_added, remove_list
 from tests.library import add_sound
 from tests.shared_library import SharedSound, write_list
 
@@ -159,3 +159,11 @@ def test_taking_the_library_out_leaves_the_users_own_sounds(
         ("mine", "mine"),
     ]
     assert library.execute("SELECT count(*) FROM samples").fetchone()[0] == 2
+
+
+def test_a_sound_that_the_user_has_too_is_not_new(
+    tmp_path: Path, library: sqlite3.Connection
+) -> None:
+    kick, rain = SharedSound("kick"), SharedSound("rain")
+    save_own_copy(kick, tmp_path / "own", library)
+    assert count_new(library, write_list(tmp_path / "list.db", [kick, rain])) == 1

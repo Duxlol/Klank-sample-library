@@ -48,6 +48,14 @@ def test_names_sort_the_sounds_that_say_something(database: sqlite3.Connection) 
     assert not rhodes["bpm_unsure"] and not rhodes["key_unsure"]
 
 
+def test_a_name_can_have_just_a_note(tmp_path: Path, database: sqlite3.Connection) -> None:
+    write_tone(tmp_path / "808 F#.wav", 92)
+    run_import(database, start_import(database, tmp_path), lambda: False)
+    sort_by_name(database)
+    (row,) = read_samples(database, [1])
+    assert (row["category"], row["key"], row["key_unsure"]) == ("Bass", "F#", 0)
+
+
 @pytest.mark.usefixtures("folder")
 def test_sounds_sorted_by_name_still_wait_for_the_tagger(database: sqlite3.Connection) -> None:
     sort_by_name(database)

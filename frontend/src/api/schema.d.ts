@@ -884,7 +884,7 @@ export interface components {
             bpm?: number | null;
             /**
              * Key
-             * @description Such as "C# minor".
+             * @description Such as "C# minor" or "C#".
              */
             key?: string | null;
             /**
@@ -1216,6 +1216,8 @@ export interface components {
             error: string | null;
             /** Sounds */
             sounds: number;
+            /** New Sounds */
+            new_sounds: number;
         };
         /** ValidationError */
         ValidationError: {
@@ -1271,7 +1273,7 @@ export interface operations {
                 sample_type?: ("one_shot" | "loop" | "unknown")[];
                 bpm_min?: number | null;
                 bpm_max?: number | null;
-                /** @description Such as "C# minor". */
+                /** @description Such as "C# minor", or "C#" for sounds with just a note. */
                 key?: string[];
                 tags?: string[];
                 /** @description A license id, or "unknown". */
@@ -1337,7 +1339,7 @@ export interface operations {
                 sample_type?: ("one_shot" | "loop" | "unknown")[];
                 bpm_min?: number | null;
                 bpm_max?: number | null;
-                /** @description Such as "C# minor". */
+                /** @description Such as "C# minor", or "C#" for sounds with just a note. */
                 key?: string[];
                 tags?: string[];
                 /** @description A license id, or "unknown". */
@@ -1397,7 +1399,7 @@ export interface operations {
                 sample_type?: ("one_shot" | "loop" | "unknown")[];
                 bpm_min?: number | null;
                 bpm_max?: number | null;
-                /** @description Such as "C# minor". */
+                /** @description Such as "C# minor", or "C#" for sounds with just a note. */
                 key?: string[];
                 tags?: string[];
                 /** @description A license id, or "unknown". */
@@ -1457,7 +1459,7 @@ export interface operations {
                 sample_type?: ("one_shot" | "loop" | "unknown")[];
                 bpm_min?: number | null;
                 bpm_max?: number | null;
-                /** @description Such as "C# minor". */
+                /** @description Such as "C# minor", or "C#" for sounds with just a note. */
                 key?: string[];
                 tags?: string[];
                 /** @description A license id, or "unknown". */
@@ -1520,7 +1522,7 @@ export interface operations {
                 sample_type?: ("one_shot" | "loop" | "unknown")[];
                 bpm_min?: number | null;
                 bpm_max?: number | null;
-                /** @description Such as "C# minor". */
+                /** @description Such as "C# minor", or "C#" for sounds with just a note. */
                 key?: string[];
                 tags?: string[];
                 /** @description A license id, or "unknown". */
