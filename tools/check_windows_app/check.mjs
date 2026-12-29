@@ -204,9 +204,9 @@ const dragRow = (index, ...options) => dragRowOf(window, app, screenshotFolder, 
 
 /** Makes the next drag of a row take these files instead, whatever the row is. */
 function dragInstead(files) {
-  return window.evaluate(`addEventListener("mousedown", (press) => {
+  return window.evaluate(`addEventListener("pointerdown", (press) => {
     press.stopPropagation();
-    addEventListener("mousemove", (event) => {
+    addEventListener("pointermove", (event) => {
       event.stopPropagation();
       const { invoke, transformCallback } = __TAURI_INTERNALS__;
       invoke("plugin:drag|start_drag", {

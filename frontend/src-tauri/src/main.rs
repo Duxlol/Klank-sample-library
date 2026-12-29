@@ -100,6 +100,9 @@ fn set_up(app: &mut tauri::App) -> Result<(), Box<dyn Error>> {
         .inner_size(1000.0, 700.0)
         .background_color(BACKGROUND)
         .visible(!hidden)
+        // After a drop, the other program is in front. On a Mac, the next press would otherwise
+        // only bring this window back, instead of starting the next drag.
+        .accept_first_mouse(true)
         .data_directory(data.join("window"))
         .build()?;
     background::follow(&window);

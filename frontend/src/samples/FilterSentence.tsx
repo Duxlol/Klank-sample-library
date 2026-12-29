@@ -98,7 +98,7 @@ export function Choice({ label, value, onPick, className = "", children }: Choic
     <select
       aria-label={label}
       value={value}
-      onMouseDown={() => {
+      onPointerDown={() => {
         usedMouse.current = true;
       }}
       onKeyDown={() => {

@@ -393,8 +393,8 @@ afterEach(() => {
 
 /** Presses the mouse on a row and moves it. */
 function dragOut(row: Element) {
-  fireEvent.mouseDown(row, { button: 0 });
-  fireEvent.mouseMove(document.body, { buttons: 1, clientX: 30 });
+  fireEvent.pointerDown(row, { button: 0 });
+  fireEvent.pointerMove(document.body, { buttons: 1, clientX: 30 });
 }
 
 function press(key: string, target: Element = document.body) {
@@ -839,14 +839,14 @@ test("a drag takes the pressed sound, even when something else is under the mous
   invoke.mockClear();
 
   // A click whose release was missed, and a hand that shakes a little.
-  fireEvent.mouseDown(row, { button: 0, clientX: 50, clientY: 600 });
-  fireEvent.mouseMove(row, { buttons: 0, clientX: 90, clientY: 600 });
-  fireEvent.mouseDown(row, { button: 0, clientX: 50, clientY: 600 });
-  fireEvent.mouseMove(row, { buttons: 1, clientX: 52, clientY: 601 });
+  fireEvent.pointerDown(row, { button: 0, clientX: 50, clientY: 600 });
+  fireEvent.pointerMove(row, { buttons: 0, clientX: 90, clientY: 600 });
+  fireEvent.pointerDown(row, { button: 0, clientX: 50, clientY: 600 });
+  fireEvent.pointerMove(row, { buttons: 1, clientX: 52, clientY: 601 });
   expect(invoke).not.toHaveBeenCalled();
 
-  fireEvent.mouseMove(document.body, { buttons: 1, clientX: 60, clientY: 601 });
-  fireEvent.mouseMove(document.body, { buttons: 1, clientX: 90, clientY: 601 });
+  fireEvent.pointerMove(document.body, { buttons: 1, clientX: 60, clientY: 601 });
+  fireEvent.pointerMove(document.body, { buttons: 1, clientX: 90, clientY: 601 });
   expect(invoke).toHaveBeenCalledOnce();
   expect(invoke.mock.lastCall?.[1].item).toEqual([expect.stringContaining("snare.wav")]);
 });
@@ -2089,6 +2089,7 @@ describe("dragging loops in the project's BPM and key", () => {
     await waitFor(() => {
       expect(matches).toEqual([{ speed: 1, semitones: 0, tempo: 100, folder: "D:\\Klank" }]);
     });
+    press("ArrowDown");
     fireEvent.click(screen.getByText("Set your project's BPM to match loops"));
     expect(document.activeElement).toBe(screen.getByLabelText("Project BPM"));
     unmount();
@@ -2513,12 +2514,11 @@ test("an online sound is downloaded when it is dragged", async () => {
   });
 
   // Windows would drop it wherever the mouse is, once the button is up.
-  const second = screen.getByText("2.wav");
-  dragOut(second);
+  dragOut(screen.getByText("2.wav"));
   fireEvent.mouseUp(document.body);
   await screen.findByText("2.wav is ready. Drag it again.");
   expect(drags()).toHaveLength(1);
-  dragOut(second);
+  dragOut(screen.getByText("2.wav"));
   await waitFor(() => {
     expect(drags()).toHaveLength(2);
   });
