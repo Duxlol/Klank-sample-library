@@ -29,7 +29,7 @@ func describe(_ element: AXUIElement, depth: Int = 0) {
 
 func fail(_ reason: String) -> Never {
     takePicture()
-    describe(app)
+    for window in value(app, kAXWindowsAttribute) as? [AXUIElement] ?? [] { describe(window) }
     print("ERROR:", reason)
     exit(1)
 }
@@ -48,10 +48,11 @@ func value(_ element: AXUIElement, _ name: String) -> AnyObject? {
     return found
 }
 
-/// The first element in the window with this text or label.
+/// The first element in the window with this text or label. The label of a row ends with the file's name.
 func find(_ text: String, in element: AXUIElement = app) -> AXUIElement? {
     let names = [kAXValueAttribute, kAXTitleAttribute, kAXDescriptionAttribute]
-    if names.contains(where: { value(element, $0) as? String == text }) { return element }
+    let texts = names.compactMap { value(element, $0) as? String }
+    if texts.contains(where: { $0 == text || $0.hasSuffix(" \(text)") }) { return element }
     for child in value(element, kAXChildrenAttribute) as? [AXUIElement] ?? [] {
         if let found = find(text, in: child) { return found }
     }
@@ -67,13 +68,14 @@ func waitFor(_ text: String, seconds: Double = 40) -> AXUIElement {
     fail("\"\(text)\" did not appear")
 }
 
-func middle(_ element: AXUIElement) -> CGPoint {
+/// Near the left side, where a row has no buttons.
+func grip(_ element: AXUIElement) -> CGPoint {
     var place = CGPoint.zero, size = CGSize.zero
     guard let position = value(element, kAXPositionAttribute), let extent = value(element, kAXSizeAttribute),
         AXValueGetValue(position as! AXValue, .cgPoint, &place),
         AXValueGetValue(extent as! AXValue, .cgSize, &size)
     else { fail("an element has no place") }
-    return CGPoint(x: place.x + size.width / 2, y: place.y + size.height / 2)
+    return CGPoint(x: place.x + 40, y: place.y + size.height / 2)
 }
 
 func mouse(_ kind: CGEventType, _ place: CGPoint) {
@@ -84,7 +86,7 @@ func mouse(_ kind: CGEventType, _ place: CGPoint) {
 
 func use(_ target: CGPoint) {
     guard AXIsProcessTrusted() else { fail("this program may not control the computer") }
-    let row = middle(waitFor(sound.lastPathComponent))
+    let row = grip(waitFor(sound.lastPathComponent))
     mouse(.mouseMoved, row)
     mouse(.leftMouseDown, row)
     mouse(.leftMouseUp, row)
@@ -98,7 +100,7 @@ func use(_ target: CGPoint) {
     for attempt in ["first", "second"] {
         landed = []
         // The bar for the selected sound may have moved the list.
-        let start = middle(waitFor(sound.lastPathComponent))
+        let start = grip(waitFor(sound.lastPathComponent))
         mouse(.mouseMoved, start)
         mouse(.leftMouseDown, start)
         for step in 1...30 {
