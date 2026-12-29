@@ -26,6 +26,7 @@ class FakeGitHub:
         self.contents: dict[str, bytes] = {}
         self.uploads: list[str] = []
         self.break_next_upload_of = ""
+        self.error = 502
         self.empty = False
 
     def answer(self, method: str, path: str, body: bytes) -> tuple[int, Any]:
@@ -66,7 +67,7 @@ class FakeGitHub:
         self.uploads.append(name)
         if broken:
             self.break_next_upload_of = ""
-            return 502, None
+            return self.error, None
         self.contents[name] = body
         return 201, file
 
@@ -133,7 +134,11 @@ def test_everything_is_uploaded_before_the_release_is_published(
     assert manifest["list_sha256"] == hashlib.sha256(fake.contents["list.db.gz"]).hexdigest()
 
 
-def test_a_broken_upload_is_replaced(tagged: Path, client: GitHub, fake: FakeGitHub) -> None:
+@pytest.mark.parametrize("error", [408, 502])
+def test_a_broken_upload_is_replaced(
+    tagged: Path, client: GitHub, fake: FakeGitHub, error: int
+) -> None:
+    fake.error = error
     fake.break_next_upload_of = "originals-0001.pack"
     publish.publish(tagged, client, 10**6)
     assert fake.uploads.count("originals-0001.pack") == 2

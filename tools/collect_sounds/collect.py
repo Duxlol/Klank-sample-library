@@ -20,6 +20,7 @@ import certifi
 from catalog import Catalog
 from download import DownloadError, RemoteFile, fetch
 from licenses import allowed_license
+from music_packs import PRODUCER_SPACE, signature_sources
 from reuse import find_collection, klank_library
 from sources import SMALL_SOURCES, SOURCES, Source
 from spreadsheet import write_credits
@@ -36,10 +37,21 @@ def main() -> int:
         "--folder", type=Path, default=Path(__file__).resolve().parent / "Collected Sounds"
     )
     parser.add_argument("--set", choices=SETS, help="which collection to get, without asking")
+    parser.add_argument(
+        "--music-packs",
+        type=Path,
+        nargs="?",
+        const=Path.home() / "Downloads" / "Signature Sounds",
+        metavar="FOLDER",
+        help="get Producer Space and the zips of Signature Sounds in FOLDER, not a set",
+    )
     parser.add_argument("--only", nargs="+", metavar="SOURCE", help="ids from sources.py")
     parser.add_argument("--no-pause", action="store_true", help="close without waiting for Enter")
     options = parser.parse_args()
-    sources = SETS[options.set or _ask_which_set()]
+    if options.music_packs:
+        sources = [PRODUCER_SPACE, *signature_sources(options.music_packs)]
+    else:
+        sources = SETS[options.set or _ask_which_set()]
     chosen = [source for source in sources if not options.only or source.id in options.only]
 
     trust_known_certificates()
@@ -150,7 +162,7 @@ def bytes_needed(sources: list[Source], downloads: Path, catalog: Catalog) -> in
 
 def _collect(source: Source, catalog: Catalog, folder: Path) -> None:
     size = source.unpacked_bytes if source.read_from_web else source.download_bytes
-    print(f"\n{source.name}: downloading about {size / GB:.1f} GB")
+    print(f"\n{source.name}" + (f": downloading about {size / GB:.1f} GB" if size else ""))
     progress = Progress()
     paths: dict[str, Path | RemoteFile] = {file.name: file for file in source.read_from_web}
     paths |= {file.name: fetch(file, folder, progress.download) for file in source.files}
