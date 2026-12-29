@@ -7,25 +7,9 @@ jobs:
   measure:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false
-      - uses: actions/cache/restore@v4
-        with:
-          path: /tmp/loops
-          key: labeled-loops-1
-          fail-on-cache-miss: true
-      - run: |
-          mkdir -p /tmp/extra
-          for f in skey.onnx config.json; do curl -sfL -o /tmp/extra/$f https://huggingface.co/musetric/skey-onnx/resolve/main/$f; done
-          cd backend
-          uv sync -q --locked --group models
-          uv pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          uv pip install -q beat-this soxr rotary-embedding-torch einops
-          uv run --no-sync python -m tools.explore_features /tmp/loops /tmp/extra ${{ matrix.part }} 4
+      - run: cd backend && uv run --group models python -m tools.explore_meta
