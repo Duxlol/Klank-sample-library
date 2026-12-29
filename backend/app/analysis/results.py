@@ -10,10 +10,10 @@ from typing import Literal
 from app.analysis.classify import Vectors
 
 # Change this when results would change. Every sound is then analyzed again in the background.
-ANALYSIS_VERSION = "4"
+ANALYSIS_VERSION = "5"
 # Results of this version only need new tags, which is far faster than reading the audio again.
 # Leave it empty when a new version also changes what is measured in the audio.
-SAME_AUDIO_VERSION = "3"
+SAME_AUDIO_VERSION = ""
 
 # Names were right about 96% of the time on real Freesound uploads (Task 3.2).
 NAME_CONFIDENCE = 0.96
