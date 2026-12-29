@@ -16,6 +16,8 @@ class SharedLibraryStatus(BaseModel):
     total: int
     error: str | None
     sounds: int
+    new_sounds: int
+    """How many came online and were added since Klank started."""
 
 
 @router.get("")
@@ -28,6 +30,7 @@ def read_shared_library(database: Database, shared: Shared) -> SharedLibraryStat
         total=status.total,
         error=status.error,
         sounds=sounds,
+        new_sounds=shared.new_sounds,
     )
 
 

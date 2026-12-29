@@ -77,6 +77,13 @@ export function formatNumber(number: number): string {
   return number.toLocaleString(language());
 }
 
+/** Takes at most four characters below a million, such as "1.9k". Never says more than there are. */
+export function shortNumber(number: number): string {
+  if (number < 1000) return formatNumber(number);
+  const thousands = number / 1000;
+  return `${formatNumber(thousands < 10 ? Math.floor(thousands * 10) / 10 : Math.floor(thousands))}k`;
+}
+
 /** Translates a message from the backend or the Windows part, which only write English. */
 export function translateMessage(message: string): string {
   const translations = TRANSLATIONS[language()];

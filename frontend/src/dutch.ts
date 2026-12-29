@@ -98,6 +98,9 @@ export const TEXTS: Record<string, string> = {
   // Kinds of sound. Kinds that are not here have the same name in both languages.
   "Kinds of sound": "Soorten geluid",
   "Every kind": "Alle soorten",
+  "{count} new": "+{count}",
+  "Show what is new in Klank’s free library":
+    "Toon wat er nieuw is in de gratis bibliotheek van Klank",
   Bass: "Bas",
   "Synth Bass": "Synthbas",
   "Bass Guitar": "Basgitaar",
