@@ -16,10 +16,4 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false
-      - run: |
-          gh run download 52614060724 --dir /tmp/vec
-          cd backend
-          uv sync -q --locked --group models
-          uv run --no-sync python -m tools.explore_compare
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - run: cd backend && uv run --group models python -m tools.explore_labels
