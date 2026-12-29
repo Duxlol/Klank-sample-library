@@ -5,6 +5,7 @@ import {
   chooseLanguage,
   language,
   plural,
+  shortNumber,
   t,
   TRANSLATIONS,
   translateMessage,
@@ -92,4 +93,11 @@ describe.each(TRANSLATED)("the translation %s", (_, translation) => {
       expect(parts(translated), english).toEqual(parts(english));
     }
   });
+});
+
+test("large numbers are shortened without rounding up", () => {
+  const short = [7, 999, 1000, 1999, 9999, 62_900, 123_456].map(shortNumber);
+  expect(short).toEqual(["7", "999", "1k", "1.9k", "9.9k", "62k", "123k"]);
+  chooseLanguage("nl");
+  expect(shortNumber(1900)).toBe("1,9k");
 });

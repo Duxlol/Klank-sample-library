@@ -40,6 +40,19 @@ over. Afterwards you can delete everything except `Collected Sounds`.
 
 Do not rename or move the audio before importing it, because `sounds.jsonl` points to it.
 
+## Add the music packs
+
+`Add Music Packs.bat` adds vocals from Producer Space and loops and drums from Signature Sounds to the
+collection, tags them, and uploads the new sounds. Do the steps under "Put the sounds on GitHub" once
+before this.
+
+1. Download the packs of Signature Sounds that are listed in `music_packs.py`. Put the zips in
+   `Downloads\Signature Sounds`, without unzipping them.
+2. Double-click `Add Music Packs.bat`. It says which packs it found, and gets Producer Space by itself.
+3. Paste the GitHub key when it asks for it.
+
+Packs that you download later are added the next time. Nothing is uploaded if something went wrong.
+
 ## Put the sounds on GitHub
 
 `Upload Sounds.bat` puts the tagged sounds in https://github.com/klank-sounds/sounds, as release files that

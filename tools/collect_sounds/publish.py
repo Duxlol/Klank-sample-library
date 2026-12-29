@@ -40,11 +40,13 @@ def main() -> int:
         "--folder", type=Path, default=Path(__file__).resolve().parent / "Collected Sounds"
     )
     parser.add_argument("--repository", default=REPOSITORY, help="where the sounds go")
+    parser.add_argument("--upload", action="store_true", help="upload without asking what to do")
     options = parser.parse_args()
     trust_known_certificates()
     keep_windows_awake()
     try:
-        succeeded = _run(find_collection(options.folder, klank_library()), options.repository)
+        folder = find_collection(options.folder, klank_library())
+        succeeded = _run(folder, options.repository, options.upload)
     except PublishError as error:
         print(f"\n{error}\nStart this program again to continue.")
         succeeded = False
@@ -56,15 +58,12 @@ def main() -> int:
     return 0 if succeeded else 1
 
 
-def _run(folder: Path, repository: str) -> bool:
+def _run(folder: Path, repository: str, upload: bool) -> bool:
     if not (folder / "_tagging" / "library.db").exists():
         print("There are no tagged sounds yet. Start Sound Collector first.")
         return False
     print(f"Sounds: {folder}\n")
-    print("What do you want to do?\n")
-    print(f"  1  Compare {SOUNDS_TO_COMPARE} previews with their originals")
-    print("  2  Upload the library to GitHub\n")
-    if _ask("Type 1 or 2 and press Enter: ", r"[12]") == "1":
+    if not upload and _wants_to_compare():
         target = compare(folder)
         print(f"\nListen to the pairs in: {target}")
         return True
@@ -73,6 +72,13 @@ def _run(folder: Path, repository: str) -> bool:
     key = os.environ.get("SOUNDS_GITHUB_KEY") or getpass.getpass("GitHub key (stays hidden): ")
     publish(folder, GitHub(repository, key.strip()), PACK_BYTES)
     return True
+
+
+def _wants_to_compare() -> bool:
+    print("What do you want to do?\n")
+    print(f"  1  Compare {SOUNDS_TO_COMPARE} previews with their originals")
+    print("  2  Upload the library to GitHub\n")
+    return _ask("Type 1 or 2 and press Enter: ", r"[12]") == "1"
 
 
 def _ask(question: str, pattern: str) -> str:

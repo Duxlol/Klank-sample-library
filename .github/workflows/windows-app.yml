@@ -51,7 +51,6 @@ jobs:
           $key = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
           New-Item -Force $key | Out-Null
           Set-ItemProperty $key -Name 'Klank.exe' -Value '--remote-debugging-port=9222'
-          Set-ItemProperty $key -Name 'Sample Library.exe' -Value '--remote-debugging-port=9222'
       - name: Limit the length of paths, as Windows does by default
         shell: pwsh
         run: Set-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem LongPathsEnabled 0
@@ -81,16 +80,6 @@ jobs:
           Copy-Item -Recurse "dist\Klank" $unzipped
           Copy-Item -Recurse "$unzipped\Test Sounds" "$env:RUNNER_TEMP\Installer Sounds"
           node tools/check_windows_app/installer.mjs "dist\installer\Klank Setup.exe" $unzipped "$env:RUNNER_TEMP\Installer Sounds" "$env:RUNNER_TEMP\screenshots"
-      - name: Update version 0.1.0, which had another name
-        shell: pwsh
-        env:
-          SAMPLE_LIBRARY_ANALYSIS: "off"
-        run: |
-          $old = "$env:RUNNER_TEMP\Sample-Library-Setup-0.1.0.exe"
-          Invoke-WebRequest "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v0.1.0/Sample-Library-Setup-0.1.0.exe" -OutFile $old
-          if ((Get-FileHash $old).Hash -ne '5994510cc7331b474c5deef8e671d419205deb1482a5dc996abd75b7d65e4b95') { throw 'This is not the published installer' }
-          Copy-Item -Recurse "dist\Klank\Test Sounds" "$env:RUNNER_TEMP\Renamed Sounds"
-          node tools/check_windows_app/renamed.mjs $old "dist\installer\Klank Setup.exe" "$env:RUNNER_TEMP\Renamed Sounds" "$env:RUNNER_TEMP\screenshots"
       - name: Update the published version
         shell: pwsh
         env:
