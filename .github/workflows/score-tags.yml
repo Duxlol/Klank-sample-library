@@ -20,10 +20,6 @@ jobs:
           gh run download 52614060724 --dir /tmp/vec
           cd backend
           uv sync -q --locked --group models
-          uv run --no-sync python -m tools.explore_cache
-          uv run --no-sync python -m tools.train_tagger
-          uv run --no-sync python -m tools.score_tags
-          sha256sum app/analysis/tagger_weights.npy
-          base64 -w 3000 app/analysis/tagger_weights.npy | sed 's/^/@@W /'
+          uv run --no-sync python -m tools.explore_compare
         env:
           GH_TOKEN: ${{ github.token }}
