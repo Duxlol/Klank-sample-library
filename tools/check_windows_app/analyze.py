@@ -1,4 +1,5 @@
-"""Measures each test sound with the packaged app's own Python. Loads the AI engine, not the model.
+"""Measures each test sound with the packaged app's own Python. Loads the AI engine, but
+only the model that comes with the app.
 
 python analyze.py <folder of sounds> <folder that has the tagger's packages>
 """
@@ -10,15 +11,18 @@ from app.analysis.tagger import TaggerFiles
 
 TaggerFiles(Path(sys.argv[2]) / "models").activate()
 
+import numpy as np  # noqa: E402
+
 import app.analysis.clap  # noqa: E402, F401
 from app.analysis.audio import load_audio  # noqa: E402
-from app.analysis.key import find_key  # noqa: E402
+from app.analysis.key import Heard, find_key  # noqa: E402
 from app.analysis.levels import measure_levels  # noqa: E402
 from app.analysis.notes import NoteModel  # noqa: E402
 from app.analysis.rhythm import measure_rhythm  # noqa: E402
 
 hear = NoteModel().hear
+NO_OPINION = np.zeros(24, dtype=np.float32)
 for path in sorted(Path(sys.argv[1]).iterdir()):
     audio = load_audio(path)
-    key = find_key(hear(audio))
+    key = find_key(Heard(hear(audio), NO_OPINION))
     print("ok: analyzed", path.name, measure_levels(audio), measure_rhythm(audio), key)

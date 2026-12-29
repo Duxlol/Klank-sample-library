@@ -50,6 +50,13 @@ CLAP_FILES = (
     ),
 )
 
+KEY_FILE = ModelFile(
+    "drone-v2.onnx",
+    "https://huggingface.co/lvndry/drone/resolve/214d1c7fdefb2510f3828047fc1da51391e00089/drone-v2.onnx",
+    462_056,
+    "d0f0f1dff52150b8c3fe1b7d70958a6fe17cdb862ba921421fecefeb4d302d0f",
+)
+
 
 def download_model(
     folder: Path, files: tuple[ModelFile, ...], report: Callable[[int, int], None]

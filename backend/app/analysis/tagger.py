@@ -12,11 +12,12 @@ from pathlib import Path
 
 from pydantic import TypeAdapter
 
-from app.analysis.model_files import CLAP_FILES, ModelFile, download_model
+from app.analysis.model_files import CLAP_FILES, KEY_FILE, ModelFile, download_model
 
 # Packaging the Windows app writes this list. While developing, uv has installed the packages.
 PACKAGES_LIST = Path(__file__).with_name("tagger_packages.json")
 COMPLETE = "complete"
+MODEL_FILES = (*CLAP_FILES, KEY_FILE)
 
 Report = Callable[[int, int], None]
 
@@ -35,7 +36,7 @@ class TaggerFiles:
     @property
     def size(self) -> int:
         """In bytes."""
-        return sum(file.size for file in (*self._packages, *CLAP_FILES))
+        return sum(file.size for file in (*self._packages, *MODEL_FILES))
 
     def is_wanted(self) -> bool:
         # Also true for everyone who used an older version, which downloaded it for everybody.
@@ -45,14 +46,16 @@ class TaggerFiles:
         self._models.mkdir(parents=True, exist_ok=True)
 
     def is_complete(self) -> bool:
-        return self._has_packages() and all((self._models / f.name).exists() for f in CLAP_FILES)
+        return self._has_packages() and all((self._models / f.name).exists() for f in MODEL_FILES)
 
     def download(self, report: Report) -> None:
         """Fetch what is missing. `report` gets the bytes done so far and the total."""
         packages = sum(file.size for file in self._packages)
         if not self._has_packages():
             self._install(lambda done, _: report(done, self.size))
-        download_model(self._models, CLAP_FILES, lambda done, _: report(packages + done, self.size))
+        download_model(
+            self._models, MODEL_FILES, lambda done, _: report(packages + done, self.size)
+        )
 
     def activate(self) -> None:
         """Let Python find the packages. Does nothing if they are not there."""
