@@ -22,8 +22,9 @@ BPM = re.compile(
     r"|(?<![a-z])bpm[ _-]?(\d{2,3}(?:\.\d+)?)(?![\d.]*\d)",
     re.IGNORECASE,
 )
-# Many packs leave out the "bpm", as in "Loop_Am_120". Numbers such as 007 only count files.
-PLAIN_NUMBER = re.compile(r"(?<![\d.])([1-9]\d{1,2})(?![\d.]*\d)")
+# Many packs leave out the "bpm", as in "Loop_Am_120". Numbers such as 007, P101 and 80's are
+# something else.
+PLAIN_NUMBER = re.compile(r"(?<![A-Za-z\d.#])([1-9]\d{1,2})(?![\d.]*\d|'|th\b)")
 # Loops are rarely slower or faster, and numbers outside this range usually mean something else.
 MIN_PLAIN_BPM = 60
 MAX_PLAIN_BPM = 200
