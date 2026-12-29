@@ -262,4 +262,4 @@ The beat on the page plays sounds that the page makes itself, so it needs no aud
 
 Many packs write `Loop_Am_120` without "bpm". Klank now reads such a number when the name or folder says that the sound is a loop, or the name has a key. It has to be the only number from 60 to 200, and not be part of a word, such as `P101`.
 
-In the 9,493 names of the Freesound Loop Dataset, this read 134 more tempos, and 129 matched the BPM in its data. That flatters, because some of those BPMs come from the same names.
+In the 9,493 names of the Freesound Loop Dataset, this read 133 more tempos, and 129 matched the BPM in its data. That flatters, because some of those BPMs come from the same names.
