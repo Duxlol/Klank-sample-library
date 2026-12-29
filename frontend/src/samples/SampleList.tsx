@@ -518,6 +518,8 @@ export function SampleList({
               className="absolute inset-x-0 select-none"
               style={{ height: row.size, transform: `translateY(${String(row.start)}px)` }}
               onMouseDownCapture={(event) => {
+                const sample = sampleAt(row.index);
+                if (sample && !sample.is_missing && isTauri()) press(sample, event.nativeEvent);
                 // Otherwise the row would play its sound, which ends the picking.
                 if (pickWithMouse(row.index, event.nativeEvent)) event.stopPropagation();
               }}
@@ -532,10 +534,6 @@ export function SampleList({
                 progress={row.index === selected && player.playing ? player.progress : undefined}
                 onSelect={(position) => {
                   select(row.index, position);
-                }}
-                onPress={(event) => {
-                  const sample = sampleAt(row.index);
-                  if (sample && !sample.is_missing && isTauri()) press(sample, event);
                 }}
                 onFavorite={() => {
                   const sample = sampleAt(row.index);
