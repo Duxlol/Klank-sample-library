@@ -169,15 +169,6 @@ To try the newest build without building it, sign in to GitHub, open the latest 
 
 Klank has no account, no ads and no tracking. Your sounds, their names and what you search for stay on your PC. [docs/privacy.md](docs/privacy.md) lists each time Klank uses the internet.
 
-## Code signing policy
-
-Klank isn't signed yet, which is why Windows warns about an unknown publisher. The plan is to ask [SignPath Foundation](https://signpath.org), which signs open source projects for free.
-
-- **What will be signed:** only versions that [GitHub builds](.github/workflows/release.yml) from the code in this repository.
-- **Who writes and reviews the code:** [Duxlol](https://github.com/Duxlol) and [Tvspower](https://github.com/Tvspower). They use AI to write much of it.
-- **Who approves each release:** [Duxlol](https://github.com/Duxlol) or [Tvspower](https://github.com/Tvspower), by hand.
-- **What Klank sends:** see the [privacy policy](docs/privacy.md).
-
 ## License
 
 The code is under the [MIT License](LICENSE). It does not cover sounds you import or download, which keep their own licenses.
