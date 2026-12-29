@@ -257,3 +257,9 @@ Still weak: 808s, risers, plucks, stabs and toms have fewer than 10 scored sound
 The owner wants people, for example from Reddit, to find Klank. The page is plain HTML in `website/`, without a build step or a new dependency, and GitHub Pages hosts it for free. It is published from `main`, so it only changes when `dev` goes into `main`. That does not make a new release, because the version stays the same.
 
 The beat on the page plays sounds that the page makes itself, so it needs no audio files. The font comes from Google Fonts.
+
+## 2026-12-29: Plain numbers in names count as BPM
+
+Many packs write `Loop_Am_120` without "bpm". Klank now reads such a number when the name or folder says that the sound is a loop, or the name has a key. It has to be the only number from 60 to 200, and not be part of a word, such as `P101`.
+
+In the 9,493 names of the Freesound Loop Dataset, this read 134 more tempos, and 129 matched the BPM in its data. That flatters, because some of those BPMs come from the same names.
