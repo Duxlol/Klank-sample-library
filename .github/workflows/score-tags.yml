@@ -17,10 +17,7 @@ jobs:
         with:
           enable-cache: false
       - run: |
-          mkdir -p /tmp/extra
-          for f in skey.onnx config.json; do curl -sfL -o /tmp/extra/$f https://huggingface.co/musetric/skey-onnx/resolve/main/$f; done
           cd backend
           uv sync -q --locked --group models
-          uv pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          uv pip install -q beat-this soxr rotary-embedding-torch einops
-          uv run --no-sync python -m tools.explore_features /tmp/loops /tmp/extra ${{ matrix.part }} 3
+          uv pip install -q --no-deps basic-pitch==0.4.0
+          uv run --no-sync python -m tools.explore_features /tmp/loops /tmp ${{ matrix.part }} 3 $(find .venv -name nmp.onnx)
