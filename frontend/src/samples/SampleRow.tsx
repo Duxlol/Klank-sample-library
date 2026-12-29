@@ -1,4 +1,3 @@
-import type { PointerEvent } from "react";
 import type { Sample } from "../api/client";
 import { ClickableWaveform } from "./ClickableWaveform";
 import { FavoriteButton } from "./FavoriteButton";
@@ -15,8 +14,6 @@ export interface RowProps {
   progress: (() => number) | undefined;
   /** Also plays the sound, from this position (0 to 1) or from its start. */
   onSelect: (position?: number) => void;
-  /** The start of a click or a drag. */
-  onPress: (event: PointerEvent) => void;
   onFavorite: () => void;
 }
 
@@ -24,7 +21,7 @@ export interface RowProps {
 export const COLUMNS =
   "grid grid-cols-[6.5rem_minmax(0,3fr)_minmax(0,2fr)_3rem_3.5rem_1.5rem] max-[900px]:grid-cols-[6.5rem_minmax(0,1fr)_3rem_3rem_3.5rem_1.5rem] items-center gap-3 px-5";
 
-export function SampleRow({ sample, selected, progress, onSelect, onPress, onFavorite }: RowProps) {
+export function SampleRow({ sample, selected, progress, onSelect, onFavorite }: RowProps) {
   if (!sample) return <div className="h-full border-b border-line" />;
   const color = kindColor(sample.category);
   return (
@@ -34,7 +31,6 @@ export function SampleRow({ sample, selected, progress, onSelect, onPress, onFav
       onMouseDown={() => {
         onSelect();
       }}
-      onPointerDown={onPress}
       className={`${COLUMNS} h-full select-none border-b border-line ${
         selected ? "bg-selected" : "hover:bg-raised"
       } ${sample.is_missing ? "opacity-50" : ""}`}
