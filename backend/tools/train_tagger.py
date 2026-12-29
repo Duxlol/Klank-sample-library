@@ -2,7 +2,8 @@
 
 The AI model turns each sound into a vector. This learns which vectors belong to which category and
 type, and saves the result as `app/analysis/tagger_weights.npy`. Descriptions in words are where it
-starts from, so a type with few labeled sounds still has something to go by.
+starts from, so a type with few labeled sounds still has something to go by. For some of those types
+it also learns from sounds that `made_sounds.py` makes.
 
 Everything by the people behind the test half of `just eval` is left out, so that its score is about
 sounds the tagger has never heard. The first run downloads and listens to about 25,000 sounds, which
@@ -21,6 +22,7 @@ from app.analysis.model_files import CLAP_FILES, download_model
 from app.analysis.taxonomy import TAXONOMY, Label
 from app.settings import data_dir, model_dir
 from tools.labeled_sounds import fetch_sounds, read_list
+from tools.made_sounds import made_sounds
 from tools.training_sounds import collect_vectors
 
 # What each type sounds like, in words the AI model can compare with audio. Several descriptions
@@ -103,6 +105,10 @@ def main() -> None:
         vector = model.embed_audio(load_audio(sound.path_in(folder)))
         vectors += [vector] * REPEATS
         labels += [(sound.category or "", sound.sub_category)] * REPEATS
+
+    for label, audio in made_sounds():
+        vectors.append(model.embed_audio(audio))
+        labels.append(label)
 
     logging.info("Learning from %d sounds", len(labels))
     descriptions = describe(ClapTextModel(model_dir()).embed_texts)

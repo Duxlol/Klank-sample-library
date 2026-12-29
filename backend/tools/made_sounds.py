@@ -7,13 +7,13 @@ time. They only teach the tagger. Nobody gets to hear them.
 from collections.abc import Callable, Iterator
 
 import numpy as np
-from scipy.signal import fftconvolve
 
 from app.analysis.audio import Audio
 from app.analysis.taxonomy import Label
 
 RATE = 44_100
-PER_KIND = 250
+# More than this did not help with real sounds, and made kicks worse.
+PER_KIND = 60
 MAX_SECONDS = 10
 CHORDS = ((0, 4, 7), (0, 3, 7), (0, 3, 7, 10), (0, 4, 7, 11), (0, 5, 7), (0, 7, 12), (0, 3, 7, 14))
 
@@ -21,15 +21,13 @@ Wave = np.ndarray[tuple[int, ...], np.dtype[np.float64]]
 Random = np.random.Generator
 
 
-def made_sounds() -> Iterator[tuple[str, Label, Audio]]:
-    """A name, what it is, and the sound."""
+def made_sounds() -> Iterator[tuple[Label, Audio]]:
     for (category, kind), make in KINDS.items():
         for number in range(PER_KIND):
-            name = f"made/{kind}/{number}"
             random = np.random.default_rng([number, *kind.encode()])
             wave = _finish(make(random), random)
             samples = wave.astype(np.float32)[:, np.newaxis]
-            yield name, (category, kind), Audio(samples, RATE, is_complete=True)
+            yield (category, kind), Audio(samples, RATE, is_complete=True)
 
 
 def _808(random: Random) -> Wave:
@@ -67,27 +65,13 @@ def _stab(random: Random) -> Wave:
     return _notes(random, play, low=45, high=66, seconds=(0.15, 1))
 
 
-def _tom(random: Random) -> Wave:
-    drop, noise = random.uniform(0.2, 1.2), random.uniform(0.02, 0.3)
-    fade = random.uniform(0.06, 0.25)
-
-    def play(note: float, seconds: float) -> Wave:
-        time = _time(seconds)
-        pitch = _hertz(note) * (1 + drop * np.exp(-time * 25))
-        wave = np.sin(_turns(pitch)) + 0.3 * np.sin(_turns(pitch * 1.59)) * np.exp(-time * 20)
-        hit = noise * _noise(time, random) * np.exp(-time * 60)
-        return wave * _fade(time, 0.001, fade) + hit
-
-    return _notes(random, play, low=36, high=57, seconds=(0.3, 1))
-
-
 def _riser(random: Random) -> Wave:
     time = _time(random.uniform(1, 9))
     along = time / time[-1]
     wave = np.zeros_like(time)
     kind = random.integers(3)
     if kind != 0:
-        wave += _swept_noise(time, random, 200 * 60 ** along ** random.uniform(0.7, 2))
+        wave += _swept_noise(time, random, 200 * 60**along ** random.uniform(0.7, 2))
     if kind != 1:
         pitch = _hertz(random.uniform(40, 64)) * 2 ** (random.uniform(1, 3) * along)
         wave += _harmonics(pitch, 500 + 12_000 * along, odd=False) * random.uniform(0.3, 1)
@@ -111,7 +95,6 @@ KINDS: dict[tuple[str, str], Callable[[Random], Wave]] = {
     ("Bass", "Synth Bass"): _synth_bass,
     ("Synth", "Pluck"): _pluck,
     ("Synth", "Stab/Chord"): _stab,
-    ("Drums", "Tom"): _tom,
     ("FX", "Riser"): _riser,
     ("FX", "Sweep"): _sweep,
 }
@@ -171,7 +154,9 @@ def _finish(wave: Wave, random: Random) -> Wave:
     if random.random() < 0.4:
         time = _time(random.uniform(0.2, 1.5))
         room = _noise(time, random) * np.exp(-time * 5 / time[-1])
-        echo = fftconvolve(wave, room / np.linalg.norm(room))
+        length = len(wave) + len(room) - 1
+        spectrum = np.fft.rfft(wave, length) * np.fft.rfft(room / np.linalg.norm(room), length)
+        echo = np.fft.irfft(spectrum, length)
         wave = np.pad(wave, (0, len(echo) - len(wave))) + random.uniform(0.1, 0.5) * echo
     finished: Wave = wave / (np.abs(wave).max() + 1e-9) * random.uniform(0.3, 0.98)
     return finished
@@ -195,8 +180,9 @@ def _swept_noise(time: Wave, random: Random, center: Wave) -> Wave:
     smooth = np.hanning(width * 2)
     slow = [np.convolve(_noise(time, random), smooth, "same") for _ in range(2)]
     turns = _turns(np.minimum(center, 16_000))
-    wave: Wave = slow[0] * np.sin(turns) + slow[1] * np.cos(turns)
-    return wave / np.abs(wave).max()
+    wave = slow[0] * np.sin(turns) + slow[1] * np.cos(turns)
+    even: Wave = wave / np.abs(wave).max()
+    return even
 
 
 def _time(seconds: float) -> Wave:
