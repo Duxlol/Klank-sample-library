@@ -165,6 +165,10 @@ To try the newest build without building it, sign in to GitHub, open the latest 
 - [docs/fl-studio.md](docs/fl-studio.md) has the drag and drop tests.
 - [docs/releasing.md](docs/releasing.md) has the steps for a new version.
 
+## Privacy
+
+Klank has no account, no ads and no tracking. Your sounds, their names and what you search for stay on your PC. [docs/privacy.md](docs/privacy.md) lists each time Klank uses the internet.
+
 ## License
 
 The code is under the [MIT License](LICENSE). It does not cover sounds you import or download, which keep their own licenses.

@@ -1216,6 +1216,8 @@ export interface components {
             error: string | null;
             /** Sounds */
             sounds: number;
+            /** New Sounds */
+            new_sounds: number;
         };
         /** ValidationError */
         ValidationError: {

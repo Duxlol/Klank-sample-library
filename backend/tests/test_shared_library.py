@@ -198,6 +198,46 @@ def test_the_next_start_gets_the_newest_list(
         assert sounds(offline_start).keys() == {"kick.wav", "new.wav"}
 
 
+def test_new_sounds_arrive_while_klank_is_open(
+    client: TestClient, online: FakeOnline, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("app.shared.library.SECONDS_BETWEEN_LOOKS", 0.05)
+    client.put("/api/shared-library")
+    # Turning it on is not news.
+    assert wait_for(client, "on")["new_sounds"] == 0
+
+    def new_sounds_after(names: set[str]) -> int:
+        """Wait for these sounds, and for the end of the look that added them."""
+        deadline = time.monotonic() + 10
+        while sounds(client).keys() != names or not is_settled():
+            assert time.monotonic() < deadline
+            time.sleep(0.02)
+        status = client.get("/api/shared-library").json()
+        assert (status["state"], status["sounds"]) == ("on", len(names))
+        new: int = status["new_sounds"]
+        return new
+
+    def is_settled() -> bool:
+        online.requests.clear()
+        time.sleep(0.2)
+        # Only the small file is read when there is nothing to add.
+        return set(online.requests) == {"/files/library.json"}
+
+    online.is_down = True
+    time.sleep(0.2)
+    assert client.get("/api/shared-library").json()["state"] == "on"
+    online.share([KICK, RAIN, SharedSound("new")])
+    online.is_down = False
+    assert new_sounds_after({"kick.wav", "rain.wav", "new.wav"}) == 1
+
+    # Other tags and removed sounds are not news either.
+    online.share([SharedSound("kick", tags=("bright",)), SharedSound("new")])
+    assert new_sounds_after({"kick.wav", "new.wav"}) == 1
+
+    online.share([KICK, SharedSound("new"), SharedSound("a"), SharedSound("b")])
+    assert new_sounds_after({"kick.wav", "new.wav", "a.wav", "b.wav"}) == 3
+
+
 def test_a_collection_is_copied_with_its_online_sounds(
     client: TestClient, kick: int, tmp_path: Path
 ) -> None:

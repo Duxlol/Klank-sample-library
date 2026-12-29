@@ -258,6 +258,12 @@ The owner wants people, for example from Reddit, to find Klank. The page is plai
 
 The beat on the page plays sounds that the page makes itself, so it needs no audio files. The font comes from Google Fonts.
 
+## 2026-12-29: New free sounds show up within about an hour
+
+Klank reads the small file of the free library at start and every hour, instead of every 24 hours. The whole list is only downloaded when it changed. The window asks the backend for news every minute, so the list and its numbers need no restart.
+
+The owner chose a small "312 new" label next to "Every kind" over a card and a bar. Large numbers are shortened to "62k new", because the row has no more room, and languages with a longer name for that row show "+62k". The number lives in memory, so quitting Klank forgets it. Remembering it would need a database change.
+
 ## 2026-12-29: A Mac version, first as a trial app
 
 The owner wants Klank on Macs too, without Apple's $99 a year. People therefore have to choose Open Anyway the first time. It needs an Apple chip and macOS 14, because `onnxruntime` has no version for other Macs.

@@ -88,6 +88,8 @@ export const TEXTS: Record<string, string> = {
   "Download {size} MB": "Descargar {size} MB",
   "Kinds of sound": "Tipos de sonido",
   "Every kind": "Todos los tipos",
+  "{count} new": "+{count}",
+  "Show what is new in Klank’s free library": "Ver lo nuevo de la biblioteca gratis de Klank",
   Bass: "Bajo",
   "Synth Bass": "Bajo synth",
   "Bass Guitar": "Bajo eléctrico",

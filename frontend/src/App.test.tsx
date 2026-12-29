@@ -343,7 +343,7 @@ beforeEach(() => {
   imports = [folder({})];
   collections = [];
   collected = [];
-  shared = { state: "off", done: 0, total: 0, error: null, sounds: 0 };
+  shared = { state: "off", done: 0, total: 0, error: null, sounds: 0, new_sounds: 0 };
   flFolder = null;
   used = [];
   packs = ["Bass", "Drums"];
@@ -1273,6 +1273,36 @@ describe("when the backend found sounds by itself", () => {
     expect(await screen.findByText("2 sounds")).toBeTruthy();
     expect(screen.queryByLabelText("Selected sound")).toBeNull();
   });
+});
+
+test("new sounds of the free library appear by themselves, with a label that shows them", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    const nextPoll = () => act(() => vi.advanceTimersByTimeAsync(60_000));
+    shared = { state: "on", done: 0, total: 0, error: null, sounds: 1, new_sounds: 0 };
+    samples = [sample(1, "old.wav", { is_online: true })];
+    render(<App />);
+    await screen.findByText("old.wav");
+    expect(screen.queryByRole("button", { name: / new$/ })).toBeNull();
+
+    samples = [...samples, sample(2, "new.wav", { is_online: true })];
+    shared = { ...shared, sounds: 1901, new_sounds: 1900 };
+    await nextPoll();
+    expect(await screen.findByText("new.wav")).toBeTruthy();
+    openSettings();
+    expect(screen.getByText(/^1,901 sounds/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "1.9k new" }));
+    expect(await screen.findByText("new.wav")).toBeTruthy();
+    expect(screen.getByLabelText<HTMLSelectElement>("Sort").value).toBe("newest");
+    expect(screen.queryByRole("button", { name: / new$/ })).toBeNull();
+
+    shared = { ...shared, sounds: 1904, new_sounds: 1903 };
+    await nextPoll();
+    expect(await screen.findByRole("button", { name: "3 new" })).toBeTruthy();
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test("the full window stops its sound when it is hidden", async () => {
@@ -2453,7 +2483,7 @@ test("the shared library can be used without a folder", async () => {
   ).toBeTruthy();
 
   samples = [sample(1, "online.wav", { filepath: null, is_online: true })];
-  shared = { state: "on", done: 0, total: 0, error: null, sounds: 1 };
+  shared = { state: "on", done: 0, total: 0, error: null, sounds: 1, new_sounds: 0 };
   await screen.findByText("online.wav");
   expect(screen.queryByText(/Adding Klank/)).toBeNull();
   fireEvent.click(await screen.findByRole("button", { name: "On my PC" }));
@@ -2463,7 +2493,14 @@ test("the shared library can be used without a folder", async () => {
 });
 
 test("the shared library can be turned off, and tried again after a problem", async () => {
-  shared = { state: "failed", done: 0, total: 0, error: "Are you online?", sounds: 0 };
+  shared = {
+    state: "failed",
+    done: 0,
+    total: 0,
+    error: "Are you online?",
+    sounds: 0,
+    new_sounds: 0,
+  };
   render(<App />);
   await screen.findByText("kick a.wav");
   openSettings();
@@ -2594,7 +2631,7 @@ test("the tagger is only downloaded when the user wants it", async () => {
 });
 
 test("the shared library says who made its sounds, and they can be reported", async () => {
-  shared = { state: "on", done: 0, total: 0, error: null, sounds: 2 };
+  shared = { state: "on", done: 0, total: 0, error: null, sounds: 2, new_sounds: 0 };
   samples = [sample(1, "mine.wav"), sample(2, "online.wav", { is_online: true })];
   render(<App />);
   fireEvent.mouseDown(await screen.findByText("mine.wav"));
@@ -2729,7 +2766,7 @@ describe("folders", () => {
   test("say how to add one when there are none", async () => {
     imports = [];
     packs = [];
-    shared = { state: "on", done: 0, total: 0, error: null, sounds: 1 };
+    shared = { state: "on", done: 0, total: 0, error: null, sounds: 1, new_sounds: 0 };
     samples = [sample(4, "rain.wav", { filepath: null, is_online: true })];
     render(<App />);
     await click("Folders");
