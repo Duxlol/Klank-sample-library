@@ -4,7 +4,7 @@ on:
   pull_request:
     paths: ["backend/**", "frontend/**", "tools/**", "justfile", ".github/workflows/mac-app.yml"]
   push:
-    branches: [dev, claude/project-thread-bj7jk2]
+    branches: [dev]
 
 permissions:
   contents: read
