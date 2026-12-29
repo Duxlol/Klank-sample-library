@@ -319,3 +319,18 @@ On the test half of `just eval`, which nothing was chosen on, 5 of 29 were right
 - **How sure it has to be:** 30%. Below 50% the app shows a "?". Of the 67 loops above that, 54 are right.
 - **Noise stays empty:** a sound needs a note for at least a tenth of its length.
 - Half of the keys being right is less than the three in four we hoped for. A key in the name still counts first.
+
+## 2026-12-29: Sounds called a loop get a BPM that producers choose
+
+Klank learned tempos from about 800 loops. Now it learned from about 1,900 of the Freesound Loop Dataset, whose BPM two experts, or an expert and the uploader, agree on. The owner approved this. The table has the 1,972 loops that are called a loop. By listening alone, each scored with weights that did not learn from its uploader:
+
+| | Before | Now |
+|---|---|---|
+| Right within 1 BPM | 1,494 (76%) | 1,556 (79%) |
+| Half, double or one and a half times | 196 (10%) | 194 (10%) |
+| Wrong | 129 (7%) | 134 (7%) |
+| Empty | 153 (8%) | 88 (4%) |
+
+- **Two new clues:** a file that whole beats at exactly 140 BPM fill was probably made at 140, and producers like round tempos, such as 120 or 150.
+- **Only for sounds called a loop,** by their name, folder or tags. Other sounds, such as voices and noises, more often got a BPM they do not have.
+- **About 80% is the limit** of these measurements. Thirteen sets of clues and a small neural network all ended there.

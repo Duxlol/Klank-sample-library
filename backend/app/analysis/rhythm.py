@@ -22,6 +22,12 @@ COMMON_BPM = 120
 BEATS_PER_BAR = 4
 # How much each clue in _clues() says about a tempo, learned from about 800 loops with a known BPM.
 CLUE_WEIGHTS = (3.623, 5.776, 1.935, 1.601, 2.478, 2.785, -0.172, -2.947)
+# The same for sounds that are called a loop, learned from about 1,900 loops whose BPM experts
+# confirmed. The second row is for _choice_clues().
+NAMED_LOOP_WEIGHTS = (
+    *(3.638, 5.805, 2.133, 2.524, 2.001, 1.653, -0.32, -3.296),
+    *(0.901, 1.647, 0.682, 0.943, 0.955, 0.675),
+)
 # Two tempos this close are the same answer.
 SAME_BPM = 1
 # A likely tempo makes a sound a loop. A less likely one is still better than none.
@@ -53,7 +59,7 @@ def measure_rhythm(audio: Audio, is_named_loop: bool = False) -> Rhythm:
         return Rhythm("one_shot" if _fades_out(mono) else "unknown")
 
     if is_named_loop or (len(hits) >= MIN_LOOP_HITS and times[hits[-1]] > audio.seconds / 2):
-        bpm, confidence = _find_tempo(strength, times, audio.seconds)
+        bpm, confidence = _find_tempo(strength, times, audio.seconds, is_named_loop)
         if confidence >= (MIN_NAMED_LOOP_CONFIDENCE if is_named_loop else MIN_CONFIDENCE):
             is_loop = confidence >= MIN_LOOP_CONFIDENCE
             return Rhythm("loop" if is_loop else "unknown", bpm, confidence)
@@ -76,7 +82,9 @@ def _fades_out(mono: np.ndarray) -> bool:
     return volumes[-1] < max(volumes) / 10
 
 
-def _find_tempo(strength: Curve, times: Curve, seconds: float) -> tuple[float, float]:
+def _find_tempo(
+    strength: Curve, times: Curve, seconds: float, is_named_loop: bool
+) -> tuple[float, float]:
     """Compare every possible tempo, and return the best one with how likely it is."""
     # Most tempos are whole numbers. Others still fill the file with whole bars, and its length
     # then gives the exact tempo.
@@ -85,7 +93,10 @@ def _find_tempo(strength: Curve, times: Curve, seconds: float) -> tuple[float, f
     filling = filling[(filling >= MIN_BPM) & (filling <= MAX_BPM)]
     tempos = np.concatenate([np.arange(MIN_BPM, MAX_BPM + 1, dtype=np.float64), filling])
 
-    scores = _clues(tempos, strength, times, seconds) @ np.array(CLUE_WEIGHTS)
+    clues = _clues(tempos, strength, times, seconds)
+    if is_named_loop:
+        clues = np.hstack([clues, _choice_clues(tempos, seconds)])
+    scores = clues @ np.array(NAMED_LOOP_WEIGHTS if is_named_loop else CLUE_WEIGHTS)
     likely = np.exp(scores - scores.max())
     likely /= likely.sum()
     is_same = np.abs(tempos[:, np.newaxis] - tempos) <= SAME_BPM
@@ -126,6 +137,28 @@ def _clues(tempos: Curve, strength: Curve, times: Curve, seconds: float) -> Curv
             np.where(np.round(bars) >= 1, np.exp(-20 * beats_off), 0),  # Whole bars fill the file
             octaves,
             octaves**2,
+        ],
+        axis=1,
+    )
+
+
+def _choice_clues(tempos: Curve, seconds: float) -> Curve:
+    """What a producer would choose. Other sounds would only get a wrong tempo from this."""
+    # When whole beats at exactly 140 BPM fill a file, it was probably made at 140.
+    beats = np.round(seconds * tempos / 60)
+    filling = 60 * beats / seconds
+    is_filled = (beats >= BEATS_PER_BAR) & (np.abs(seconds * tempos / 60 - beats) < 0.05)
+    exactness = np.where(is_filled, np.exp(-np.abs(filling - np.round(filling)) / 0.03), 0)
+    whole = np.round(tempos)
+    is_whole = np.abs(tempos - whole) < 0.2
+    return np.stack(
+        [
+            exactness,
+            np.where(beats % BEATS_PER_BAR == 0, exactness, 0),
+            is_whole & (whole % 10 == 0),
+            is_whole & (whole % 5 == 0),
+            is_whole & (whole == COMMON_BPM),
+            is_whole & (whole % 2 == 0),
         ],
         axis=1,
     )
