@@ -8,6 +8,8 @@ import {
 import { formatNumber, t, translateMessage } from "../language";
 
 const POLL_MS = 500;
+// The backend looks for new sounds by itself.
+const IDLE_POLL_MS = 60_000;
 const WORKING = ["downloading", "adding", "removing"];
 
 export interface SharedLibrary {
@@ -34,9 +36,10 @@ export function useSharedLibrary(): SharedLibrary {
 
   useEffect(() => {
     const first = setTimeout(() => void update(fetchSharedLibrary()), 0);
-    const timer = working
-      ? setInterval(() => void update(fetchSharedLibrary()), POLL_MS)
-      : undefined;
+    const timer = setInterval(
+      () => void update(fetchSharedLibrary()),
+      working ? POLL_MS : IDLE_POLL_MS,
+    );
     return () => {
       clearTimeout(first);
       clearInterval(timer);

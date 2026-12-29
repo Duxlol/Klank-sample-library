@@ -4485,6 +4485,10 @@
           "sounds": {
             "type": "integer",
             "title": "Sounds"
+          },
+          "new_sounds": {
+            "type": "integer",
+            "title": "New Sounds"
           }
         },
         "type": "object",
@@ -4493,7 +4497,8 @@
           "done",
           "total",
           "error",
-          "sounds"
+          "sounds",
+          "new_sounds"
         ],
         "title": "SharedLibraryStatus"
       },
