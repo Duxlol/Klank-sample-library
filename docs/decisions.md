@@ -335,3 +335,20 @@ For keys only 22 loops could be checked, and the pack was right for all of them.
 - **What counts as agreeing:** at least 4 names give a BPM, 80% of those give the same one, and those are at least half of the sounds in the folder. The last rule was not measured. It keeps a few names from deciding for a large folder of mixed sounds.
 - **Only loops.** A single hit in a pack often has another key and has no BPM.
 - **Only the same folder,** because many people keep all their packs in one place.
+
+## 2026-12-29: A second opinion on keys from Drone
+
+The key test was small, so Klank was tested again on 534 loops of the Freesound Loop Dataset with a trusted key: two music experts chose the same one, or the uploader wrote it in the name. The owner approved the test and adding the best free key model. By listening alone:
+
+| | Before | Now |
+|---|---|---|
+| Right key, or the root as a lone note | 308 (58%) | 352 (66%) |
+| A fifth off, relative or parallel, which shares most notes | 71 (13%) | 72 (13%) |
+| Wrong | 48 (9%) | 50 (9%) |
+| Empty | 107 (20%) | 60 (11%) |
+
+- **The model is [Drone](https://huggingface.co/lvndry/drone)** (MIT), 0.46 MB, downloaded with the tagger. It judges the whole sound, and Klank weighs that against how well the notes from Basic Pitch fit each key. Together they beat either one alone. Short loops are repeated to 20 seconds first, because Drone learned from whole songs. There is no new dependency.
+- **What Drone learned from:** its author used key labels from FMAKv2 (CC BY), GiantSteps+ (CC BY-SA) and GiantSteps MTG Key, which states no license. The labels are not in the model or in Klank.
+- **keysh** was left out, because its weights are for non-commercial use only. More clues, such as the bass and the last chord, did not help.
+- **How sure it has to be** stays 30%, with a "?" below 50%. Of the 313 keys above that, not counting lone notes, 259 are right.
+- **100% is out of reach.** When two experts both gave a loop a key, they chose the same one for only 299 of 548 loops.

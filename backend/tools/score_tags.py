@@ -15,7 +15,7 @@ from app.analysis.analyze import combine
 from app.analysis.audio import Audio, load_audio
 from app.analysis.classify import WEIGHTS, Classifier, Guess, Shares, Vectors, choose
 from app.analysis.clues import Clues, read_clues
-from app.analysis.model_files import CLAP_FILES, download_model
+from app.analysis.model_files import CLAP_FILES, KEY_FILE, download_model
 from app.analysis.results import Analysis, Key
 from app.settings import data_dir, model_dir
 from tools.labeled_sounds import LabeledSound, fetch_sounds, read_list
@@ -201,11 +201,11 @@ class Model:
     def __init__(self, folder: Path) -> None:
         # The rest of this file has to work without the optional model packages.
         from app.analysis.clap import ClapAudioModel
-        from app.analysis.notes import NoteModel
+        from app.analysis.key_model import load_hearing
 
         self.classifier = Classifier(np.load(WEIGHTS))
         self._clap = ClapAudioModel(folder)
-        self.hear = NoteModel().hear
+        self.hear = load_hearing(folder)
 
     def embed(self, audio: Audio) -> Vectors:
         return self._clap.embed_audio(audio)
@@ -223,7 +223,7 @@ def main() -> None:
     sounds = read_list()
     logging.info("Downloading what is missing to %s", folder)
     fetch_sounds(sounds, folder)
-    download_model(model_dir(), CLAP_FILES[:1], lambda done, total: None)
+    download_model(model_dir(), (CLAP_FILES[0], KEY_FILE), lambda done, total: None)
     logging.info("Analyzing %d sounds", len(sounds))
     model = Model(model_dir())
     with ThreadPoolExecutor(4) as pool:
