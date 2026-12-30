@@ -336,3 +336,18 @@ The key test was small, so Klank was tested again on 534 loops of the Freesound 
 - **keysh** was left out, because its weights are for non-commercial use only. More clues, such as the bass and the last chord, did not help.
 - **How sure it has to be** stays 30%, with a "?" below 50%. Of the 313 keys above that, not counting lone notes, 259 are right.
 - **100% is out of reach.** When two experts both gave a loop a key, they chose the same one for only 299 of 548 loops.
+
+## 2026-12-29: Sounds called a loop get a BPM that producers choose
+
+Klank learned tempos from about 800 loops. Now it learned from about 1,900 of the Freesound Loop Dataset, whose BPM two experts, or an expert and the uploader, agree on. The owner approved this. The table has the 1,972 loops that are called a loop. By listening alone, each scored with weights that did not learn from its uploader:
+
+| | Before | Now |
+|---|---|---|
+| Right within 1 BPM | 1,494 (76%) | 1,556 (79%) |
+| Half, double or one and a half times | 196 (10%) | 194 (10%) |
+| Wrong | 129 (7%) | 134 (7%) |
+| Empty | 153 (8%) | 88 (4%) |
+
+- **Two new clues:** a file that whole beats at exactly 140 BPM fill was probably made at 140, and producers like round tempos, such as 120 or 150.
+- **Only for sounds called a loop,** by their name, folder or tags. Other sounds, such as voices and noises, more often got a BPM they do not have.
+- **About 80% is the limit** of these measurements. Thirteen sets of clues and a small neural network all ended there.
