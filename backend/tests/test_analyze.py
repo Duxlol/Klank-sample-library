@@ -73,6 +73,30 @@ def test_only_loops_and_unclear_sounds_have_a_tempo(tmp_path: Path) -> None:
     assert (one_shot.sample_type, one_shot.bpm) == ("one_shot", None)
 
 
+def test_a_loop_gets_the_tempo_and_key_of_its_pack(tmp_path: Path) -> None:
+    for name in ("Bass", "Keys", "Pad", "Lead"):
+        (tmp_path / f"{name} 90bpm Em.wav").touch()
+    guess = Guess("Synth", "Pad", 0.9)
+
+    loop = analyze(write_tone(tmp_path / "Loop.wav", seconds=2), guess)
+    assert loop.bpm == 90
+    assert loop.key is not None
+    assert (loop.key.root, loop.key.mode) == ("E", "minor")
+
+    own = analyze(write_tone(tmp_path / "Loop 120bpm Cm.wav", seconds=2), guess)
+    assert own.bpm == 120
+    assert own.key is not None
+    assert own.key.root == "C"
+
+    one_shot = analyze(write_tone(tmp_path / "Stab.wav", seconds=0.2), guess)
+    assert one_shot.bpm is None
+    assert one_shot.key is not None
+    assert one_shot.key.root == "A"
+
+    drums = analyze(write_tone(tmp_path / "Drum loop.wav", seconds=2), guess)
+    assert (drums.bpm, drums.key) == (90, None)
+
+
 def test_a_key_in_the_name_is_used_as_it_is(tmp_path: Path) -> None:
     result = analyze(write_tone(tmp_path / "Bass F#m.wav"), Guess("Bass", None, 0.9))
     assert result.key is not None
