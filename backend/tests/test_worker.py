@@ -9,6 +9,7 @@ import pytest
 from app.analysis import worker
 from app.analysis.audio import Audio
 from app.analysis.classify import Guess, Vectors
+from app.analysis.key import Heard
 from app.analysis.model_files import MODEL_ID
 from app.analysis.results import SAME_AUDIO_VERSION
 from app.db.analysis import Progress, read_progress
@@ -23,8 +24,8 @@ def tag(audio: Audio) -> tuple[Vectors, Guess]:
     return VECTOR, Guess("Synth", "Pad", 0.8)
 
 
-def hear(audio: Audio) -> Vectors:
-    return np.zeros((10, 88), dtype=np.float32)
+def hear(audio: Audio) -> Heard:
+    return Heard(np.zeros((10, 88), dtype=np.float32), np.zeros(24, dtype=np.float32))
 
 
 def classify(vector: Vectors) -> Guess:

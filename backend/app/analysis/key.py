@@ -1,4 +1,6 @@
-"""Finds the musical key from the notes that a sound plays."""
+"""Finds the musical key from the notes in a sound and the opinion of an AI model."""
+
+from dataclasses import dataclass
 
 import numpy as np
 
@@ -20,13 +22,25 @@ HEARD = 0.3
 MIN_NOTES = 0.1
 # When this much of what is heard is one pitch, the sound is a lone note and has no key.
 LONE_NOTE = 0.7
-# How fast the chance of a key grows with its fit.
-CERTAINTY = 6.5
+# How much the model's opinion and the fit of the notes count, learned from about 1,000 loops whose
+# key was given by experts or their uploader. The model is too sure of itself, so it counts less
+# than fully.
+OPINION_WEIGHT = 0.706
+FIT_WEIGHT = 2.838
 MIN_CONFIDENCE = 0.3
 
 
-def find_key(notes: Vectors) -> Key | None:
-    """`notes` is what `NoteModel.hear` returns. The result has no mode for a lone note."""
+@dataclass(frozen=True)
+class Heard:
+    """What `NoteModel.hear` and `KeyModel.judge` return."""
+
+    notes: Vectors
+    opinion: Vectors
+
+
+def find_key(sound: Heard) -> Key | None:
+    """The result has no mode for a lone note."""
+    notes = sound.notes
     heard = np.where(notes > HEARD, notes, 0).sum(axis=0)
     if heard.sum() < MIN_NOTES * len(notes):
         return None
@@ -38,14 +52,15 @@ def find_key(notes: Vectors) -> Key | None:
 
     # The root keeps an advantage, but a bass that repeats it does not drown out the chords.
     pitches = np.sqrt(pitches)
-    keys = [(root, mode) for mode in PROFILES for root in PITCHES]
+    keys = [(root, mode) for root in PITCHES for mode in PROFILES]
     fits = np.array(
         [
             np.corrcoef(pitches, np.roll(PROFILES[mode], PITCHES.index(root)))[0, 1]
             for root, mode in keys
         ]
     )
-    chances = np.exp(CERTAINTY * fits)
+    scores = OPINION_WEIGHT * sound.opinion + FIT_WEIGHT * fits
+    chances = np.exp(scores - scores.max())
     chances /= chances.sum()
     best = int(chances.argmax())
     confidence = float(chances[best])
