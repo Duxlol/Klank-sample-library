@@ -115,7 +115,7 @@ def _analyze(
 def _load_tagger(models: Path) -> tuple[Tagger, Classify, Hear]:
     # The rest of this file has to work without the optional model packages.
     from app.analysis.clap import ClapAudioModel
-    from app.analysis.notes import NoteModel
+    from app.analysis.key_model import load_hearing
 
     classifier = Classifier(np.load(WEIGHTS))
     model = ClapAudioModel(models, threads=1)
@@ -124,4 +124,4 @@ def _load_tagger(models: Path) -> tuple[Tagger, Classify, Hear]:
         vector = model.embed_audio(audio)
         return vector, classifier.classify(vector)
 
-    return tag, classifier.classify, NoteModel().hear
+    return tag, classifier.classify, load_hearing(models)

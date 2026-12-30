@@ -320,6 +320,23 @@ On the test half of `just eval`, which nothing was chosen on, 5 of 29 were right
 - **Noise stays empty:** a sound needs a note for at least a tenth of its length.
 - Half of the keys being right is less than the three in four we hoped for. A key in the name still counts first.
 
+## 2026-12-29: A second opinion on keys from Drone
+
+The key test was small, so Klank was tested again on 534 loops of the Freesound Loop Dataset with a trusted key: two music experts chose the same one, or the uploader wrote it in the name. The owner approved the test and adding the best free key model. By listening alone:
+
+| | Before | Now |
+|---|---|---|
+| Right key, or the root as a lone note | 308 (58%) | 352 (66%) |
+| A fifth off, relative or parallel, which shares most notes | 71 (13%) | 72 (13%) |
+| Wrong | 48 (9%) | 50 (9%) |
+| Empty | 107 (20%) | 60 (11%) |
+
+- **The model is [Drone](https://huggingface.co/lvndry/drone)** (MIT), 0.46 MB, downloaded with the tagger. It judges the whole sound, and Klank weighs that against how well the notes from Basic Pitch fit each key. Together they beat either one alone. Short loops are repeated to 20 seconds first, because Drone learned from whole songs. There is no new dependency.
+- **What Drone learned from:** its author used key labels from FMAKv2 (CC BY), GiantSteps+ (CC BY-SA) and GiantSteps MTG Key, which states no license. The labels are not in the model or in Klank.
+- **keysh** was left out, because its weights are for non-commercial use only. More clues, such as the bass and the last chord, did not help.
+- **How sure it has to be** stays 30%, with a "?" below 50%. Of the 313 keys above that, not counting lone notes, 259 are right.
+- **100% is out of reach.** When two experts both gave a loop a key, they chose the same one for only 299 of 548 loops.
+
 ## 2026-12-29: Sounds called a loop get a BPM that producers choose
 
 Klank learned tempos from about 800 loops. Now it learned from about 1,900 of the Freesound Loop Dataset, whose BPM two experts, or an expert and the uploader, agree on. The owner approved this. The table has the 1,972 loops that are called a loop. By listening alone, each scored with weights that did not learn from its uploader:
